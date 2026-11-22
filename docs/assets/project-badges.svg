@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="496" height="34" viewBox="0 0 496 34" role="img" aria-labelledby="title desc">
+  <title id="title">Servus at a glance</title>
+  <desc id="desc">Local AI, MIT licensed, for Windows and Linux.</desc>
+  <g font-family="Segoe UI,Arial,sans-serif" font-size="12" font-weight="600" text-anchor="middle">
+    <rect x="1" y="1" width="132" height="32" rx="8" fill="#11243d" stroke="#4977b4"/>
+    <circle cx="21" cy="17" r="3" fill="#8fbaff"/>
+    <text x="78" y="21" fill="#c6ddff">LOCAL AI</text>
+    <rect x="145" y="1" width="148" height="32" rx="8" fill="#2d2118" stroke="#a96a37"/>
+    <circle cx="165" cy="17" r="3" fill="#ffac66"/>
+    <text x="230" y="21" fill="#ffd0a8">MIT LICENSED</text>
+    <rect x="305" y="1" width="190" height="32" rx="8" fill="#102b30" stroke="#3f838d"/>
+    <circle cx="325" cy="17" r="3" fill="#6cdae5"/>
+    <text x="409" y="21" fill="#b1edf0">WINDOWS + LINUX</text>
+  </g>
+</svg>

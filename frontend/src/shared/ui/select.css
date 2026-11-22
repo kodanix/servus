@@ -1,0 +1,179 @@
+.servus-select {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 10px 12px;
+  border: 1px solid var(--control-line);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: left;
+  cursor: pointer;
+}
+.servus-select:hover:not(:disabled) {
+  background: var(--raised);
+  border-color: var(--line);
+}
+.servus-select[data-popup-open] {
+  background: var(--raised);
+  border-color: var(--accent-border);
+}
+.servus-select:focus-visible,
+.servus-suggestion:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.servus-select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.servus-select-value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.servus-select-chevron {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--text-secondary);
+  transition:
+    transform 150ms ease,
+    color 150ms ease;
+}
+.servus-select[data-popup-open] .servus-select-chevron {
+  color: var(--accent);
+  transform: rotate(180deg);
+}
+.servus-select-positioner {
+  z-index: 100;
+  outline: none;
+  max-width: calc(100vw - 24px);
+}
+.servus-select-popup {
+  animation: panel-enter 140ms ease-out;
+  display: flex;
+  flex-direction: column;
+  min-width: var(--anchor-width);
+  width: max-content;
+  max-width: min(440px, calc(100vw - 24px));
+  max-height: var(--available-height);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow:
+    0 16px 44px var(--shadow-color),
+    0 3px 8px var(--shadow-color);
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: left;
+  outline: none;
+}
+.servus-select-list {
+  min-height: 0;
+  padding: 5px;
+  overflow-y: auto;
+  max-height: min(320px, calc(var(--available-height) - 12px));
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--control-line) transparent;
+  scroll-padding-block: 5px;
+  outline: none;
+}
+.servus-select-list:empty {
+  padding: 0;
+}
+.servus-select-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 38px;
+  padding: 9px 34px 9px 11px;
+  border-radius: 7px;
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+  overflow-wrap: anywhere;
+}
+.servus-select-option[data-selected] {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.servus-select-option[data-highlighted] {
+  color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--shadow-color);
+}
+.servus-select-option[data-disabled] {
+  color: var(--muted);
+  background: transparent;
+  cursor: not-allowed;
+}
+.servus-select-check {
+  position: absolute;
+  right: 10px;
+  display: flex;
+  color: var(--accent);
+}
+.servus-select-caption {
+  flex-shrink: 0;
+  padding: 9px 16px 6px;
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: 500;
+}
+.servus-select-empty {
+  padding: 12px 16px;
+  color: var(--text-secondary);
+}
+.servus-suggestion {
+  position: relative;
+  border-radius: 8px;
+}
+.servus-suggestion input {
+  padding-right: 42px;
+}
+.servus-suggestion input:focus {
+  outline: none;
+}
+.servus-suggestion-toggle {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  bottom: 4px;
+  width: 32px;
+  display: grid;
+  place-items: center;
+  color: var(--text-secondary);
+  border-radius: 6px;
+}
+.servus-suggestion-toggle:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+@media (pointer: coarse) {
+  .servus-select,
+  .servus-select-option {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .servus-select,
+  .servus-select-chevron,
+  .servus-select-popup {
+    transition: none;
+  }
+}

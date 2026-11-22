@@ -1,0 +1,172 @@
+# Servus assistant
+
+[All guides](README.md) · [Home](../README.md)
+
+Open **Chat** and turn on **Assistant mode** in the compact header when you want
+the model to operate the application. It is **off in every new conversation**.
+Ordinary chat continues to work with the switch off and cannot call application
+tools. Workspace access and **MCP & tools** are under **Settings > Tools &
+workspace**.
+
+The header and composer show whether app actions are enabled. If a chat says it
+cannot fetch model details or check your disk, enable Assistant and send the
+request again. Previous messages are kept; enabling the switch does not replay
+an earlier request automatically. The internal capability instructions follow
+the selected mode, including conversations created with older factory
+instructions. Custom instructions remain editable and unchanged.
+
+## Run limits
+
+Chat settings > Tools & workspace > **Run limits** controls decisions per reply
+(default **32**, range **1–128**) and time (default **30 minutes**, range
+**1–240 minutes**). These are independent of token context and response length.
+The budget is frozen with each submitted task, copied with
+conversations/profiles and editable by the user; the assistant cannot raise its
+own step/time allowance through `configure_this_chat`.
+
+After the last allowed decision, Servus reserves one **answer-only** decision
+within the existing time limit. It receives the saved results and no native
+provider tool catalogue, and any attempted tool is rejected before dispatch. A
+valid summary is saved; a malformed answer/tool attempt produces a deterministic
+saved-results notice. Chat records `finish_reason: step_limit` and displays
+where to adjust the budget. Genuine cancellation, timeouts, inference failures
+and uncertain external outcomes keep their existing error semantics; there is no
+automatic replay of old failed work.
+
+New saved agents also default to 32 steps and support up to 128. Existing
+explicit limits stay unchanged. A workflow agent reaching its budget writes its
+summary/results but stops the workflow as incomplete, rather than letting
+downstream nodes treat partial work as success. Larger budgets permit more work
+and provider cost; duplicate-mutation receipts, failure limits, revocation and
+cancellation remain active.
+
+## Default model
+
+Servus recommends a pinned **Qwen3-0.6B, 1.7B or 4B** based on RAM/VRAM. The
+desktop welcome downloads a GGUF starter: approximately 0.64, 1.83 or 2.50 GB
+for the pinned variants. The source-mode **Set up recommended starter** action
+in Chat uses Transformers weights: approximately 1.2, 3.5 or 8.1 GB. These are
+model downloads; runtime and temporary storage need additional space. All three
+model families declare Apache-2.0. See
+[desktop setup](desktop.md#install-and-chat). Setup also assigns the editable
+Servus guide skill. See
+[hardware selection and exact revisions](insights.md#hardware). Models are
+shared under `data/text-models/`, imported once and loaded on demand. Public
+models need no account.
+
+Enabling the assistant selects the installed default when available. You can
+then choose another compatible model in the composer. A model that chats well
+may still produce invalid tool decisions. Servus validates decisions and reports
+errors; it does not treat ordinary prose as executable instructions. Local
+tool-decision validation has included Qwen3-4B. This does not guarantee every
+model's tool reliability or a particular CPU/GPU response time; see
+[validation scope](validation.md#scope).
+
+## Things to ask
+
+Web search, readable webpages, project downloads and a private browser are now
+built in. Ask for source links, name a download project, or choose it under
+**Settings → Tools & workspace**. The composer paperclip accepts screenshots for
+local text extraction. See [web tools and screenshot limits](web-tools.md).
+
+- “Create a project called Mountain studies.”
+- “Use my installed SSD-1B model to make a landscape workflow for a mountain
+  lake at sunrise and a forest in autumn. Use the best preset and save it.”
+- “Run the saved Mountain studies workflow.”
+- “Inspect `publisher/repository` and import it as a text model if supported.”
+  Replace the repository with a real one.
+- “List my image models and add the label favorites to this model.”
+- “Configure this project with the portrait shape, seed 42 and the balanced
+  preset.”
+- “Import the images from `C:\MyDataset` into this project, then show me the
+  captions.” Use an existing image folder.
+- “Train an SDXL LoRA from this captioned dataset for 100 steps using this
+  compatible base model.” Training keeps the existing Train page's requirements.
+
+The assistant can discover installed models/projects, inspect and import
+supported Hugging Face or local models, label/organize image models, manage
+project settings, save and run visual flows, generate/favorite images, manage
+datasets/captions and start supported image LoRA training. It can change its own
+chat model and ordinary generation settings for future replies. The complete
+catalogue is visible under **MCP & tools** and in the
+[tool reference](mcp.md#tool-reference).
+
+Text-model inspection can also report repository metadata and safetensors totals
+for an unsupported architecture. It returns `can_import: false` with the
+compatibility reason; fetching metadata does not mean the installed runner can
+execute the model. GGUF repositories return quantization `variants`: pass the
+chosen `filename` to inspection/import, including the first shard of split
+models. No selection means no weights are downloaded. Known special-fork files,
+patches and projectors have explicit exclusions; actual architecture support is
+checked by llama.cpp on load. Unknown totals stay unknown. Repository totals may
+include several variants and are separate from a selected download's size.
+GB/GiB display values accompany byte counts. See [GGUF](gguf.md).
+
+It uses Servus's existing generation presets and compatibility checks. “Best”
+selects the highest preset; it is not automatic quality scoring or a guarantee
+of the best possible image. Creating a workflow only saves it. Ask to run it
+when you want images.
+
+## Automatic tasks and deletion
+
+With Assistant mode on, requested imports/downloads, configuration changes,
+workflow runs, generation and training run automatically. No additional approval
+step is inserted for those operations. The assistant may ask for an essential
+missing model, subject, dataset or folder.
+
+**Permanent project deletion is the exception.** The model can prepare a
+request, but has no confirmation/deletion tool. A card shows the pending
+deletion. Choose Review deletion, inspect the folder and preservation plan, and
+type the exact project name to delete it; choose Keep project to reject it.
+Requests expire after one hour. Existing project ownership and
+model-preservation checks still apply. External MCP deletion requests are
+reviewed in **MCP & tools**. See [project management](projects.md).
+
+## Results, stopping and privacy
+
+Each assistant message shows its actions with arguments, outcome and status.
+Expand a card to inspect details. A saved image workflow has **Open saved
+flow**, which opens its nodes and arrows in Automation. The old browser draft is
+backed up in `servus.automation.previousDraft` when following this link; save
+important drafts with Automation's Save button.
+
+Queued jobs are awaited before the assistant receives their outcome. **Stop
+reply** cancels the assistant and its current child job cooperatively. Turning
+Assistant mode off also stops the active assistant turn. Loading weights or
+finishing a file operation may take time to stop. Completed changes, downloads,
+images and trained checkpoints remain; there is no rollback. A server restart
+marks interrupted jobs as stopped rather than repeating them automatically.
+
+Chats remain isolated. Only explicitly shared reference chats are included, with
+the same one-way selection rules as ordinary Text. There is no tool for listing
+or reading other chat transcripts. Action history and request snapshots are
+local files/catalogue records and can contain prompts and local paths. MCP
+clients receive workspace information and the results of their own requests; do
+not give an MCP token to a client you do not trust.
+
+## Scope and limits
+
+The built-in tools operate app services without arbitrary shell commands or
+package installation. Model discovery/downloads contact Hugging Face.
+Private/gated repositories use a pre-existing Hub login or `HF_TOKEN`; to enter
+a token for one import, use the normal model-import dialog. Tokens are never
+model tool arguments.
+
+Optional [Extensions](extensions.md) add per-model instructions and explicitly
+allowed external MCP tools. External servers can have their own
+filesystem/network capabilities; inspect them before enabling. Assistant mode
+can use `workspace_insights` to explain real hardware/storage, and
+`list_extension_tools` / `call_extension_tool` to use configured tools. External
+deletion-like tools require human confirmation under Extensions → Activity.
+Plain chat still cannot call tools.
+
+The coordinator allows up to twelve model decisions per message, retries invalid
+decisions a bounded number of times and stops after two consecutive tool
+failures. A child job wait is capped at thirty minutes and requests cancellation
+on timeout. Long training runs can be launched directly from Train or an MCP
+client without an assistant wait. Assistant decisions have a separate context
+budget, described in [Text](text.md).
+
+The external [MCP server](mcp.md) is optional and independent of this chat
+switch. You do not need to enable MCP or create a token to use the assistant
+inside Servus.

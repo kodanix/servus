@@ -1,0 +1,106 @@
+.chat-web-panel {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  min-width: 0;
+}
+.chat-web-panel h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
+}
+.chat-web-panel h3 svg {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.chat-web-panel label {
+  display: grid;
+  gap: 8px;
+  font-size: 12px;
+}
+.web-browser-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+.web-browser-status span {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.project-downloads {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.project-download {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  min-width: 0;
+  font-size: 12px;
+}
+.project-download strong,
+.project-download small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.project-download small {
+  margin-top: 4px;
+  color: var(--muted);
+}
+.project-download code {
+  display: block;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  margin-top: 6px;
+}
+.project-download progress {
+  width: 100%;
+  accent-color: var(--accent);
+  height: 5px;
+}
+.web-file-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.web-file-actions .button,
+.web-result .button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
+}
+.web-result:empty {
+  display: none;
+}
+.web-result {
+  padding: 8px 12px;
+}
+.web-sources {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  font-size: 12px;
+}
+.web-sources a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+.web-sources svg {
+  flex-shrink: 0;
+}

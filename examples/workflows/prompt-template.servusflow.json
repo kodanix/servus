@@ -1,0 +1,62 @@
+{
+  "format": "servus-workflow",
+  "format_version": 1,
+  "resolution": "locked",
+  "workflow": {
+    "name": "A first shared workflow",
+    "schema_version": 1,
+    "nodes": [
+      {
+        "id": "ideas",
+        "kind": "prompts",
+        "config": {
+          "prompts": [
+            "A practical guide to growing herbs"
+          ]
+        }
+      },
+      {
+        "id": "outline",
+        "kind": "template",
+        "config": {
+          "template": "Create an outline for: {input}"
+        }
+      },
+      {
+        "id": "save",
+        "kind": "save_text",
+        "config": {
+          "project_ref": "destination",
+          "filename": "outline"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e1",
+        "source": "ideas",
+        "target": "outline"
+      },
+      {
+        "id": "e2",
+        "source": "outline",
+        "target": "save"
+      }
+    ]
+  },
+  "dependencies": [],
+  "bindings_required": {
+    "destination": {
+      "type": "project",
+      "name": "Save in project"
+    }
+  },
+  "definitions": [],
+  "lock": {
+    "version": 1,
+    "dependencies": [],
+    "files": []
+  },
+  "description": "",
+  "metadata": {}
+}

@@ -1,0 +1,16 @@
+[
+  "Loading {value0}",
+  "Loading {value0}… The first load can take a moment.",
+  "Downloading {value0}/{value1} · {value2}",
+  "Refreshing {value0}",
+  "Backing up {value0}",
+  "Copying {value0}",
+  "Preparing {value0}",
+  "Installing llama.cpp: {value0}",
+  "Step {value0} of {value1}",
+  "Servus {value0} is available.",
+  "Skipped linked path: {value0}",
+  "Could not read: {value0}",
+  "Declared tag: {value0}",
+  "{value0} · {value1} context tokens · 512 reply tokens"
+]

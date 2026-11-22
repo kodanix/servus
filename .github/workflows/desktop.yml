@@ -1,0 +1,63 @@
+name: Build desktop installers
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.11.1'
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            desktop/package-lock.json
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: '0.10.9'
+          python-version: '3.12.13'
+      - name: Check public source boundary
+        run: uv run --no-project --python 3.12.13 python scripts/release-source.py
+      - name: Linux runtime libraries
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libatomic1 libgtk-3-0t64 libnss3 libasound2t64 libgbm1 libxss1 libatk-bridge2.0-0t64 libxkbcommon0 libgl1 libgomp1 libssl3t64
+      - name: Build interface
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run format:check
+          npm run localization:check
+          npm run build
+          npm run test:unit
+      - name: Prepare desktop dependencies
+        working-directory: desktop
+        run: |
+          npm ci
+          npm test
+          npm run icons
+      - name: Bundle runtime
+        run: uv run --no-project --python 3.12.13 python desktop/build/prepare_runtime.py
+      - name: Check private backend
+        run: node desktop/build/smoke_backend.cjs artifacts/desktop-ci-smoke
+      - name: Build native installer
+        working-directory: desktop
+        run: npm run dist
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: servus-${{ runner.os }}-unsigned
+          if-no-files-found: error
+          retention-days: 14
+          path: |
+            desktop/out/*.exe
+            desktop/out/*.deb
+            desktop/out/*.AppImage
+            desktop/out/*.blockmap

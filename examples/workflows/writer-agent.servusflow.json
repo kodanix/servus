@@ -1,0 +1,92 @@
+{
+  "format": "servus-workflow",
+  "format_version": 1,
+  "resolution": "locked",
+  "workflow": {
+    "name": "An assistant for short drafts",
+    "schema_version": 2,
+    "nodes": [
+      {
+        "id": "task",
+        "kind": "prompts",
+        "config": {
+          "prompts": [
+            "Explain what a local model is in three sentences."
+          ]
+        }
+      },
+      {
+        "id": "draft",
+        "kind": "agent",
+        "config": {
+          "agent_ref": "writer-agent"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e1",
+        "source": "task",
+        "target": "draft"
+      }
+    ]
+  },
+  "dependencies": [
+    {
+      "id": "writer-model",
+      "kind": "text_model",
+      "name": "Your writing model",
+      "source": {
+        "type": "binding"
+      },
+      "license": "Not specified",
+      "files": []
+    }
+  ],
+  "bindings_required": {},
+  "definitions": [
+    {
+      "id": "plain-language",
+      "kind": "skill",
+      "name": "Plain language",
+      "content": {
+        "name": "Plain language",
+        "content": "Use short sentences and familiar words. Explain unfamiliar terms."
+      }
+    },
+    {
+      "id": "writer-agent",
+      "kind": "agent",
+      "name": "Draft writer",
+      "content": {
+        "name": "Draft writer",
+        "instructions": "Write a useful short draft. Do not perform external actions.",
+        "model_ref": "writer-model",
+        "skill_refs": [
+          "plain-language"
+        ],
+        "tools": [],
+        "max_steps": 4,
+        "max_seconds": 120
+      }
+    }
+  ],
+  "lock": {
+    "version": 1,
+    "dependencies": [
+      {
+        "id": "writer-model",
+        "kind": "text_model",
+        "name": "Your writing model",
+        "source": {
+          "type": "binding"
+        },
+        "license": "Not specified",
+        "files": []
+      }
+    ],
+    "files": []
+  },
+  "description": "",
+  "metadata": {}
+}

@@ -1,0 +1,327 @@
+.studio-page {
+  padding: 31px 30px 24px;
+}
+.studio-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+.studio-heading h1 {
+  font-size: 26px;
+  overflow-wrap: anywhere;
+}
+.studio-heading .eyebrow {
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+.studio-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  gap: 26px;
+  align-items: start;
+}
+.gallery {
+  min-width: 0;
+}
+.gallery-saved {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 9px;
+}
+.image-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.image-card {
+  width: 100%;
+  display: block;
+  padding: 0;
+  text-align: left;
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--surface);
+  min-width: 0;
+}
+.image-card > img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+.image-card:hover {
+  border-color: var(--accent-border);
+}
+.image-card-caption {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 11px;
+}
+.image-card-caption > span:first-child {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text);
+}
+.image-card-caption > span:last-child {
+  font-size: 9px;
+  color: var(--muted);
+}
+.image-view {
+  color: var(--on-overlay);
+  position: absolute;
+  left: 12px;
+  right: auto;
+  top: 12px;
+  border-radius: 6px;
+  background: var(--overlay);
+  padding: 7px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.image-card:hover .image-view,
+.image-card:focus-visible .image-view {
+  color: var(--on-overlay);
+  opacity: 1;
+}
+.gallery-empty {
+  min-height: 490px;
+  border: 1px dashed var(--line);
+  border-radius: 9px;
+  background: radial-gradient(
+    ellipse at 50% 25%,
+    var(--hover),
+    transparent 65%
+  );
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 35px 20px;
+}
+.gallery-empty h2 {
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: -0.5px;
+  margin-bottom: 10px;
+}
+.gallery-empty > p {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.8;
+  max-width: 330px;
+}
+.prompt-starters {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  margin-top: 35px;
+  width: 225px;
+  gap: 6px;
+}
+.prompt-starters > span {
+  font-size: 8px;
+  letter-spacing: 1.1px;
+  color: var(--muted);
+  margin-bottom: 7px;
+}
+.prompt-starters > button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  background: var(--raised);
+  border-radius: 5px;
+  text-align: left;
+  color: var(--text-secondary);
+  font-size: 10px;
+}
+.prompt-starters > button:hover {
+  background: var(--raised);
+  color: var(--text);
+}
+.gallery-folder {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 9px;
+  margin-top: 18px;
+}
+.gallery-folder > span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.generating-card {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 20px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--raised);
+  color: var(--text);
+}
+.generating-card > strong {
+  font-size: 12px;
+  font-weight: 400;
+}
+.generating-card > span {
+  font-size: 10px;
+  color: var(--muted);
+}
+.composer {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  padding: 21px;
+  position: sticky;
+  top: 20px;
+  box-shadow: 0 8px 30px var(--shadow-color);
+}
+.composer-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 26px;
+  color: var(--text-secondary);
+}
+.composer-heading h2 {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.1px;
+  color: var(--text);
+}
+.composer-heading > .mini-dot {
+  margin-left: auto;
+  background: var(--accent);
+  width: 4px;
+  height: 4px;
+}
+.prompt-label {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.prompt-label > span {
+  font-size: 9px;
+  color: var(--muted);
+  font-weight: 400;
+}
+.prompt-input {
+  min-height: 164px;
+  font-size: 12px;
+  padding: 13px;
+  line-height: 1.8;
+  resize: vertical;
+  background: var(--inset);
+}
+.aspect-picker {
+  margin-top: 23px;
+}
+.composer .two-fields {
+  margin-top: 22px;
+}
+.composer label,
+.composer legend {
+  font-size: 11px;
+}
+.composer .two-fields .servus-select {
+  font-size: 11px;
+  padding: 10px 8px;
+}
+.generate {
+  background: var(--accent);
+  color: var(--on-accent);
+  width: 100%;
+  padding: 13px 12px;
+  font-size: 12px;
+  gap: 8px;
+}
+.generate > span {
+  margin-left: auto;
+  font-size: 15px;
+  font-weight: 400;
+  opacity: 0.6;
+}
+.composer .error-inline {
+  font-size: 10px;
+  margin-bottom: 12px;
+}
+.preview-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.preview-heading > div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+.preview-heading strong {
+  font-size: 13px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.preview-heading a {
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.output-preview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(240px, 1fr);
+  gap: 26px;
+  margin-top: 22px;
+}
+.preview-image {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+}
+.preview-image img {
+  max-height: 65vh;
+  object-fit: contain;
+  width: 100%;
+}
+.preview-details {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.preview-details .label-line {
+  margin: 0;
+}
+.preview-details h3 {
+  font-size: 12px;
+}
+.gallery-tabs {
+  margin: 0 0 20px;
+}
+.image-tile {
+  position: relative;
+  min-width: 0;
+}

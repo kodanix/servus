@@ -1,0 +1,320 @@
+.app-settings-section {
+  padding: 18px 0;
+  min-width: 0;
+}
+.app-settings-modal .modal-inner {
+  padding: 20px 24px;
+}
+.app-settings-modal .modal-heading {
+  margin-bottom: 4px;
+}
+.app-settings-section h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 550;
+}
+.app-settings-row {
+  display: grid;
+  grid-template-columns: minmax(100px, 1fr) minmax(0, 1.5fr);
+  align-items: center;
+  gap: 12px 24px;
+}
+.app-settings-row .theme-control {
+  margin: 0;
+  min-width: 0;
+}
+.app-settings-modal .servus-select {
+  background: var(--inset);
+}
+.app-settings-modal .app-settings-heading {
+  display: grid;
+  gap: 5px;
+}
+.app-settings-modal input[type="checkbox"] {
+  appearance: none;
+  display: grid;
+  place-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  margin: 0;
+  flex: 0 0 18px;
+  border: 1px solid var(--control-line);
+  border-radius: 5px;
+  background: var(--inset);
+  cursor: pointer;
+}
+.app-settings-modal input[type="checkbox"]:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.app-settings-modal input[type="checkbox"]:checked::after {
+  content: "";
+  width: 5px;
+  height: 9px;
+  margin-top: -2px;
+  border: solid var(--on-accent);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.language-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px;
+  padding: 0 10px;
+  border: 1px solid var(--control-line);
+  border-radius: 7px;
+  color: var(--muted);
+  background: var(--inset);
+}
+.language-search:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.language-search input {
+  min-height: 38px;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  outline: none;
+  font-size: 12px;
+}
+.language-popup .servus-select-list {
+  max-height: min(280px, calc(var(--available-height) - 70px));
+}
+.language-popup .servus-select-empty:empty {
+  padding: 0;
+}
+@media (max-width: 480px) {
+  .app-settings-modal .modal-inner {
+    padding: 16px;
+  }
+  .app-settings-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+}
+.app-settings-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.app-settings-heading h3 {
+  margin: 0;
+}
+.app-settings-version {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.app-settings-section + .app-settings-section {
+  border-top: 1px solid var(--line);
+}
+.app-settings-section > p {
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.7;
+  margin: 10px 0 16px;
+}
+.sidebar-utilities {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.app-settings-button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-height: 40px;
+  padding: 8px;
+  color: var(--text-secondary);
+  border-radius: 8px;
+  text-align: left;
+}
+.task-status {
+  width: 32px;
+  height: 40px;
+  color: var(--accent);
+}
+.current-tasks {
+  display: grid;
+  gap: 14px;
+}
+.current-task {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.current-task strong,
+.current-task span {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.current-task span {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 8px;
+  line-height: 1.6;
+}
+.current-task progress {
+  width: 100%;
+  grid-column: 1 / -1;
+  height: 5px;
+  accent-color: var(--accent);
+}
+.app-settings-button:hover {
+  color: var(--text);
+  background: var(--hover);
+}
+@media (max-width: 850px) {
+  .app-settings-button {
+    width: 40px;
+    padding: 10px;
+    margin: 0;
+  }
+  .app-settings-button > span {
+    display: none;
+  }
+  .sidebar-bottom {
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+  .sidebar-utilities {
+    flex-direction: column;
+    margin: 0;
+  }
+}
+@media (max-width: 650px) {
+  .sidebar .sidebar-bottom {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: row;
+    padding: 0 0 0 4px;
+    margin: 0;
+    border-left: 1px solid var(--line);
+    gap: 0;
+  }
+  .sidebar-utilities {
+    flex-direction: row;
+  }
+}
+
+.app-settings-section label:not(.dictation-preference) {
+  display: grid;
+  gap: 8px;
+  margin-block: 12px;
+  font-size: 13px;
+}
+.app-settings-row > label {
+  margin: 0;
+}
+.microphone-device {
+  margin-top: 8px;
+}
+.resource-settings h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.resource-settings h3 svg {
+  color: var(--accent);
+}
+.resource-levels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 0;
+  margin: 14px 0 12px;
+  border: 0;
+}
+.app-settings-modal .resource-levels .resource-level {
+  position: relative;
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  padding: 12px 10px;
+  border: 1px solid var(--control-line);
+  border-radius: 9px;
+  background: var(--inset);
+  cursor: pointer;
+}
+.resource-level:hover {
+  border-color: var(--text-secondary);
+}
+.app-settings-modal .resource-levels .resource-level.selected {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 7%, var(--inset));
+}
+.resource-level:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.resource-level input {
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  padding: 0;
+  margin: 0;
+  border: 1px solid var(--muted);
+  border-radius: 50%;
+  background: transparent;
+}
+.resource-level input:checked {
+  border: 4px solid var(--accent);
+}
+.resource-level strong {
+  font-size: 12px;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+.resource-level span {
+  grid-column: 2;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.resource-levels:disabled {
+  opacity: 0.65;
+}
+.resource-setting-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 14px;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+.resource-setting-details {
+  margin-top: 12px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.resource-setting-details summary {
+  width: fit-content;
+  cursor: pointer;
+}
+.resource-setting-details p {
+  margin: 8px 0 0;
+}
+@media (max-width: 480px) {
+  .resource-levels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app-settings-modal .resource-levels .resource-level {
+    grid-template-columns: 14px minmax(0, 1fr) auto;
+    min-height: 44px;
+    padding: 10px 12px;
+  }
+  .resource-level span {
+    grid-column: 3;
+  }
+}

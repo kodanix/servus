@@ -1,0 +1,38 @@
+{
+  "name": "servus-ui",
+  "version": "0.20.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc -b && vite build",
+    "check": "tsc --noEmit",
+    "test:unit": "node --test unit/*.test.mjs",
+    "localization:check": "node ../scripts/localize-ui.cjs --check",
+    "test:e2e": "playwright test",
+    "format": "prettier --write src",
+    "format:check": "prettier --check src"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.9.0",
+    "@fontsource/inter": "^5.2.0",
+    "@tanstack/react-virtual": "3.13.12",
+    "@xyflow/react": "^12.12.1",
+    "lucide-react": "^0.468.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.0",
+    "@playwright/test": "^1.56.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "prettier": "^3.6.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.2.0"
+  }
+}

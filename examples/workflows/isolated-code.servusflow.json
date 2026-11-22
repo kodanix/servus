@@ -1,0 +1,63 @@
+{
+  "format": "servus-workflow",
+  "format_version": 1,
+  "resolution": "locked",
+  "workflow": {
+    "name": "Run a small Python task",
+    "schema_version": 2,
+    "nodes": [
+      {
+        "id": "code",
+        "kind": "prompts",
+        "version": 1,
+        "config": {
+          "prompts": [
+            "from pathlib import Path\nPath('result.txt').write_text('Hello from Servus')\nprint('Created result.txt')"
+          ]
+        }
+      },
+      {
+        "id": "run",
+        "kind": "workspace",
+        "version": 1,
+        "config": {
+          "workspace_ref": "python-workspace",
+          "project_ref": "destination",
+          "filename": "task.py",
+          "argv": [
+            "python",
+            "task.py"
+          ]
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e1",
+        "source": "code",
+        "target": "run",
+        "source_port": "prompts",
+        "target_port": "prompts"
+      }
+    ]
+  },
+  "dependencies": [],
+  "bindings_required": {
+    "python-workspace": {
+      "type": "workspace",
+      "name": "Choose your Python workspace"
+    },
+    "destination": {
+      "type": "project",
+      "name": "Workspace project"
+    }
+  },
+  "definitions": [],
+  "lock": {
+    "version": 1,
+    "dependencies": [],
+    "files": []
+  },
+  "description": "",
+  "metadata": {}
+}

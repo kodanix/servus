@@ -1,0 +1,29 @@
+.copy-control {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.copy-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  min-height: 32px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+  background: var(--surface);
+}
+.copy-button:hover {
+  color: var(--text);
+  border-color: var(--control-line);
+  background: var(--hover);
+}
+.copy-error {
+  color: var(--danger);
+  font-size: 11px;
+}

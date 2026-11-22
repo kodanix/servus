@@ -1,0 +1,402 @@
+"""One validated, auditable application tool catalogue shared by chat and MCP."""
+
+import hashlib
+import json
+import logging
+import threading
+from datetime import UTC, datetime, timedelta
+
+from huggingface_hub import HfApi
+from pydantic import ValidationError
+
+from servus.core.config import OutcomeUnknown, UserError
+from servus.core.identity import now, uid
+from servus.modules.assistant.registry import Tool, register_tools
+from servus.modules.automation.schemas import Workflow
+from servus.modules.chat.schemas import HubModel, LocalModel
+from servus.modules.models.organization import organize_model
+from servus.modules.models.schemas import HubImport, LocalImport
+from servus.modules.projects.schemas import ProjectCreate, ProjectUpdate
+from servus.modules.training.schemas import CaptionUpdate, DatasetCreate
+
+logger = logging.getLogger(__name__)
+
+
+def size_display(value):
+    if value is None:
+        return "Unknown"
+    return f"{value / 10**9:.2f} GB ({value / 1024**3:.2f} GiB)"
+
+
+class AppTools:
+    def __init__(
+        self,
+        store,
+        jobs,
+        library,
+        text_models,
+        engine,
+        training,
+        automations,
+        settings,
+        *,
+        projects,
+        generation,
+        chats,
+        model_imports,
+    ):
+        self.store, self.jobs, self.library, self.text_models = store, jobs, library, text_models
+        self.engine, self.training, self.automations, self.settings = engine, training, automations, settings
+        self.projects, self.generation, self.chats = projects, generation, chats
+        self.model_imports = model_imports
+        self.deletion = projects.deletion
+        self.lock = threading.RLock()
+        self.tools = {}
+        self.sandboxes = None
+        self.agents = None
+        self.providers = None
+        register_tools(self)
+
+    def add(self, name, description, schema, handler, *, mutates=False, network=False):
+        self.tools[name] = Tool(name, description, schema, handler, mutates, network)
+
+    def definitions(self):
+        return [tool.definition() for tool in self.tools.values()]
+
+    def authorize(self, name, actor):
+        if self.jobs.maintenance:
+            raise UserError("Storage maintenance is running. Try again when it finishes.")
+        if actor.get("source") not in {"assistant", "mcp", "agent"}:
+            raise UserError("An authorized assistant or MCP client is required.")
+        if actor["source"] == "assistant":
+            if not self.store.get("chat", actor["chat_id"]).get("assistant_enabled", False):
+                raise UserError("Assistant mode is off. No application tools can run.")
+        if actor["source"] == "agent":
+            agent = self.store.get("agent", actor["agent_id"])
+            run = self.store.get("agent_run", actor["agent_run_id"])
+            if (
+                not agent.get("enabled")
+                or run.get("status") != "running"
+                or run.get("agent_id") != agent["id"]
+                or name not in set(agent.get("tools", [])) & set(run.get("tools", []))
+            ):
+                raise UserError("This action is not enabled for the current agent run.")
+        if (
+            actor["source"] == "mcp"
+            and name.startswith("workspace_")
+            and name not in {"workspace_info", "workspace_insights"}
+        ):
+            raise UserError(
+                "Workspace tools require a bound in-app chat or agent; incoming MCP has no workspace grant."
+            )
+
+    def invoke(self, name, arguments, actor):
+        self.authorize(name, actor)
+        tool = self.tools.get(name)
+        if not tool:
+            raise UserError(f"Unknown application tool: {name}.")
+        try:
+            request = tool.schema.model_validate(arguments)
+        except ValidationError as exc:
+            # Do not echo arbitrary inputs or secrets in validation error messages.
+            problems = [f"{'.'.join(map(str, e['loc']))}: {e['msg']}" for e in exc.errors()]
+            raise UserError("Invalid tool arguments. " + "; ".join(problems[:8])) from exc
+        params = request.model_dump(exclude_none=True)
+        retry = params.pop("request_id", None)
+        identity = (
+            actor["source"]
+            + ":"
+            + (actor.get("agent_run_id") or actor.get("chat_id") or actor.get("principal_id", "local-mcp"))
+        )
+        signature = hashlib.sha256(json.dumps([name, params], sort_keys=True).encode()).hexdigest()
+        cache_id = hashlib.sha256((identity + ":" + retry).encode()).hexdigest() if retry else None
+        with self.lock:
+            self.authorize(name, actor)
+            if cache_id and tool.mutates:
+                cached = next((r for r in self.store.list("tool_request") if r["id"] == cache_id), None)
+                if cached:
+                    if cached["signature"] != signature:
+                        raise UserError("This request_id was already used with different arguments.")
+                    if "result" not in cached:
+                        raise OutcomeUnknown(
+                            "This earlier action has no confirmed outcome. Inspect its task before requesting a new run."
+                        )
+                    return cached["result"]
+            event = {
+                "id": uid(),
+                "tool": name,
+                "arguments": params,
+                "actor": actor,
+                "created_at": now(),
+                "status": "running",
+            }
+            self.store.put("tool_event", event)
+            if cache_id and tool.mutates:
+                self.store.put(
+                    "tool_request",
+                    {
+                        "id": cache_id,
+                        "signature": signature,
+                        "status": "dispatched",
+                        "event_id": event["id"],
+                        "actor": actor,
+                    },
+                )
+            try:
+                result = tool.handler(request, actor)
+                event.update(status="completed", result=result, finished_at=now())
+                if cache_id and tool.mutates:
+                    self.store.put(
+                        "tool_request",
+                        {
+                            "id": cache_id,
+                            "signature": signature,
+                            "status": "completed",
+                            "result": result,
+                            "event_id": event["id"],
+                            "actor": actor,
+                        },
+                    )
+                return result
+            except UserError as exc:
+                event.update(status="failed", error=str(exc), finished_at=now())
+                raise
+            except Exception as exc:
+                logger.exception("Application tool %s failed", name)
+                event.update(status="failed", error="Tool failed. See data/servus.log.", finished_at=now())
+                raise UserError(
+                    "This tool could not finish. Check data/servus.log and the relevant app page."
+                ) from exc
+            finally:
+                self.store.put("tool_event", event)
+
+    def workspace_insights(self):
+        # Chart series and per-file rows add context without helping a short hardware explanation.
+        hardware = self.insights.hardware.profile()
+        usage = self.insights.usage()
+        storage = self.insights.status().get("snapshot") or {}
+        return {
+            "hardware": {
+                **{
+                    key: hardware[key]
+                    for key in [
+                        "score",
+                        "method",
+                        "cpu_name",
+                        "cores",
+                        "ram_total",
+                        "ram_available",
+                        "gpu",
+                        "disk_free",
+                        "starter",
+                        "warnings_enabled",
+                    ]
+                },
+                "disk_free_display": size_display(hardware["disk_free"]),
+            },
+            "usage": {
+                key: value for key, value in usage.items() if key not in {"daily", "models", "dimensions"}
+            },
+            "storage": {
+                key: storage[key]
+                for key in ["scanned_at", "include_app", "size_bytes", "disk_bytes", "file_count", "scope"]
+                if key in storage
+            },
+            "details": "Open Insights for per-item paths, image dimensions, model activity and live charts. The optional uncapped PC score comes from measured compute workloads; model performance and memory fit remain separate.",
+        }
+
+    def workspace(self):
+        from servus.infrastructure.desktop.hardware import device_info
+        from servus.modules.training.service import capabilities
+
+        device, vram = device_info()
+        return {
+            "device": device,
+            "vram_gb": vram,
+            "training": capabilities(),
+            "image_families": ["sd", "sdxl", "flux"],
+            "text_format": "Transformers safetensors or GGUF with an embedded chat template (llama.cpp). Inspect GGUF variants and select a filename before importing.",
+            "generation_presets": ["quick", "balanced", "best"],
+            "limits": {"images_per_prompt": 4, "prompts_per_flow": 20},
+            "active_jobs": [j for j in self.store.list("job") if j["status"] in {"queued", "running"}],
+            "deletion": "Requires human confirmation in the app. No tool can confirm deletion.",
+            "chat_privacy": "Other chat transcripts are unavailable unless explicitly shared as context.",
+        }
+
+    def actor_model(self, actor):
+        if actor["source"] == "agent":
+            return self.store.get("agent_run", actor["agent_run_id"])["model_id"]
+        if actor["source"] != "assistant":
+            raise UserError("External MCP tools are only available in their assigned in-app conversation.")
+        return self.store.get("chat", actor["chat_id"])["model_id"]
+
+    def models(self, kind):
+        result = []
+        for category in (
+            ["model", "text_model"] if kind == "all" else ["model" if kind == "image" else "text_model"]
+        ):
+            result.extend(
+                {**m, "model_type": "image" if category == "model" else "text"}
+                for m in self.store.list(category)
+            )
+        if getattr(self, "extensions", None):
+            for model in result:
+                instructions, skills = self.extensions.instructions(model["id"])
+                if skills:
+                    model["assigned_skills"] = skills
+                    model["planning_instructions"] = instructions
+        if kind in {"all", "text"} and self.providers:
+            result.extend(
+                {**m, "model_type": "text", "execution": "provider"} for m in self.providers.models()
+            )
+        return result
+
+    def search(self, r, a):
+        if r.type == "image":
+            return self.library.search(r.query)
+        return [
+            {"id": m.id, "downloads": m.downloads, "pipeline": m.pipeline_tag}
+            for m in HfApi().list_models(search=r.query, filter="text-generation", sort="downloads", limit=10)
+        ]
+
+    def inspect(self, r, a):
+        if r.type == "text":
+            result = self.text_models.inspect(r.source, require_compatible=False, filename=r.filename)
+            return {
+                **result,
+                "size_display": {
+                    key: size_display(result[key])
+                    for key in ("size_bytes", "repository_size_bytes", "weight_size_bytes")
+                    if key in result
+                },
+            }
+        return self.library.inspect(r.source)
+
+    def import_hub(self, r, a):
+        request = (
+            HubModel(source=r.source, filename=r.filename)
+            if r.type == "text"
+            else HubImport(**r.model_dump(exclude={"request_id", "type"}))
+        )
+        return self.model_imports.start(request, kind=r.type, title="Importing " + r.type + " model")
+
+    def import_local(self, r, a):
+        request = (
+            LocalModel(path=r.path)
+            if r.type == "text"
+            else LocalImport(**r.model_dump(exclude={"request_id", "type"}))
+        )
+        return self.model_imports.start(request, kind=r.type, local=True, title="Adding " + r.type + " model")
+
+    def organize(self, r, a):
+        return organize_model(self.store, r.model_id, r.labels, r.collections)
+
+    def create_project(self, request, actor):
+        return self.projects.create(
+            ProjectCreate(name=request.name, template_id=request.template_id, brief=request.brief)
+        )
+
+    def update_project(self, request, actor):
+        return self.projects.update(
+            request.project_id, ProjectUpdate(name=request.name, archived=request.archived)
+        )
+
+    def configure(self, request, actor):
+        return self.generation.configure(request.project_id, request.settings)
+
+    def generate(self, request, actor):
+        return self.generation.start(request.project_id, request.settings)
+
+    def image_workflow(self, r, a):
+        config = r.model_dump(exclude={"request_id", "name", "prompts", "favorite"})
+        nodes = [
+            {
+                "id": "prompts",
+                "kind": "prompts",
+                "position": {"x": 50, "y": 150},
+                "config": {"prompts": r.prompts},
+            },
+            {"id": "images", "kind": "generate", "position": {"x": 360, "y": 150}, "config": config},
+        ]
+        edges = [{"id": "prompts-images", "source": "prompts", "target": "images"}]
+        if r.favorite:
+            nodes.append(
+                {
+                    "id": "favorites",
+                    "kind": "favorites",
+                    "position": {"x": 670, "y": 150},
+                    "config": {"favorite": True},
+                }
+            )
+            edges.append({"id": "images-favorites", "source": "images", "target": "favorites"})
+        workflow = Workflow(name=r.name, nodes=nodes, edges=edges, dedicated_environment=True)
+        preview = self.automations.preview(workflow)
+        saved = self.automations.save(workflow)
+        return {
+            "workflow": saved,
+            "preview": preview,
+            "message": "Saved. Open Automation to inspect or run this flow.",
+        }
+
+    def dataset(self, r, a):
+        with self.jobs.lock, self.store.lock:
+            return self.training.datasets.create(DatasetCreate(**r.model_dump(exclude={"request_id"})))
+
+    def captions(self, r, a):
+        request = CaptionUpdate(captions=r.captions)
+        with self.jobs.lock, self.store.lock:
+            return self.training.datasets.captions(r.dataset_id, request.captions)
+
+    def configure_chat(self, request, actor):
+        if actor["source"] != "assistant":
+            raise UserError("This tool is only available inside its own conversation.")
+        changes = request.model_dump(exclude_none=True, exclude={"request_id"})
+        if "context_limit" in request.model_fields_set:
+            changes["context_limit"] = request.context_limit
+        self.chats.configure_next_reply(actor["chat_id"], changes)
+        return {"updated": changes, "applies": "next reply"}
+
+    def request_deletion(self, r, a):
+        preview = self.deletion.preview(r.project_id)
+        approval = {
+            "id": uid(),
+            "project_id": r.project_id,
+            "preview": preview,
+            "actor": a,
+            "status": "pending",
+            "created_at": now(),
+            "expires_at": (datetime.now(UTC) + timedelta(hours=1)).isoformat(),
+        }
+        self.store.put("approval", approval)
+        return {
+            "confirmation_required": True,
+            "approval_id": approval["id"],
+            "project": preview,
+            "message": "Waiting for human confirmation in Servus. No files were deleted.",
+        }
+
+    def confirm_deletion(self, approval_id, confirmation):
+        with self.lock:
+            approval = self.store.get("approval", approval_id)
+            if approval["status"] != "pending":
+                raise UserError("This confirmation is no longer pending.")
+            if datetime.fromisoformat(approval["expires_at"]) < datetime.now(UTC):
+                raise UserError("This confirmation expired. Request a new preview.")
+            project = self.store.get("project", approval["project_id"])
+            if (project["name"], project["folder"]) != (
+                approval["preview"]["name"],
+                approval["preview"]["folder"],
+            ):
+                raise UserError("The project changed. Request a new deletion preview.")
+            result = self.deletion.delete(project["id"], confirmation)
+            approval.update(status="completed", finished_at=now(), result=result)
+            self.store.put("approval", approval)
+            return approval
+
+    def reject_deletion(self, approval_id):
+        with self.lock:
+            approval = self.store.get("approval", approval_id)
+            if approval["status"] != "pending":
+                raise UserError("This confirmation is no longer pending.")
+            approval.update(status="rejected", finished_at=now())
+            return self.store.put("approval", approval)

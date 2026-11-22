@@ -1,0 +1,46 @@
+.modal {
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  width: min(550px, calc(100vw - 32px));
+  max-height: 90vh;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 25px 100px var(--shadow-color);
+  overflow: auto;
+}
+.modal::backdrop {
+  background: var(--overlay);
+  backdrop-filter: blur(5px);
+}
+.modal-inner {
+  padding: 26px;
+}
+.modal-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 10px;
+}
+.modal-heading h2 {
+  font-size: 21px;
+  letter-spacing: -0.65px;
+}
+.modal-intro {
+  font-size: 12px;
+  margin-bottom: 26px;
+}
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 10px;
+}
+.browse-buttons {
+  display: flex;
+  gap: 10px;
+}
+.modal-wide {
+  width: min(1050px, calc(100vw - 36px));
+}

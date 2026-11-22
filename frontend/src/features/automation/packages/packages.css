@@ -1,0 +1,143 @@
+.package-export-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 20px 0;
+}
+.package-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  text-align: left;
+  padding: 22px;
+  background: var(--surface-raised, var(--raised));
+  border: 1px solid var(--border, var(--line));
+  border-radius: 14px;
+  color: inherit;
+}
+.package-option:hover {
+  border-color: var(--accent-border);
+}
+.package-option > svg {
+  color: var(--accent);
+}
+.package-option > strong {
+  font-size: 16px;
+}
+.package-option > span:not(.text-button) {
+  line-height: 1.6;
+  color: var(--muted, var(--text-secondary));
+  font-size: 13px;
+}
+.package-upload {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 32px 18px;
+  margin: 20px 0;
+  border: 1px dashed var(--accent-border);
+  border-radius: 14px;
+  background: var(--accent-soft);
+  color: inherit;
+}
+.package-upload > svg {
+  color: var(--accent);
+}
+.package-upload > span {
+  font-size: 13px;
+  color: var(--muted, var(--text-secondary));
+}
+.package-summary {
+  padding: 18px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  border-radius: 12px;
+  margin: 14px 0;
+}
+.package-summary h3 {
+  margin: 6px 0;
+}
+.package-summary p {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.package-requirements {
+  display: grid;
+  gap: 10px;
+  margin: 18px 0;
+}
+.package-requirement {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px;
+  border: 1px solid var(--border, var(--line));
+  border-radius: 10px;
+}
+.package-requirement > div {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.package-requirement strong,
+.package-requirement .field-hint {
+  overflow-wrap: anywhere;
+}
+.package-requirement .muted {
+  font-size: 12px;
+}
+.package-requirement .servus-select {
+  max-width: 240px;
+}
+.package-pending {
+  margin-top: 22px;
+}
+.package-pending-item {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0;
+  background: none;
+  color: inherit;
+  border: 0;
+  border-bottom: 1px solid var(--border, var(--line));
+  text-align: left;
+}
+.package-pending-item span:last-child {
+  color: var(--accent);
+  font-size: 12px;
+}
+@media (max-width: 640px) {
+  .package-export-options {
+    grid-template-columns: 1fr;
+  }
+  .package-requirement {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .package-requirement .servus-select {
+    max-width: none;
+  }
+  .package-option {
+    padding: 16px;
+  }
+  .flow-file-actions {
+    flex-wrap: wrap;
+  }
+}
+
+.package-definition {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 18rem;
+  overflow: auto;
+  padding: 1rem;
+  background: var(--bg, var(--surface));
+  border-radius: 8px;
+  font-size: 12px;
+}

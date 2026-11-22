@@ -1,0 +1,64 @@
+[data-tone="blue"] {
+  --tone: var(--blue);
+  --tone-soft: var(--blue-soft);
+}
+[data-tone="amber"] {
+  --tone: var(--amber);
+  --tone-soft: var(--amber-soft);
+}
+[data-tone="green"] {
+  --tone: var(--green);
+  --tone-soft: var(--green-soft);
+}
+[data-tone="violet"] {
+  --tone: var(--violet);
+  --tone-soft: var(--violet-soft);
+}
+[data-tone="orange"] {
+  --tone: var(--orange);
+  --tone-soft: var(--orange-soft);
+}
+[data-tone="teal"] {
+  --tone: var(--teal);
+  --tone-soft: var(--teal-soft);
+}
+[data-tone="rose"] {
+  --tone: var(--rose);
+  --tone-soft: var(--rose-soft);
+}
+[data-tone="cyan"] {
+  --tone: var(--cyan);
+  --tone-soft: var(--cyan-soft);
+}
+.feature-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  color: var(--tone);
+  background: transparent;
+}
+.feature-icon svg {
+  width: 18px;
+  height: 18px;
+}
+.feature-icon-medium {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+}
+.feature-icon-medium svg {
+  width: 22px;
+  height: 22px;
+}
+.feature-icon-large {
+  width: 76px;
+  height: 76px;
+  border-radius: 20px;
+}
+.feature-icon-large svg {
+  width: 38px;
+  height: 38px;
+}

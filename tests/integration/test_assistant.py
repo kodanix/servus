@@ -1,0 +1,454 @@
+import json
+import threading
+import time
+from pathlib import Path
+
+import pytest
+
+from servus.core.config import UserError
+from servus.modules.assistant.session import parse_decision
+from servus.modules.assistant.tools import size_display
+from servus.modules.images.repository import ImageRepository
+
+
+def text_model(app):
+    return app.state.store.put(
+        "text_model",
+        {"id": "agent-model", "name": "Agent fixture", "path": "unused", "repo": "Qwen/Qwen3-4B"},
+    )
+
+
+def create_chat(client, app, enabled=False):
+    model = text_model(app)
+    result = client.post("/api/text/chats", json={"model_id": model["id"], "assistant_enabled": enabled})
+    assert result.status_code == 201
+    return result.json()
+
+
+def finish(client, chat_id):
+    deadline = time.monotonic() + 8
+    while time.monotonic() < deadline:
+        chat = client.get(f"/api/text/chats/{chat_id}").json()
+        if chat["messages"][-1]["status"] not in {"queued", "running"}:
+            return chat
+        time.sleep(0.03)
+    raise AssertionError("Assistant did not finish")
+
+
+class Decisions:
+    def __init__(self, *choices):
+        self.choices = list(choices)
+        self.messages = []
+
+    def decide(self, model, messages, context):
+        self.messages.append(messages)
+        choice = self.choices.pop(0)
+        return choice if isinstance(choice, str) else json.dumps(choice)
+
+
+def test_default_budget_can_finish_work_beyond_the_old_twelve_step_limit(client, app, monkeypatch):
+    # This checks the action budget, independently of cold CUDA imports and driver latency.
+    monkeypatch.setattr(app.state.app_tools, "workspace", lambda: {"device": "Fixture CPU"})
+    chat = create_chat(client, app, True)
+    assert chat["assistant_max_steps"] == 32
+    engine = Decisions(
+        *[{"tool": "workspace_info", "arguments": {}} for _ in range(14)],
+        {"answer": "Finished all requested checks."},
+    )
+    app.state.chats.assistant.engine = engine
+    client.post(f"/api/text/chats/{chat['id']}/messages", json={"content": "Check the workspace"})
+    result = finish(client, chat["id"])["messages"][-1]
+    assert result["status"] == "completed" and result["finish_reason"] == "stop"
+    assert len(result["actions"]) == 14
+    assert "32 decisions remain" in engine.messages[0][0]["content"]
+
+
+@pytest.mark.parametrize(
+    "final",
+    [
+        {"answer": "Created one project; more work remains."},
+        {"tool": "create_project", "arguments": {"name": "Must not run"}},
+        "invalid",
+    ],
+)
+def test_last_decision_summarizes_without_dispatching_an_extra_mutation(client, app, final):
+    chat = create_chat(client, app, True)
+    url = f"/api/text/chats/{chat['id']}"
+    assert client.patch(url, json={"assistant_max_steps": 1, "assistant_max_seconds": 120}).status_code == 200
+    engine = Decisions({"tool": "create_project", "arguments": {"name": "Saved result"}}, final)
+    app.state.chats.assistant.engine = engine
+    client.post(url + "/messages", json={"content": "Create two projects"})
+    result = finish(client, chat["id"])["messages"][-1]
+    assert result["status"] == "completed" and result["finish_reason"] == "step_limit"
+    assert result["step_limit"] == 1 and result["content"]
+    assert len(app.state.store.list("project")) == 1 and len(result["actions"]) == 1
+    assert "No tool calls remain" in engine.messages[-1][0]["content"]
+    job = app.state.store.get("job", result["job_id"])
+    assert job["payload"]["settings"]["assistant_max_steps"] == 1
+    assert (
+        json.loads((Path(finish(client, chat["id"])["folder"]) / "chat.json").read_text())["messages"][-1][
+            "finish_reason"
+        ]
+        == "step_limit"
+    )
+
+
+def test_assistant_limits_are_user_owned_validated_and_copied(client, app):
+    chat = create_chat(client, app, True)
+    url = f"/api/text/chats/{chat['id']}"
+    assert (
+        client.patch(url, json={"assistant_max_steps": 128, "assistant_max_seconds": 7200}).status_code == 200
+    )
+    assert client.patch(url, json={"assistant_max_steps": 129}).status_code == 422
+    assert client.patch(url, json={"assistant_max_seconds": 0}).status_code == 422
+    copy = app.state.chats.duplicate(chat["id"])
+    assert copy["assistant_max_steps"] == 128 and copy["assistant_max_seconds"] == 7200
+    with pytest.raises(UserError):
+        app.state.app_tools.invoke(
+            "configure_this_chat",
+            {"assistant_max_steps": 128},
+            {"source": "assistant", "chat_id": chat["id"]},
+        )
+
+
+def test_context_accounting_survives_child_job_and_chat_reload(client, app):
+    class MeasuredDecision:
+        def decide(self, model, messages, context):
+            context.update(
+                5,
+                "Choosing",
+                assistant_context={
+                    "input_tokens": 7048,
+                    "original_input_tokens": 86732,
+                    "context_window": 16384,
+                    "reserved_output_tokens": 1536,
+                    "omitted_turns": 1,
+                    "compacted_tool_results": 1,
+                    "context_sources": [],
+                },
+            )
+            return '{"answer":"Budget fits."}'
+
+    chat = create_chat(client, app, True)
+    app.state.chats.assistant.engine = MeasuredDecision()
+    client.post(f"/api/text/chats/{chat['id']}/messages", json={"content": "Check memory"})
+    done = finish(client, chat["id"])
+    reply = done["messages"][-1]
+    assert reply["status"] == "completed"
+    assert reply["assistant_context"]["input_tokens"] == 7048
+    assert reply["assistant_context"]["omitted_turns"] == 1
+    saved = json.loads((Path(done["folder"]) / "chat.json").read_text())
+    assert saved["messages"][-1]["assistant_context"] == reply["assistant_context"]
+
+
+def test_chat_tools_are_off_by_default_and_revoked_explicitly(client, app):
+    chat = create_chat(client, app)
+    assert chat["assistant_enabled"] is False
+    with pytest.raises(UserError, match="off"):
+        app.state.app_tools.invoke(
+            "create_project", {"name": "Not allowed"}, {"source": "assistant", "chat_id": chat["id"]}
+        )
+    assert app.state.store.list("project") == []
+    assert client.get("/api/assistant").json()["mcp_enabled"] is False
+    assert "token_hash" not in client.get("/api/assistant").text
+
+
+def test_storage_sizes_have_unambiguous_units():
+    assert size_display(55_563_006_216) == "55.56 GB (51.75 GiB)"
+    assert size_display(None) == "Unknown"
+    assert size_display(0) == "0.00 GB (0.00 GiB)"
+
+
+def test_assistant_executes_validated_actions_and_records_history(client, app):
+    chat = create_chat(client, app, True)
+    engine = Decisions(
+        {"tool": "create_project", "arguments": {"name": "My agent project"}},
+        {"answer": "Created the project."},
+    )
+    app.state.chats.assistant.engine = engine
+    assert (
+        client.post(
+            f"/api/text/chats/{chat['id']}/messages", json={"content": "Create my project"}
+        ).status_code
+        == 202
+    )
+    done = finish(client, chat["id"])
+    reply = done["messages"][-1]
+    assert reply["status"] == "completed" and reply["actions"][0]["status"] == "completed"
+    assert app.state.store.list("project")[0]["name"] == "My agent project"
+    assert app.state.store.list("tool_event")[0]["status"] == "completed"
+    parent = app.state.store.get("job", reply["job_id"])
+    children = [j for j in app.state.store.list("job") if j.get("parent_job_id") == parent["id"]]
+    assert len(children) == 3 and all(j["status"] == "completed" for j in children)
+    assert sum(j["kind"] == "tool-call" for j in children) == 1
+    assert (
+        json.loads((Path(done["folder"]) / "chat.json").read_text())["messages"][-1]["actions"]
+        == reply["actions"]
+    )
+
+
+@pytest.mark.parametrize("local", [True, False])
+def test_enabling_assistant_removes_only_old_factory_capability_claim(client, app, local):
+    from servus.modules.chat.prompts import DEFAULT_INSTRUCTIONS, LEGACY_DEFAULTS
+
+    chat = create_chat(client, app)
+    legacy = next(prompt for prompt in LEGACY_DEFAULTS if ("running locally" in prompt) == local)
+    client.patch(f"/api/text/chats/{chat['id']}", json={"system_prompt": legacy})
+    client.patch(f"/api/text/chats/{chat['id']}", json={"assistant_enabled": True})
+    engine = Decisions({"tool": "workspace_info", "arguments": {}}, {"answer": "Checked."})
+    app.state.chats.assistant.engine = engine
+    client.post(f"/api/text/chats/{chat['id']}/messages", json={"content": "Inspect this app"})
+    result = finish(client, chat["id"])
+    assert result["messages"][-1]["actions"][0]["status"] == "completed"
+    assert result["system_prompt"] == legacy  # Reading old instructions never rewrites user data.
+    prompt = engine.messages[0][0]["content"]
+    assert "Assistant mode is ON" in prompt and DEFAULT_INSTRUCTIONS in prompt
+    assert "You have no web access or tools" not in prompt
+
+
+def test_assistant_receives_bound_workspace_id(client, app):
+    from servus.modules.sandboxes.schemas import CreateWorkspace
+
+    chat = create_chat(client, app, True)
+    project = client.post("/api/projects", json={"name": "Workspace binding"}).json()
+    workspace = app.state.sandboxes.create(CreateWorkspace(project_id=project["id"], assistant_enabled=True))
+    response = client.patch(f"/api/text/chats/{chat['id']}", json={"workspace_id": workspace["id"]})
+    assert response.status_code == 200
+    engine = Decisions({"answer": "Ready."})
+    app.state.chats.assistant.engine = engine
+    client.post(f"/api/text/chats/{chat['id']}/messages", json={"content": "Which workspace is selected?"})
+    result = finish(client, chat["id"])
+    assert result["messages"][-1]["status"] == "completed"
+    assert f"USER-SELECTED ISOLATED WORKSPACE: {workspace['id']}" in engine.messages[0][0]["content"]
+
+
+def test_assistant_waits_for_import_job_without_deadlocking_gpu_worker(client, app, monkeypatch):
+    chat = create_chat(client, app, True)
+
+    def imported(request, context):
+        return app.state.store.put(
+            "model",
+            {
+                "id": "imported",
+                "name": "Imported model",
+                "path": "fixture",
+                "kind": "model",
+                "family": "sdxl",
+            },
+        )
+
+    monkeypatch.setattr(app.state.library, "import_hub", imported)
+    app.state.chats.assistant.engine = Decisions(
+        {"tool": "import_model", "arguments": {"source": "owner/repo"}}, {"answer": "Imported successfully."}
+    )
+    client.post(f"/api/text/chats/{chat['id']}/messages", json={"content": "Import the model"})
+    done = finish(client, chat["id"])["messages"][-1]
+    assert done["status"] == "completed"
+    assert done["actions"][0]["result"]["job"]["result"]["id"] == "imported"
+    assert done["actions"][0]["job_id"]
+
+
+def test_switching_off_stops_parent_and_child_without_later_actions(client, app):
+    chat = create_chat(client, app, True)
+    started = threading.Event()
+
+    class Slow:
+        def decide(self, model, messages, context):
+            started.set()
+            while not context.cancel.wait(0.01):
+                pass
+            context.check()
+
+    app.state.chats.assistant.engine = Slow()
+    client.post(f"/api/text/chats/{chat['id']}/messages", json={"content": "Create things"})
+    assert started.wait(3)
+    response = client.patch(f"/api/text/chats/{chat['id']}", json={"assistant_enabled": False})
+    assert response.status_code == 200
+    result = finish(client, chat["id"])
+    assert not result["assistant_enabled"] and result["messages"][-1]["status"] == "cancelled"
+    assert app.state.store.list("project") == []
+
+
+def test_tool_schema_validation_idempotency_and_audit(client, app):
+    chat = create_chat(client, app, True)
+    actor = {"source": "assistant", "chat_id": chat["id"]}
+    bus = app.state.app_tools
+    with pytest.raises(UserError, match="Invalid tool"):
+        bus.invoke("create_project", {"name": "Bad", "shell": "remove files"}, actor)
+    one = bus.invoke("create_project", {"name": "One", "request_id": "same"}, actor)
+    two = bus.invoke("create_project", {"name": "One", "request_id": "same"}, actor)
+    assert one == two and len(app.state.store.list("project")) == 1
+    with pytest.raises(UserError, match="different"):
+        bus.invoke("create_project", {"name": "Two", "request_id": "same"}, actor)
+    with pytest.raises(UserError, match="Unknown"):
+        bus.invoke("confirm_project_deletion", {}, actor)
+    with pytest.raises(UserError, match="Invalid tool"):
+        bus.invoke("configure_project", {"project_id": one["id"], "settings": {"shell": "unsafe"}}, actor)
+
+
+def test_assistant_creates_audio_template_without_starting_execution(client, app):
+    chat = create_chat(client, app, True)
+    actor = {"source": "assistant", "chat_id": chat["id"]}
+    arguments = {
+        "name": "Interview",
+        "template_id": "speech-to-text",
+        "brief": "Meeting notes",
+        "request_id": "audio-template",
+    }
+    project = app.state.app_tools.invoke("create_project", arguments, actor)
+    assert project["template_id"] == "speech-to-text"
+    assert project["brief"] == "Meeting notes"
+    assert (Path(project["folder"]) / "outputs" / "transcripts").is_dir()
+    assert app.state.app_tools.invoke("create_project", arguments, actor) == project
+    assert len(app.state.store.list("project")) == 1
+    assert app.state.store.list("job") == []
+
+
+def test_deletion_is_only_pending_until_typed_human_confirmation(client, app):
+    chat = create_chat(client, app, True)
+    project = client.post("/api/projects", json={"name": "Delete only after confirmation"}).json()
+    app.state.chats.assistant.engine = Decisions(
+        {"tool": "request_project_deletion", "arguments": {"project_id": project["id"]}}
+    )
+    client.post(f"/api/text/chats/{chat['id']}/messages", json={"content": "Delete this project"})
+    result = finish(client, chat["id"])["messages"][-1]
+    assert result["status"] == "completed" and Path(project["folder"]).exists()
+    approval = client.get("/api/assistant/approvals").json()[0]
+    assert approval["status"] == "pending"
+    route = f"/api/assistant/approvals/{approval['id']}/confirm"
+    assert client.post(route, json={"confirmation": "wrong"}).status_code == 400
+    deadline = time.monotonic() + 2
+    while (
+        any(j["status"] in {"queued", "running"} for j in app.state.store.list("job"))
+        and time.monotonic() < deadline
+    ):
+        time.sleep(0.01)
+    assert client.post(route, json={"confirmation": project["name"]}).status_code == 200
+    assert not Path(project["folder"]).exists()
+    assert client.post(route, json={"confirmation": project["name"]}).status_code == 400
+
+
+def test_assistant_creates_previewed_visual_workflow_without_running(client, app, tmp_path):
+    chat = create_chat(client, app, True)
+    actor = {"source": "assistant", "chat_id": chat["id"]}
+    project = client.post("/api/projects", json={"name": "Workflow project"}).json()
+    weights = tmp_path / "model"
+    weights.mkdir()
+    app.state.store.put(
+        "model", {"id": "image-base", "name": "Base", "path": str(weights), "kind": "model", "family": "sdxl"}
+    )
+    result = app.state.app_tools.invoke(
+        "create_image_workflow",
+        {
+            "name": "Best quality flow",
+            "project_id": project["id"],
+            "model_id": "image-base",
+            "prompts": ["A lake", "A mountain"],
+            "quality": "best",
+            "favorite": True,
+        },
+        actor,
+    )
+    workflow = result["workflow"]
+    assert len(workflow["nodes"]) == 3 and len(workflow["edges"]) == 2
+    assert workflow["nodes"][1]["config"]["quality"] == "best"
+    assert app.state.store.list("job") == [] and ImageRepository(app.state.store).list(project["id"]) == []
+
+
+def test_invalid_decisions_retry_without_executing_and_private_chats_stay_out(client, app):
+    secret = create_chat(client, app)
+    secret["messages"] = [
+        {"role": "user", "status": "completed", "content": "SECRET-DO-NOT-INCLUDE"},
+        {"role": "assistant", "status": "completed", "content": "Okay"},
+    ]
+    app.state.chats.persist(secret)
+    chat = create_chat(client, app, True)
+    engine = Decisions(
+        "not json",
+        {"tool": "create_project", "arguments": {"name": "Valid", "unknown": True}},
+        {"answer": "Could not create it."},
+    )
+    app.state.chats.assistant.engine = engine
+    client.post(f"/api/text/chats/{chat['id']}/messages", json={"content": "Try an action"})
+    result = finish(client, chat["id"])["messages"][-1]
+    assert result["status"] == "failed" and result["actions"][0]["status"] == "failed"
+    assert app.state.store.list("project") == []
+    assert "SECRET-DO-NOT-INCLUDE" not in json.dumps(engine.messages)
+    for raw in ["[]", '{"tool":"x","arguments":{},"confirm":true}', '{"answer":4}']:
+        with pytest.raises(UserError):
+            parse_decision(raw)
+
+
+def mcp(client, token, method, params=None, extra=None):
+    return client.post(
+        "/mcp/",
+        headers={
+            "Authorization": "Bearer " + token,
+            "Accept": "application/json, text/event-stream",
+            "MCP-Protocol-Version": "2025-06-18",
+            **(extra or {}),
+        },
+        json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params or {}},
+    )
+
+
+def test_mcp_real_wire_auth_discovery_tools_resources_prompts_and_rotation(client, app):
+    assert mcp(client, "bad", "tools/list").status_code == 403
+    token = client.post("/api/assistant/mcp/token").json()["token"]
+    assert client.put("/api/assistant/mcp", json={"enabled": True}).status_code == 200
+    assert mcp(client, "bad", "tools/list").status_code == 401
+    assert mcp(client, token, "tools/list", extra={"Origin": "https://evil.example"}).status_code == 403
+    response = mcp(
+        client,
+        token,
+        "initialize",
+        {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "test", "version": "1"}},
+    )
+    assert response.status_code == 200, response.text
+    response = mcp(client, token, "tools/list")
+    assert response.status_code == 200, response.text
+    tools = response.json()["result"]["tools"]
+    names = {tool["name"] for tool in tools}
+    assert {"web_search", "web_read", "download_file", "create_project"} <= names
+    assert names <= set(app.state.app_tools.tools)
+    assert not {"workspace_run", "browser_action", "read_screenshot"} & names
+    assert "inputSchema" in tools[0]
+    assert not any(
+        t["name"] in {"delete_project", "confirm_project_deletion", "execute_shell"} for t in tools
+    )
+    result = mcp(
+        client,
+        token,
+        "tools/call",
+        {"name": "create_project", "arguments": {"name": "MCP project", "request_id": "retry"}},
+    ).json()["result"]
+    assert result["structuredContent"]["name"] == "MCP project" and not result.get("isError", False)
+    duplicate = mcp(
+        client,
+        token,
+        "tools/call",
+        {"name": "create_project", "arguments": {"name": "MCP project", "request_id": "retry"}},
+    ).json()["result"]
+    assert duplicate["structuredContent"] == result["structuredContent"]
+    bad = mcp(client, token, "tools/call", {"name": "create_project", "arguments": {"bad": True}}).json()[
+        "result"
+    ]
+    assert bad["isError"] is True
+    resources = mcp(client, token, "resources/list").json()["result"]["resources"]
+    assert len(resources) == 3
+    assert (
+        "Servus"
+        in mcp(client, token, "resources/read", {"uri": "servus://guide"}).json()["result"]["contents"][0][
+            "text"
+        ]
+    )
+    assert mcp(client, token, "prompts/list").json()["result"]["prompts"][0]["name"] == "image_workflow"
+    assert mcp(
+        client, token, "prompts/get", {"name": "image_workflow", "arguments": {"goal": "A landscape"}}
+    ).json()["result"]["messages"]
+    assert token not in client.get("/api/assistant").text
+    assert token not in json.dumps(app.state.store.list("tool_event"))
+    client.post("/api/assistant/mcp/token")
+    assert mcp(client, token, "tools/list").status_code == 401
+    client.put("/api/assistant/mcp", json={"enabled": False})
+    assert mcp(client, token, "tools/list").status_code == 403

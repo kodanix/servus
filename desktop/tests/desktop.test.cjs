@@ -1,0 +1,208 @@
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const { EventEmitter } = require("node:events");
+const { generateKeyPairSync, sign, createHash } = require("node:crypto");
+const fs = require("node:fs/promises");
+const os = require("node:os");
+const path = require("node:path");
+const { validateManifest, DOMAIN } = require("../src/release-manifest.cjs");
+const { Updates } = require("../src/updates.cjs");
+const { Preferences } = require("../src/preferences.cjs");
+const {
+  externalLink,
+  trustedFrame,
+  dataRoot,
+  clipboardWrite,
+} = require("../src/paths.cjs");
+
+const keys = generateKeyPairSync("ed25519");
+function manifest(patch = {}) {
+  const value = {
+    schema: 1,
+    repository: "kodanix/Servus",
+    version: "0.20.0",
+    platform: "win32",
+    arch: "x64",
+    files: [
+      {
+        name: "Servus-0.20.0-win-x64.exe",
+        size: 42,
+        sha512: createHash("sha512").update("fixture").digest("base64"),
+      },
+    ],
+    ...patch,
+  };
+  const payload = JSON.stringify(value);
+  return {
+    payload,
+    signature: sign(
+      null,
+      Buffer.from(DOMAIN + payload),
+      keys.privateKey,
+    ).toString("base64"),
+  };
+}
+test("update manifest authenticates platform, identity and artifacts", () => {
+  const good = manifest();
+  assert.equal(
+    validateManifest(good, keys.publicKey, "win32", "x64").version,
+    "0.20.0",
+  );
+  assert.throws(
+    () =>
+      validateManifest(
+        { ...good, payload: good.payload.replace("0.20.0", "9.0.0") },
+        keys.publicKey,
+        "win32",
+        "x64",
+      ),
+    /signature/,
+  );
+  assert.throws(
+    () =>
+      validateManifest(
+        good,
+        generateKeyPairSync("ed25519").publicKey,
+        "win32",
+        "x64",
+      ),
+    /signature/,
+  );
+  for (const patch of [
+    { platform: "linux" },
+    { repository: "attacker/Servus" },
+    { arch: "arm64" },
+    { version: "https://evil.test" },
+    { files: [{ name: "../payload.exe" }] },
+    { files: [] },
+  ]) {
+    assert.throws(() =>
+      validateManifest(manifest(patch), keys.publicKey, "win32", "x64"),
+    );
+  }
+});
+function harness(automatic = true) {
+  const updater = new EventEmitter();
+  let installed = 0,
+    downloaded = 0;
+  updater.downloadUpdate = async () => {
+    downloaded++;
+  };
+  updater.checkForUpdates = async () => {};
+  updater.quitAndInstall = () => {
+    installed++;
+  };
+  const preferences = {
+    value: { automaticUpdates: automatic },
+    setAutomatic: async (enabled) => {
+      preferences.value.automaticUpdates = enabled;
+    },
+  };
+  const backend = { prepareUpdate: async () => {} };
+  const updates = new Updates({
+    updater,
+    preferences,
+    backend,
+    enabled: true,
+    publish() {},
+    installedVersion: "0.19.0",
+    onInstall() {},
+  });
+  return {
+    updater,
+    backend,
+    updates,
+    installed: () => installed,
+    downloaded: () => downloaded,
+  };
+}
+test("active tasks prevent update installation without losing the download", async () => {
+  const h = harness();
+  h.updater.emit("update-downloaded", { version: "0.20.0" });
+  h.backend.prepareUpdate = async () => {
+    throw new Error("Finish active tasks");
+  };
+  assert.equal(await h.updates.install(), false);
+  assert.equal(h.installed(), 0);
+  assert.equal(h.updates.state.phase, "ready");
+  h.backend.prepareUpdate = async () => {};
+  assert.equal(await h.updates.install(), true);
+  assert.equal(h.installed(), 1);
+  assert.equal(h.updater.allowDowngrade, false);
+  assert.equal(h.updater.autoInstallOnAppQuit, false);
+});
+test("automatic download is optional and ready updates require explicit idle close", async () => {
+  const h = harness(false);
+  h.updater.emit("update-available", { version: "0.20.0" });
+  assert.equal(h.downloaded(), 0);
+  await h.updates.automatic(true);
+  assert.equal(h.downloaded(), 1);
+  assert.equal(h.installed(), 0);
+});
+test("preferences survive restart and reject malformed options", async (t) => {
+  const folder = await fs.mkdtemp(
+    path.join(os.tmpdir(), "servus-preferences-"),
+  );
+  t.after(() => fs.rm(folder, { recursive: true, force: true }));
+  const p = new Preferences(folder);
+  assert.equal((await p.load()).automaticUpdates, true);
+  await p.setAutomatic(false);
+  await Promise.all([p.setAutomatic(true), p.setAutomatic(false)]);
+  assert.equal((await new Preferences(folder).load()).automaticUpdates, false);
+  await assert.rejects(() => p.setAutomatic("false"));
+});
+test("only the trusted main frame may invoke desktop IPC", () => {
+  const mainFrame = { url: "servus://app/" };
+  const event = { senderFrame: mainFrame, sender: { mainFrame } };
+  assert.equal(trustedFrame(event, "servus://app", "servus://startup/"), true);
+  assert.equal(
+    trustedFrame(
+      { ...event, senderFrame: { url: "servus://app/" } },
+      "servus://app",
+      "servus://startup/",
+    ),
+    false,
+  );
+  mainFrame.url = "servus://evil/";
+  assert.equal(trustedFrame(event, "servus://app", "servus://startup/"), false);
+  assert.equal(externalLink("file:///private"), null);
+  assert.equal(externalLink("https://user:secret@example.com"), null);
+  assert.equal(
+    externalLink("https://github.com/kodanix/Servus"),
+    "https://github.com/kodanix/Servus",
+  );
+  assert.ok(
+    dataRoot("linux", { XDG_DATA_HOME: "/tmp/data" }, "/home/example").endsWith(
+      "servus",
+    ),
+  );
+});
+test("copy is allowed only for Servus; clipboard reading and external permissions stay denied", () => {
+  const contents = {};
+  assert.equal(
+    clipboardWrite(
+      "clipboard-sanitized-write",
+      contents,
+      contents,
+      "servus://app/",
+    ),
+    true,
+  );
+  assert.equal(
+    clipboardWrite("clipboard-read", contents, contents, "servus://app/"),
+    false,
+  );
+  assert.equal(
+    clipboardWrite(
+      "clipboard-sanitized-write",
+      contents,
+      contents,
+      "https://example.com",
+    ),
+    false,
+  );
+  assert.equal(
+    clipboardWrite("clipboard-sanitized-write", {}, contents, "servus://app/"),
+    false,
+  );
+});

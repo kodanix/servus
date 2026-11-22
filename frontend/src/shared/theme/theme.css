@@ -1,0 +1,17 @@
+.theme-control {
+  position: relative;
+  margin: 12px 0 16px;
+}
+.theme-control > svg {
+  position: absolute;
+  left: 10px;
+  top: 12px;
+  pointer-events: none;
+  color: var(--muted);
+  z-index: 1;
+}
+.theme-control .servus-select {
+  padding-left: 34px;
+  font-size: 13px;
+  background: transparent;
+}

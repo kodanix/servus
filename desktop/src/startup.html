@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Servus</title>
+    <link rel="stylesheet" href="startup.css" />
+  </head>
+  <body>
+    <main>
+      <img class="mark" src="icon.png" alt="Servus" width="88" height="88" />
+      <p class="eyebrow">YOUR MODELS. YOUR WORKSPACE.</p>
+      <h1>Welcome to Servus.</h1>
+      <p id="message" role="status">Opening your workspace…</p>
+      <div class="progress" id="progress"></div>
+      <div id="actions" hidden>
+        <button id="retry">Try again</button>
+        <button id="logs" class="secondary">Open diagnostics</button>
+      </div>
+      <p class="hint">Your conversations and models stay on this computer.</p>
+    </main>
+    <script src="startup.cjs"></script>
+  </body>
+</html>

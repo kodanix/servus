@@ -1,0 +1,111 @@
+:root {
+  --mobile-navigation-height: 112px;
+  font-family: Inter, system-ui, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  font-weight: 400;
+  font-size: 13px;
+  color-scheme: dark;
+  color: var(--text);
+  background: var(--bg);
+  --bg: #0b1220;
+  --surface: #101d30;
+  --raised: #192b43;
+  --inset: #0c1728;
+  --hover: #233952;
+  --text: #eef1f7;
+  --text-secondary: #c0c8d5;
+  --muted: #a2adbf;
+  --placeholder: #919eb2;
+  --line: #2c405b;
+  --control-line: #7186a1;
+  --blue: #8ab4ff;
+  --amber: #f2ca6c;
+  --green: #73cfaf;
+  --violet: #c5a0fa;
+  --rose: #efa2bd;
+  --orange: #ffb079;
+  --cyan: #72d4e5;
+  --teal: #65d4c6;
+  --on-accent: #151a21;
+  --danger: #ffb1a8;
+  --danger-solid: #b52e27;
+  --on-danger: #ffffff;
+  --shadow-color: #00000030;
+  --overlay: #0a0e17b8;
+  --on-overlay: #ffffff;
+  --sidebar: 224px;
+  --motion-fast: 140ms;
+  --motion-enter: 220ms;
+  --motion-chart: 600ms;
+  --motion-chart-bar: 520ms;
+  --motion-stat: 440ms;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #d7e0eb;
+  --surface: #e5ecf4;
+  --raised: #ccd8e7;
+  --inset: #dce5ef;
+  --hover: #c3d1e2;
+  --text: #16253a;
+  --text-secondary: #34475f;
+  --muted: #455a73;
+  --placeholder: #4b6078;
+  --line: #b0bfd1;
+  --control-line: #687c96;
+  --blue: #204b93;
+  --amber: #815800;
+  --green: #125e41;
+  --violet: #633896;
+  --rose: #a23864;
+  --orange: #a04416;
+  --cyan: #075e78;
+  --teal: #075f57;
+  --on-accent: #ffffff;
+  --danger: #ae3029;
+  --shadow-color: #25334c18;
+}
+:root {
+  --blue-soft: color-mix(in srgb, var(--blue) 11%, var(--surface));
+  --amber-soft: color-mix(in srgb, var(--amber) 11%, var(--surface));
+  --green-soft: color-mix(in srgb, var(--green) 11%, var(--surface));
+  --violet-soft: color-mix(in srgb, var(--violet) 11%, var(--surface));
+  --rose-soft: color-mix(in srgb, var(--rose) 11%, var(--surface));
+  --orange-soft: color-mix(in srgb, var(--orange) 11%, var(--surface));
+  --teal-soft: color-mix(in srgb, var(--teal) 11%, var(--surface));
+  --cyan-soft: color-mix(in srgb, var(--cyan) 11%, var(--surface));
+  --blue-border: color-mix(in srgb, var(--blue) 40%, var(--line));
+  --amber-border: color-mix(in srgb, var(--amber) 40%, var(--line));
+  --green-border: color-mix(in srgb, var(--green) 40%, var(--line));
+  --violet-border: color-mix(in srgb, var(--violet) 40%, var(--line));
+  --rose-border: color-mix(in srgb, var(--rose) 40%, var(--line));
+  --orange-border: color-mix(in srgb, var(--orange) 40%, var(--line));
+  --teal-border: color-mix(in srgb, var(--teal) 40%, var(--line));
+  --cyan-border: color-mix(in srgb, var(--cyan) 40%, var(--line));
+  --accent: var(--blue);
+  --accent-soft: color-mix(in srgb, var(--accent) 11%, var(--surface));
+  --accent-border: color-mix(in srgb, var(--accent) 40%, var(--line));
+  --accent-hover: color-mix(in srgb, var(--accent) 88%, var(--text));
+  --orange-hover: color-mix(in srgb, var(--orange) 88%, var(--text));
+}
+:root[data-section="projects"],
+:root[data-section="studio"] {
+  --accent: var(--amber);
+}
+:root[data-section="models"] {
+  --accent: var(--orange);
+}
+:root[data-section="train"] {
+  --accent: var(--violet);
+}
+:root[data-section="automation"] {
+  --accent: var(--teal);
+}
+:root[data-section="insights"] {
+  --accent: var(--green);
+}
+:root[data-section="extensions"] {
+  --accent: var(--cyan);
+}

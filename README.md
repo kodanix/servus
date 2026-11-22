@@ -1,0 +1,253 @@
+<p align="center">
+  <img src="frontend/public/mascot.png" width="88" height="88" alt="Servus, a friendly blue-jacketed assistant">
+</p>
+
+<h1 align="center">Servus</h1>
+
+<p align="center"><strong>Your models. Your workspace. Local AI made simple.</strong></p>
+
+<p align="center">
+  <img src="docs/assets/project-badges.svg" width="496" height="34" alt="Local AI · MIT licensed · Windows and Linux">
+</p>
+
+<p align="center">
+  <a href="#quick-start">Get started</a> ·
+  <a href="docs/README.md">Documentation</a> ·
+  <a href="https://github.com/kodanix/Servus/releases">Downloads</a> ·
+  <a href="CONTRIBUTING.md">Contribute</a>
+</p>
+
+Servus is an open-source desktop app for local AI. Chat with your models, ask
+questions about documents, generate images and turn repeated work into saved
+tasks or visual workflows. Import compatible models from Hugging Face or your
+computer. Optional API connections let you choose a hosted provider too.
+
+## Quick start
+
+**Install → Open → Download a recommended model → Start chatting.**
+
+| Your computer                   | Download         | Open with                        |
+| ------------------------------- | ---------------- | -------------------------------- |
+| **Windows x64**                 | `.exe` installer | The Windows setup wizard         |
+| **Linux x64 · Ubuntu / Debian** | `.deb` package   | Your software manager            |
+| **Linux x64 · portable**        | `.AppImage`      | Make it executable, then open it |
+
+**[Browse releases and downloads →](https://github.com/kodanix/Servus/releases)**
+
+If a package has not been published for your platform yet, use
+[source setup](#run-from-source). Platform requirements and current validation
+limits are in the [installation guide](docs/desktop.md) and
+[release checks](docs/validation.md).
+
+1. Open **Servus** after installation.
+2. Download the recommended starter model, choose the smaller option, or bring
+   your own compatible model.
+3. Open **Chat** and send a message. Enable **Assistant** when you want the
+   model to use app tools.
+
+<p align="center">
+  <a href="docs/assets/first-run.png"><img src="docs/assets/first-run.png" width="900" alt="Servus first-run setup: a recommended model, a smaller download, and a Download and set up button on a dark blue interface."></a>
+</p>
+<p align="center"><sub>First-run setup in a disposable workspace. The recommendation depends on your hardware.</sub></p>
+
+The desktop package includes Python and application dependencies. The first
+model download needs internet access; downloaded local models can chat offline.
+Published desktop releases support automatic updates. Normal uninstall keeps
+your chats, projects and models.
+
+> [!NOTE] Current Windows builds are unsigned at the operating-system level. GPU
+> drivers, Docker/Podman and external API accounts have their own setup. See
+> [installation, updates and uninstall](docs/desktop.md).
+
+## Make something useful
+
+| Start with             | What you can do                                                                                     | Guide                                                                                      |
+| ---------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| **Chat**               | Write, translate, brainstorm, dictate, edit replies and branch conversations                        | [Chat and profiles](docs/text.md)                                                          |
+| **Your documents**     | Ask about PDFs, Word files or spreadsheets, with references to the selected sources                 | [Documents](docs/documents.md)                                                             |
+| **Projects**           | Organize files, generate images, keep prompts and reuse settings                                    | [Projects and templates](docs/projects.md)                                                 |
+| **Saved tasks**        | Turn notes into actions, prepare a proposal or repeat a report                                      | [Everyday examples](docs/everyday.md)                                                      |
+| **Assistant tools**    | Search the web, read pages, download project files and manage supported app features                | [Assistant](docs/assistant.md)                                                             |
+| **Code and workflows** | Review a project copy, inspect changes, connect steps and run supported work in optional containers | [Developer projects](docs/developer-projects.md) · [Automation · beta](docs/automation.md) |
+
+<details>
+<summary><strong>See project templates and the Chat Tools directory</strong></summary>
+
+### Start a project
+
+![New project dialog with image, speech, voice and custom templates, plus a project name and optional settings.](docs/assets/project-templates.png)
+
+Templates organize the workspace. Speech templates clearly identify their
+additional runner setup requirements; choosing a template does not install a new
+capability.
+
+### See what the assistant can use
+
+![Chat Tools directory filtered to web tools, with readable descriptions and read-only or network labels.](docs/assets/chat-tools.png)
+
+Both screenshots use a fresh disposable workspace. No personal conversations,
+project files or credentials are included. Click an image to inspect it at full
+size.
+
+</details>
+
+## Your models, your settings
+
+- **Choose compatible models.** GGUF chat uses llama.cpp; supported Transformers
+  models use safetensors. Image adapters cover SD 1.x, SDXL and FLUX.1, with
+  compatible LoRAs. Catalogue listings do not guarantee runner support.
+  [Compatibility](docs/gguf.md) · [Image training](docs/training.md).
+- **Let Servus fit the hardware.** Automatic context sizing considers the model
+  and available memory. Choose **Low**, **Moderate** or **High** system usage;
+  keep manual controls when you need them.
+  [Memory and context](docs/automatic-context.md) ·
+  [System usage](docs/resource-usage.md).
+- **Make it comfortable.** Dark, light and system themes; eleven interface
+  languages including Hungarian; optional microphone dictation and a desktop
+  quick-capture shortcut. [Appearance](docs/design.md) ·
+  [Dictation](docs/dictation.md).
+- **Keep work portable.** Back up your workspace, inspect storage paths, move
+  the model library through a checked workflow and share automation packages.
+  [Backup and recovery](docs/operations.md) ·
+  [Workflow sharing](docs/workflow-packages.md).
+
+## Privacy and control
+
+Local model inference runs on your computer. Conversations and project files are
+saved locally. Other chats are excluded from a conversation's model input unless
+you explicitly share them.
+
+Assistant mode starts **off**. With it on, requested supported actions can run
+automatically; permanent deletion needs confirmation. API models send selected
+context to their provider. Web tools and external MCP connections make network
+requests when used. This is a personal workspace, not a multi-user
+access-control system.
+
+Servus has no subscription or application analytics. Keep your data, model
+weights, logs and credentials out of source control; the repository includes
+ignore rules and a
+[release-source check](CONTRIBUTING.md#prepare-public-source).
+
+<details>
+<summary><strong>How chat memory and long tasks work</strong></summary>
+
+Conversations survive closing the app. Each reply receives the earlier completed
+turns that fit its context. Automatic compaction is on by default: it omits
+older turns or shortens tool results in the working input while preserving the
+full saved history. It does not generate a summary or provide unlimited memory.
+
+Sending a message selects the local model that stays loaded. Opening a different
+chat alone does not switch it. Idle unloading is optional; **Unload now**
+releases it manually.
+
+Agent step/time budgets, model context limits, errors and the 250-turn
+conversation limit can still stop work. Completed results remain saved;
+interrupted tasks are not silently replayed. [Chat controls](docs/text.md) ·
+[Context policy](docs/automatic-context.md) ·
+[Run limits](docs/assistant.md#run-limits).
+
+</details>
+
+## Find your next step
+
+| I want to…                                      | Open                                       |
+| ----------------------------------------------- | ------------------------------------------ |
+| Get my first useful result                      | [Everyday guide](docs/everyday.md)         |
+| Fix a slow reply, failed import or full context | [Troubleshooting](docs/troubleshooting.md) |
+| Browse all user and developer guides            | [Documentation index](docs/README.md)      |
+| Understand the implementation                   | [Architecture](docs/architecture.md)       |
+| Check release readiness                         | [Validation](docs/validation.md)           |
+
+## Run from source
+
+Source setup needs [uv](https://docs.astral.sh/uv/getting-started/installation/)
+and [Node.js](https://nodejs.org/) 22 or newer. Clone the repository:
+
+```sh
+git clone https://github.com/kodanix/Servus.git
+cd Servus
+```
+
+<details>
+<summary><strong>Windows</strong></summary>
+
+```powershell
+.\Setup-Servus.cmd
+.\Start-Servus.cmd
+```
+
+For CPU-only setup, use `Setup-Servus.cmd -CpuOnly`. After setup, **Start
+Servus.vbs** opens the app without a terminal. **Stop-Servus.cmd** stops the
+local server.
+
+</details>
+
+<details>
+<summary><strong>Linux</strong></summary>
+
+```sh
+bash Setup-Servus.sh
+bash Start-Servus.sh
+```
+
+For CPU-only setup, use `bash Setup-Servus.sh --cpu`. Ubuntu/Debian-compatible
+x64 systems are the supported package targets; other distributions may need
+extra system packages.
+
+</details>
+
+The source app opens at `http://127.0.0.1:7865`. Closing the browser tab leaves
+the server running. Source checkouts and installed desktop apps use separate
+data folders; use backup/restore to transfer work.
+[Build installers](docs/desktop.md#build-from-source) ·
+[Contributing](CONTRIBUTING.md).
+
+## Architecture
+
+React pages, HTTP routes, assistant tools and MCP adapters share feature
+services. Downloads have their own queue, inference runs in a supervised
+process, and models live in a shared library outside project folders.
+
+<details>
+<summary><strong>View the application architecture</strong></summary>
+
+```mermaid
+flowchart TD
+    UI["React feature pages"] --> HTTP["Thin HTTP routes"]
+    AI["Local assistant"] --> Tools["Tool adapters and permissions"]
+    MCP["Incoming MCP"] --> Tools
+
+    HTTP --> Services["Feature application services"]
+    Tools --> Services
+    Workflows["Automation orchestrator"] --> Services
+
+    Services --> Rules["Shared business policies"]
+    Services --> Persistence["Repositories and durable transactions"]
+    Services --> Jobs["Job scheduler"]
+
+    Jobs --> Downloads["Download service"]
+    Jobs --> Worker["Separate inference process"]
+
+    Persistence --> DB["SQLite catalogue"]
+    Persistence --> Files["Project files and metadata"]
+    Downloads --> Models["Shared model library"]
+    Worker --> Models
+```
+
+</details>
+
+[Source ownership and dependency rules](docs/architecture.md) ·
+[Recovery boundaries](docs/everyday-architecture.md) ·
+[Benchmark methodology](docs/benchmark-methodology.md)
+
+## Contributing and license
+
+Bug reports, documentation improvements and code contributions are welcome.
+Start with [Contributing](CONTRIBUTING.md) for setup, checks and the
+public-source boundary.
+
+Servus application code is **[MIT licensed](LICENSE)**. Dependencies, model
+weights, GPU drivers and external services retain their own licenses or terms.
+See [open-source and licensing notes](docs/open-source.md).
+
+<p align="center"><sub>Servus is Latin for “servant.” A tool that works for you.</sub></p>

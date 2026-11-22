@@ -1,0 +1,116 @@
+.app-settings-section .dictation-preference {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.dictation-preference input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--accent);
+}
+.speech-setup {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px;
+  margin: 16px 0;
+}
+.speech-setup p {
+  line-height: 1.7;
+}
+.speech-setup strong,
+.speech-setup > p > span {
+  display: block;
+}
+.speech-setup > p > span {
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 4px;
+}
+.speech-setup progress {
+  width: 100%;
+  height: 6px;
+  accent-color: var(--accent);
+}
+.speech-setup .button {
+  margin-top: 12px;
+  white-space: normal;
+}
+.dictation-note {
+  margin: 4px 12px;
+  color: var(--muted);
+  font-size: 10px;
+}
+.dictation-undo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 12px;
+  min-height: 28px;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+.dictation-undo:hover {
+  color: var(--text);
+}
+@keyframes dictation-pulse {
+  50% {
+    box-shadow: 0 0 0 7px color-mix(in srgb, var(--orange) 12%, transparent);
+  }
+}
+.speech-details {
+  margin-top: 10px;
+  font-size: 12px;
+}
+.speech-details summary {
+  cursor: pointer;
+  min-height: 28px;
+}
+.speech-details code {
+  display: block;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+  margin: 10px 0;
+}
+
+.dictation-control {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: auto;
+}
+.dictation-mic.listening {
+  color: var(--orange);
+  background: color-mix(in srgb, var(--orange) 12%, transparent);
+  animation: dictation-pulse 1.5s ease-in-out infinite;
+}
+.dictation-inline-status {
+  color: var(--muted);
+  font-size: 11px;
+  max-width: 140px;
+}
+.dictation-feedback {
+  position: absolute;
+  inset-block-end: calc(100% + 12px);
+  inset-inline-end: 0;
+  width: min(330px, 80vw);
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px var(--shadow-color);
+  z-index: 30;
+}
+.dictation-feedback textarea {
+  width: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dictation-mic.listening {
+    animation: none;
+  }
+}

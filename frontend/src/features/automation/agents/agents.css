@@ -1,0 +1,121 @@
+.agents-layout {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  gap: 24px;
+  margin-top: 20px;
+}
+.agents-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-self: start;
+  min-width: 0;
+}
+.agents-list > .button,
+.agent-actions > .button {
+  min-height: 44px;
+}
+.agent-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.agent-item.selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.agent-item span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.agent-item small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+}
+.agent-editor,
+.agent-advanced {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.agent-editor label:not(.check-label) {
+  display: grid;
+  gap: 7px;
+}
+.agent-editor small,
+.agent-empty p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.agent-editor fieldset {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+}
+.agent-editor legend {
+  font-size: 12px;
+  padding: 0 5px;
+}
+.agent-checks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.agent-editor .check-label {
+  font-size: 12px;
+}
+.agent-advanced {
+  padding-top: 16px;
+}
+.agent-limits {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.agent-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.agent-delete {
+  display: grid;
+  gap: 10px;
+  border: 1px solid var(--accent-border);
+  border-radius: 10px;
+  padding: 14px;
+}
+.agent-empty {
+  padding: 24px;
+  text-align: center;
+  align-self: center;
+}
+@media (max-width: 680px) {
+  .agents-layout {
+    grid-template-columns: 1fr;
+  }
+  .agents-list {
+    max-height: 180px;
+    overflow: auto;
+  }
+  .agent-checks {
+    grid-template-columns: 1fr;
+  }
+  .agent-actions > .button {
+    flex: 1 1 auto;
+  }
+}
+@media (max-width: 400px) {
+  .agent-limits {
+    grid-template-columns: 1fr;
+  }
+}

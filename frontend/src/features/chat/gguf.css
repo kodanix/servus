@@ -1,0 +1,31 @@
+.gguf-memory-fields {
+  display: grid;
+  gap: 14px;
+  margin: 16px 0;
+}
+.gguf-memory-fields label {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+.gguf-memory-fields input {
+  width: 100%;
+}
+.gguf-saved-memory {
+  margin-top: 9px;
+}
+.text-installed-models > div {
+  align-items: start;
+}
+.text-installed-models > div > div {
+  min-width: 0;
+  flex: 1;
+}
+.text-installed-models strong,
+.text-model-preview strong {
+  overflow-wrap: anywhere;
+}
+.text-model-dialog .servus-select {
+  max-width: 100%;
+  min-width: 0;
+}

@@ -1,0 +1,98 @@
+"""Small task recipes; instructions are data, execution stays in typed services."""
+
+TEMPLATES = [
+    {
+        "id": "writing",
+        "name": "Write something",
+        "description": "Turn your ideas into a clear draft.",
+        "input_label": "What would you like to write?",
+        "requires_model": True,
+        "requires_documents": False,
+        "instructions": "Write a clear, useful draft matching the requested audience and language. Do not invent missing facts.",
+    },
+    {
+        "id": "translation",
+        "name": "Translate or polish",
+        "description": "Keep the meaning while improving language and tone.",
+        "input_label": "Text and target language",
+        "requires_model": True,
+        "requires_documents": False,
+        "instructions": "Translate or polish as requested, preserving meaning, names, numbers and uncertainty. Ask for a target language if missing.",
+    },
+    {
+        "id": "document_answer",
+        "name": "Ask my documents",
+        "description": "Find an answer supported by selected source passages.",
+        "input_label": "Question",
+        "requires_model": True,
+        "requires_documents": True,
+        "instructions": "Answer using only the supplied source passages. Cite the supplied citation labels for factual claims. If the evidence is missing, say so.",
+    },
+    {
+        "id": "document_compare",
+        "name": "Compare documents",
+        "description": "Compare quotations, proposals or policies with source references.",
+        "input_label": "What should the comparison focus on?",
+        "requires_model": True,
+        "requires_documents": True,
+        "instructions": "Compare the supplied documents in a Markdown table. Include agreements, differences, exclusions and missing information. Preserve numbers and currencies exactly and cite each source. Never fill missing values with guesses.",
+    },
+    {
+        "id": "notes",
+        "name": "Notes to actions",
+        "description": "Create a summary, decisions and a practical action list.",
+        "input_label": "Paste notes or select documents",
+        "requires_model": True,
+        "requires_documents": False,
+        "instructions": "Organize the supplied notes into summary, decisions, actions, named owners if supplied, and open questions. Do not invent dates, commitments or attendees.",
+    },
+    {
+        "id": "proposal",
+        "name": "Prepare a proposal",
+        "description": "Turn a brief or meeting notes into a reviewable proposal.",
+        "input_label": "Brief, requirements or meeting notes",
+        "requires_model": True,
+        "requires_documents": False,
+        "instructions": "Draft a proposal with scope, deliverables, assumptions, exclusions and unanswered questions. Mark missing prices or timelines as To be confirmed. Do not invent commitments.",
+    },
+    {
+        "id": "table_review",
+        "name": "Review a table",
+        "description": "Count rows, find missing values and calculate exact numeric summaries.",
+        "input_label": "Paste CSV data",
+        "requires_model": False,
+        "requires_documents": False,
+        "instructions": "Deterministic CSV review. Numeric summaries include only unambiguous decimal values; identifiers and ambiguous formats are flagged.",
+    },
+    {
+        "id": "receipt_review",
+        "name": "Review receipts",
+        "description": "Prepare a source-linked extraction draft for your review.",
+        "input_label": "Which fields do you need?",
+        "requires_model": True,
+        "requires_documents": True,
+        "instructions": "Extract a Markdown table of merchant, date, amount, currency and source citation from supplied receipt text. Copy amounts exactly as written. Mark missing or ambiguous fields as REVIEW. Do not calculate taxes or invent unreadable values. This is a draft for human review.",
+    },
+    {
+        "id": "recurring_report",
+        "name": "Recurring report",
+        "description": "Summarize current documents and authorized inputs on a schedule.",
+        "input_label": "What should the report cover?",
+        "requires_model": True,
+        "requires_documents": False,
+        "instructions": "Write a concise report from the supplied inputs. Separate observations, changes explicitly supported by the data, and open questions. Cite provided sources and do not claim changes without a baseline.",
+    },
+    {
+        "id": "workflow",
+        "name": "Run a workflow",
+        "description": "Reuse a saved automation without opening the graph editor.",
+        "input_label": "Saved workflow inputs",
+        "requires_model": False,
+        "requires_documents": False,
+        "instructions": "Runs the selected saved workflow snapshot with its existing permissions and project ownership.",
+    },
+]
+
+
+def template(kind):
+    return next(item for item in TEMPLATES if item["id"] == kind)

@@ -1,0 +1,26 @@
+.project-sections {
+  display: flex;
+  gap: 8px;
+  padding: 16px 28px 0;
+}
+@media (max-width: 680px) {
+  .project-sections {
+    padding: 12px 16px 0;
+  }
+}
+.check-label,
+.workspace-assistant {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+}
+.check-label input[type="checkbox"],
+.workspace-assistant input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--accent);
+  color-scheme: inherit;
+}
