@@ -290,7 +290,7 @@ class ModelLibrary:
         except Exception as exc:
             logger.exception("Model download failed for %s", repo)
             raise UserError(
-                "The model download stopped. Check your connection or access token and import again to resume."
+                "The model download stopped. Check your internet connection and try again. It continues where it left off."
             ) from exc
 
     def import_local(self, request, context):

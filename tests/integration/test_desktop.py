@@ -64,6 +64,21 @@ def test_starters_are_pinned_and_small_is_available():
     assert small["license"] == "Apache-2.0"
 
 
+def test_starter_matches_memory_and_gpu():
+    gib = 1024**3
+
+    def repo(ram, vram=0):
+        gpu = {"total_bytes": vram * gib} if vram else None
+        return starter({"ram_total": ram * gib, "gpu": gpu})["repo"]
+
+    assert repo(4) == "Qwen/Qwen3-0.6B-GGUF"
+    assert repo(7.7) == "Qwen/Qwen3-1.7B-GGUF"  # an "8 GB" computer
+    assert repo(15.7) == "Qwen/Qwen3-1.7B-GGUF"  # a "16 GB" computer, CPU only
+    assert repo(31.3) == "Qwen/Qwen3-4B-GGUF"  # a "32 GB" computer
+    assert repo(7.7, vram=8) == "Qwen/Qwen3-4B-GGUF"
+    assert starter({"ram_total": 64 * gib, "gpu": None}, small=True)["repo"] == "Qwen/Qwen3-0.6B-GGUF"
+
+
 def test_update_waits_for_jobs_and_resets_flags_when_shutdown_fails(settings):
     settings.desktop = True
     app = create_app(settings)
@@ -101,7 +116,7 @@ def test_failed_first_reply_can_retry_without_redownloading(settings):
         model = {
             "id": "starter-fixture",
             "name": "Starter",
-            "repo": "Qwen/Qwen3-0.6B-GGUF",
+            "repo": request.source.split("huggingface.co/")[1].split("/tree/")[0],
             "filename": request.filename,
         }
         app.state.store.put("text_model", model)

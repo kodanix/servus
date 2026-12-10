@@ -270,14 +270,14 @@ def test_starter_setup_uses_hardware_choice_and_binds_guide(client, app, monkeyp
 
     profile = guidance(8, 0, 4)
     monkeypatch.setattr(app.state.extensions.hardware, "profile", lambda: profile)
-    app.state.store.put("text_model", {"id": "big", "name": "Big", "repo": "Qwen/Qwen3-4B"})
-    app.state.store.put("text_model", {"id": "small", "name": "Small", "repo": "Qwen/Qwen3-0.6B"})
+    app.state.store.put("text_model", {"id": "big", "name": "Big", "repo": "Qwen/Qwen3-4B-GGUF"})
+    app.state.store.put("text_model", {"id": "small", "name": "Small", "repo": "Qwen/Qwen3-0.6B-GGUF"})
     status = client.get("/api/assistant").json()
-    assert status["default_model_id"] == "small" and status["recommended_context"] == 2048
+    assert status["default_model_id"] == "small" and status["recommended_context"] == 4096
     setup = client.post("/api/assistant/setup").json()
     assert setup["installed"] and setup["model"]["id"] == "small"
     assert app.state.extensions.instructions("small")[1][0]["name"] == "Servus guide"
     assert app.state.extensions.instructions("big") == ("", [])
     chat = client.post("/api/text/chats", json={}).json()
-    assert chat["model_id"] == "small" and chat["context_window"] == 2048
+    assert chat["model_id"] == "small" and chat["context_window"] == 4096
     assert chat["assistant_enabled"] is False

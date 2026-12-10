@@ -3,6 +3,7 @@ import secrets
 
 from servus.core.config import UserError
 from servus.core.identity import now
+from servus.core.starter_models import starter
 
 DEFAULT_REPO = "Qwen/Qwen3-4B"
 DEFAULT_REVISION = "1cfa9a7208912126459214e8b04321603b3df60c"
@@ -35,11 +36,9 @@ class AssistantSettings:
 
     def starter(self):
         if self.hardware:
-            if self.store.settings.desktop:
-                from servus.modules.onboarding.starters import starter
-
-                return starter(self.hardware.profile())
-            return self.hardware.profile()["starter"]
+            # Source and desktop installs share the compact GGUF starter: smaller download,
+            # no PyTorch needed and fast enough on computers without a graphics card.
+            return starter(self.hardware.profile())
         return {
             "repo": DEFAULT_REPO,
             "revision": DEFAULT_REVISION,

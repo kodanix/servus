@@ -54,7 +54,7 @@ class Onboarding:
                 < selected["size_bytes"] * 2 + 3 * 1024**3
             ):
                 raise UserError(
-                    "There is not enough free space for this model and its runtime. Free some space or choose the smaller download."
+                    "There is not enough free disk space for this model. Free up some space or choose the smaller model."
                 )
             job = self.jobs.submit(
                 "onboarding",

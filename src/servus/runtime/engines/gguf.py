@@ -45,7 +45,7 @@ class GgufEngine:
                 self.memory_plan = plan_context(record, options, self.store.settings.data_dir, policy=policy)
                 self.memory_plan["allocation"] = allocation
                 config.update({key: self.memory_plan[key] for key in ("context_window", "gpu_layers")})
-            context.update(1, "Loading GGUF with llama.cpp")
+            context.update(1, "Starting the model")
             self.server.start(record, config, context)
             self.loaded_id, self.signature = record["id"], signature
             self.config = config
@@ -129,7 +129,7 @@ class GgufEngine:
                         updated = time.monotonic()
         except httpx.HTTPError as exc:
             raise UserError(
-                "The GGUF worker stopped responding. Retry to start a fresh worker, or reduce memory settings."
+                "The model stopped responding. Try again, or choose a smaller model."
             ) from exc
         context.check()
         on_update(content, usage)

@@ -8,6 +8,7 @@ from servus.core.assistant_limits import AssistantLimits
 from servus.core.config import Cancelled, OutcomeUnknown, UserError
 from servus.core.identity import now, uid
 from servus.core.model_execution import ContextOptions, model_reference
+from servus.core.starter_models import starter as starter_model
 from servus.infrastructure.filesystem.atomic import write_json
 from servus.infrastructure.persistence.chat_messages import ChatMessages
 from servus.infrastructure.persistence.chat_summaries import ChatSummaries
@@ -87,9 +88,9 @@ class Chats:
         if request.web_project_id and self.store.get("project", request.web_project_id).get("archived"):
             raise UserError("Restore the project before using it for downloads.")
         starter = (
-            self.extensions.hardware.profile()["starter"]
+            starter_model(self.extensions.hardware.profile())
             if self.extensions
-            else {"repo": "Qwen/Qwen3-4B", "context": 4096}
+            else {"repo": "Qwen/Qwen3-4B-GGUF", "context": 4096}
         )
         model_id = request.model_id
         if model_id or request.model_ref:
