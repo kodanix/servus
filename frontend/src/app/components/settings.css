@@ -207,7 +207,8 @@
   }
 }
 
-.app-settings-section label:not(.dictation-preference) {
+.app-settings-section
+  label:not(.dictation-preference):not(.advanced-preference) {
   display: grid;
   gap: 8px;
   margin-block: 12px;
@@ -317,4 +318,28 @@
   .resource-level span {
     grid-column: 3;
   }
+}
+.app-settings-section .advanced-preference {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.advanced-preference input {
+  width: 17px;
+  height: 17px;
+  margin-top: 1px;
+  accent-color: var(--accent);
+}
+.advanced-preference span {
+  display: grid;
+  gap: 3px;
+}
+.advanced-preference small {
+  color: var(--muted);
+  font-size: 12px;
 }

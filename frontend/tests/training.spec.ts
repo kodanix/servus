@@ -1,5 +1,5 @@
 import { chooseOption } from "./select-helper";
-import { test, expect } from "./fixtures";
+import { test, expect, venvPython } from "./fixtures";
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 
@@ -26,7 +26,7 @@ test("import a dataset, review captions, start and stop a training run", async (
   const system = await (await page.request.get("/api/system")).json();
   const source = path.join(system.data_dir, "browser-training-images");
   execFileSync(
-    path.resolve("../.venv/Scripts/python.exe"),
+    venvPython,
     [
       "-c",
       `

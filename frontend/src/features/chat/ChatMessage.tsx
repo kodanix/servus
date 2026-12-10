@@ -15,6 +15,7 @@ import { ToolActions, type WorkspaceTarget } from "./AssistantTools";
 import type { Message } from "./types";
 import { ChatImages } from "./components/ChatImages";
 import { SaveTaskButton } from "./components/SaveTaskButton";
+import { useAdvancedFeatures } from "../../shared/lib/advancedFeatures";
 
 export function ChatMessage(props: Parameters<typeof MessageContent>[0]) {
   const onBranch = useCurrentCallback(props.onBranch);
@@ -47,6 +48,8 @@ function MessageContent({
   onRevise?: () => void;
 }) {
   const [enter] = useState(animate);
+  // Token counts, cache and skill details help power users; they only distract newcomers.
+  const advanced = useAdvancedFeatures();
   const pending = ["queued", "running"].includes(message.status);
   return (
     <article
@@ -150,7 +153,7 @@ function MessageContent({
           ))}
         </details>
       )}
-      {message.prompt_cached_tokens != null && (
+      {advanced && message.prompt_cached_tokens != null && (
         <details className="chat-context-usage">
           <summary>{t("Prompt cache")}</summary>
           <p>
@@ -166,7 +169,7 @@ function MessageContent({
           })}
         </p>
       )}
-      {!!message.skills?.length && (
+      {advanced && !!message.skills?.length && (
         <details className="chat-context-usage">
           <summary>
             {message.skills.length === 1
@@ -258,7 +261,7 @@ function MessageContent({
               </button>
             </>
           )}
-          {message.output_tokens !== undefined && (
+          {advanced && message.output_tokens !== undefined && (
             <span>
               {message.output_tokens}
               {t(" tokens · ")}

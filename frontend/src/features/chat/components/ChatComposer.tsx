@@ -221,7 +221,7 @@ export function ChatComposer({
                   ? chat?.assistant_enabled
                     ? t("Ask Servus to help or take an action…")
                     : t("Message your model (chat only)…")
-                  : t("Import a text model to start chatting…")
+                  : t("Download a model to start chatting…")
               }
               onChange={(e) => {
                 speechDraft.current = null;

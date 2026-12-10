@@ -1,8 +1,7 @@
 import { chatResponse } from "./chat-helpers";
 import { openChatSettings } from "./chat-helpers";
-import { test, expect } from "./fixtures";
+import { test, expect, venvPython } from "./fixtures";
 import { execFileSync } from "node:child_process";
-import path from "node:path";
 import type { Page } from "./fixtures";
 
 const headers = { "X-Servus-Client": "1" };
@@ -610,7 +609,7 @@ async function openReadingFixture(page: Page) {
 test.beforeEach(async ({ page }) => {
   const system = await (await page.request.get("/api/system")).json();
   execFileSync(
-    path.resolve("../.venv/Scripts/python.exe"),
+    venvPython,
     [
       "-c",
       `

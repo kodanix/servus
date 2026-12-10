@@ -1,6 +1,6 @@
 import { chatResponse } from "./chat-helpers";
 import { chooseOption } from "./select-helper";
-import { test, expect } from "./fixtures";
+import { test, expect, venvPython } from "./fixtures";
 import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import path from "node:path";
@@ -9,7 +9,7 @@ import AxeBuilder from "@axe-core/playwright";
 test.beforeEach(async ({ page }) => {
   const system = await (await page.request.get("/api/system")).json();
   execFileSync(
-    path.resolve("../.venv/Scripts/python.exe"),
+    venvPython,
     [
       "-c",
       "import sys; from pathlib import Path; from servus.infrastructure.persistence.store import Store; from servus.core.config import Settings; s=Store(Settings(data_dir=Path(sys.argv[1]),projects_dir=Path(sys.argv[2]))); s.put('text_model',{'id':'extension-fixture','name':'Extension model fixture','path':'fixture','family':'qwen3','license':'MIT','size_bytes':100}); s.close()",
@@ -223,9 +223,7 @@ test("MCP configuration discovers a real local server and allows selected tools"
     .getByLabel("Name", { exact: true })
     .fill("Local browser fixture");
   await chooseOption(dialog.getByLabel("Transport", { exact: true }), "stdio");
-  await dialog
-    .getByLabel("MCP executable")
-    .fill(path.resolve("../.venv/Scripts/python.exe"));
+  await dialog.getByLabel("MCP executable").fill(venvPython);
   await dialog.getByLabel("MCP command arguments").fill(server);
   await dialog
     .getByRole("checkbox", { name: /Extension model fixture/ })

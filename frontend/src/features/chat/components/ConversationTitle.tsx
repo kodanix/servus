@@ -61,8 +61,8 @@ export function ConversationTitle({
               ? t("Workspace connected")
               : t("Workspace paused")
             : chat?.assistant_enabled
-              ? t("App actions enabled")
-              : t("App actions off")}
+              ? t("Assistant can search the web and use the app")
+              : t("Chat only")}
         </div>
       </div>
       <div className="chat-header-actions">

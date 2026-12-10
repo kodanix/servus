@@ -149,11 +149,9 @@ export function DesktopQuickCaptureSettings() {
           disabled={busy}
           onValueChange={(accelerator) => void save({ accelerator })}
         >
-          <option value="CommandOrControl+Alt+Space">
-            Ctrl / ⌘ + Alt + Space
-          </option>
-          <option value="CommandOrControl+Shift+S">Ctrl / ⌘ + Shift + S</option>
-          <option value="CommandOrControl+Alt+J">Ctrl / ⌘ + Alt + J</option>
+          <option value="CommandOrControl+Alt+Space">Ctrl + Alt + Space</option>
+          <option value="CommandOrControl+Shift+S">Ctrl + Shift + S</option>
+          <option value="CommandOrControl+Alt+J">Ctrl + Alt + J</option>
         </Select>
       </label>
       <p className="field-hint">

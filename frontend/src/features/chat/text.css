@@ -1688,3 +1688,6 @@
 .chat-message-content blockquote {
   border-color: var(--accent-border);
 }
+.chat-welcome .assistant-setup {
+  margin-top: 8px;
+}

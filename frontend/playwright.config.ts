@@ -16,6 +16,16 @@ export default defineConfig({
     baseURL: "http://127.0.0.1:7866",
     headless: true,
     viewport: { width: 1440, height: 1000 },
+    // Most suites exercise every page; simple-mode.spec.ts covers the default menu.
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: "http://127.0.0.1:7866",
+          localStorage: [{ name: "servus.advanced", value: "1" }],
+        },
+      ],
+    },
   },
   outputDir: "../artifacts/playwright",
   reporter: "list",

@@ -1,14 +1,13 @@
 import { chatResponse } from "./chat-helpers";
 import { openChatSettings } from "./chat-helpers";
-import { test, expect } from "./fixtures";
+import { test, expect, venvPython } from "./fixtures";
 import { execFileSync } from "node:child_process";
-import path from "node:path";
 
 const headers = { "X-Servus-Client": "1" };
 test.beforeEach(async ({ page }) => {
   const system = await (await page.request.get("/api/system")).json();
   execFileSync(
-    path.resolve("../.venv/Scripts/python.exe"),
+    venvPython,
     [
       "-c",
       `
@@ -41,16 +40,16 @@ test("assistant is off by default, can be enabled, and remains per conversation"
     exact: true,
   });
   await expect(toggle).toHaveAttribute("aria-checked", "false");
-  await expect(
-    page.getByText("App actions off", { exact: true }),
-  ).toBeVisible();
+  await expect(page.getByText("Chat only", { exact: true })).toBeVisible();
   await expect(
     page.getByPlaceholder("Message your model (chat only)…"),
   ).toBeVisible();
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-checked", "true");
   await expect(
-    page.getByText("App actions enabled", { exact: true }),
+    page.getByText("Assistant can search the web and use the app", {
+      exact: true,
+    }),
   ).toBeVisible();
   await expect(
     page.getByPlaceholder("Ask Servus to help or take an action…"),
@@ -66,7 +65,7 @@ test("assistant is off by default, can be enabled, and remains per conversation"
   await page.setViewportSize({ width: 390, height: 844 });
   await openChatSettings(page, "Tools & workspace");
   await expect(
-    page.getByRole("button", { name: "MCP & tools", exact: true }),
+    page.getByRole("button", { name: "Tools & connections", exact: true }),
   ).toBeVisible();
   expect(
     await page.evaluate(
@@ -167,7 +166,9 @@ test("MCP access requires opt-in token and deletion waits for human confirmation
   await page.goto("/");
   await page.getByRole("button", { name: "Chat", exact: true }).click();
   await openChatSettings(page, "Tools & workspace");
-  await page.getByRole("button", { name: "MCP & tools", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Tools & connections", exact: true })
+    .click();
   const enabled = page.getByRole("switch", {
     name: "Enable MCP server",
     exact: true,
@@ -210,7 +211,9 @@ test("MCP access requires opt-in token and deletion waits for human confirmation
   expect(response.ok()).toBe(true);
   await page.getByRole("button", { name: "Close dialog", exact: true }).click();
   await openChatSettings(page, "Tools & workspace");
-  await page.getByRole("button", { name: "MCP & tools", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Tools & connections", exact: true })
+    .click();
   await page
     .getByRole("button", { name: "Review deletion", exact: true })
     .click();
