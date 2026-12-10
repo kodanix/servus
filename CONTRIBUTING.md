@@ -3,16 +3,38 @@
 [Home](README.md) · [Documentation](docs/README.md) ·
 [Architecture](docs/architecture.md)
 
-Use Python 3.12 and Node.js 22 or newer.
+Use Python 3.12 (newer versions are not supported yet because some
+dependencies have no builds for them) and Node.js 22 or newer.
+[uv](https://docs.astral.sh/uv/) installs the right Python for you.
 
+**Linux**
+
+```sh
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python -e ".[inference,dev]"
+.venv/bin/python -m pytest
+.venv/bin/ruff check src tests
+(cd frontend && npm ci && npm run build)
 ```
+
+**Windows (PowerShell)**
+
+```powershell
+uv venv --python 3.12 .venv
 uv pip install --python .venv/Scripts/python.exe -e ".[inference,dev]"
 .venv/Scripts/python.exe -m pytest
 .venv/Scripts/ruff check src tests
-cd frontend
-npm ci
-npm run build
+cd frontend; npm ci; npm run build
 ```
+
+Servus targets Windows and Linux only; please do not add macOS-specific code or
+build targets.
+
+New here? Issues labelled **good first issue** are a friendly place to start, and
+improvements to wording, translations and guides are just as welcome as code.
+Servus is meant for people who are not technical, so prefer plain words in the
+interface: say "chat engine" rather than "llama.cpp runtime", and keep advanced
+options out of the everyday screens.
 
 Keep HTTP routes thin; put filesystem, model and inference behavior in the
 corresponding service. Add meaningful regression checks for persistence,
@@ -29,10 +51,23 @@ and controllers belong to `frontend/src/features/<feature>/`. Shared UI and
 transport helpers live under `frontend/src/shared/`. Keep dependency wiring in
 the application shell and Python composition root.
 
-Run the complete local check sequence with:
+Run the complete local check sequence on Windows with:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts/check.ps1
+```
+
+On Linux, run the same checks one by one:
+
+```sh
+.venv/bin/python scripts/check-architecture.py
+.venv/bin/python scripts/release-source.py
+.venv/bin/python scripts/generate-api-types.py --check
+.venv/bin/python -m pytest
+.venv/bin/ruff check src tests scripts
+node scripts/localize-ui.cjs --check
+(cd frontend && npm run format:check && npx tsc -b --noEmit && npm run test:unit)
+(cd desktop && npm ci && npm test)
 ```
 
 The browser suite uses a disposable workspace on port 7866. The script never

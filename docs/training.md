@@ -2,6 +2,10 @@
 
 [All guides](README.md) · [Home](../README.md)
 
+> [!TIP]
+> Train is an advanced feature. If it is not in the sidebar, turn on
+> **Settings → Show advanced features**.
+
 The Train section creates a **LoRA**: a small adapter that teaches an installed
 model a style or subject. The original base model is frozen and its files are
 not overwritten. Training and generation run on the same local queue, so they do

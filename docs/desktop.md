@@ -187,7 +187,8 @@ The checked-in `desktop/update-public-key.pem` is Servus's update identity. **Do
 not regenerate it for ordinary builds or updates.** The matching private key was
 created locally in ignored `desktop/.release-keys/`; keep a secure offline
 backup. Losing it means existing installations cannot trust new updates. Never
-commit or upload the private key.
+commit the private key; the only place it may be uploaded is the encrypted
+GitHub Actions secret described in step 3.
 
 1. Bump the version consistently in Python, frontend and desktop metadata;
    update release notes.
@@ -198,23 +199,30 @@ commit or upload the private key.
    update-manifest behavior has separate deterministic tests.
    `smoke_upgrade.cjs PROFILE RUNTIME seed|verify [EXPECTED_VERSION]` accepts an
    explicit older version when testing an upgrade.
-3. Put final installers in one output folder. Set `SERVUS_UPDATE_SIGN_KEY_FILE`
-   to the private key file and run
-   `node desktop/build/sign-release.cjs OUTPUT_FOLDER`. The command refuses a
-   mismatched key.
-4. Publish a GitHub release tagged `vVERSION` with the installers, generated
-   `servus-win32-x64.json` / `servus-linux-x64.json`, and builder blockmaps.
-   Upload source through normal reviewed Git history. Do not include models,
-   data, local logs, artifacts, profiles, provider credentials, or signing
-   secrets.
+3. **Automated (recommended):** add the private key's PEM text once as the
+   repository secret `SERVUS_UPDATE_SIGN_KEY` (Settings → Secrets and variables
+   → Actions). Then push a tag that matches the version, for example
+   `git tag v0.20.0 && git push origin v0.20.0`. The **Release** workflow checks
+   that every version number matches the tag, builds the Windows and Linux
+   installers, signs `servus-win32-x64.json` / `servus-linux-x64.json`, adds
+   `SHA256SUMS.txt` and creates a **draft** release with download instructions
+   for non-technical users. Nothing is public until you open the draft on the
+   Releases page and press **Publish release**.
+4. **Manual alternative:** put the final installers in one folder, set
+   `SERVUS_UPDATE_SIGN_KEY_FILE` to the private key file and run
+   `node desktop/build/sign-release.cjs OUTPUT_FOLDER` (it refuses a mismatched
+   key). Publish a GitHub release tagged `vVERSION` with the installers, the
+   generated manifests and builder blockmaps. Do not include models, data, local
+   logs, artifacts, profiles, provider credentials, or signing secrets.
 5. Verify the public release and test an update from the prior installed
-   version. All platforms of a release must be ready before making it latest;
-   otherwise one OS will receive no update manifest.
+   version. Windows and Linux builds of a release must both be ready before
+   making it latest; otherwise one OS will receive no update manifest.
 
-The CI workflow builds artifacts without publishing. Signed public releases
-remain an explicit maintainer operation. Ed25519 manifests are implemented in
-Servus's provider because electron-updater 6.8.11 does not implement the newer
-upstream signed-manifest configuration.
+Servus is released for Windows and Linux only; there is no macOS build. The
+**Build desktop installers** workflow can still be started by hand to build
+unsigned test artifacts without publishing anything. Ed25519 manifests are
+implemented in Servus's provider because electron-updater 6.8.11 does not
+implement the newer upstream signed-manifest configuration.
 
 References:
 [Electron security](https://www.electronjs.org/docs/latest/tutorial/security),

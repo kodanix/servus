@@ -55,9 +55,15 @@ model download needs internet access; downloaded local models can chat offline.
 Published desktop releases support automatic updates. Normal uninstall keeps
 your chats, projects and models.
 
-> [!NOTE] Current Windows builds are unsigned at the operating-system level. GPU
-> drivers, Docker/Podman and external API accounts have their own setup. See
+> [!NOTE]
+> Windows may say **"Windows protected your PC"** because Servus is not yet
+> code-signed. Click **More info**, then **Run anyway**. Each release lists
+> `SHA256SUMS.txt` so you can check the file. GPU drivers, Docker/Podman and
+> external API accounts have their own setup. See
 > [installation, updates and uninstall](docs/desktop.md).
+
+The menu starts simple: **Chat**, **Projects**, **Tasks** and **Models**. Turn on
+**Settings → Show advanced features** to add Train, Automation and Extensions.
 
 ## Make something useful
 

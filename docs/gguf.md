@@ -49,8 +49,8 @@ the current request cannot fit, or when you want more history available. See
   SHA256 per archive in `infrastructure/llama_cpp/installation.py`. First GGUF
   import installs it on the download lane. Model downloads remain separate from
   inference.
-- Managed builds: Windows x64 CPU or CUDA 12.4 (NVIDIA detected), Ubuntu x64
-  CPU, Apple Silicon Metal. Only Windows NVIDIA was validated here. Other
+- Managed builds: Windows x64 CPU or CUDA 12.4 (NVIDIA detected) and Ubuntu x64
+  CPU. Servus supports Windows and Linux only. Other
   platforms/builds can set `SERVUS_LLAMA_SERVER` to an absolute path to a
   compatible, locally installed `llama-server`; that is a trusted operator
   setting, never a model-supplied executable.

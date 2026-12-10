@@ -1,0 +1,20 @@
+name: I have an idea
+description: Suggest something that would make Servus more useful for you.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What are you trying to do?
+      description: Describe the task, not the solution. For example "summarize my weekly meeting notes".
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: What makes it hard today?
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea (optional)
+      description: How you imagine it could work in Servus.

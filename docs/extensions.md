@@ -2,6 +2,10 @@
 
 [All guides](README.md) · [Home](../README.md)
 
+> [!TIP]
+> Extensions is an advanced feature. If it is not in the sidebar, turn on
+> **Settings → Show advanced features**.
+
 Open **Extensions** in the sidebar, or **Model skills & tools** from Chat.
 Skills, MCP connections, Chat Tools and activity have separate tabs. Skills and
 connections support search/model filtering. All custom extension code and the
