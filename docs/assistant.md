@@ -40,6 +40,40 @@ downstream nodes treat partial work as success. Larger budgets permit more work
 and provider cost; duplicate-mutation receipts, failure limits, revocation and
 cancellation remain active.
 
+## Folders on this computer
+
+With **Assistant** on, you can ask for simple file work in plain words, with the
+full path of the folder:
+
+> Zip the photos folder inside C:\Users\Ana\Documents\Trip into photos.zip
+
+**Servus asks you first.** The first time a request touches a folder, a question
+appears above the message box showing the exact folder and your request. Nothing
+happens until you press **Allow and continue**; **Don't allow** leaves everything
+untouched. A folder you allowed stays shared until you remove it under **Chat
+settings → Tools & workspace → Folders on this computer**, where you can also
+share a folder in advance.
+
+Inside a shared folder the assistant can:
+
+- list files and read plain text files (up to 200 KB);
+- create folders and new text files;
+- copy, move or rename files and folders;
+- create ZIP archives.
+
+It cannot:
+
+- delete anything, or overwrite a file that already exists;
+- reach any folder you have not shared, including through shortcuts and links;
+- use a whole drive, your whole home folder, or Servus's own data folder;
+- run programs or commands on your computer.
+
+Moving and renaming change where your files are, so share a specific folder
+rather than a large one, and check the result. Small models misunderstand
+requests more often; Servus refuses the common mistakes (for example renaming a
+folder to `.zip` instead of zipping it), but a model can still pick the wrong
+file. Saved agents and outside MCP clients never get access to these folders.
+
 ## Default model
 
 Servus recommends a pinned **Qwen3-0.6B, 1.7B or 4B** based on RAM/VRAM. The

@@ -2704,7 +2704,7 @@
   },
   {
     "name": "download_file",
-    "description": "Download a public HTTP(S) file into the selected or named project's downloads folder. Returns a job; wait for completion. Never executes or overwrites files.",
+    "description": "Download a public HTTP(S) file from a web address into the selected or named project's downloads folder. Returns a job; wait for completion. Never executes or overwrites files. Not for files already on this computer: use the folder_ tools for those.",
     "input_schema": {
       "additionalProperties": false,
       "properties": {
@@ -3685,6 +3685,372 @@
         "patch"
       ],
       "title": "RepositoryPatch",
+      "type": "object"
+    },
+    "mutates": true,
+    "network": false
+  },
+  {
+    "name": "list_shared_folders",
+    "description": "List the folders on this computer that the person has shared with you.",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional retry key for mutations.",
+          "title": "Request Id"
+        }
+      },
+      "title": "Args",
+      "type": "object"
+    },
+    "mutates": false,
+    "network": false
+  },
+  {
+    "name": "request_folder_access",
+    "description": "Ask the person for permission to use a folder on this computer. They see the question in the chat and decide. This grants nothing by itself.",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional retry key for mutations.",
+          "title": "Request Id"
+        },
+        "path": {
+          "description": "Full path on this computer, for example C:\\Users\\You\\Documents\\Trip or /home/you/Trip.",
+          "maxLength": 1000,
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "reason": {
+          "default": "",
+          "description": "One sentence the person will read.",
+          "maxLength": 300,
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "title": "AskFolder",
+      "type": "object"
+    },
+    "mutates": true,
+    "network": false
+  },
+  {
+    "name": "folder_list",
+    "description": "List the files and folders inside a folder on this computer. Use full paths. Never deletes or overwrites. A folder the person has not shared yet makes Servus ask them.",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional retry key for mutations.",
+          "title": "Request Id"
+        },
+        "path": {
+          "description": "Full path on this computer, for example C:\\Users\\You\\Documents\\Trip or /home/you/Trip.",
+          "maxLength": 1000,
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "title": "FolderPath",
+      "type": "object"
+    },
+    "mutates": false,
+    "network": false
+  },
+  {
+    "name": "folder_read_text",
+    "description": "Read a plain text file (up to 200 KB) on this computer. Use full paths. Never deletes or overwrites. A folder the person has not shared yet makes Servus ask them.",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional retry key for mutations.",
+          "title": "Request Id"
+        },
+        "path": {
+          "description": "Full path on this computer, for example C:\\Users\\You\\Documents\\Trip or /home/you/Trip.",
+          "maxLength": 1000,
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "title": "FolderPath",
+      "type": "object"
+    },
+    "mutates": false,
+    "network": false
+  },
+  {
+    "name": "folder_write_text",
+    "description": "Create a new text file on this computer. Use full paths. Never deletes or overwrites. A folder the person has not shared yet makes Servus ask them.",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional retry key for mutations.",
+          "title": "Request Id"
+        },
+        "path": {
+          "description": "Full path on this computer, for example C:\\Users\\You\\Documents\\Trip or /home/you/Trip.",
+          "maxLength": 1000,
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 204800,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "text"
+      ],
+      "title": "FolderText",
+      "type": "object"
+    },
+    "mutates": true,
+    "network": false
+  },
+  {
+    "name": "folder_create",
+    "description": "Create a new empty folder on this computer. Use full paths. Never deletes or overwrites. A folder the person has not shared yet makes Servus ask them.",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional retry key for mutations.",
+          "title": "Request Id"
+        },
+        "path": {
+          "description": "Full path on this computer, for example C:\\Users\\You\\Documents\\Trip or /home/you/Trip.",
+          "maxLength": 1000,
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "title": "FolderPath",
+      "type": "object"
+    },
+    "mutates": true,
+    "network": false
+  },
+  {
+    "name": "folder_copy",
+    "description": "Copy (copy and paste) a file or folder to a new place on this computer. Use full paths. Never deletes or overwrites. A folder the person has not shared yet makes Servus ask them.",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional retry key for mutations.",
+          "title": "Request Id"
+        },
+        "source": {
+          "description": "Existing file or folder. Full path on this computer, for example C:\\Users\\You\\Documents\\Trip or /home/you/Trip.",
+          "maxLength": 1000,
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        },
+        "destination": {
+          "description": "New full path that does not exist yet.",
+          "maxLength": 1000,
+          "minLength": 1,
+          "title": "Destination",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "destination"
+      ],
+      "title": "FolderTransfer",
+      "type": "object"
+    },
+    "mutates": true,
+    "network": false
+  },
+  {
+    "name": "folder_move",
+    "description": "Move or rename a file or folder on this computer. Use full paths. Never deletes or overwrites. A folder the person has not shared yet makes Servus ask them.",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional retry key for mutations.",
+          "title": "Request Id"
+        },
+        "source": {
+          "description": "Existing file or folder. Full path on this computer, for example C:\\Users\\You\\Documents\\Trip or /home/you/Trip.",
+          "maxLength": 1000,
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        },
+        "destination": {
+          "description": "New full path that does not exist yet.",
+          "maxLength": 1000,
+          "minLength": 1,
+          "title": "Destination",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "destination"
+      ],
+      "title": "FolderTransfer",
+      "type": "object"
+    },
+    "mutates": true,
+    "network": false
+  },
+  {
+    "name": "folder_zip",
+    "description": "Zip: compress a file or folder on this computer into a new .zip archive. Use full paths. Never deletes or overwrites. A folder the person has not shared yet makes Servus ask them.",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional retry key for mutations.",
+          "title": "Request Id"
+        },
+        "path": {
+          "description": "Full path on this computer, for example C:\\Users\\You\\Documents\\Trip or /home/you/Trip.",
+          "maxLength": 1000,
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "destination": {
+          "anyOf": [
+            {
+              "maxLength": 1000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "New .zip path. Default: next to the original.",
+          "title": "Destination"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "title": "FolderZip",
       "type": "object"
     },
     "mutates": true,

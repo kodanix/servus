@@ -7,6 +7,7 @@ from servus.core.config import Settings
 from servus.infrastructure.persistence.store import Store
 from servus.modules.assistant.agents import Agents
 from servus.modules.assistant.everyday_tools import register_everyday_tools
+from servus.modules.assistant.folder_tools import register_folder_tools
 from servus.modules.assistant.mcp_server import MCPBoundary, build_mcp
 from servus.modules.assistant.runner import AssistantRunner
 from servus.modules.assistant.settings import AssistantSettings
@@ -23,6 +24,7 @@ from servus.modules.connections.service import Connections
 from servus.modules.dictation.service import Dictation
 from servus.modules.documents.service import Documents
 from servus.modules.extensions.service import Extensions
+from servus.modules.folders.service import SharedFolders
 from servus.modules.images.service import Generation
 from servus.modules.insights.benchmark import HardwareBenchmarks
 from servus.modules.insights.hardware import Hardware
@@ -82,6 +84,7 @@ class Services:
     documents: Documents
     tasks: Tasks
     repositories: Repositories
+    folders: SharedFolders
     connections: Connections
     mcp_inputs: MCPInputs
     mcp_server: Server
@@ -154,6 +157,8 @@ def build_services(settings, engine_factory=ImageEngine):
     register_workspace_tools(app_tools)
     register_web_tools(app_tools, web_access)
     register_everyday_tools(app_tools, documents, tasks, repositories)
+    folders = SharedFolders(store, protected=(settings.data_dir, settings.projects_dir))
+    register_folder_tools(app_tools, folders)
     agents = Agents(store, jobs, text_engine, app_tools, extensions, sandboxes)
     app_tools.agents = agents
     packages = WorkflowPackages(automations, model_imports, extensions=extensions, providers=providers)
@@ -200,6 +205,7 @@ def build_services(settings, engine_factory=ImageEngine):
         documents=documents,
         tasks=tasks,
         repositories=repositories,
+        folders=folders,
         connections=connections,
         mcp_inputs=mcp_inputs,
         mcp_server=mcp_server,

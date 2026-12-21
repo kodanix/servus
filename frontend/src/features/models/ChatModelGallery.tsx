@@ -56,6 +56,20 @@ const details = (key: string) =>
         "Strong all-rounder for longer, harder questions. Best with a graphics card.",
       ),
     },
+    "qwen3-0.6b-unfiltered": {
+      title: t("Qwen3 0.6B Unfiltered"),
+      maker: t("the community (mlabonne), based on Alibaba's Qwen3"),
+      summary: t(
+        "Smallest and quickest, and does not refuse requests. Good for short questions on older computers.",
+      ),
+    },
+    "qwen3-1.7b-unfiltered": {
+      title: t("Qwen3 1.7B Unfiltered"),
+      maker: t("the community (mlabonne), based on Alibaba's Qwen3"),
+      summary: t(
+        "Everyday helper that does not refuse requests. Quick on most computers.",
+      ),
+    },
     "qwen3-4b-unfiltered": {
       title: t("Qwen3 4B Unfiltered"),
       maker: t("the community (mlabonne), based on Alibaba's Qwen3"),

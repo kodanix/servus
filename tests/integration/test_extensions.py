@@ -270,8 +270,8 @@ def test_starter_setup_uses_hardware_choice_and_binds_guide(client, app, monkeyp
 
     profile = guidance(8, 0, 4)
     monkeypatch.setattr(app.state.extensions.hardware, "profile", lambda: profile)
-    app.state.store.put("text_model", {"id": "big", "name": "Big", "repo": "Qwen/Qwen3-4B-GGUF"})
-    app.state.store.put("text_model", {"id": "small", "name": "Small", "repo": "Qwen/Qwen3-0.6B-GGUF"})
+    app.state.store.put("text_model", {"id": "big", "name": "Big", "repo": "bartowski/mlabonne_Qwen3-4B-abliterated-GGUF"})
+    app.state.store.put("text_model", {"id": "small", "name": "Small", "repo": "bartowski/mlabonne_Qwen3-0.6B-abliterated-GGUF"})
     status = client.get("/api/assistant").json()
     assert status["default_model_id"] == "small" and status["recommended_context"] == 4096
     setup = client.post("/api/assistant/setup").json()

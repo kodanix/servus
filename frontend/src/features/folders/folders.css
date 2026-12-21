@@ -1,0 +1,85 @@
+.folder-requests {
+  display: grid;
+  gap: 8px;
+  width: min(850px, calc(100% - 32px));
+  margin: 0 auto 10px;
+}
+.folder-request {
+  display: flex;
+  gap: 12px;
+  padding: 14px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+}
+.folder-request > svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--accent);
+}
+.folder-request > div {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.folder-request code,
+.shared-folders code {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.folder-request p {
+  margin: 0;
+  font-size: 13px;
+}
+.folder-request-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+.shared-folders {
+  display: grid;
+  gap: 8px;
+  padding: 12px 0;
+}
+.shared-folders h3 {
+  margin: 0;
+  font-size: 14px;
+}
+.shared-folders ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.shared-folders li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.shared-folders li > span {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.shared-folders li em {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.shared-folders > .button {
+  justify-self: start;
+}
+.shared-folder-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+}
+.shared-folder-form label {
+  flex: 1;
+  min-width: 220px;
+}

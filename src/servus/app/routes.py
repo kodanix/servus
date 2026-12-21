@@ -12,6 +12,7 @@ from servus.modules.connections.routes import connections_router
 from servus.modules.dictation.routes import dictation_router
 from servus.modules.documents.routes import document_router
 from servus.modules.extensions.routes import extensions_router
+from servus.modules.folders.routes import folder_router
 from servus.modules.images.output_routes import output_actions_router
 from servus.modules.images.repository import ImageRepository
 from servus.modules.images.routes import images_router
@@ -38,6 +39,7 @@ def register_routes(app, services):
     app.include_router(document_router(services.documents))
     app.include_router(task_router(services.tasks))
     app.include_router(repository_router(services.repositories))
+    app.include_router(folder_router(services.folders))
     app.include_router(connections_router(services.connections))
     app.include_router(
         onboarding_router(

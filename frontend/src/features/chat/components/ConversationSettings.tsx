@@ -1,3 +1,4 @@
+import { SharedFolderList } from "../../folders/SharedFolders";
 import { t } from "../../../shared/i18n";
 import {
   Archive,
@@ -239,6 +240,7 @@ export function ConversationSettings({
             onProject={(web_project_id) => saveChat({ web_project_id })}
           />
         )}
+        <SharedFolderList disabled={locked || loading} />
         {chat && (
           <AssistantRunSettings
             key={chat.id}

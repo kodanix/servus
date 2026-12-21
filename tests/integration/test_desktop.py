@@ -72,15 +72,20 @@ def test_starter_matches_memory_and_gpu():
         gpu = {"total_bytes": vram * gib} if vram else None
         return starter({"ram_total": ram * gib, "gpu": gpu})["repo"]
 
-    assert repo(4) == "Qwen/Qwen3-0.6B-GGUF"
-    assert repo(7.7) == "Qwen/Qwen3-1.7B-GGUF"  # an "8 GB" computer
-    assert repo(15.7) == "Qwen/Qwen3-1.7B-GGUF"  # a "16 GB" computer, CPU only
-    assert repo(31.3) == "Qwen/Qwen3-4B-GGUF"  # a "32 GB" computer
-    assert repo(7.7, vram=8) == "Qwen/Qwen3-4B-GGUF"
-    assert starter({"ram_total": 64 * gib, "gpu": None}, small=True)["repo"] == "Qwen/Qwen3-0.6B-GGUF"
+    # First start downloads the version of each size that has no content filter.
+    def unfiltered(size):
+        return f"bartowski/mlabonne_Qwen3-{size}-abliterated-GGUF"
+
+    assert repo(4) == unfiltered("0.6B")
+    assert repo(7.7) == unfiltered("1.7B")  # an "8 GB" computer
+    assert repo(15.7) == unfiltered("1.7B")  # a "16 GB" computer, CPU only
+    assert repo(31.3) == unfiltered("4B")  # a "32 GB" computer
+    assert repo(7.7, vram=8) == unfiltered("4B")
+    assert starter({"ram_total": 64 * gib, "gpu": None}, small=True)["repo"] == unfiltered("0.6B")
+    assert starter({"ram_total": 64 * gib, "gpu": None})["unfiltered"] is True
     # The Linux chat engine runs on the processor, so a graphics card there changes nothing.
     linux = {"ram_total": 15.7 * gib, "gpu": {"total_bytes": 24 * gib}, "platform": "Linux"}
-    assert starter(linux)["repo"] == "Qwen/Qwen3-1.7B-GGUF"
+    assert starter(linux)["repo"] == unfiltered("1.7B")
     assert {item["key"]: item["fit"] for item in gallery(linux)}["qwen3-8b"] == "slow"
 
 
@@ -102,7 +107,7 @@ def test_model_gallery_rates_each_model_for_the_computer():
     assert gaming["qwen3-8b"] == "good" and gaming["phi-4"] == "slow"
 
     items = gallery({"ram_total": 15.7 * gib, "gpu": None})
-    assert [item["key"] for item in items if item["recommended"]] == ["qwen3-1.7b"]
+    assert [item["key"] for item in items if item["recommended"]] == ["qwen3-1.7b-unfiltered"]
     assert len({item["key"] for item in GALLERY}) == len(GALLERY)
     for item in items:
         assert item["source"] == f"https://huggingface.co/{item['repo']}/tree/{item['revision']}"
@@ -110,12 +115,14 @@ def test_model_gallery_rates_each_model_for_the_computer():
         assert item["license"] in {"Apache-2.0", "MIT"} and item["installed_id"] is None
     assert {item["fit"] for item in gallery({})} == {"unknown"}
 
-    # Models without a content filter are offered, labelled, and never chosen for the user.
+    # Every model without a content filter says so; the suggested one is always one of them.
     unfiltered = {item["key"] for item in items if item["unfiltered"]}
-    assert unfiltered == {"qwen3-4b-unfiltered", "qwen3-8b-unfiltered"}
+    assert unfiltered == {f"qwen3-{size}-unfiltered" for size in ("0.6b", "1.7b", "4b", "8b")}
+    assert all("abliterated" in item["repo"] for item in items if item["unfiltered"])
+    assert not any("abliterated" in item["repo"] for item in items if not item["unfiltered"])
     for ram, vram in ((7.7, 0), (15.7, 0), (31, 0), (15.7, 8), (63, 24)):
         profile = {"ram_total": ram * gib, "gpu": {"total_bytes": vram * gib} if vram else None}
-        assert not [item for item in gallery(profile) if item["recommended"] and item["unfiltered"]]
+        assert [item["unfiltered"] for item in gallery(profile) if item["recommended"]] == [True]
 
 
 def test_model_gallery_endpoint_marks_installed_models(client, app):
