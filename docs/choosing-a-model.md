@@ -12,9 +12,10 @@ replies.
 
 ## The models Servus offers
 
-Open **Models → Chat models**. Every model in this list is free, comes directly
-from the company that made it, needs no account, and has been tested with
-Servus. Each one downloads with a single click.
+Open **Models → Chat models**. Every model in this list is free, needs no
+account and has been tested with Servus. All of them come directly from the
+company that made them, except the two marked **No content filter** (see
+below). Each one downloads with a single click.
 
 ![The Servus Models page listing two installed chat models and free models to download, each rated for this computer.](assets/chat-models.png)
 
@@ -29,6 +30,21 @@ Servus. Each one downloads with a single click.
 
 Qwen3 and Granite are published under the Apache 2.0 license and Phi-4 under the
 MIT license. Both allow personal and commercial use.
+
+### Models without a content filter
+
+Two entries are marked **No content filter**: **Qwen3 4B Unfiltered** (2.3 GB)
+and **Qwen3 8B Unfiltered** (4.7 GB). They are community versions of Qwen3,
+made by mlabonne and packaged by bartowski, changed so the model no longer
+refuses requests (often called "abliterated" or "uncensored"). They need the
+same computer as the ordinary Qwen3 4B and 8B.
+
+Servus never picks these for you. Choose one yourself if the ordinary models
+refuse things you have a good reason to ask. Keep in mind:
+
+- answers can be blunt, wrong or unsuitable for children;
+- the model still makes mistakes, and a missing filter does not make it smarter;
+- you are responsible for what you ask for and what you do with the answer.
 
 ## What the coloured labels mean
 

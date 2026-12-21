@@ -3533,5 +3533,11 @@
   "This chat model is no longer installed. Choose another model in Models.": "یہ چیٹ ماڈل اب انسٹال نہیں ہے۔ ماڈلز میں سے دوسرا ماڈل منتخب کریں۔",
   "This model is busy with a reply or a task. Wait for it to finish or stop it first.": "یہ ماڈل کسی جواب یا کام میں مصروف ہے۔ اس کے مکمل ہونے کا انتظار کریں یا پہلے اسے روکیں۔",
   "This model is still being downloaded. Wait for it to finish or stop the download first.": "یہ ماڈل ابھی ڈاؤن لوڈ ہو رہا ہے۔ مکمل ہونے کا انتظار کریں یا پہلے ڈاؤن لوڈ روکیں۔",
-  "Wait for storage maintenance to finish before removing a model.": "ماڈل ہٹانے سے پہلے اسٹوریج کی دیکھ بھال مکمل ہونے کا انتظار کریں۔"
+  "Wait for storage maintenance to finish before removing a model.": "ماڈل ہٹانے سے پہلے اسٹوریج کی دیکھ بھال مکمل ہونے کا انتظار کریں۔",
+  "No content filter": "کوئی مواد فلٹر نہیں",
+  "Qwen3 4B Unfiltered": "Qwen3 4B بغیر فلٹر",
+  "Qwen3 8B Unfiltered": "Qwen3 8B بغیر فلٹر",
+  "the community (mlabonne), based on Alibaba's Qwen3": "کمیونٹی (mlabonne)، Alibaba کے Qwen3 پر مبنی",
+  "Qwen3 4B changed so it does not refuse requests. Answers can be blunt, wrong or unsuitable for children.": "Qwen3 4B جسے اس طرح بدلا گیا ہے کہ یہ درخواستیں رد نہ کرے۔ جوابات سخت، غلط یا بچوں کے لیے نامناسب ہو سکتے ہیں۔",
+  "Qwen3 8B changed so it does not refuse requests. Stronger answers; best with a graphics card.": "Qwen3 8B جسے اس طرح بدلا گیا ہے کہ یہ درخواستیں رد نہ کرے۔ بہتر جوابات؛ گرافکس کارڈ کے ساتھ بہترین۔"
 }

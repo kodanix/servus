@@ -1,7 +1,9 @@
-"""Pinned official GGUF chat models. Sizes are publisher-reported bytes, not guesses.
+"""Pinned GGUF chat models. Sizes are publisher-reported bytes, not guesses.
 
-Every entry is published by the model's own maker, needs no account, and is pinned to an exact
-revision so a download is always the file that was tested with the bundled chat engine.
+Every entry needs no account and is pinned to an exact revision so a download is always the
+file that was tested with the bundled chat engine. Entries are published by the model's own
+maker, except those marked "unfiltered": community versions of a Qwen3 model changed so it
+no longer refuses requests. They are never recommended automatically.
 """
 
 STARTERS = [
@@ -56,6 +58,26 @@ GALLERY = [
         "size_bytes": 5027783488,
         "params_b": 8.2,
         "license": "Apache-2.0",
+    },
+    {
+        "key": "qwen3-4b-unfiltered",
+        "repo": "bartowski/mlabonne_Qwen3-4B-abliterated-GGUF",
+        "revision": "22253b429533b604f50239136fc6b03300bd9ac6",
+        "filename": "mlabonne_Qwen3-4B-abliterated-Q4_K_M.gguf",
+        "size_bytes": 2497280544,
+        "params_b": 4,
+        "license": "Apache-2.0",
+        "unfiltered": True,
+    },
+    {
+        "key": "qwen3-8b-unfiltered",
+        "repo": "bartowski/mlabonne_Qwen3-8B-abliterated-GGUF",
+        "revision": "0e66e6f836c802246b69941780ec8ef32670dc09",
+        "filename": "mlabonne_Qwen3-8B-abliterated-Q4_K_M.gguf",
+        "size_bytes": 5027784288,
+        "params_b": 8.2,
+        "license": "Apache-2.0",
+        "unfiltered": True,
     },
     {
         "key": "phi-4",
@@ -157,6 +179,7 @@ def gallery(profile, installed=()):
         result.append(
             {
                 **item,
+                "unfiltered": bool(item.get("unfiltered")),
                 "source": source(item),
                 "fit": fit(item, profile),
                 "recommended": item["key"] == best,

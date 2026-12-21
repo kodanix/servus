@@ -110,6 +110,13 @@ def test_model_gallery_rates_each_model_for_the_computer():
         assert item["license"] in {"Apache-2.0", "MIT"} and item["installed_id"] is None
     assert {item["fit"] for item in gallery({})} == {"unknown"}
 
+    # Models without a content filter are offered, labelled, and never chosen for the user.
+    unfiltered = {item["key"] for item in items if item["unfiltered"]}
+    assert unfiltered == {"qwen3-4b-unfiltered", "qwen3-8b-unfiltered"}
+    for ram, vram in ((7.7, 0), (15.7, 0), (31, 0), (15.7, 8), (63, 24)):
+        profile = {"ram_total": ram * gib, "gpu": {"total_bytes": vram * gib} if vram else None}
+        assert not [item for item in gallery(profile) if item["recommended"] and item["unfiltered"]]
+
 
 def test_model_gallery_endpoint_marks_installed_models(client, app):
     listed = client.get("/api/text/models/recommended").json()

@@ -10317,6 +10317,114 @@
       "মডেল সরানোর আগে স্টোরেজ রক্ষণাবেক্ষণ শেষ হওয়া পর্যন্ত অপেক্ষা করুন।",
       "Дождитесь завершения обслуживания хранилища, прежде чем убирать модель.",
       "ماڈل ہٹانے سے پہلے اسٹوریج کی دیکھ بھال مکمل ہونے کا انتظار کریں۔"
+    ],
+    "No content filter": [
+      "Nincs tartalomszűrő",
+      "Sin filtro de contenido",
+      "Sans filtre de contenu",
+      "Sem filtro de conteúdo",
+      "无内容过滤",
+      "कोई सामग्री फ़िल्टर नहीं",
+      "بدون فلتر للمحتوى",
+      "কোনো কনটেন্ট ফিল্টার নেই",
+      "Без фильтра содержимого",
+      "کوئی مواد فلٹر نہیں"
+    ],
+    "Qwen3 4B Unfiltered": [
+      "Qwen3 4B szűretlen",
+      "Qwen3 4B sin filtro",
+      "Qwen3 4B sans filtre",
+      "Qwen3 4B sem filtro",
+      "Qwen3 4B 无过滤版",
+      "Qwen3 4B बिना फ़िल्टर",
+      "Qwen3 4B بدون فلتر",
+      "Qwen3 4B ফিল্টারবিহীন",
+      "Qwen3 4B без фильтра",
+      "Qwen3 4B بغیر فلٹر"
+    ],
+    "Qwen3 8B Unfiltered": [
+      "Qwen3 8B szűretlen",
+      "Qwen3 8B sin filtro",
+      "Qwen3 8B sans filtre",
+      "Qwen3 8B sem filtro",
+      "Qwen3 8B 无过滤版",
+      "Qwen3 8B बिना फ़िल्टर",
+      "Qwen3 8B بدون فلتر",
+      "Qwen3 8B ফিল্টারবিহীন",
+      "Qwen3 8B без фильтра",
+      "Qwen3 8B بغیر فلٹر"
+    ],
+    "the community (mlabonne), based on Alibaba's Qwen3": [
+      "a közösség (mlabonne), az Alibaba Qwen3 modellje alapján",
+      "la comunidad (mlabonne), basado en Qwen3 de Alibaba",
+      "la communauté (mlabonne), d'après Qwen3 d'Alibaba",
+      "a comunidade (mlabonne), com base no Qwen3 da Alibaba",
+      "社区（mlabonne），基于阿里巴巴的 Qwen3",
+      "समुदाय (mlabonne), Alibaba के Qwen3 पर आधारित",
+      "المجتمع (mlabonne)، استنادًا إلى Qwen3 من Alibaba",
+      "কমিউনিটি (mlabonne), Alibaba-র Qwen3-এর ভিত্তিতে",
+      "сообщество (mlabonne), на основе Qwen3 от Alibaba",
+      "کمیونٹی (mlabonne)، Alibaba کے Qwen3 پر مبنی"
+    ],
+    "Qwen3 4B changed so it does not refuse requests. Answers can be blunt, wrong or unsuitable for children.": [
+      "A Qwen3 4B úgy módosítva, hogy ne utasítson el kéréseket. A válaszok lehetnek nyersek, hibásak vagy gyerekeknek nem valók.",
+      "Qwen3 4B modificado para no rechazar peticiones. Las respuestas pueden ser bruscas, erróneas o inadecuadas para niños.",
+      "Qwen3 4B modifié pour ne pas refuser les demandes. Les réponses peuvent être crues, fausses ou inadaptées aux enfants.",
+      "Qwen3 4B alterado para não recusar pedidos. As respostas podem ser diretas demais, erradas ou impróprias para crianças.",
+      "经过修改、不会拒绝请求的 Qwen3 4B。回答可能直白、有误或不适合儿童。",
+      "Qwen3 4B, जिसे अनुरोध अस्वीकार न करने के लिए बदला गया है। उत्तर रूखे, गलत या बच्चों के लिए अनुपयुक्त हो सकते हैं।",
+      "Qwen3 4B معدَّل كي لا يرفض الطلبات. قد تكون الإجابات فظة أو خاطئة أو غير مناسبة للأطفال.",
+      "Qwen3 4B এমনভাবে বদলানো যাতে এটি অনুরোধ প্রত্যাখ্যান না করে। উত্তর রূঢ়, ভুল বা শিশুদের জন্য অনুপযুক্ত হতে পারে।",
+      "Qwen3 4B, изменённая так, чтобы не отказывать в запросах. Ответы могут быть резкими, неверными или неподходящими для детей.",
+      "Qwen3 4B جسے اس طرح بدلا گیا ہے کہ یہ درخواستیں رد نہ کرے۔ جوابات سخت، غلط یا بچوں کے لیے نامناسب ہو سکتے ہیں۔"
+    ],
+    "Qwen3 8B changed so it does not refuse requests. Stronger answers; best with a graphics card.": [
+      "A Qwen3 8B úgy módosítva, hogy ne utasítson el kéréseket. Erősebb válaszok; videokártyával a legjobb.",
+      "Qwen3 8B modificado para no rechazar peticiones. Mejores respuestas; ideal con tarjeta gráfica.",
+      "Qwen3 8B modifié pour ne pas refuser les demandes. Réponses plus solides ; idéal avec une carte graphique.",
+      "Qwen3 8B alterado para não recusar pedidos. Respostas mais fortes; melhor com placa gráfica.",
+      "经过修改、不会拒绝请求的 Qwen3 8B。回答更强；最好配合显卡使用。",
+      "Qwen3 8B, जिसे अनुरोध अस्वीकार न करने के लिए बदला गया है। बेहतर उत्तर; ग्राफ़िक्स कार्ड के साथ सबसे अच्छा।",
+      "Qwen3 8B معدَّل كي لا يرفض الطلبات. إجابات أقوى؛ الأفضل مع بطاقة رسومات.",
+      "Qwen3 8B এমনভাবে বদলানো যাতে এটি অনুরোধ প্রত্যাখ্যান না করে। আরও ভালো উত্তর; গ্রাফিক্স কার্ডে সবচেয়ে ভালো।",
+      "Qwen3 8B, изменённая так, чтобы не отказывать в запросах. Более сильные ответы; лучше всего с видеокартой.",
+      "Qwen3 8B جسے اس طرح بدلا گیا ہے کہ یہ درخواستیں رد نہ کرے۔ بہتر جوابات؛ گرافکس کارڈ کے ساتھ بہترین۔"
+    ],
+    "1 skill included": [
+      "1 képesség használva",
+      "1 Capacidad incluida",
+      "1 compétence incluse",
+      "1 Capacidade incluída",
+      "1 技能包含",
+      "1 कौशल शामिल है",
+      "1 مهارات مدرجة",
+      "1 অভিজ্ঞতা",
+      "1 Умение включено",
+      "1 مہارت شامل"
+    ],
+    "Cached tokens": [
+      "Gyorsítótárazott tokenek",
+      "Los tokens ocultos",
+      "Les tokens cachés",
+      "Tópicos ocultos",
+      "隐藏的代币",
+      "छिपे हुए टोकन",
+      "الرموز الخفية",
+      "লুকানো টকেন",
+      "скрытые токены",
+      "چھپے ٹوکن"
+    ],
+    "Prompt cache": [
+      "Prompt-gyorsítótár",
+      "Cache inmediato",
+      "Cache immédiat",
+      "Cache Imediatamente",
+      "即时存储",
+      "तुरंत कैश",
+      "التخزين المباشر",
+      "দ্রুত ক্যাশ",
+      "Быстрый кеш",
+      "فوری طور پر Cache"
     ]
   }
 }
