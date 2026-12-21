@@ -3517,5 +3517,21 @@
   "Qwen3 1.7B": "Qwen3 1.7B",
   "Qwen3 4B": "Qwen3 4B",
   "Qwen3 8B": "Qwen3 8B",
-  "Servus supports 64-bit Windows and Linux. On other systems, install llama-server and set SERVUS_LLAMA_SERVER to its absolute path.": "يدعم Servus نظامي Windows و Linux بمعمارية 64 بت. على الأنظمة الأخرى، ثبّت llama-server واضبط SERVUS_LLAMA_SERVER على مساره المطلق."
+  "Servus supports 64-bit Windows and Linux. On other systems, install llama-server and set SERVUS_LLAMA_SERVER to its absolute path.": "يدعم Servus نظامي Windows و Linux بمعمارية 64 بت. على الأنظمة الأخرى، ثبّت llama-server واضبط SERVUS_LLAMA_SERVER على مساره المطلق.",
+  "Agents, tasks or workflows that use this model ({count}) will need another model chosen.": "يجب اختيار نموذج آخر للوكلاء أو المهام أو مسارات العمل التي تستخدم هذا النموذج ({count}).",
+  "Checking what will be removed…": "جارٍ التحقق مما ستتم إزالته…",
+  "Keep model": "الاحتفاظ بالنموذج",
+  "Remove model": "إزالة النموذج",
+  "Remove {value0}?": "هل تريد إزالة {value0}؟",
+  "Servus will stop using this model. You added it from your own file, so the file is not deleted and no disk space is freed. It stays here:": "سيتوقف Servus عن استخدام هذا النموذج. لقد أضفته من ملف خاص بك، لذلك لن يُحذف الملف ولن تُحرَّر أي مساحة على القرص. سيبقى هنا:",
+  "This deletes the model from your computer and frees {value0} of disk space. You can download it again at any time.": "سيؤدي هذا إلى حذف النموذج من حاسوبك وتحرير {value0} من مساحة القرص. يمكنك تنزيله مرة أخرى في أي وقت.",
+  "Your chats are kept. Chats that used this model ({count}) can continue after you add another model.": "ستبقى دردشاتك محفوظة. يمكن متابعة الدردشات التي استخدمت هذا النموذج ({count}) بعد أن تضيف نموذجًا آخر.",
+  "Your chats are kept. Chats that used this model ({count}) will continue with {value0}.": "ستبقى دردشاتك محفوظة. الدردشات التي استخدمت هذا النموذج ({count}) ستتابع باستخدام {value0}.",
+  "{value0} was removed from Servus. Your file was not deleted.": "تمت إزالة {value0} من Servus. لم يُحذف ملفك.",
+  "{value0} was removed. {value1} of disk space is free again.": "تمت إزالة {value0}. أصبحت {value1} من مساحة القرص متاحة من جديد.",
+  "Some of this model's files could not be removed. Close other programs that may be using it and try again.": "تعذرت إزالة بعض ملفات هذا النموذج. أغلق البرامج الأخرى التي قد تستخدمه ثم حاول مرة أخرى.",
+  "This chat model is no longer installed. Choose another model in Models.": "نموذج الدردشة هذا لم يعد مثبتًا. اختر نموذجًا آخر من النماذج.",
+  "This model is busy with a reply or a task. Wait for it to finish or stop it first.": "هذا النموذج مشغول برد أو مهمة. انتظر حتى ينتهي أو أوقفه أولًا.",
+  "This model is still being downloaded. Wait for it to finish or stop the download first.": "هذا النموذج ما زال قيد التنزيل. انتظر حتى ينتهي أو أوقف التنزيل أولًا.",
+  "Wait for storage maintenance to finish before removing a model.": "انتظر حتى تنتهي صيانة التخزين قبل إزالة نموذج."
 }

@@ -33,6 +33,7 @@ class Chats:
         self.memory_status = None
         self.residency = None
         self.deletion = ChatDeletion(self)
+        self.model_removal = None
         self.summaries = ChatSummaries(store)
         self.updates = ChatMessages(store)
 
@@ -52,7 +53,8 @@ class Chats:
             if project.get("archived"):
                 raise UserError("Restore the workspace's project before using it in Chat.")
 
-    def validate_model_settings(self, model, settings):
+    def model_limits(self, model):
+        """The longest reply and largest context this model supports in Servus."""
         remote = model.get("execution") == "provider"
         gguf = model.get("backend") == "llama.cpp"
         max_output = model["max_output_tokens"] if remote or gguf else 2048
@@ -69,6 +71,22 @@ class Chats:
             from servus.modules.chat.memory import model_limits
 
             max_context = model_limits(model)[0]
+        return max_output, max_context
+
+    def preferred_model(self, exclude=None):
+        """The installed model a chat uses when none is chosen: the starter first."""
+        starter = (
+            starter_model(self.extensions.hardware.profile())
+            if self.extensions
+            else {"repo": "Qwen/Qwen3-4B-GGUF", "context": 4096}
+        )
+        models = [model for model in self.store.list("text_model") if model["id"] != exclude]
+        models.sort(key=lambda m: m.get("repo") != starter["repo"])
+        return models[0] if models else None
+
+    def validate_model_settings(self, model, settings):
+        remote = model.get("execution") == "provider"
+        max_output, max_context = self.model_limits(model)
         if settings["max_tokens"] > max_output or (
             settings.get("context_mode", "auto") == "manual" and settings["context_window"] > max_context
         ):
@@ -97,9 +115,8 @@ class Chats:
             model = self.resolve_model(model_id, request.model_ref)
             model_id = model["id"]
         else:
-            models = self.store.list("text_model")
-            models.sort(key=lambda m: m.get("repo") != starter["repo"])
-            model_id = models[0]["id"] if models else None
+            preferred = self.preferred_model()
+            model_id = preferred["id"] if preferred else None
         model = self.resolve_model(model_id) if model_id else {}
         if request.skill_ids is not None:
             available = (

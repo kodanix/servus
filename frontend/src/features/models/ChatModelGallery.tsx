@@ -82,11 +82,14 @@ export function ChatModelGallery({
   onUse,
   compact = false,
   hideInstalled = false,
+  refresh = 0,
 }: {
   onChanged?: () => void;
   onUse?: (id: string) => void;
   compact?: boolean;
   hideInstalled?: boolean;
+  /** Change this number to read the list again, for example after a model is removed. */
+  refresh?: number;
 }) {
   const [items, setItems] = useState<GalleryModel[] | null>(null);
   const [starting, setStarting] = useState("");
@@ -112,7 +115,7 @@ export function ChatModelGallery({
     void load().then(() => {
       if (finished) changed.current?.();
     });
-  }, [active, load]);
+  }, [active, load, refresh]);
   const jobFor = (item: GalleryModel) =>
     jobs.find(
       (job) =>

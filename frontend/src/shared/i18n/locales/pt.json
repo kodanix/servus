@@ -3517,5 +3517,21 @@
   "Qwen3 1.7B": "Qwen3 1.7B",
   "Qwen3 4B": "Qwen3 4B",
   "Qwen3 8B": "Qwen3 8B",
-  "Servus supports 64-bit Windows and Linux. On other systems, install llama-server and set SERVUS_LLAMA_SERVER to its absolute path.": "O Servus é compatível com Windows e Linux de 64 bits. Em outros sistemas, instale o llama-server e defina SERVUS_LLAMA_SERVER com o caminho absoluto dele."
+  "Servus supports 64-bit Windows and Linux. On other systems, install llama-server and set SERVUS_LLAMA_SERVER to its absolute path.": "O Servus é compatível com Windows e Linux de 64 bits. Em outros sistemas, instale o llama-server e defina SERVUS_LLAMA_SERVER com o caminho absoluto dele.",
+  "Agents, tasks or workflows that use this model ({count}) will need another model chosen.": "Será preciso escolher outro modelo para os agentes, tarefas ou fluxos de trabalho que usam este modelo ({count}).",
+  "Checking what will be removed…": "Verificando o que será removido…",
+  "Keep model": "Manter o modelo",
+  "Remove model": "Remover o modelo",
+  "Remove {value0}?": "Remover {value0}?",
+  "Servus will stop using this model. You added it from your own file, so the file is not deleted and no disk space is freed. It stays here:": "O Servus deixará de usar este modelo. Você o adicionou a partir de um arquivo seu, então o arquivo não é apagado e nenhum espaço em disco é liberado. Ele continua aqui:",
+  "This deletes the model from your computer and frees {value0} of disk space. You can download it again at any time.": "Isso apaga o modelo do seu computador e libera {value0} de espaço em disco. Você pode baixá-lo de novo quando quiser.",
+  "Your chats are kept. Chats that used this model ({count}) can continue after you add another model.": "Seus chats são mantidos. Os chats que usavam este modelo ({count}) poderão continuar depois que você adicionar outro modelo.",
+  "Your chats are kept. Chats that used this model ({count}) will continue with {value0}.": "Seus chats são mantidos. Os chats que usavam este modelo ({count}) continuarão com {value0}.",
+  "{value0} was removed from Servus. Your file was not deleted.": "{value0} foi removido do Servus. Seu arquivo não foi apagado.",
+  "{value0} was removed. {value1} of disk space is free again.": "{value0} foi removido. {value1} de espaço em disco estão livres de novo.",
+  "Some of this model's files could not be removed. Close other programs that may be using it and try again.": "Não foi possível remover alguns arquivos deste modelo. Feche outros programas que possam estar usando o modelo e tente de novo.",
+  "This chat model is no longer installed. Choose another model in Models.": "Este modelo de chat não está mais instalado. Escolha outro modelo em Modelos.",
+  "This model is busy with a reply or a task. Wait for it to finish or stop it first.": "Este modelo está ocupado com uma resposta ou uma tarefa. Espere terminar ou interrompa antes.",
+  "This model is still being downloaded. Wait for it to finish or stop the download first.": "Este modelo ainda está sendo baixado. Espere terminar ou interrompa o download antes.",
+  "Wait for storage maintenance to finish before removing a model.": "Espere a manutenção do armazenamento terminar antes de remover um modelo."
 }

@@ -69,6 +69,14 @@ def text_router(chats, models, imports):
     def recommended_models():
         return gallery(chats.extensions.hardware.profile(), models.store.list("text_model"))
 
+    @router.get("/models/{model_id}/removal")
+    def removal_preview(model_id: str):
+        return chats.model_removal.preview(model_id)
+
+    @router.delete("/models/{model_id}")
+    def remove_model(model_id: str):
+        return chats.model_removal.remove(model_id)
+
     @router.post("/models/inspect")
     def inspect(request: HubModel):
         return models.inspect(request.source, request.token, filename=request.filename)

@@ -3517,5 +3517,21 @@
   "Qwen3 1.7B": "Qwen3 1.7B",
   "Qwen3 4B": "Qwen3 4B",
   "Qwen3 8B": "Qwen3 8B",
-  "Servus supports 64-bit Windows and Linux. On other systems, install llama-server and set SERVUS_LLAMA_SERVER to its absolute path.": "Servus 支持 64 位 Windows 和 Linux。在其他系统上，请安装 llama-server 并将 SERVUS_LLAMA_SERVER 设置为其绝对路径。"
+  "Servus supports 64-bit Windows and Linux. On other systems, install llama-server and set SERVUS_LLAMA_SERVER to its absolute path.": "Servus 支持 64 位 Windows 和 Linux。在其他系统上，请安装 llama-server 并将 SERVUS_LLAMA_SERVER 设置为其绝对路径。",
+  "Agents, tasks or workflows that use this model ({count}) will need another model chosen.": "使用此模型的智能体、任务或工作流（{count} 个）需要另选一个模型。",
+  "Checking what will be removed…": "正在检查将移除的内容…",
+  "Keep model": "保留模型",
+  "Remove model": "移除模型",
+  "Remove {value0}?": "要移除 {value0} 吗？",
+  "Servus will stop using this model. You added it from your own file, so the file is not deleted and no disk space is freed. It stays here:": "Servus 将不再使用此模型。它是您从自己的文件添加的，因此文件不会被删除，也不会释放磁盘空间。文件仍保留在这里：",
+  "This deletes the model from your computer and frees {value0} of disk space. You can download it again at any time.": "这会从您的电脑中删除该模型，并释放 {value0} 磁盘空间。您可以随时重新下载。",
+  "Your chats are kept. Chats that used this model ({count}) can continue after you add another model.": "您的聊天会保留。使用过此模型的聊天（{count} 个）可在您添加其他模型后继续。",
+  "Your chats are kept. Chats that used this model ({count}) will continue with {value0}.": "您的聊天会保留。使用过此模型的聊天（{count} 个）将改用 {value0} 继续。",
+  "{value0} was removed from Servus. Your file was not deleted.": "{value0} 已从 Servus 中移除。您的文件没有被删除。",
+  "{value0} was removed. {value1} of disk space is free again.": "{value0} 已移除。已重新释放 {value1} 磁盘空间。",
+  "Some of this model's files could not be removed. Close other programs that may be using it and try again.": "无法移除此模型的部分文件。请关闭可能正在使用它的其他程序，然后重试。",
+  "This chat model is no longer installed. Choose another model in Models.": "此聊天模型已不再安装。请在“模型”中选择其他模型。",
+  "This model is busy with a reply or a task. Wait for it to finish or stop it first.": "此模型正忙于回复或任务。请等待其完成，或先将其停止。",
+  "This model is still being downloaded. Wait for it to finish or stop the download first.": "此模型仍在下载中。请等待下载完成，或先停止下载。",
+  "Wait for storage maintenance to finish before removing a model.": "请等待存储维护完成后再移除模型。"
 }

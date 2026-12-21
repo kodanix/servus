@@ -101,6 +101,13 @@ installed software open source. See [open-source boundaries](open-source.md).
 - `PATCH /api/text/models/{id}/runtime`: validated memory settings; GPU layers
   -1 = automatic, 0 = CPU, 1..1000 = explicit; threads 0..256; context
   1,024..131,072 and no higher than the model's declared capacity.
+- `GET /api/text/models/{id}/removal`: what removing the model would do:
+  `deletes_files`, `freed_bytes`, `kept_path`, the number of `chats` and
+  `profiles` that use it and the `replacement` model they move to.
+- `DELETE /api/text/models/{id}`: removes the model. Only files Servus
+  downloaded into its chat-model folder are deleted; a model added from a local
+  path is unregistered and its file is kept. Refused while the model is
+  downloading, replying or during storage maintenance.
 - `inspect_model` and `import_model` accept the selected GGUF `filename` for
   text models. They share the UI's importer and compatibility checks. They never
   import all variants implicitly.

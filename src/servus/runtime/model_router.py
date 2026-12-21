@@ -1,5 +1,6 @@
 """Choose a local inference process or an explicit API connection."""
 
+from servus.core.config import UserError
 from servus.core.model_execution import model_reference
 
 
@@ -11,7 +12,12 @@ class ModelRouter:
         reference = model_reference(model_id, model_ref)
         if reference["kind"] == "provider":
             return self.providers.model(reference)
-        return self.store.get("text_model", reference["model_id"])
+        try:
+            return self.store.get("text_model", reference["model_id"])
+        except UserError as exc:
+            raise UserError(
+                "This chat model is no longer installed. Choose another model in Models."
+            ) from exc
 
     @staticmethod
     def lane(model):

@@ -60,10 +60,21 @@ the processor, so choose a model marked **Runs well on this computer**.
 - **Laptop gets hot or everything else slows down?** Open **Settings → System
   usage** and choose **Low**, or use a smaller model.
 - **Short on disk space?** Models are the largest files Servus stores. Check
-  the download size before adding one.
+  the download size before adding one, and remove models you no longer use.
 
 You can keep several models and switch between them at any time with the small
 menu under the message box in **Chat**.
+
+## Removing a model
+
+Open **Models → Chat models** and press **Remove** next to a model under **On
+this computer**. Servus tells you how much disk space you get back before
+anything is deleted. A removed model appears again under **Free models you can
+add**, so you can download it later if you change your mind.
+
+Your chats are never deleted with a model. Chats that used it switch to another
+model you have. A model you added from your own file is only taken off the
+list; Servus does not delete files it did not download.
 
 ## Using a model that is not in the list
 
