@@ -16,7 +16,6 @@ docs_dir: docs
 site_dir: site
 exclude_docs: |
   third-party/
-  *.json
 hooks:
   - docs-site/hooks.py
 
