@@ -1,14 +1,17 @@
 name: Release
-# Push a tag such as v0.21.0 to build Windows and Linux installers, sign the update
-# manifests and prepare a DRAFT GitHub release. Nothing is public until a maintainer
-# reviews the draft and presses "Publish release".
+# Releases are automatic. When a change that raises the version number reaches main, this
+# builds the Windows and Linux installers, signs the update manifests and PUBLISHES a GitHub
+# release tagged v<version>. Installed apps then update themselves. Pushes that do not change
+# the version do nothing. To release: bump the version everywhere and merge it.
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths: [pyproject.toml]
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: release-${{ github.ref_name }}
+  group: release
   cancel-in-progress: false
 jobs:
   check:
@@ -16,37 +19,63 @@ jobs:
     outputs:
       tag: ${{ steps.version.outputs.tag }}
       version: ${{ steps.version.outputs.version }}
+      release: ${{ steps.version.outputs.release }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Tag matches every version number
+      - name: Find a version that has not been released yet
         id: version
-        env:
-          TAG: ${{ github.ref_name }}
         run: |
-          version="${TAG#v}"
-          python3 - "$version" <<'EOF'
+          version="$(python3 - <<'EOF'
           import json, re, sys, tomllib
-          expected = sys.argv[1]
           found = {
               "pyproject.toml": tomllib.load(open("pyproject.toml", "rb"))["project"]["version"],
               "src/servus/__init__.py": re.search(r'"(.+)"', open("src/servus/__init__.py").read()).group(1),
               "frontend/package.json": json.load(open("frontend/package.json"))["version"],
               "desktop/package.json": json.load(open("desktop/package.json"))["version"],
           }
-          wrong = {path: value for path, value in found.items() if value != expected}
-          if wrong:
-              sys.exit(f"Tag v{expected} does not match: {wrong}. Bump every version first.")
+          if len(set(found.values())) != 1:
+              sys.exit(f"Version numbers disagree: {found}. Bump every one to the same version.")
+          print(found["pyproject.toml"])
           EOF
-          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          )"
+          tag="v$version"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "version=$version" >> "$GITHUB_OUTPUT"
+          if git ls-remote --exit-code --tags "https://github.com/$GITHUB_REPOSITORY" "refs/tags/$tag" >/dev/null; then
+            echo "release=false" >> "$GITHUB_OUTPUT"
+            echo "$tag already exists, so there is nothing to release. Raise the version number to publish a new release." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Signing key is present and matches the app
+        if: steps.version.outputs.release == 'true'
+        env:
+          SERVUS_UPDATE_SIGN_KEY: ${{ secrets.SERVUS_UPDATE_SIGN_KEY }}
+        run: |
+          if [ -z "$SERVUS_UPDATE_SIGN_KEY" ]; then
+            echo "::error::Add the private update key as the repository secret SERVUS_UPDATE_SIGN_KEY (Settings > Secrets and variables > Actions). Without it installed apps cannot verify updates."
+            exit 1
+          fi
+          node -e '
+            const { createPrivateKey, createPublicKey } = require("node:crypto");
+            const fs = require("node:fs");
+            const pem = (key) => key.export({ type: "spki", format: "pem" }).trim();
+            const mine = pem(createPublicKey(createPrivateKey(process.env.SERVUS_UPDATE_SIGN_KEY)));
+            const shipped = pem(createPublicKey(fs.readFileSync("desktop/update-public-key.pem")));
+            if (mine !== shipped) {
+              console.log("::error::The SERVUS_UPDATE_SIGN_KEY secret does not match desktop/update-public-key.pem. Installed apps would reject this release.");
+              process.exit(1);
+            }
+          '
 
   build:
     needs: check
+    if: needs.check.outputs.release == 'true'
     uses: ./.github/workflows/desktop.yml
 
-  draft:
+  publish:
     needs: [check, build]
     runs-on: ubuntu-24.04
     permissions:
@@ -56,7 +85,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          ref: ${{ needs.check.outputs.tag }}
       - name: Collect installers
         env:
           GH_TOKEN: ${{ github.token }}
@@ -80,7 +108,7 @@ jobs:
           SERVUS_UPDATE_SIGN_KEY_FILE="$key" node desktop/build/sign-release.cjs release
           rm -f "$key"
           ls -l release/servus-*-x64.json
-      - name: Create draft release
+      - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.check.outputs.tag }}
@@ -88,11 +116,9 @@ jobs:
         run: |
           (cd release && sha256sum Servus-* > SHA256SUMS.txt)
           sed "s/@VERSION/$VERSION/g" .github/release-notes.md > "$RUNNER_TEMP/notes.md"
-          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$TAG" release/* --clobber --repo "$GITHUB_REPOSITORY"
-          else
-            gh release create "$TAG" release/* --draft --verify-tag \
-              --title "Servus $VERSION" --notes-file "$RUNNER_TEMP/notes.md" --generate-notes \
-              --repo "$GITHUB_REPOSITORY"
-          fi
-          echo "Draft ready: review it on the Releases page, then press Publish release." >> "$GITHUB_STEP_SUMMARY"
+          # The release becomes public only after every file has uploaded, so an installed
+          # app never sees a release without its installer and signed manifest.
+          gh release create "$TAG" release/* --target "$GITHUB_SHA" --latest \
+            --title "Servus $VERSION" --notes-file "$RUNNER_TEMP/notes.md" --generate-notes \
+            --repo "$GITHUB_REPOSITORY"
+          echo "Published Servus $VERSION. Installed apps will offer the update." >> "$GITHUB_STEP_SUMMARY"
