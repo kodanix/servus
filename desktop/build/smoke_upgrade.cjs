@@ -96,7 +96,7 @@ const contents = "A saved conversation survives an application upgrade.";
       const templates = await backend.request("/api/tasks/templates");
       assert.equal(templates.length, 10);
       const backups = fs.readdirSync(path.join(root, "data/backups"));
-      assert.ok(backups.some((name) => name.startsWith("before-0.20.0-")));
+      assert.ok(backups.some((name) => name.startsWith(`before-${expectedVersion}-`)));
     }
     console.log(
       JSON.stringify({ mode, version: system.version, passed: true }),

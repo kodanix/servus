@@ -46,7 +46,7 @@ body:
     attributes:
       label: Servus version
       description: In Servus, open Settings → About Servus. Leave empty if you are not sure.
-      placeholder: "0.20.0"
+      placeholder: "0.21.0"
   - type: textarea
     id: extra
     attributes:

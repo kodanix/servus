@@ -202,7 +202,7 @@ GitHub Actions secret described in step 3.
 3. **Automated (recommended):** add the private key's PEM text once as the
    repository secret `SERVUS_UPDATE_SIGN_KEY` (Settings → Secrets and variables
    → Actions). Then push a tag that matches the version, for example
-   `git tag v0.20.0 && git push origin v0.20.0`. The **Release** workflow checks
+   `git tag v0.21.0 && git push origin v0.21.0`. The **Release** workflow checks
    that every version number matches the tag, builds the Windows and Linux
    installers, signs `servus-win32-x64.json` / `servus-linux-x64.json`, adds
    `SHA256SUMS.txt` and creates a **draft** release with download instructions

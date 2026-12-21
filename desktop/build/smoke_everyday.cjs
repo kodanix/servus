@@ -47,7 +47,7 @@ async function importFile(project, filename, data) {
 (async () => {
   try {
     const system = await backend.start();
-    assert.equal(system.version, "0.20.0");
+    assert.equal(system.version, require("../package.json").version);
     const project = await backend.request("/api/projects", {
       name: "Packaged everyday work",
       template_id: "custom",

@@ -1,5 +1,5 @@
 name: Release
-# Push a tag such as v0.20.0 to build Windows and Linux installers, sign the update
+# Push a tag such as v0.21.0 to build Windows and Linux installers, sign the update
 # manifests and prepare a DRAFT GitHub release. Nothing is public until a maintainer
 # reviews the draft and presses "Publish release".
 on:
@@ -87,7 +87,7 @@ jobs:
           VERSION: ${{ needs.check.outputs.version }}
         run: |
           (cd release && sha256sum Servus-* > SHA256SUMS.txt)
-          sed "s/@VERSION@/$VERSION/g" .github/release-notes.md > "$RUNNER_TEMP/notes.md"
+          sed "s/@VERSION/$VERSION/g" .github/release-notes.md > "$RUNNER_TEMP/notes.md"
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$TAG" release/* --clobber --repo "$GITHUB_REPOSITORY"
           else
