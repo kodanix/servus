@@ -3533,5 +3533,11 @@
   "This chat model is no longer installed. Choose another model in Models.": "此聊天模型已不再安装。请在“模型”中选择其他模型。",
   "This model is busy with a reply or a task. Wait for it to finish or stop it first.": "此模型正忙于回复或任务。请等待其完成，或先将其停止。",
   "This model is still being downloaded. Wait for it to finish or stop the download first.": "此模型仍在下载中。请等待下载完成，或先停止下载。",
-  "Wait for storage maintenance to finish before removing a model.": "请等待存储维护完成后再移除模型。"
+  "Wait for storage maintenance to finish before removing a model.": "请等待存储维护完成后再移除模型。",
+  "No content filter": "无内容过滤",
+  "Qwen3 4B Unfiltered": "Qwen3 4B 无过滤版",
+  "Qwen3 8B Unfiltered": "Qwen3 8B 无过滤版",
+  "the community (mlabonne), based on Alibaba's Qwen3": "社区（mlabonne），基于阿里巴巴的 Qwen3",
+  "Qwen3 4B changed so it does not refuse requests. Answers can be blunt, wrong or unsuitable for children.": "经过修改、不会拒绝请求的 Qwen3 4B。回答可能直白、有误或不适合儿童。",
+  "Qwen3 8B changed so it does not refuse requests. Stronger answers; best with a graphics card.": "经过修改、不会拒绝请求的 Qwen3 8B。回答更强；最好配合显卡使用。"
 }

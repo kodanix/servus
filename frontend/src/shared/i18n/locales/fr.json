@@ -3533,5 +3533,11 @@
   "This chat model is no longer installed. Choose another model in Models.": "Ce modèle de discussion n'est plus installé. Choisissez-en un autre dans Modèles.",
   "This model is busy with a reply or a task. Wait for it to finish or stop it first.": "Ce modèle est occupé par une réponse ou une tâche. Attendez qu'il ait terminé ou arrêtez-la d'abord.",
   "This model is still being downloaded. Wait for it to finish or stop the download first.": "Ce modèle est encore en cours de téléchargement. Attendez la fin ou arrêtez d'abord le téléchargement.",
-  "Wait for storage maintenance to finish before removing a model.": "Attendez la fin de la maintenance du stockage avant de retirer un modèle."
+  "Wait for storage maintenance to finish before removing a model.": "Attendez la fin de la maintenance du stockage avant de retirer un modèle.",
+  "No content filter": "Sans filtre de contenu",
+  "Qwen3 4B Unfiltered": "Qwen3 4B sans filtre",
+  "Qwen3 8B Unfiltered": "Qwen3 8B sans filtre",
+  "the community (mlabonne), based on Alibaba's Qwen3": "la communauté (mlabonne), d'après Qwen3 d'Alibaba",
+  "Qwen3 4B changed so it does not refuse requests. Answers can be blunt, wrong or unsuitable for children.": "Qwen3 4B modifié pour ne pas refuser les demandes. Les réponses peuvent être crues, fausses ou inadaptées aux enfants.",
+  "Qwen3 8B changed so it does not refuse requests. Stronger answers; best with a graphics card.": "Qwen3 8B modifié pour ne pas refuser les demandes. Réponses plus solides ; idéal avec une carte graphique."
 }

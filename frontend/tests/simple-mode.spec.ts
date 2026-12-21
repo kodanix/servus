@@ -186,6 +186,12 @@ test("a downloaded chat model can be removed and offered again", async ({
   await expect(
     gallery.getByRole("button", { name: "Download Qwen3 0.6B", exact: true }),
   ).toHaveCount(0);
+  // A model without a content filter says so, and is never the suggested one.
+  const unfiltered = gallery
+    .getByRole("listitem")
+    .filter({ hasText: "Qwen3 4B Unfiltered" });
+  await expect(unfiltered).toContainText("No content filter");
+  await expect(unfiltered).not.toContainText("Best for your computer");
 
   await page
     .getByRole("button", { name: "Remove Qwen3 0.6B", exact: true })

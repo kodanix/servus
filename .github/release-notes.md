@@ -23,19 +23,12 @@ Not on Windows or Linux? Servus currently supports only these two systems.
 
 ## What is new in @VERSION
 
-This is the first public release of Servus for Windows and Linux.
-
-- **Guided first start.** One button downloads a free AI model that suits your computer and
-  checks that it works. No account or setup steps.
-- **One-click chat models.** **Models → Chat models** lists free, tested models, each rated for
-  your computer: runs well, slow, or too large. Download with one click and remove a model again
-  to free disk space.
-- **A simpler app.** Chat, Projects, Tasks and Models are in the menu. Training, Automation and
-  Extensions appear after you turn on **Settings → Show advanced features**.
-- **Tasks that are easier to read.** Results appear as formatted text, and answers from your
-  documents refer to them as [1], [2] next to the file name.
-- **Beginner guides.** Getting started, choosing a model, a glossary and answers to common
-  questions: https://kodanix.github.io/servus/
+- **Models without a content filter.** **Models → Chat models** now also offers Qwen3 4B
+  Unfiltered and Qwen3 8B Unfiltered: community versions of Qwen3 that do not refuse requests.
+  They are clearly labelled and Servus never picks them for you.
+- **Chat explains where models are.** When you ask a chat to recommend or install models, it now
+  points you to **Models → Chat models** instead of giving a confusing answer.
+- **Hungarian wording.** Several labels under chat replies were mistranslated and are corrected.
 
 Good to know:
 

@@ -15,6 +15,7 @@ export type GalleryModel = {
   source: string;
   fit: "good" | "slow" | "too_large" | "unknown";
   recommended: boolean;
+  unfiltered: boolean;
   installed_id: string | null;
 };
 
@@ -53,6 +54,20 @@ const details = (key: string) =>
       maker: "Alibaba",
       summary: t(
         "Strong all-rounder for longer, harder questions. Best with a graphics card.",
+      ),
+    },
+    "qwen3-4b-unfiltered": {
+      title: t("Qwen3 4B Unfiltered"),
+      maker: t("the community (mlabonne), based on Alibaba's Qwen3"),
+      summary: t(
+        "Qwen3 4B changed so it does not refuse requests. Answers can be blunt, wrong or unsuitable for children.",
+      ),
+    },
+    "qwen3-8b-unfiltered": {
+      title: t("Qwen3 8B Unfiltered"),
+      maker: t("the community (mlabonne), based on Alibaba's Qwen3"),
+      summary: t(
+        "Qwen3 8B changed so it does not refuse requests. Stronger answers; best with a graphics card.",
       ),
     },
     "phi-4": {
@@ -168,6 +183,11 @@ export function ChatModelGallery({
             >
               <div className="gallery-card-head">
                 <strong>{info.title}</strong>
+                {item.unfiltered && (
+                  <span className="gallery-badge plain">
+                    {t("No content filter")}
+                  </span>
+                )}
                 {item.recommended && (
                   <span className="gallery-badge">
                     <Star size={11} />
