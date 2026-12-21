@@ -1,6 +1,5 @@
-import { test, expect } from "./fixtures";
+import { test, expect, venvPython } from "./fixtures";
 import { execFileSync } from "node:child_process";
-import path from "node:path";
 
 const headers = { "X-Servus-Client": "1" };
 
@@ -19,7 +18,7 @@ for (const archived of [false, true]) {
     const system = await (await page.request.get("/api/system")).json();
     const modelId = `preserved-${project.id}`;
     execFileSync(
-      path.resolve("../.venv/Scripts/python.exe"),
+      venvPython,
       [
         "-c",
         `
@@ -131,7 +130,7 @@ store.close()
     const kept = models.find((m: { id: string }) => m.id === modelId);
     expect(kept).toBeTruthy();
     execFileSync(
-      path.resolve("../.venv/Scripts/python.exe"),
+      venvPython,
       [
         "-c",
         "from pathlib import Path; import sys; assert not Path(sys.argv[1]).exists(); assert Path(sys.argv[2]).read_bytes() == b'preserve model fixture'",

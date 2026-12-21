@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 
 from servus.app.factory import create_app
 from servus.core.config import UserError
+from servus.core.starter_models import GALLERY, gallery
 from servus.infrastructure.desktop.upgrades import prepare_upgrade
 from servus.modules.onboarding.service import Onboarding
 from servus.modules.onboarding.starters import starter
@@ -64,6 +65,71 @@ def test_starters_are_pinned_and_small_is_available():
     assert small["license"] == "Apache-2.0"
 
 
+def test_starter_matches_memory_and_gpu():
+    gib = 1024**3
+
+    def repo(ram, vram=0):
+        gpu = {"total_bytes": vram * gib} if vram else None
+        return starter({"ram_total": ram * gib, "gpu": gpu})["repo"]
+
+    assert repo(4) == "Qwen/Qwen3-0.6B-GGUF"
+    assert repo(7.7) == "Qwen/Qwen3-1.7B-GGUF"  # an "8 GB" computer
+    assert repo(15.7) == "Qwen/Qwen3-1.7B-GGUF"  # a "16 GB" computer, CPU only
+    assert repo(31.3) == "Qwen/Qwen3-4B-GGUF"  # a "32 GB" computer
+    assert repo(7.7, vram=8) == "Qwen/Qwen3-4B-GGUF"
+    assert starter({"ram_total": 64 * gib, "gpu": None}, small=True)["repo"] == "Qwen/Qwen3-0.6B-GGUF"
+    # The Linux chat engine runs on the processor, so a graphics card there changes nothing.
+    linux = {"ram_total": 15.7 * gib, "gpu": {"total_bytes": 24 * gib}, "platform": "Linux"}
+    assert starter(linux)["repo"] == "Qwen/Qwen3-1.7B-GGUF"
+    assert {item["key"]: item["fit"] for item in gallery(linux)}["qwen3-8b"] == "slow"
+
+
+def test_model_gallery_rates_each_model_for_the_computer():
+    gib = 1024**3
+
+    def fits(ram, vram=0):
+        profile = {"ram_total": ram * gib, "gpu": {"total_bytes": vram * gib}}
+        return {item["key"]: item["fit"] for item in gallery(profile)}
+
+    small = fits(7.7)
+    assert small["qwen3-0.6b"] == "good" and small["qwen3-4b"] == "slow"
+    assert small["qwen3-8b"] == small["phi-4"] == "too_large"
+    laptop = fits(15.7)
+    assert laptop["qwen3-1.7b"] == "good" and laptop["qwen3-8b"] == "slow"
+    assert laptop["phi-4"] == "slow"  # measured: loads and answers on a 16 GB computer
+    assert set(fits(15.7, vram=24).values()) == {"good"}
+    gaming = fits(15.7, vram=8)
+    assert gaming["qwen3-8b"] == "good" and gaming["phi-4"] == "slow"
+
+    items = gallery({"ram_total": 15.7 * gib, "gpu": None})
+    assert [item["key"] for item in items if item["recommended"]] == ["qwen3-1.7b"]
+    assert len({item["key"] for item in GALLERY}) == len(GALLERY)
+    for item in items:
+        assert item["source"] == f"https://huggingface.co/{item['repo']}/tree/{item['revision']}"
+        assert len(item["revision"]) == 40 and item["filename"].endswith(".gguf")
+        assert item["license"] in {"Apache-2.0", "MIT"} and item["installed_id"] is None
+    assert {item["fit"] for item in gallery({})} == {"unknown"}
+
+
+def test_model_gallery_endpoint_marks_installed_models(client, app):
+    listed = client.get("/api/text/models/recommended").json()
+    assert [item["key"] for item in listed] == [item["key"] for item in GALLERY]
+    assert sum(item["recommended"] for item in listed) == 1
+    chosen = listed[1]
+    app.state.store.put(
+        "text_model",
+        {
+            "id": "fixture",
+            "name": chosen["filename"].removesuffix(".gguf"),
+            "repo": chosen["repo"],
+            "path": f"/models/{chosen['filename']}",
+        },
+    )
+    after = {item["key"]: item["installed_id"] for item in client.get("/api/text/models/recommended").json()}
+    assert after.pop(chosen["key"]) == "fixture"
+    assert not any(after.values())
+
+
 def test_update_waits_for_jobs_and_resets_flags_when_shutdown_fails(settings):
     settings.desktop = True
     app = create_app(settings)
@@ -101,7 +167,7 @@ def test_failed_first_reply_can_retry_without_redownloading(settings):
         model = {
             "id": "starter-fixture",
             "name": "Starter",
-            "repo": "Qwen/Qwen3-0.6B-GGUF",
+            "repo": request.source.split("huggingface.co/")[1].split("/tree/")[0],
             "filename": request.filename,
         }
         app.state.store.put("text_model", model)

@@ -31,7 +31,7 @@ def ensure_torch(data_dir, context):
         return
     if os.environ.get("SERVUS_MANAGED_RUNTIME") != "1":
         raise UserError(
-            "This feature needs the PyTorch runtime. Run Setup-Servus, or use the desktop installer for automatic setup."
+            "This feature needs extra components. Run Setup-Servus, or use the desktop app, which installs them automatically."
         )
     uv = Path(os.environ.get("SERVUS_UV_PATH", ""))
     if not uv.is_absolute() or not uv.is_file():
@@ -48,9 +48,9 @@ def ensure_torch(data_dir, context):
         root.mkdir(parents=True, exist_ok=True)
         if shutil.disk_usage(root).free < 14 * 1024**3:
             raise UserError(
-                "Keep at least 14 GB free to prepare the full inference runtime. Basic GGUF chat can run without it."
+                "This feature needs at least 14 GB of free disk space for extra components. Chat works without them."
             )
-        context.update(0, "Preparing the inference runtime. This one-time download can be several GB.")
+        context.update(0, "Downloading extra components for this feature. This happens once and can take several GB.")
         with tempfile.TemporaryDirectory(prefix="install-", dir=root) as temporary:
             stage = Path(temporary) / "packages"
             log_path = Path(temporary) / "install.log"
@@ -99,7 +99,7 @@ def ensure_torch(data_dir, context):
             if process.returncode:
                 (root / "last-install-error.txt").write_bytes(log_path.read_bytes()[-16000:])
                 raise UserError(
-                    "The inference runtime could not finish downloading. Check your connection/free space and retry; downloaded packages are cached."
+                    "Extra components could not finish downloading. Check your internet connection and free disk space, then try again. Finished parts are kept."
                 )
             probe = subprocess.run(
                 [
@@ -115,7 +115,7 @@ def ensure_torch(data_dir, context):
             )
             if probe.returncode:
                 raise UserError(
-                    "The downloaded inference runtime could not start. Check GPU drivers or use a GGUF model; no incomplete runtime was activated."
+                    "The extra components could not start. Update your graphics card drivers and try again. Chat still works without them."
                 )
             details = json.loads(probe.stdout.strip().splitlines()[-1])
             if details["version"].split("+")[0] != TORCH_VERSION:
@@ -123,4 +123,4 @@ def ensure_torch(data_dir, context):
             write_json(stage / "complete.json", {"runtime": RUNTIME_ID, **details})
             stage.rename(destination)
         activate(destination)
-        context.update(1, "Inference runtime ready. Loading your model…")
+        context.update(1, "Components ready. Loading your model…")

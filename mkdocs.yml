@@ -1,0 +1,120 @@
+# Builds the public documentation website from docs/ (see docs/localization.md for app
+# translations; this file only configures the docs site).
+#   pip install -r docs-site/requirements.txt && mkdocs serve
+site_name: Servus
+site_description: >-
+  Servus is a free, open-source desktop app for Windows and Linux that runs AI models on your
+  own computer. Chat offline, ask questions about documents and download open models with one
+  click. No account or subscription.
+site_url: https://kodanix.github.io/servus/
+repo_url: https://github.com/kodanix/servus
+repo_name: kodanix/servus
+edit_uri: edit/main/docs/
+copyright: Servus is open source under the MIT license.
+
+docs_dir: docs
+site_dir: site
+exclude_docs: |
+  third-party/
+  *.json
+hooks:
+  - docs-site/hooks.py
+
+theme:
+  name: material
+  custom_dir: docs-site/overrides
+  logo: assets/mascot.png
+  favicon: assets/mascot.png
+  language: en
+  palette:
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: amber
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: amber
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - search.suggest
+    - search.highlight
+    - content.action.edit
+    - toc.follow
+
+plugins:
+  - search
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/kodanix/servus
+      name: Servus on GitHub
+
+nav:
+  - Home: README.md
+  - Start here:
+      - Getting started: getting-started.md
+      - Choosing a model: choosing-a-model.md
+      - Frequently asked questions: faq.md
+      - Glossary: glossary.md
+      - Everyday examples: everyday.md
+      - Troubleshooting: troubleshooting.md
+      - Install, update, uninstall: desktop.md
+  - Use Servus:
+      - Chat: text.md
+      - Documents: documents.md
+      - Saved tasks: tasks.md
+      - Projects: projects.md
+      - Voice dictation: dictation.md
+      - Assistant: assistant.md
+      - Web tools: web-tools.md
+      - Bulk actions: bulk-actions.md
+      - Appearance: design.md
+  - Models and performance:
+      - GGUF models: gguf.md
+      - Model database: model-database.md
+      - Memory and context: automatic-context.md
+      - System usage: resource-usage.md
+      - Insights: insights.md
+      - Performance and languages: performance-localization.md
+      - API providers and containers: providers-workspaces.md
+  - Your files:
+      - Where files live: workspace-files.md
+      - Backup and recovery: operations.md
+  - Advanced features:
+      - Skills, tools and MCP: extensions.md
+      - Visual automation: automation.md
+      - Workflow environments: automation-environments.md
+      - Share a workflow: workflow-packages.md
+      - Image LoRA training: training.md
+      - Personal connections: personal-connections.md
+      - Developer projects: developer-projects.md
+      - MCP server reference: mcp.md
+  - Contribute:
+      - Architecture: architecture.md
+      - Recovery boundaries: everyday-architecture.md
+      - Benchmark methodology: benchmark-methodology.md
+      - Shared UI controls: ui-controls.md
+      - Translations: localization.md
+      - Branding: branding.md
+      - Release validation: validation.md
+      - Open source and licenses: open-source.md

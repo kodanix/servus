@@ -547,7 +547,11 @@ test("simple microphone settings remember the device and stop capture when disab
   const calls = await fixture(page);
   await page.getByRole("button", { name: "App settings", exact: true }).click();
   const settings = page.getByRole("dialog", { name: "Settings", exact: true });
-  await expect(settings.getByRole("checkbox")).toHaveCount(1);
+  await expect(
+    settings
+      .getByRole("region", { name: "Microphone", exact: true })
+      .getByRole("checkbox"),
+  ).toHaveCount(1);
   await expect(settings.getByRole("searchbox")).toHaveCount(0);
   await expect(
     settings.getByText("Vocabulary hints", { exact: true }),

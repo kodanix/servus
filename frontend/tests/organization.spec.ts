@@ -1,7 +1,6 @@
 import { chooseOption } from "./select-helper";
-import { test, expect } from "./fixtures";
+import { test, expect, venvPython } from "./fixtures";
 import { execFileSync } from "node:child_process";
-import path from "node:path";
 
 const headers = { "X-Servus-Client": "1" };
 
@@ -74,7 +73,7 @@ test("image favorites persist through reload and update the filtered gallery", a
   const system = await (await page.request.get("/api/system")).json();
   // Seed tiny test images in the isolated test catalogue; no production test endpoint.
   execFileSync(
-    path.resolve("../.venv/Scripts/python.exe"),
+    venvPython,
     [
       "-c",
       `

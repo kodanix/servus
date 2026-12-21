@@ -36,6 +36,7 @@ function lastWorkspace(): WorkspacePage {
 export function useWorkspaceController() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [models, setModels] = useState<Model[]>([]);
+  const [textModelCount, setTextModelCount] = useState(0);
   const deletedProjects = useRef(new Set<string>());
   const jobState = useJobs();
   const jobs = jobState.data.filter(
@@ -88,11 +89,14 @@ export function useWorkspaceController() {
   const refresh = useCallback(async (refreshJobs = true) => {
     try {
       if (refreshJobs) await jobsResource.refresh();
-      const [nextProjects, nextModels, nextSystem] = await Promise.all([
-        projectsApi.list(),
-        modelsApi.images(),
-        api<System>("/system"),
-      ]);
+      const [nextProjects, nextModels, nextSystem, nextTextModels] =
+        await Promise.all([
+          projectsApi.list(),
+          modelsApi.images(),
+          api<System>("/system"),
+          modelsApi.text().catch(() => null),
+        ]);
+      if (nextTextModels) setTextModelCount(nextTextModels.length);
       setProjects(
         nextProjects.filter((item) => !deletedProjects.current.has(item.id)),
       );
@@ -319,6 +323,7 @@ export function useWorkspaceController() {
     projects,
     setProjects,
     models,
+    textModelCount,
     system,
     loaded,
     connected,

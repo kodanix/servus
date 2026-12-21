@@ -1,7 +1,6 @@
 import { chooseOption } from "./select-helper";
-import { test, expect } from "./fixtures";
+import { test, expect, venvPython } from "./fixtures";
 import { execFileSync } from "node:child_process";
-import path from "node:path";
 
 test("visual workflow connects, saves, previews, runs and exports", async ({
   page,
@@ -130,7 +129,7 @@ test("smart collections and custom labels persist, and mobile layout fits", asyn
 }) => {
   const system = await (await page.request.get("/api/system")).json();
   execFileSync(
-    path.resolve("../.venv/Scripts/python.exe"),
+    venvPython,
     [
       "-c",
       `

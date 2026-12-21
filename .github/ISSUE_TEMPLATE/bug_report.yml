@@ -1,0 +1,57 @@
+name: Something is not working
+description: Tell us what went wrong. No technical knowledge needed.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve Servus! Plain words are perfect: describe it the way you
+        would to a friend. Please do not paste passwords, API keys or private documents.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you see? Copy any error message you got.
+      placeholder: When I clicked "Download and set up", it stopped at 40% and said…
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we see it ourselves?
+      description: The steps you took, one per line, if you remember them.
+      placeholder: |
+        1. Opened Servus
+        2. Went to Chat
+        3. …
+  - type: dropdown
+    id: system
+    attributes:
+      label: Your computer
+      options:
+        - Windows 11
+        - Windows 10
+        - Ubuntu or Debian Linux
+        - Other Linux
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Servus version
+      description: In Servus, open Settings → About Servus. Leave empty if you are not sure.
+      placeholder: "0.20.0"
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: |
+        Screenshots help a lot. If a message says "Details are in servus.log", you can attach
+        that file: in Servus open Settings → About & updates → Open data folder, and find
+        servus.log inside. Look through it first and remove anything private.

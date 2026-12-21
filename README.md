@@ -11,16 +11,30 @@
 </p>
 
 <p align="center">
-  <a href="#quick-start">Get started</a> ·
+  <a href="docs/getting-started.md">Get started</a> ·
+  <a href="docs/faq.md">FAQ</a> ·
   <a href="docs/README.md">Documentation</a> ·
   <a href="https://github.com/kodanix/Servus/releases">Downloads</a> ·
   <a href="CONTRIBUTING.md">Contribute</a>
 </p>
 
-Servus is an open-source desktop app for local AI. Chat with your models, ask
-questions about documents, generate images and turn repeated work into saved
-tasks or visual workflows. Import compatible models from Hugging Face or your
-computer. Optional API connections let you choose a hosted provider too.
+Servus is a free, open-source desktop app that runs AI on your own computer.
+Install it, download an open model with one click and start chatting. No
+account, no subscription and no technical knowledge needed, and it works
+offline once a model is downloaded.
+
+- **Private by default.** Local models run on your computer; your chats and
+  files stay on your disk.
+- **Made for everyone.** A simple menu, plain words, and models rated for _your_
+  computer: "Runs well", "Slow" or "Too large".
+- **Open models, one click.** Qwen3, IBM Granite and Microsoft Phi-4 from their
+  original makers, or any compatible GGUF model from Hugging Face.
+- **More than chat.** Ask questions about your documents, save reusable tasks,
+  generate images, dictate by voice, and let the optional assistant search the
+  web.
+
+New to local AI? Follow the **[step-by-step getting started guide](docs/getting-started.md)**
+or read the **[FAQ](docs/faq.md)**.
 
 ## Quick start
 
@@ -40,24 +54,53 @@ limits are in the [installation guide](docs/desktop.md) and
 [release checks](docs/validation.md).
 
 1. Open **Servus** after installation.
-2. Download the recommended starter model, choose the smaller option, or bring
-   your own compatible model.
+2. Press **Download and set up** to get the model recommended for your computer
+   (or choose the smaller option, or bring your own compatible model).
 3. Open **Chat** and send a message. Enable **Assistant** when you want the
-   model to use app tools.
+   model to search the web or use app tools.
+4. Want a different model? Open **Models → Chat models** and press **Download**
+   on any model in the list. [Choosing a model](docs/choosing-a-model.md)
+   explains the options.
 
 <p align="center">
   <a href="docs/assets/first-run.png"><img src="docs/assets/first-run.png" width="900" alt="Servus first-run setup: a recommended model, a smaller download, and a Download and set up button on a dark blue interface."></a>
 </p>
-<p align="center"><sub>First-run setup in a disposable workspace. The recommendation depends on your hardware.</sub></p>
+<p align="center"><sub>First start: Servus recommends a model for your computer. The recommendation depends on your hardware.</sub></p>
+
+<p align="center">
+  <a href="docs/assets/first-chat.png"><img src="docs/assets/first-chat.png" width="900" alt="A Servus chat where a local Qwen3 model answers with a table of vegetarian dinners for the week, next to a list of earlier conversations and projects."></a>
+</p>
+<p align="center"><sub>Chatting with a model that runs on your own computer.</sub></p>
+
+<p align="center">
+  <a href="docs/assets/chat-models.png"><img src="docs/assets/chat-models.png" width="900" alt="The Servus Models page: two installed chat models and free models to download, each rated for this computer."></a>
+</p>
+<p align="center"><sub>Add more open models with one click. Each is rated for your computer.</sub></p>
+
+<p align="center">
+  <a href="docs/assets/task-result.png"><img src="docs/assets/task-result.png" width="900" alt="A Servus task that turns pasted party notes into a summary, decisions and an action list using a local model."></a>
+</p>
+<p align="center"><sub>Tasks turn rough notes into a summary, decisions and actions. Save a task once and reuse it.</sub></p>
+
+<p align="center">
+  <a href="docs/assets/tasks.png"><img src="docs/assets/tasks.png" width="900" alt="The Servus Tasks page with ready-made templates and five saved tasks for a garden party and a kitchen renovation."></a>
+</p>
+<p align="center"><sub>Ready-made helpers for writing, translating, documents and tables, with your saved tasks below.</sub></p>
 
 The desktop package includes Python and application dependencies. The first
 model download needs internet access; downloaded local models can chat offline.
 Published desktop releases support automatic updates. Normal uninstall keeps
 your chats, projects and models.
 
-> [!NOTE] Current Windows builds are unsigned at the operating-system level. GPU
-> drivers, Docker/Podman and external API accounts have their own setup. See
+> [!NOTE]
+> Windows may say **"Windows protected your PC"** because Servus is not yet
+> code-signed. Click **More info**, then **Run anyway**. Each release lists
+> `SHA256SUMS.txt` so you can check the file. GPU drivers, Docker/Podman and
+> external API accounts have their own setup. See
 > [installation, updates and uninstall](docs/desktop.md).
+
+The menu starts simple: **Chat**, **Projects**, **Tasks** and **Models**. Turn on
+**Settings → Show advanced features** to add Train, Automation and Extensions.
 
 ## Make something useful
 
@@ -83,9 +126,9 @@ capability.
 
 ### See what the assistant can use
 
-![Chat Tools directory filtered to web tools, with readable descriptions and read-only or network labels.](docs/assets/chat-tools.png)
+![Chat Tools directory listing web and model tools with readable descriptions and "Read only" or "Can make changes" labels.](docs/assets/chat-tools.png)
 
-Both screenshots use a fresh disposable workspace. No personal conversations,
+All screenshots use a fresh disposable workspace. No personal conversations,
 project files or credentials are included. Click an image to inspect it at full
 size.
 
@@ -150,13 +193,16 @@ interrupted tasks are not silently replayed. [Chat controls](docs/text.md) ·
 
 ## Find your next step
 
-| I want to…                                      | Open                                       |
-| ----------------------------------------------- | ------------------------------------------ |
-| Get my first useful result                      | [Everyday guide](docs/everyday.md)         |
-| Fix a slow reply, failed import or full context | [Troubleshooting](docs/troubleshooting.md) |
-| Browse all user and developer guides            | [Documentation index](docs/README.md)      |
-| Understand the implementation                   | [Architecture](docs/architecture.md)       |
-| Check release readiness                         | [Validation](docs/validation.md)           |
+| I want to…                                      | Open                                              |
+| ----------------------------------------------- | ------------------------------------------------- |
+| Install Servus and send my first message        | [Getting started](docs/getting-started.md)        |
+| Pick a model that suits my computer             | [Choosing a model](docs/choosing-a-model.md)      |
+| Get quick answers (privacy, cost, requirements) | [FAQ](docs/faq.md) · [Glossary](docs/glossary.md) |
+| Get my first useful result                      | [Everyday guide](docs/everyday.md)                |
+| Fix a slow reply, failed import or full context | [Troubleshooting](docs/troubleshooting.md)        |
+| Browse all user and developer guides            | [Documentation index](docs/README.md)             |
+| Understand the implementation                   | [Architecture](docs/architecture.md)              |
+| Check release readiness                         | [Validation](docs/validation.md)                  |
 
 ## Run from source
 

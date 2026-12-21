@@ -1,8 +1,7 @@
 import { chatResponse } from "./chat-helpers";
 import { openChatSettings } from "./chat-helpers";
-import { test, expect } from "./fixtures";
+import { test, expect, venvPython } from "./fixtures";
 import { execFileSync } from "node:child_process";
-import path from "node:path";
 import type { Page } from "./fixtures";
 
 const headers = { "X-Servus-Client": "1" };
@@ -365,7 +364,7 @@ test("GGUF import selects one pinned quantization and fits narrow screens", asyn
   await page.getByRole("option", { name: "CPU only", exact: true }).click();
   await page.screenshot({ path: "../artifacts/gguf-import-desktop.png" });
   await page.setViewportSize({ width: 360, height: 800 });
-  const dialog = page.getByRole("dialog", { name: "Your text models" });
+  const dialog = page.getByRole("dialog", { name: "Chat models" });
   expect(
     await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
   ).toBeTruthy();
@@ -610,7 +609,7 @@ async function openReadingFixture(page: Page) {
 test.beforeEach(async ({ page }) => {
   const system = await (await page.request.get("/api/system")).json();
   execFileSync(
-    path.resolve("../.venv/Scripts/python.exe"),
+    venvPython,
     [
       "-c",
       `

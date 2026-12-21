@@ -310,8 +310,8 @@ for (const theme of ["dark", "light"]) {
       name: "Qwen/Everyday-Chat",
       exact: true,
     });
-    await expect(writer).toContainText("1.00 GiB");
-    await expect(writer).toContainText("Working memory ~2.00 GiB");
+    await expect(writer).toContainText("1.00 GB");
+    await expect(writer).toContainText("Working memory ~2.00 GB");
     await expect(writer).toContainText("Recommended for this PC");
     const voice = catalog.getByRole("article", {
       name: "audio/Voice-Studio",

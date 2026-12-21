@@ -63,6 +63,7 @@ export default function App() {
     projects,
     setProjects,
     models,
+    textModelCount,
     system,
     loaded,
     connected,
@@ -208,7 +209,7 @@ export default function App() {
       )}
       <Sidebar
         projects={projects.filter((item) => !item.archived)}
-        models={models}
+        modelCount={models.length + textModelCount}
         system={system}
         page={page}
         projectId={projectId}
@@ -271,6 +272,7 @@ export default function App() {
             onAdd={() => setModal("model")}
             onUpdated={() => void refresh()}
             onAutomate={() => setPage("automation")}
+            onChat={() => setPage("text")}
           />
         ) : page === "activity" ? (
           <ActivityPage

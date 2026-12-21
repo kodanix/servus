@@ -16,6 +16,20 @@ export default defineConfig({
     baseURL: "http://127.0.0.1:7866",
     headless: true,
     viewport: { width: 1440, height: 1000 },
+    // Most suites exercise every page and the image library; simple-mode.spec.ts covers
+    // what a new person sees: the short menu and the Chat models tab.
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: "http://127.0.0.1:7866",
+          localStorage: [
+            { name: "servus.advanced", value: "1" },
+            { name: "servus.models.section", value: "installed" },
+          ],
+        },
+      ],
+    },
   },
   outputDir: "../artifacts/playwright",
   reporter: "list",

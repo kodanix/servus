@@ -17,6 +17,8 @@ import { Modal } from "../../shared/ui/Modal";
 import { Select } from "../../shared/ui/Select";
 import "./catalog/catalog.css";
 import { ModelLabels } from "./components/ModelLabels";
+import { ChatModelsSection } from "./ChatModelsSection";
+import { useAdvancedFeatures } from "../../shared/lib/advancedFeatures";
 const ModelDatabase = lazy(() =>
   import("./catalog/ModelDatabase").then((m) => ({
     default: m.ModelDatabase,
@@ -35,6 +37,7 @@ export function ModelsPage({
   onAdd,
   onUpdated,
   onAutomate,
+  onChat,
 }: {
   initialTask?: string;
   models: Model[];
@@ -42,13 +45,15 @@ export function ModelsPage({
   onAdd: () => void;
   onUpdated: () => void;
   onAutomate: () => void;
+  onChat: () => void;
 }) {
+  const advanced = useAdvancedFeatures();
   const [section, setSection] = useState(() =>
-    ["database", "providers"].includes(
+    ["installed", "database", "providers"].includes(
       localStorage.getItem("servus.models.section") || "",
     )
       ? localStorage.getItem("servus.models.section")!
-      : "installed",
+      : "chat",
   );
   const [query, setQuery] = useState("");
   const [family, setFamily] = useState("");
@@ -130,7 +135,7 @@ export function ModelsPage({
           <h1>{t("Your models")}</h1>
           <p className="muted">{t("One library, ready for every project.")}</p>
         </div>
-        {section !== "providers" && (
+        {(section === "installed" || section === "database") && (
           <button className="button primary" onClick={onAdd}>
             <Plus size={17} />
             {t("Add model")}
@@ -142,25 +147,31 @@ export function ModelsPage({
         role="tablist"
         aria-label={t("Model sections")}
       >
-        {["installed", "database", "providers"].map((id) => (
-          <button
-            key={id}
-            role="tab"
-            aria-selected={section === id}
-            onClick={() => {
-              setSection(id);
-              localStorage.setItem("servus.models.section", id);
-            }}
-          >
-            {id === "installed"
-              ? t("Installed")
-              : id === "database"
-                ? t("Database")
-                : t("Providers")}
-          </button>
-        ))}
+        {["chat", "installed", "database", "providers"]
+          .filter((id) => id !== "database" || advanced || section === id)
+          .map((id) => (
+            <button
+              key={id}
+              role="tab"
+              aria-selected={section === id}
+              onClick={() => {
+                setSection(id);
+                localStorage.setItem("servus.models.section", id);
+              }}
+            >
+              {id === "chat"
+                ? t("Chat models")
+                : id === "installed"
+                  ? t("Image models")
+                  : id === "database"
+                    ? t("Database")
+                    : t("Providers")}
+            </button>
+          ))}
       </div>
-      {section === "providers" ? (
+      {section === "chat" ? (
+        <ChatModelsSection onChat={onChat} onUpdated={onUpdated} />
+      ) : section === "providers" ? (
         <Suspense
           fallback={<p className="muted">{t("Opening API connections…")}</p>}
         >

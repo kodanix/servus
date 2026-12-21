@@ -2,6 +2,10 @@
 
 [All guides](README.md) · [Home](../README.md)
 
+> [!TIP]
+> Automation is an advanced feature. If it is not in the sidebar, turn on
+> **Settings → Show advanced features**.
+
 Open **Automation** in the sidebar. The first template is **Organize my
 models**:
 

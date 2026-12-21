@@ -102,6 +102,16 @@
 .project-nav {
   overflow: auto;
   max-height: 45vh;
+  /* On short windows this list gives up its space before the main navigation does. */
+  flex: 0 100 auto;
+  min-height: 40px;
+}
+@media (max-height: 780px) {
+  /* Very short windows: keep every main page reachable; projects stay on the Projects page. */
+  .sidebar > .sidebar-section-heading,
+  .sidebar > .project-nav {
+    display: none;
+  }
 }
 .project-link {
   padding: 10px 12px;

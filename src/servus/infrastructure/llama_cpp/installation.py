@@ -1,6 +1,7 @@
 """Install pinned official llama.cpp binaries, checking every archive's SHA256."""
 
 import hashlib
+import logging
 import os
 import platform
 import posixpath
@@ -40,14 +41,9 @@ ASSETS = {
             "69571f7dd2e156a4aa2c985636956cfef11a725e49610d57bdf2809287ef04da",
         )
     ],
-    "macos-metal": [
-        (
-            f"llama-{VERSION}-bin-macos-arm64.tar.gz",
-            "44a097f66c5ceadb3eb1b3eccd54c331cf1fa3d93cbb246eda583b1fe0980540",
-        )
-    ],
 }
 LOCK = threading.Lock()
+logger = logging.getLogger(__name__)
 
 
 def platform_key():
@@ -56,10 +52,8 @@ def platform_key():
         return "windows-cuda" if shutil.which("nvidia-smi") else "windows-cpu"
     if system == "Linux" and arch in {"amd64", "x86_64"}:
         return "linux-cpu"
-    if system == "Darwin" and arch in {"arm64", "aarch64"}:
-        return "macos-metal"
     raise UserError(
-        "No bundled llama.cpp build for this platform. Install llama-server and set SERVUS_LLAMA_SERVER to its absolute path."
+        "Servus supports 64-bit Windows and Linux. On other systems, install llama-server and set SERVUS_LLAMA_SERVER to its absolute path."
     )
 
 
@@ -137,7 +131,7 @@ def ensure_runtime(data_dir, context):
         root = binary.parent.parent
         root.mkdir(parents=True, exist_ok=True)
         if shutil.disk_usage(root).free < 3 * 1024**3:
-            raise UserError("Keep at least 3 GB free to install the GGUF runtime.")
+            raise UserError("Free up at least 3 GB of disk space to install the chat engine.")
         try:
             with tempfile.TemporaryDirectory(prefix="install-", dir=root) as temporary:
                 stage = Path(temporary)
@@ -145,11 +139,11 @@ def ensure_runtime(data_dir, context):
                 output.mkdir()
                 for filename, expected in ASSETS[platform_key()]:
                     context.check()
-                    context.update(1, "Installing llama.cpp: " + filename)
+                    context.update(1, "Installing the chat engine")
                     archive, digest = stage / filename, hashlib.sha256()
-                    with httpx.stream(
-                        "GET", BASE + filename, follow_redirects=True, timeout=60, trust_env=False
-                    ) as response:
+                    # Honor system proxy and CA settings: office and school networks often require them.
+                    # The pinned SHA-256 below still verifies every byte that is installed.
+                    with httpx.stream("GET", BASE + filename, follow_redirects=True, timeout=60) as response:
                         response.raise_for_status()
                         count = 0
                         with archive.open("wb") as file:
@@ -162,7 +156,7 @@ def ensure_runtime(data_dir, context):
                                 digest.update(chunk)
                     if digest.hexdigest() != expected:
                         raise UserError(
-                            "Runtime checksum mismatch. No downloaded executable was installed; retry the import."
+                            "The chat engine download was damaged, so nothing was installed. Try again."
                         )
                     unpack(archive, output)
                 if not (output / binary.name).is_file():
@@ -171,6 +165,7 @@ def ensure_runtime(data_dir, context):
                 output.rename(binary.parent)
             return binary
         except (httpx.HTTPError, OSError, zipfile.BadZipFile, tarfile.TarError) as exc:
+            logger.warning("llama.cpp runtime installation failed: %r", exc)
             raise UserError(
-                "Could not install the GGUF runtime. Check free space and access to GitHub, then retry the import."
+                "Could not download the chat engine. Check your internet connection and free disk space, then try again."
             ) from exc

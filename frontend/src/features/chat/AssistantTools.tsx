@@ -60,7 +60,7 @@ export function AssistantControls({
         onClick={onToggle}
       >
         <Bot size={18} />
-        <strong>{compact && !enabled ? t("Chat only") : t("Assistant")}</strong>
+        <strong>{t("Assistant")}</strong>
         <span className="switch-track">
           <span />
         </span>
@@ -79,7 +79,7 @@ export function AssistantControls({
           onClick={onConnections}
         >
           <Plug size={15} />
-          {t("MCP & tools")}
+          {t("Tools & connections")}
         </button>
       )}
     </div>

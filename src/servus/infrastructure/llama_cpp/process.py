@@ -99,7 +99,7 @@ class LlamaServer:
     def start(self, record, config, context):
         binary = runtime_path(self.data_dir)
         if not binary.is_file():
-            raise UserError("The GGUF runtime is missing. Import this GGUF again to install llama.cpp.")
+            raise UserError("The chat engine is missing. Download the model again to reinstall it.")
         self.close()
         with socket.socket() as reservation:
             reservation.bind(("127.0.0.1", 0))
@@ -174,7 +174,7 @@ class LlamaServer:
                     pass
                 context.cancel.wait(0.2)
             raise UserError(
-                "Loading the GGUF exceeded five minutes. Try fewer GPU layers or a smaller model."
+                "The model took more than five minutes to start. Try again, or choose a smaller model."
             )
         except BaseException:
             self.close()

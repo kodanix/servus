@@ -21,7 +21,7 @@ Version 0.16 adds the MIT-licensed
 [llama.cpp](https://github.com/ggml-org/llama.cpp) runtime for GGUF. Official
 release binaries are pinned and SHA256-checked. Its CUDA build also needs
 separately licensed NVIDIA runtime libraries; they are not described as
-MIT/open-source application code. CPU and Metal alternatives and explicit
+MIT/open-source application code. CPU alternatives and explicit
 compatibility limits are documented in [GGUF](gguf.md). Search now uses DDGS
 automatic provider selection before independent Bing RSS fallback.
 

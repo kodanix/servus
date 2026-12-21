@@ -6,6 +6,10 @@ import { ThemeControl } from "../../shared/theme/ThemeControl";
 import { DictationSettings } from "../../features/dictation/DictationSettings";
 import { ResourceUsageSettings } from "../../features/workspace/ResourceUsageSettings";
 import { DesktopQuickCaptureSettings } from "../../features/desktop/DesktopQuickCapture";
+import {
+  setAdvancedFeatures,
+  useAdvancedFeatures,
+} from "../../shared/lib/advancedFeatures";
 import "./settings.css";
 
 export function AppSettings({
@@ -20,6 +24,7 @@ export function AppSettings({
   initialSection?: string;
 }) {
   const content = useRef<HTMLDivElement>(null);
+  const advanced = useAdvancedFeatures();
   useEffect(() => {
     if (!initialSection) return;
     const sections = content.current?.querySelectorAll<HTMLElement>("section");
@@ -55,6 +60,27 @@ export function AppSettings({
         >
           <h3>{t("Appearance")}</h3>
           <ThemeControl />
+        </section>
+        <section
+          className="app-settings-section"
+          data-settings-section="Advanced features"
+          aria-label={t("Advanced features")}
+        >
+          <label className="advanced-preference">
+            <input
+              type="checkbox"
+              checked={advanced}
+              onChange={(event) => setAdvancedFeatures(event.target.checked)}
+            />
+            <span>
+              {t("Show advanced features")}
+              <small>
+                {t(
+                  "Adds Train, Automation and Extensions to the menu. Most people do not need them.",
+                )}
+              </small>
+            </span>
+          </label>
         </section>
         <ResourceUsageSettings />
         <DictationSettings />

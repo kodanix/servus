@@ -12,6 +12,8 @@ import {
   type ContextValues,
 } from "../../shared/model/ContextSettings";
 import { t } from "../../shared/i18n";
+import { useAdvancedFeatures } from "../../shared/lib/advancedFeatures";
+import { friendlyModelName } from "../../shared/lib/modelNames";
 import { Select } from "../../shared/ui/Select";
 import type { Project } from "../../shared/api/types";
 import type {
@@ -66,6 +68,7 @@ export function TaskForm({
   onUpload: (file: File) => void;
   onNavigate?: TaskNavigation;
 }) {
+  const advanced = useAdvancedFeatures();
   const [folder, setFolder] = useState("");
   const [contextOpen, setContextOpen] = useState(false);
   const patch = (changes: Partial<TaskDefinition>) =>
@@ -120,7 +123,9 @@ export function TaskForm({
             <option value="">{t("Choose a text model")}</option>
             {models.map((model) => (
               <option key={model.id} value={model.id}>
-                {model.name}
+                {advanced || model.execution === "provider"
+                  ? model.name
+                  : friendlyModelName(model.name)}
                 {model.execution === "provider"
                   ? ` · ${t("API")}`
                   : ` · ${t("Local")}`}

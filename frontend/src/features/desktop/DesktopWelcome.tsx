@@ -38,6 +38,15 @@ interface Setup {
   } | null;
 }
 const size = formatBytes;
+/** "Qwen3-4B-GGUF" -> "Qwen3 4B": file-format suffixes mean nothing to most people. */
+const displayName = (name: string) =>
+  name.replace(/-GGUF$/i, "").replace(/-/g, " ");
+const summary = (repo: string) =>
+  /\b4B\b/.test(repo)
+    ? t("Best answers. Uses more memory.")
+    : /1\.7B/.test(repo)
+      ? t("Balanced speed and answer quality.")
+      : t("Fastest and lightest. Simpler answers.");
 const active = (state: Setup | null) =>
   !!state?.job &&
   ["running", "queued", "reconciling"].includes(state.job.status);
@@ -191,7 +200,8 @@ export function DesktopWelcome({ onDone }: { onDone: () => void }) {
                 ? t("Smaller download")
                 : t("Recommended for this computer")}
             </span>
-            <strong>{model.name}</strong>
+            <strong>{displayName(model.name)}</strong>
+            <p className="field-hint">{summary(model.repo)}</p>
             <div className="desktop-model-facts">
               <span>
                 <Download size={15} />
@@ -202,7 +212,7 @@ export function DesktopWelcome({ onDone }: { onDone: () => void }) {
                 <MessageSquare size={15} />
                 {t("Local chat")}
               </span>
-              <span>{t("Apache 2.0")}</span>
+              <span title={t("Apache 2.0 license")}>{t("Free to use")}</span>
             </div>
             {!running && setup.smaller.repo !== setup.recommended.repo && (
               <label className="desktop-toggle">
@@ -219,10 +229,10 @@ export function DesktopWelcome({ onDone }: { onDone: () => void }) {
               <p className="field-hint desktop-model-alternative">
                 {small
                   ? t("Recommended option: {value0}", {
-                      value0: setup.recommended.name,
+                      value0: displayName(setup.recommended.name),
                     })
                   : t("Lighter option: {value0}", {
-                      value0: setup.smaller.name,
+                      value0: displayName(setup.smaller.name),
                     })}{" "}
                 ·{" "}
                 {size(

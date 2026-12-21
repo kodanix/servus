@@ -1,6 +1,6 @@
 import { openChatSettings } from "./chat-helpers";
 import { chooseOption } from "./select-helper";
-import { test, expect } from "./fixtures";
+import { test, expect, venvPython } from "./fixtures";
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import fs from "node:fs";
@@ -9,7 +9,7 @@ const headers = { "X-Servus-Client": "1" };
 async function fixture(page: import("@playwright/test").Page) {
   const system = await (await page.request.get("/api/system")).json();
   execFileSync(
-    path.resolve("../.venv/Scripts/python.exe"),
+    venvPython,
     [
       "-c",
       `
@@ -210,7 +210,7 @@ test("branch and edit controls preserve the original transcript", async ({
     })
   ).json();
   execFileSync(
-    path.resolve("../.venv/Scripts/python.exe"),
+    venvPython,
     [
       "-c",
       `

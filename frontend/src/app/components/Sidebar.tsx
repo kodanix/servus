@@ -4,11 +4,15 @@ import type { WorkspacePage } from "../../shared/navigation";
 import { Cpu, Folder, Plus, Settings } from "lucide-react";
 import { FeatureIcon, featureTone } from "../../shared/ui/FeatureIcon";
 import { ComputerLoad } from "../../features/workspace/ComputerLoad";
+import {
+  ADVANCED_PAGES,
+  useAdvancedFeatures,
+} from "../../shared/lib/advancedFeatures";
 
-import type { Model, Project, System } from "../../shared/api/types";
+import type { Project, System } from "../../shared/api/types";
 export function Sidebar({
   projects,
-  models,
+  modelCount,
   system,
   page,
   projectId,
@@ -22,7 +26,8 @@ export function Sidebar({
   taskStatus: ReactNode;
   searchAction: ReactNode;
   projects: Project[];
-  models: Model[];
+  /** Installed chat and image models together. */
+  modelCount: number;
   system: System | null;
   page: WorkspacePage;
   projectId: string | null;
@@ -31,6 +36,7 @@ export function Sidebar({
   setModal: (modal: "project" | "model" | "about" | "settings" | null) => void;
   openProject: (project: Project) => void;
 }) {
+  const advanced = useAdvancedFeatures();
   return (
     <aside className="sidebar">
       <button
@@ -71,7 +77,7 @@ export function Sidebar({
               id: "models",
               label: t("Models"),
               icon: "models",
-              count: models.length,
+              count: modelCount,
             },
             {
               id: "extensions",
@@ -79,31 +85,38 @@ export function Sidebar({
               icon: "extensions",
             },
           ] as const
-        ).map((item) => {
-          return (
-            <button
-              key={item.id}
-              title={item.label}
-              aria-label={item.label}
-              data-tone={featureTone(item.icon)}
-              aria-current={
-                page === item.id ||
-                (item.id === "projects" && page === "studio")
-                  ? "page"
-                  : undefined
-              }
-              className={`nav-item ${page === item.id || (item.id === "projects" && page === "studio") ? "active" : ""}`}
-              onClick={() => setPage(item.id)}
-            >
-              <FeatureIcon name={item.icon} />
-              {item.label}
-              {"count" in item && <span>{item.count}</span>}
-              {"beta" in item && (
-                <span className="beta-badge">{t("BETA")}</span>
-              )}
-            </button>
-          );
-        })}
+        )
+          .filter(
+            (item) =>
+              advanced ||
+              item.id === page ||
+              !(ADVANCED_PAGES as readonly string[]).includes(item.id),
+          )
+          .map((item) => {
+            return (
+              <button
+                key={item.id}
+                title={item.label}
+                aria-label={item.label}
+                data-tone={featureTone(item.icon)}
+                aria-current={
+                  page === item.id ||
+                  (item.id === "projects" && page === "studio")
+                    ? "page"
+                    : undefined
+                }
+                className={`nav-item ${page === item.id || (item.id === "projects" && page === "studio") ? "active" : ""}`}
+                onClick={() => setPage(item.id)}
+              >
+                <FeatureIcon name={item.icon} />
+                {item.label}
+                {"count" in item && <span>{item.count}</span>}
+                {"beta" in item && (
+                  <span className="beta-badge">{t("BETA")}</span>
+                )}
+              </button>
+            );
+          })}
       </nav>
       <div className="sidebar-section-heading">
         <span>{t("RECENT PROJECTS")}</span>

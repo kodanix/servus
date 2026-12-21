@@ -9,11 +9,12 @@ import { DocumentDraftNotice } from "../documentDraft";
 import {
   ArrowDown,
   ArrowUp,
+  Download,
   LoaderCircle,
   LockKeyhole,
-  Plus,
 } from "lucide-react";
 import { api } from "../../../shared/api/client";
+import { useAdvancedFeatures } from "../../../shared/lib/advancedFeatures";
 import { HardwareHints } from "../../insights/HardwareHints";
 
 import { ChatMessage } from "../ChatMessage";
@@ -99,6 +100,7 @@ export function ConversationView({
   toggleAssistant,
   onNavigate,
 }: Props) {
+  const advanced = useAdvancedFeatures();
   const seen = useRef({
     chatId: chat?.id,
     ids: new Set(chat?.messages.map((message) => message.id)),
@@ -200,7 +202,7 @@ export function ConversationView({
               </ChatHistory>
             ) : (
               <div className="chat-welcome">
-                {!!models.length && (
+                {advanced && !!models.length && (
                   <div className="starter-shortcut">
                     <button
                       className="text-button"
@@ -234,7 +236,9 @@ export function ConversationView({
                 <p>
                   {models.length
                     ? t("A fresh conversation with your chosen model.")
-                    : t("Bring a text model and make room for your next idea.")}
+                    : t(
+                        "Download a free AI model to start. It runs on your computer.",
+                      )}
                 </p>
                 {!models.length ? (
                   <div className="assistant-setup">
@@ -248,29 +252,29 @@ export function ConversationView({
                         })
                       }
                     >
-                      {importing
-                        ? t("Downloading default model…")
-                        : t("Set up default model")}
-                    </button>
-                    <p className="field-hint">
-                      {assistantStatus?.default_repo || t("Recommended Qwen3")}
-                      {t(" · Apache-2.0 · about")}{" "}
-                      {assistantStatus?.default_model_size_gb || "…"}
-                      {t(" GB · chosen for your hardware")}
-                    </p>
-                    <button
-                      className="button primary"
-                      disabled={!!importing}
-                      onClick={() => setDialog("models")}
-                    >
                       {importing ? (
                         <LoaderCircle size={17} className="spin" />
                       ) : (
-                        <Plus size={17} />
+                        <Download size={17} />
                       )}
                       {importing
-                        ? t("Importing text model…")
-                        : t("Import a text model")}
+                        ? t("Downloading the recommended model…")
+                        : t("Download the recommended model")}
+                    </button>
+                    <p className="field-hint">
+                      {t(
+                        "Picked for your computer · about {value0} GB · free to use · runs offline after download",
+                        {
+                          value0: assistantStatus?.default_model_size_gb || "…",
+                        },
+                      )}
+                    </p>
+                    <button
+                      className="text-button"
+                      disabled={!!importing}
+                      onClick={() => setDialog("models")}
+                    >
+                      {t("I already have a model")}
                     </button>
                   </div>
                 ) : (

@@ -71,6 +71,7 @@ export type Job = Pick<
   "id" | "title" | "kind" | "status" | "progress" | "message" | "created_at"
 > & {
   parent_job_id?: string | null;
+  payload?: Record<string, unknown> | null;
   dismissed?: boolean;
   project_id: string | null;
   output_ids: string[];

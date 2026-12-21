@@ -2,8 +2,7 @@
 
 [All guides](README.md) · [Home](../README.md)
 
-In Chat, click the **microphone** or press **Ctrl+Shift+Space**
-(Command+Shift+Space on macOS). On first use, select **Set up dictation** to
+In Chat, click the **microphone** or press **Ctrl+Shift+Space**. On first use, select **Set up dictation** to
 download the multilingual Whisper Small model (486 MB / 464 MiB). Once ready,
 words appear in your draft while you speak. The most recent words may change as
 the model hears more context. **Send** or **Enter** stops the microphone,

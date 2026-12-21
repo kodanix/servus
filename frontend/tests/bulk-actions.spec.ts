@@ -1,6 +1,5 @@
-import { test, expect, type Page } from "./fixtures";
+import { test, expect, type Page, venvPython } from "./fixtures";
 import { execFileSync } from "node:child_process";
-import path from "node:path";
 import { chooseOption } from "./select-helper";
 
 const headers = { "X-Servus-Client": "1" };
@@ -190,7 +189,7 @@ test("image bulk favorite, unfavorite, ZIP download and permanent deletion prese
   expect(system.data_dir).toContain("artifacts");
   const created = await project(page, "QoL image gallery");
   execFileSync(
-    path.resolve("../.venv/Scripts/python.exe"),
+    venvPython,
     [
       "-c",
       `

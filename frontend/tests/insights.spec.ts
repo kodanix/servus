@@ -1,7 +1,6 @@
 import { chooseOption } from "./select-helper";
-import { test, expect } from "./fixtures";
+import { test, expect, venvPython } from "./fixtures";
 import { execFileSync } from "node:child_process";
-import path from "node:path";
 const headers = { "X-Servus-Client": "1" };
 
 test("storage measures actual model files, exposes paths, filters and exports", async ({
@@ -10,7 +9,7 @@ test("storage measures actual model files, exposes paths, filters and exports", 
 }) => {
   const system = await (await page.request.get("/api/system")).json();
   execFileSync(
-    path.resolve("../.venv/Scripts/python.exe"),
+    venvPython,
     [
       "-c",
       "import sys; from pathlib import Path; from servus.infrastructure.persistence.store import Store; from servus.core.config import Settings; s=Store(Settings(data_dir=Path(sys.argv[1]),projects_dir=Path(sys.argv[2]))); p=Path(sys.argv[1])/'storage-fixture'; p.mkdir(exist_ok=True); (p/'weights.safetensors').write_bytes(b'x'*2048); s.put('text_model',{'id':'storage-fixture','name':'Storage fixture','path':str(p),'family':'qwen3','license':'MIT','size_bytes':2048}); s.close()",
@@ -28,7 +27,7 @@ test("storage measures actual model files, exposes paths, filters and exports", 
   await page.getByRole("button", { name: "Scan storage", exact: true }).click();
   await page.getByLabel("Search storage").fill("Storage fixture");
   const row = page.getByRole("row").filter({ hasText: "Storage fixture" });
-  await expect(row).toContainText("2.0 KiB", { timeout: 15000 });
+  await expect(row).toContainText("2.0 KB", { timeout: 15000 });
   await expect(row).toContainText("storage-fixture");
   await chooseOption(page.getByLabel("Storage category"), "Text models");
   await expect(row).toBeVisible();

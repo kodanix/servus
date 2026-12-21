@@ -95,7 +95,7 @@ test("desktop quick capture keeps the draft, never starts speech, and reports sh
     .getByRole("combobox", { name: "Quick capture shortcut", exact: true })
     .click();
   await page
-    .getByRole("option", { name: "Ctrl / ⌘ + Shift + S", exact: true })
+    .getByRole("option", { name: "Ctrl + Shift + S", exact: true })
     .click();
   await expect(settings.getByRole("alert")).toContainText(
     "shortcut is unavailable",
