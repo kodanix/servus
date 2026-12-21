@@ -108,9 +108,10 @@ to `docs/README.md`. Write for someone who has never used AI software: short
 sentences, plain words, one step per line.
 
 Take screenshots from a fresh, disposable workspace (set `SERVUS_DATA_DIR` and
-`SERVUS_PROJECTS_DIR` to empty folders) so they contain nothing personal. Use a
-1280 × 800 window at 2× scale, save PNGs in `docs/assets/` and describe each
-image in its alt text.
+`SERVUS_PROJECTS_DIR` to empty folders) so they contain nothing personal. Fill
+it with a few made-up chats, projects, documents and tasks first, so pictures
+show the app doing real work instead of empty lists. Use a 1280 × 900 window at
+2× scale, save PNGs in `docs/assets/` and describe each image in its alt text.
 
 ## Prepare public source
 

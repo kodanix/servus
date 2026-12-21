@@ -1,7 +1,12 @@
 .documents-panel {
   display: grid;
+  align-content: start;
   gap: 18px;
   min-width: 0;
+  padding: 24px 30px;
+  max-width: 1600px;
+  width: 100%;
+  margin-inline: auto;
 }
 .documents-heading,
 .document-toolbar,
@@ -58,6 +63,7 @@
 }
 .document-search {
   display: flex;
+  flex-direction: row;
   align-items: center;
   flex: 1 1 260px;
   gap: 9px;

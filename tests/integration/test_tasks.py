@@ -105,6 +105,23 @@ def test_task_runs_use_immutable_settings_and_keep_citations(task_service):
     assert inputs[0]["auto_compact"] is False
 
 
+def test_answer_wrapped_in_one_markdown_fence_is_shown_as_text(task_service):
+    service, project, engine = task_service
+    fenced = "```markdown\n# Plan\n\n- Buy ice\n```"
+    engine.reply = lambda *args: {"content": fenced}
+    task = service.save(
+        TaskDefinition(
+            name="Notes", project_id=project["id"], kind="notes", model_id="model", input_text="Buy ice"
+        )
+    )
+    run = service.run(task["id"], RunTask())
+    assert finish(service, run["id"])["result"]["text"] == "# Plan\n\n- Buy ice"
+
+    engine.reply = lambda *args: {"content": "Use this:\n```markdown\n# Plan\n```"}
+    run = service.run(task["id"], RunTask())
+    assert finish(service, run["id"])["result"]["text"] == "Use this:\n```markdown\n# Plan\n```"
+
+
 def test_table_review_uses_exact_values_without_a_model(task_service):
     service, project, engine = task_service
     engine.reply = lambda *args: pytest.fail("A CSV review does not require an LLM")

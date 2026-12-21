@@ -75,7 +75,7 @@ same screen. You can add a better one later.
 
 Type what you want in the box at the bottom and press **Enter**.
 
-![A Servus chat: the user asks for a friendly garden party invitation and the Qwen3 1.7B model writes one.](assets/first-chat.png)
+![A Servus chat: the user asks for a week of vegetarian dinners and the Qwen3 1.7B model answers with a table. Earlier conversations are listed on the left.](assets/first-chat.png)
 
 A few tips:
 
@@ -101,17 +101,24 @@ _Translate or polish_ or _Ask my documents_, fill in a short form and reuse it
 whenever you need it. See [Everyday examples](everyday.md) and
 [Saved tasks](tasks.md).
 
-![The Servus Tasks page with ready-made templates such as Write something, Translate or polish and Ask my documents.](assets/tasks.png)
+![The Servus Tasks page with ready-made templates such as Write something, Translate or polish and Ask my documents, and saved tasks below.](assets/tasks.png)
+
+For example, the _Notes to actions_ helper turns rough notes into a summary,
+decisions and a to-do list:
+
+![A Servus task where pasted garden party notes become a summary, decisions and an action list.](assets/task-result.png)
 
 **With your own files** you can add a PDF, Word document or spreadsheet and ask
 questions about it. See [Documents](documents.md).
+
+![The Documents tab of a Servus project listing two kitchen quotes and a budget spreadsheet.](assets/project-documents.png)
 
 ## 5. Add or switch models
 
 Open **Models** in the menu. The **Chat models** tab shows the models on your
 computer and a short list of free models you can add with one click.
 
-![The Servus Models page listing an installed chat model and free models to download, each rated for this computer; one model is downloading.](assets/chat-models.png)
+![The Servus Models page listing two installed chat models and free models to download, each rated for this computer.](assets/chat-models.png)
 
 Each model is rated for your computer:
 

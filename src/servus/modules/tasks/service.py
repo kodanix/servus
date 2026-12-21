@@ -19,6 +19,19 @@ from servus.modules.workspace.paths import regular
 ACTIVE = {"queued", "running"}
 
 
+def unfenced(text):
+    """Small models often wrap a whole Markdown answer in one code fence; show the answer itself."""
+    lines = text.strip().splitlines()
+    if (
+        len(lines) >= 3
+        and lines[0].strip().lower() in ("```markdown", "```md")
+        and lines[-1].strip() == "```"
+        and not any(line.lstrip().startswith("```") for line in lines[1:-1])
+    ):
+        return "\n".join(lines[1:-1]).strip()
+    return text
+
+
 class Tasks:
     def __init__(self, store, jobs, text_engine, documents, automations):
         self.store, self.jobs, self.text_engine = store, jobs, text_engine
@@ -489,7 +502,7 @@ class Tasks:
                 self._update_run(identity, child_job_id=child["id"])
                 response = self._wait(child["id"], context)
                 result = {
-                    "text": response.get("content", ""),
+                    "text": unfenced(response.get("content", "")),
                     "metrics": {
                         key: response[key]
                         for key in ("output_tokens", "duration_seconds", "tokens_per_second")

@@ -68,14 +68,24 @@ limits are in the [installation guide](docs/desktop.md) and
 <p align="center"><sub>First start: Servus recommends a model for your computer. The recommendation depends on your hardware.</sub></p>
 
 <p align="center">
-  <a href="docs/assets/first-chat.png"><img src="docs/assets/first-chat.png" width="900" alt="A Servus chat where a local Qwen3 model writes a friendly garden party invitation."></a>
+  <a href="docs/assets/first-chat.png"><img src="docs/assets/first-chat.png" width="900" alt="A Servus chat where a local Qwen3 model answers with a table of vegetarian dinners for the week, next to a list of earlier conversations and projects."></a>
 </p>
 <p align="center"><sub>Chatting with a model that runs on your own computer.</sub></p>
 
 <p align="center">
-  <a href="docs/assets/chat-models.png"><img src="docs/assets/chat-models.png" width="900" alt="The Servus Models page: an installed chat model and free models to download, each rated for this computer, with one download in progress."></a>
+  <a href="docs/assets/chat-models.png"><img src="docs/assets/chat-models.png" width="900" alt="The Servus Models page: two installed chat models and free models to download, each rated for this computer."></a>
 </p>
 <p align="center"><sub>Add more open models with one click. Each is rated for your computer.</sub></p>
+
+<p align="center">
+  <a href="docs/assets/task-result.png"><img src="docs/assets/task-result.png" width="900" alt="A Servus task that turns pasted party notes into a summary, decisions and an action list using a local model."></a>
+</p>
+<p align="center"><sub>Tasks turn rough notes into a summary, decisions and actions. Save a task once and reuse it.</sub></p>
+
+<p align="center">
+  <a href="docs/assets/tasks.png"><img src="docs/assets/tasks.png" width="900" alt="The Servus Tasks page with ready-made templates and five saved tasks for a garden party and a kitchen renovation."></a>
+</p>
+<p align="center"><sub>Ready-made helpers for writing, translating, documents and tables, with your saved tasks below.</sub></p>
 
 The desktop package includes Python and application dependencies. The first
 model download needs internet access; downloaded local models can chat offline.

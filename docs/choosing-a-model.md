@@ -16,7 +16,7 @@ Open **Models → Chat models**. Every model in this list is free, comes directl
 from the company that made it, needs no account, and has been tested with
 Servus. Each one downloads with a single click.
 
-![The Servus Models page listing an installed chat model and free models to download, each rated for this computer.](assets/chat-models.png)
+![The Servus Models page listing two installed chat models and free models to download, each rated for this computer.](assets/chat-models.png)
 
 | Model                 | Made by   | Download | Good for                                       | Memory (RAM) we suggest      |
 | --------------------- | --------- | -------- | ---------------------------------------------- | ---------------------------- |
