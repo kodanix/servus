@@ -183,7 +183,9 @@ license-file locations.
 
 ## Maintainer release procedure
 
-The checked-in `desktop/update-public-key.pem` is Servus's update identity. **Do
+The checked-in `desktop/update-public-key.pem` is Servus's update identity. It
+was replaced once, before the first public release (0.21.1), because the
+original private key was lost; no installed app trusted the old one. **Do
 not regenerate it for ordinary builds or updates.** The matching private key was
 created locally in ignored `desktop/.release-keys/`; keep a secure offline
 backup. Losing it means existing installations cannot trust new updates. Never
