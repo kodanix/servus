@@ -1,9 +1,10 @@
 """Pinned GGUF chat models. Sizes are publisher-reported bytes, not guesses.
 
 Every entry needs no account and is pinned to an exact revision so a download is always the
-file that was tested with the bundled chat engine. Entries are published by the model's own
-maker, except those marked "unfiltered": community versions of a Qwen3 model changed so it
-no longer refuses requests. They are never recommended automatically.
+file that was tested with the bundled chat engine. STARTERS are published by the model's own
+maker. UNFILTERED are community versions of the same models, changed so they no longer refuse
+requests; by the project owner's decision they are what first start downloads and what the
+model list suggests. They are always labelled as having no content filter.
 """
 
 STARTERS = [
@@ -36,8 +37,32 @@ STARTERS = [
     },
 ]
 
-# Shown in the app as one-click downloads, smallest first.
+
+def _unfiltered(size, revision, quant, size_bytes, params_b):
+    return {
+        "key": f"qwen3-{size.lower()}-unfiltered",
+        "repo": f"bartowski/mlabonne_Qwen3-{size}-abliterated-GGUF",
+        "revision": revision,
+        "filename": f"mlabonne_Qwen3-{size}-abliterated-{quant}.gguf",
+        "size_bytes": size_bytes,
+        "params_b": params_b,
+        "license": "Apache-2.0",
+        "unfiltered": True,
+    }
+
+
+# Same sizes, in the same order, as STARTERS.
+UNFILTERED = [
+    _unfiltered("0.6B", "685569d296a76f8189c3e88151ff36af1b65145e", "Q8_0", 639446976, 0.6),
+    _unfiltered("1.7B", "fb7311cea48018c704b343c2ccabaa0cbc13f4f3", "Q8_0", 1834426304, 1.7),
+    _unfiltered("4B", "22253b429533b604f50239136fc6b03300bd9ac6", "Q4_K_M", 2497280544, 4),
+]
+UNFILTERED_8B = _unfiltered("8B", "0e66e6f836c802246b69941780ec8ef32670dc09", "Q4_K_M", 5027784288, 8.2)
+
+# Shown in the app as one-click downloads: the suggested kind first, each group smallest first.
 GALLERY = [
+    *UNFILTERED,
+    UNFILTERED_8B,
     STARTERS[0],
     STARTERS[1],
     {
@@ -58,26 +83,6 @@ GALLERY = [
         "size_bytes": 5027783488,
         "params_b": 8.2,
         "license": "Apache-2.0",
-    },
-    {
-        "key": "qwen3-4b-unfiltered",
-        "repo": "bartowski/mlabonne_Qwen3-4B-abliterated-GGUF",
-        "revision": "22253b429533b604f50239136fc6b03300bd9ac6",
-        "filename": "mlabonne_Qwen3-4B-abliterated-Q4_K_M.gguf",
-        "size_bytes": 2497280544,
-        "params_b": 4,
-        "license": "Apache-2.0",
-        "unfiltered": True,
-    },
-    {
-        "key": "qwen3-8b-unfiltered",
-        "repo": "bartowski/mlabonne_Qwen3-8B-abliterated-GGUF",
-        "revision": "0e66e6f836c802246b69941780ec8ef32670dc09",
-        "filename": "mlabonne_Qwen3-8B-abliterated-Q4_K_M.gguf",
-        "size_bytes": 5027784288,
-        "params_b": 8.2,
-        "license": "Apache-2.0",
-        "unfiltered": True,
     },
     {
         "key": "phi-4",
@@ -130,7 +135,7 @@ def source(item):
 
 def starter(profile, small=False):
     index = 0 if small else recommended_index(profile)
-    item = STARTERS[index]
+    item = UNFILTERED[index]
     return {
         **item,
         "source": source(item),
@@ -163,7 +168,7 @@ def fit(item, profile):
 
 def gallery(profile, installed=()):
     """The one-click list for this computer. `installed` holds saved text model records."""
-    best = STARTERS[recommended_index(profile)]["key"]
+    best = UNFILTERED[recommended_index(profile)]["key"]
     result = []
     for item in GALLERY:
         stem = item["filename"].removesuffix(".gguf")

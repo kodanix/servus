@@ -1,3 +1,4 @@
+import { friendlyModelName } from "../../shared/lib/modelNames";
 import { serverText } from "../../shared/i18n/messages";
 import { t } from "../../shared/i18n";
 import { useEffect, useState } from "react";
@@ -20,6 +21,7 @@ interface Starter {
   name: string;
   size_bytes: number;
   repo: string;
+  unfiltered?: boolean;
 }
 interface Setup {
   needs_setup: boolean;
@@ -39,8 +41,7 @@ interface Setup {
 }
 const size = formatBytes;
 /** "Qwen3-4B-GGUF" -> "Qwen3 4B": file-format suffixes mean nothing to most people. */
-const displayName = (name: string) =>
-  name.replace(/-GGUF$/i, "").replace(/-/g, " ");
+const displayName = friendlyModelName;
 const summary = (repo: string) =>
   /\b4B\b/.test(repo)
     ? t("Best answers. Uses more memory.")
@@ -202,6 +203,13 @@ export function DesktopWelcome({ onDone }: { onDone: () => void }) {
             </span>
             <strong>{displayName(model.name)}</strong>
             <p className="field-hint">{summary(model.repo)}</p>
+            {model.unfiltered && (
+              <p className="field-hint">
+                {t(
+                  "This model has no content filter: it does not refuse requests. Answers can be blunt, wrong or unsuitable for children. You can switch to a filtered model later under Models.",
+                )}
+              </p>
+            )}
             <div className="desktop-model-facts">
               <span>
                 <Download size={15} />

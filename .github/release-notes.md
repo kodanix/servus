@@ -23,12 +23,15 @@ Not on Windows or Linux? Servus currently supports only these two systems.
 
 ## What is new in @VERSION
 
-- **Models without a content filter.** **Models → Chat models** now also offers Qwen3 4B
-  Unfiltered and Qwen3 8B Unfiltered: community versions of Qwen3 that do not refuse requests.
-  They are clearly labelled and Servus never picks them for you.
-- **Chat explains where models are.** When you ask a chat to recommend or install models, it now
-  points you to **Models → Chat models** instead of giving a confusing answer.
-- **Hungarian wording.** Several labels under chat replies were mistranslated and are corrected.
+- **File work in folders you allow.** With **Assistant** on, ask in plain words to list, copy,
+  move, rename or zip files in a folder on your computer. Servus asks you first and shows the
+  exact folder; nothing happens until you press **Allow and continue**. The assistant cannot
+  delete or overwrite anything and cannot reach folders you have not shared.
+- **First start now installs a model without a content filter.** New installations download a
+  Qwen3 "Unfiltered" model sized for the computer: it does not refuse requests, and answers can be
+  unsuitable for children. The welcome screen says so before downloading. The ordinary Qwen3,
+  Granite and Phi-4 models remain one click away under **Models → Chat models**.
+- **Smaller unfiltered models.** Qwen3 0.6B and 1.7B Unfiltered join the 4B and 8B versions.
 
 Good to know:
 

@@ -254,3 +254,53 @@ test("MCP access requires opt-in token and deletion waits for human confirmation
     ),
   ).toBe(false);
 });
+
+test("a folder on this computer is used only after the person allows it", async ({
+  page,
+}) => {
+  let pending = true;
+  let answer: unknown = null;
+  await page.route("**/api/folders/requests?*", (route) =>
+    route.fulfill({
+      json: pending
+        ? [
+            {
+              id: "r1",
+              path: "C:\\Users\\Ana\\Documents\\Trip",
+              reason: "Zip my trip photos",
+            },
+          ]
+        : [],
+    }),
+  );
+  await page.route("**/api/folders/requests/r1", async (route) => {
+    answer = route.request().postDataJSON();
+    pending = false;
+    await route.fulfill({ json: { status: "denied", folder: null } });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Chat", exact: true }).click();
+  const question = page.getByRole("group", { name: "Folder permission" });
+  // Chat-only conversations never show the question.
+  await expect(question).toHaveCount(0);
+  await page
+    .getByRole("switch", { name: "Assistant mode", exact: true })
+    .click();
+  await expect(question).toContainText("Let the assistant use this folder?");
+  await expect(question).toContainText("C:\\Users\\Ana\\Documents\\Trip");
+  await expect(question).toContainText("Zip my trip photos");
+  await expect(question).toContainText("cannot delete or overwrite");
+  await expect(
+    question.getByRole("button", { name: "Allow and continue", exact: true }),
+  ).toBeVisible();
+  await question
+    .getByRole("button", { name: "Don't allow", exact: true })
+    .click();
+  expect(answer).toEqual({ allow: false });
+  await expect(question).toHaveCount(0);
+
+  const dialog = await openChatSettings(page, "Tools & workspace");
+  await expect(
+    dialog.getByRole("region", { name: "Folders on this computer" }),
+  ).toContainText("cannot delete or overwrite");
+});

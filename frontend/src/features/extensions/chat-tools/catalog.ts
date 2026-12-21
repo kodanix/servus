@@ -29,6 +29,24 @@ export function toolGroups() {
       ],
     },
     {
+      id: "folders",
+      title: t("Folders on this computer"),
+      description: t(
+        "Look at, read, copy, move and zip files in folders you have shared. Nothing is deleted or overwritten.",
+      ),
+      tools: [
+        "list_shared_folders",
+        "request_folder_access",
+        "folder_list",
+        "folder_read_text",
+        "folder_write_text",
+        "folder_create",
+        "folder_copy",
+        "folder_move",
+        "folder_zip",
+      ],
+    },
+    {
       id: "models",
       title: t("Models"),
       description: t(

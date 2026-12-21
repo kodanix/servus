@@ -1,5 +1,5 @@
 const KNOWN: [RegExp, string][] = [
-  [/^mlabonne qwen3 (\d+b) abliterated$/i, "Qwen3 $1 Unfiltered"],
+  [/^mlabonne qwen3 ([\d.]+b) abliterated$/i, "Qwen3 $1 Unfiltered"],
   [/^phi 4$/i, "Phi-4"],
   [/^granite 4\.0 micro$/i, "Granite 4.0 Micro"],
 ];

@@ -13,9 +13,10 @@ replies.
 ## The models Servus offers
 
 Open **Models → Chat models**. Every model in this list is free, needs no
-account and has been tested with Servus. All of them come directly from the
-company that made them, except the two marked **No content filter** (see
-below). Each one downloads with a single click.
+account and has been tested with Servus. Each one downloads with a single
+click. The models marked **No content filter** come first, because one of them
+is what Servus suggests and installs on first start (see below). The others come
+directly from the company that made them.
 
 ![The Servus Models page listing two installed chat models and free models to download, each rated for this computer.](assets/chat-models.png)
 
@@ -33,18 +34,23 @@ MIT license. Both allow personal and commercial use.
 
 ### Models without a content filter
 
-Two entries are marked **No content filter**: **Qwen3 4B Unfiltered** (2.3 GB)
-and **Qwen3 8B Unfiltered** (4.7 GB). They are community versions of Qwen3,
-made by mlabonne and packaged by bartowski, changed so the model no longer
-refuses requests (often called "abliterated" or "uncensored"). They need the
-same computer as the ordinary Qwen3 4B and 8B.
+Four entries are marked **No content filter**: **Qwen3 0.6B**, **1.7B**, **4B**
+and **8B Unfiltered**. They are community versions of Alibaba's Qwen3, made by
+mlabonne and packaged by bartowski, changed so the model no longer refuses
+requests (often called "abliterated" or "uncensored"). Each needs the same
+computer as the ordinary Qwen3 of the same size.
 
-Servus never picks these for you. Choose one yourself if the ordinary models
-refuse things you have a good reason to ask. Keep in mind:
+**First start installs one of these**, in the size that suits your computer,
+and the list marks it **Best for your computer**. The welcome screen says so
+before anything is downloaded. Keep in mind:
 
 - answers can be blunt, wrong or unsuitable for children;
 - the model still makes mistakes, and a missing filter does not make it smarter;
 - you are responsible for what you ask for and what you do with the answer.
+
+Prefer a model that declines harmful requests? Download the ordinary **Qwen3**,
+**Granite** or **Phi-4** from the same list, choose it in your chat, and remove
+the unfiltered one under **Models → Chat models**.
 
 ## What the coloured labels mean
 

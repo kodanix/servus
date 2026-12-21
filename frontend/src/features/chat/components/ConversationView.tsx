@@ -2,6 +2,7 @@ import { t } from "../../../shared/i18n";
 import { useLayoutEffect, useRef } from "react";
 import { chatApi } from "../api";
 import { ChatComposer } from "./ChatComposer";
+import { FolderRequests } from "../../folders/SharedFolders";
 import { ConversationTitle } from "./ConversationTitle";
 import { ChatHistory } from "./ChatHistory";
 import { DocumentDraftNotice } from "../documentDraft";
@@ -331,6 +332,14 @@ export function ConversationView({
           )}
         </div>
         {chat && <DocumentDraftNotice key={chat.id} chatId={chat.id} />}
+        {chat?.assistant_enabled && (
+          <FolderRequests
+            key={`folders-${chat.id}`}
+            chatId={chat.id}
+            disabled={busy || !!reply}
+            onAllowed={(request) => void send(request)}
+          />
+        )}
         <ChatComposer
           images={images}
           addImages={addImages}
