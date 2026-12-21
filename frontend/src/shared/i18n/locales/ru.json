@@ -3517,5 +3517,21 @@
   "Qwen3 1.7B": "Qwen3 1.7B",
   "Qwen3 4B": "Qwen3 4B",
   "Qwen3 8B": "Qwen3 8B",
-  "Servus supports 64-bit Windows and Linux. On other systems, install llama-server and set SERVUS_LLAMA_SERVER to its absolute path.": "Servus поддерживает 64-разрядные Windows и Linux. В других системах установите llama-server и укажите абсолютный путь к нему в SERVUS_LLAMA_SERVER."
+  "Servus supports 64-bit Windows and Linux. On other systems, install llama-server and set SERVUS_LLAMA_SERVER to its absolute path.": "Servus поддерживает 64-разрядные Windows и Linux. В других системах установите llama-server и укажите абсолютный путь к нему в SERVUS_LLAMA_SERVER.",
+  "Agents, tasks or workflows that use this model ({count}) will need another model chosen.": "Для агентов, задач или рабочих процессов, которые используют эту модель ({count}), нужно будет выбрать другую модель.",
+  "Checking what will be removed…": "Проверяем, что будет убрано…",
+  "Keep model": "Оставить модель",
+  "Remove model": "Убрать модель",
+  "Remove {value0}?": "Убрать {value0}?",
+  "Servus will stop using this model. You added it from your own file, so the file is not deleted and no disk space is freed. It stays here:": "Servus перестанет использовать эту модель. Вы добавили её из своего файла, поэтому файл не удаляется и место на диске не освобождается. Он останется здесь:",
+  "This deletes the model from your computer and frees {value0} of disk space. You can download it again at any time.": "Модель будет удалена с вашего компьютера, и на диске освободится {value0}. Её можно скачать снова в любое время.",
+  "Your chats are kept. Chats that used this model ({count}) can continue after you add another model.": "Ваши чаты сохранятся. Чаты, в которых использовалась эта модель ({count}), можно будет продолжить после добавления другой модели.",
+  "Your chats are kept. Chats that used this model ({count}) will continue with {value0}.": "Ваши чаты сохранятся. Чаты, в которых использовалась эта модель ({count}), продолжатся с моделью {value0}.",
+  "{value0} was removed from Servus. Your file was not deleted.": "Модель {value0} убрана из Servus. Ваш файл не удалён.",
+  "{value0} was removed. {value1} of disk space is free again.": "Модель {value0} убрана. На диске снова свободно {value1}.",
+  "Some of this model's files could not be removed. Close other programs that may be using it and try again.": "Не удалось убрать некоторые файлы этой модели. Закройте другие программы, которые могут её использовать, и повторите попытку.",
+  "This chat model is no longer installed. Choose another model in Models.": "Эта модель чата больше не установлена. Выберите другую модель в разделе «Модели».",
+  "This model is busy with a reply or a task. Wait for it to finish or stop it first.": "Эта модель занята ответом или задачей. Дождитесь завершения или сначала остановите её.",
+  "This model is still being downloaded. Wait for it to finish or stop the download first.": "Эта модель ещё скачивается. Дождитесь завершения или сначала остановите скачивание.",
+  "Wait for storage maintenance to finish before removing a model.": "Дождитесь завершения обслуживания хранилища, прежде чем убирать модель."
 }

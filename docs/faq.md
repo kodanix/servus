@@ -107,10 +107,22 @@ information before relying on them.
 
 ### Can I remove a model to free disk space?
 
-There is no one-click remove button for models yet. Models are stored in the
-Servus data folder. Click the **Computer load** meter at the bottom of the menu
-to open Insights, where **Storage** shows how much space each kind of file
-uses. See [Storage](insights.md#storage).
+Yes. Open **Models → Chat models**, find the model under **On this computer**
+and press **Remove**. Servus shows how much disk space will be freed and asks
+you to confirm.
+
+- A model you downloaded in Servus is deleted from your computer. You can
+  download it again at any time from the list on the same page.
+- A model you added from your own file (**Local file or folder**) is only taken
+  off the list. Your file stays where you keep it and no space is freed.
+- Your chats are kept. Chats that used the removed model continue with another
+  model you have; if it was your only model, add one to continue them.
+- A model cannot be removed while it is downloading or writing a reply. Wait
+  for it to finish, or stop it, and try again.
+
+To see what else uses space, click the **Computer load** meter at the bottom of
+the menu to open Insights, where **Storage** shows how much space each kind of
+file uses. See [Storage](insights.md#storage).
 
 ## Installing and updating
 

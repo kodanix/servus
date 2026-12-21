@@ -124,3 +124,100 @@ test("one click downloads a chat model and shows its progress", async ({
     /^https:\/\/huggingface\.co\/Qwen\/Qwen3-0\.6B-GGUF\/tree\/[0-9a-f]{40}$/,
   );
 });
+
+test("a downloaded chat model can be removed and offered again", async ({
+  page,
+}) => {
+  const model = {
+    id: "model-1",
+    name: "Qwen3-0.6B-Q8_0",
+    path: "/data/text-models/Qwen--Qwen3-0.6B-GGUF--23749fefcc72/Qwen3-0.6B-Q8_0.gguf",
+    size_bytes: 639446688,
+    format: "GGUF",
+    backend: "llama.cpp",
+    license: "Apache-2.0",
+    repo: "Qwen/Qwen3-0.6B-GGUF",
+  };
+  let installed = true;
+  let deleted = "";
+  await page.route("**/api/text/models", (route) =>
+    route.fulfill({ json: installed ? [model] : [] }),
+  );
+  await page.route("**/api/text/models/recommended", async (route) => {
+    const items = await (await route.fetch()).json();
+    await route.fulfill({
+      json: items.map((item: { key: string }) =>
+        item.key === "qwen3-0.6b" && installed
+          ? { ...item, installed_id: model.id }
+          : item,
+      ),
+    });
+  });
+  const plan = {
+    id: model.id,
+    name: model.name,
+    deletes_files: true,
+    freed_bytes: model.size_bytes,
+    kept_path: null,
+    loaded: false,
+    chats: 2,
+    profiles: 0,
+    other_uses: 0,
+    replacement: null,
+  };
+  await page.route("**/api/text/models/model-1/removal", (route) =>
+    route.fulfill({ json: plan }),
+  );
+  await page.route("**/api/text/models/model-1", async (route) => {
+    deleted = route.request().method();
+    installed = false;
+    await route.fulfill({ json: { ...plan, removed: true } });
+  });
+  await page.addInitScript(() => {
+    localStorage.setItem("servus.page", "models");
+    localStorage.setItem("servus.text.model", "model-1");
+  });
+  await page.goto("/");
+
+  const gallery = page.getByRole("list", { name: "Models you can download" });
+  await expect(
+    gallery.getByRole("button", { name: "Download Qwen3 1.7B", exact: true }),
+  ).toBeVisible();
+  await expect(
+    gallery.getByRole("button", { name: "Download Qwen3 0.6B", exact: true }),
+  ).toHaveCount(0);
+
+  await page
+    .getByRole("button", { name: "Remove Qwen3 0.6B", exact: true })
+    .click();
+  const dialog = page.getByRole("dialog", { name: "Remove Qwen3 0.6B?" });
+  await expect(dialog).toContainText("frees 609.82 MB of disk space");
+  await expect(dialog).toContainText(
+    "Chats that used this model (2) can continue after you add another model.",
+  );
+
+  // Changing your mind removes nothing.
+  await dialog.getByRole("button", { name: "Keep model", exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  expect(deleted).toBe("");
+
+  await page
+    .getByRole("button", { name: "Remove Qwen3 0.6B", exact: true })
+    .click();
+  await dialog
+    .getByRole("button", { name: "Remove model", exact: true })
+    .click();
+  await expect(page.getByRole("status")).toContainText(
+    "Qwen3 0.6B was removed. 609.82 MB of disk space is free again.",
+  );
+  expect(deleted).toBe("DELETE");
+  await expect(
+    page.getByRole("button", { name: "Remove Qwen3 0.6B", exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    gallery.getByRole("button", { name: "Download Qwen3 0.6B", exact: true }),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(() => localStorage.getItem("servus.text.model")),
+  ).toBeNull();
+});

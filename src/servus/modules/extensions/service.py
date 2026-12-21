@@ -294,6 +294,18 @@ class Extensions(ExtensionLifecycle):
                     "mcp_connection", record, self.owned_files("connections", record)[0]
                 )
 
+    @locked
+    def forget_model(self, model_id):
+        """Drop a removed model from every skill and tool server that was assigned to it."""
+        for skill in self.store.list("skill"):
+            if model_id in skill.get("model_ids", []):
+                skill["model_ids"] = [m for m in skill["model_ids"] if m != model_id]
+                self._persist_skill(skill)
+        for record in self.store.list("mcp_connection"):
+            if model_id in record.get("model_ids", []):
+                record["model_ids"] = [m for m in record["model_ids"] if m != model_id]
+                self.store.persist("mcp_connection", record, self.owned_files("connections", record)[0])
+
     def instructions(self, model_id, skill_ids=None):
         skills = [
             r

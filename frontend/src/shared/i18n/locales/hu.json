@@ -3517,5 +3517,21 @@
   "Qwen3 1.7B": "Qwen3 1.7B",
   "Qwen3 4B": "Qwen3 4B",
   "Qwen3 8B": "Qwen3 8B",
-  "Servus supports 64-bit Windows and Linux. On other systems, install llama-server and set SERVUS_LLAMA_SERVER to its absolute path.": "A Servus a 64 bites Windowst és Linuxot támogatja. Más rendszeren telepítsd a llama-server programot, és állítsd a SERVUS_LLAMA_SERVER változót annak abszolút elérési útjára."
+  "Servus supports 64-bit Windows and Linux. On other systems, install llama-server and set SERVUS_LLAMA_SERVER to its absolute path.": "A Servus a 64 bites Windowst és Linuxot támogatja. Más rendszeren telepítsd a llama-server programot, és állítsd a SERVUS_LLAMA_SERVER változót annak abszolút elérési útjára.",
+  "Agents, tasks or workflows that use this model ({count}) will need another model chosen.": "Az ezt a modellt használó ügynökökhöz, feladatokhoz vagy munkafolyamatokhoz ({count}) másik modellt kell választani.",
+  "Checking what will be removed…": "Annak ellenőrzése, hogy mi lesz eltávolítva…",
+  "Keep model": "Modell megtartása",
+  "Remove model": "Modell eltávolítása",
+  "Remove {value0}?": "Eltávolítja ezt: {value0}?",
+  "Servus will stop using this model. You added it from your own file, so the file is not deleted and no disk space is freed. It stays here:": "A Servus nem használja tovább ezt a modellt. Saját fájlból adta hozzá, ezért a fájl nem törlődik, és nem szabadul fel lemezterület. Itt marad:",
+  "This deletes the model from your computer and frees {value0} of disk space. You can download it again at any time.": "Ez törli a modellt a számítógépéről, és {value0} lemezterületet szabadít fel. Bármikor újra letöltheti.",
+  "Your chats are kept. Chats that used this model ({count}) can continue after you add another model.": "A csevegései megmaradnak. Az ezt a modellt használó csevegések ({count}) azután folytathatók, hogy hozzáad egy másik modellt.",
+  "Your chats are kept. Chats that used this model ({count}) will continue with {value0}.": "A csevegései megmaradnak. Az ezt a modellt használó csevegések ({count}) a következővel folytatódnak: {value0}.",
+  "{value0} was removed from Servus. Your file was not deleted.": "{value0} el lett távolítva a Servusból. A fájlja nem törlődött.",
+  "{value0} was removed. {value1} of disk space is free again.": "{value0} el lett távolítva. {value1} lemezterület újra szabad.",
+  "Some of this model's files could not be removed. Close other programs that may be using it and try again.": "A modell néhány fájlját nem sikerült eltávolítani. Zárja be a modellt esetleg használó más programokat, majd próbálja újra.",
+  "This chat model is no longer installed. Choose another model in Models.": "Ez a csevegőmodell már nincs telepítve. Válasszon másik modellt a Modellek oldalon.",
+  "This model is busy with a reply or a task. Wait for it to finish or stop it first.": "Ez a modell éppen válaszon vagy feladaton dolgozik. Várja meg, amíg befejezi, vagy előbb állítsa le.",
+  "This model is still being downloaded. Wait for it to finish or stop the download first.": "Ennek a modellnek a letöltése még tart. Várja meg a végét, vagy előbb állítsa le a letöltést.",
+  "Wait for storage maintenance to finish before removing a model.": "Modell eltávolítása előtt várja meg, amíg a tároló karbantartása befejeződik."
 }

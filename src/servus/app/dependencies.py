@@ -15,6 +15,7 @@ from servus.modules.assistant.web_tools import register_web_tools
 from servus.modules.assistant.workspace_tools import register_workspace_tools
 from servus.modules.automation.packages.service import WorkflowPackages
 from servus.modules.automation.service import Automations
+from servus.modules.chat.model_removal import ChatModelRemoval
 from servus.modules.chat.residency import ChatResidency
 from servus.modules.chat.service import Chats
 from servus.modules.connections.mcp_input import MCPInputs
@@ -109,6 +110,7 @@ def build_services(settings, engine_factory=ImageEngine):
     chats = Chats(store, jobs, text_engine)
     chats.residency = ChatResidency(chats, runtime)
     chats.memory_status = runtime.status
+    chats.model_removal = ChatModelRemoval(chats, text_models)
     web_access = WebAccess(store, jobs)
     chats.attachments = web_access.attachments
     chats.web_access = web_access
