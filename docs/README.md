@@ -9,12 +9,15 @@ them.
 
 ## Start here
 
-| Your next step                             | Guide                                                                         |
-| ------------------------------------------ | ----------------------------------------------------------------------------- |
-| Install the app and choose a starter model | [Installation, updates and uninstall](desktop.md)                             |
-| Find something useful to do                | [Everyday examples](everyday.md)                                              |
-| Solve a problem                            | [Troubleshooting](troubleshooting.md)                                         |
-| Find or back up your saved work            | [Where files live](workspace-files.md) · [Backup and recovery](operations.md) |
+| Your next step                        | Guide                                                                         |
+| ------------------------------------- | ----------------------------------------------------------------------------- |
+| Go from download to your first answer | [Getting started](getting-started.md)                                         |
+| Pick a model that suits your computer | [Choosing a model](choosing-a-model.md)                                       |
+| Get quick answers                     | [Frequently asked questions](faq.md) · [Glossary](glossary.md)                |
+| Install, update or uninstall the app  | [Installation, updates and uninstall](desktop.md)                             |
+| Find something useful to do           | [Everyday examples](everyday.md)                                              |
+| Solve a problem                       | [Troubleshooting](troubleshooting.md)                                         |
+| Find or back up your saved work       | [Where files live](workspace-files.md) · [Backup and recovery](operations.md) |
 
 ## Chat and everyday work
 
@@ -32,6 +35,7 @@ them.
 
 | Guide                                                    | What it covers                                                    |
 | -------------------------------------------------------- | ----------------------------------------------------------------- |
+| [Choosing a model](choosing-a-model.md)                  | One-click models, what the ratings mean and memory guidance       |
 | [GGUF imports](gguf.md)                                  | Selecting a quantized file and understanding runner compatibility |
 | [Model database](model-database.md)                      | Catalogue filters, labels, download sizes and recommendations     |
 | [Automatic context](automatic-context.md)                | Hardware-aware sizing, compaction and manual overrides            |

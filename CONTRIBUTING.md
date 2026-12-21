@@ -90,6 +90,28 @@ persistence libraries.
 Contributions are distributed under the project MIT license. Preserve dependency
 license notices and identify model licenses separately.
 
+## Documentation and screenshots
+
+Guides live in `docs/` as plain Markdown, so they read well on GitHub. The same
+files are built into a searchable website with
+[MkDocs](https://www.mkdocs.org/); `mkdocs.yml` holds the menu and
+`docs-site/hooks.py` adapts GitHub-only syntax at build time. Preview it with:
+
+```bash
+pip install -r docs-site/requirements.txt
+mkdocs serve
+```
+
+`mkdocs build --strict` runs for every pull request that touches the guides and
+fails on broken links. When you add a guide, add it to `nav` in `mkdocs.yml` and
+to `docs/README.md`. Write for someone who has never used AI software: short
+sentences, plain words, one step per line.
+
+Take screenshots from a fresh, disposable workspace (set `SERVUS_DATA_DIR` and
+`SERVUS_PROJECTS_DIR` to empty folders) so they contain nothing personal. Use a
+1280 × 800 window at 2× scale, save PNGs in `docs/assets/` and describe each
+image in its alt text.
+
 ## Prepare public source
 
 Run `python scripts/release-source.py` to check the Git-visible source boundary,

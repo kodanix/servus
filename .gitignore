@@ -107,3 +107,6 @@ coverage/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Documentation website build output
+/site/

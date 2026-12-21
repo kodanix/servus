@@ -2,7 +2,9 @@
 
 [All guides](README.md) · [Home](../README.md)
 
-Open **Models → Database**. Installed models remain in the adjacent tab. The
+Turn on **Settings → Show advanced features**, then open **Models →
+Database**. Installed models remain in the **Chat models** and **Image models**
+tabs. The
 database is a local SQLite cache of public Hugging Face metadata; browsing
 cached entries works offline. The first visit fetches a small starter catalog.
 Automatic refresh, enabled initially, runs when the database is opened and its
