@@ -6,6 +6,8 @@ import {
 } from "../../dictation/DictationControl";
 import { languageName, useDictationPreference } from "../../dictation/state";
 import { ImageDraft } from "./ChatImages";
+import { useAdvancedFeatures } from "../../../shared/lib/advancedFeatures";
+import { friendlyModelName } from "../../../shared/lib/modelNames";
 import {
   Archive,
   ArrowUp,
@@ -69,6 +71,7 @@ export function ChatComposer({
   chooseModel,
   send,
 }: Props) {
+  const advanced = useAdvancedFeatures();
   const imageInput = useRef<HTMLInputElement>(null);
   const { pinned } = useDictationPreference();
   const [dictatedLanguage, setDictatedLanguage] = useState("");
@@ -308,7 +311,7 @@ export function ChatComposer({
                       .filter((m) => m.execution !== "provider")
                       .map((m) => (
                         <option key={m.id} value={m.id}>
-                          {m.name}
+                          {advanced ? m.name : friendlyModelName(m.name)}
                         </option>
                       ))}
                   </optgroup>
@@ -327,7 +330,7 @@ export function ChatComposer({
                   type="button"
                   className="icon-button"
                   aria-label={t("Import or choose text model")}
-                  title={t("Text models")}
+                  title={t("Add or choose a chat model")}
                   disabled={!!reply || busy}
                   onClick={() => setDialog("models")}
                 >

@@ -2,6 +2,7 @@ import { t } from "../../../shared/i18n";
 import { Link2, LockKeyhole, PanelLeft, Settings2 } from "lucide-react";
 import { AssistantControls } from "../AssistantTools";
 import type { ChatController } from "../useChatController";
+import { useAdvancedFeatures } from "../../../shared/lib/advancedFeatures";
 
 type Props = Pick<
   ChatController,
@@ -25,6 +26,7 @@ export function ConversationTitle({
   reply,
   toggleAssistant,
 }: Props) {
+  const advanced = useAdvancedFeatures();
   return (
     <header className="chat-header">
       <button
@@ -77,7 +79,7 @@ export function ConversationTitle({
           }
           onToggle={() => void toggleAssistant()}
         />
-        {chat && (
+        {chat && (advanced || !!chat.context_chat_ids.length) && (
           <button
             className={`context-button ${chat.context_chat_ids.length ? "shared" : ""}`}
             disabled={!!reply || busy}

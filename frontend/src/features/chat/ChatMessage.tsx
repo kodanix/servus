@@ -1,4 +1,5 @@
 import { serverText } from "../../shared/i18n/messages";
+import { friendlyModelName } from "../../shared/lib/modelNames";
 import { t } from "../../shared/i18n";
 import { memo, useState } from "react";
 import { useCurrentCallback } from "../../shared/hooks/useCurrentCallback";
@@ -65,7 +66,11 @@ function MessageContent({
         <strong>
           {message.role === "user"
             ? t("You")
-            : message.model_name || t("Servus")}
+            : (message.model_name &&
+                (advanced
+                  ? message.model_name
+                  : friendlyModelName(message.model_name))) ||
+              t("Servus")}
         </strong>
         {pending && <LoaderCircle size={13} className="spin" />}
       </div>

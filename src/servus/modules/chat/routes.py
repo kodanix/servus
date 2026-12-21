@@ -14,6 +14,7 @@ from servus.core.contracts import (
     TextModelResponse,
 )
 from servus.core.model_execution import ContextOptions, allocation_options
+from servus.core.starter_models import gallery
 from servus.infrastructure.persistence.resource_settings import ResourceSettings
 from servus.modules.chat.memory import plan_context
 from servus.modules.chat.schemas import (
@@ -63,6 +64,10 @@ def text_router(chats, models, imports):
     @router.get("/models", response_model=list[TextModelResponse], response_model_exclude_unset=True)
     def list_models():
         return models.store.list("text_model")
+
+    @router.get("/models/recommended")
+    def recommended_models():
+        return gallery(chats.extensions.hardware.profile(), models.store.list("text_model"))
 
     @router.post("/models/inspect")
     def inspect(request: HubModel):

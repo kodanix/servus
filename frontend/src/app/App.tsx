@@ -272,6 +272,7 @@ export default function App() {
             onAdd={() => setModal("model")}
             onUpdated={() => void refresh()}
             onAutomate={() => setPage("automation")}
+            onChat={() => setPage("text")}
           />
         ) : page === "activity" ? (
           <ActivityPage

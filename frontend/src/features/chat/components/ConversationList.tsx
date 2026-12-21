@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 
 import type { ChatController } from "../useChatController";
+import { useAdvancedFeatures } from "../../../shared/lib/advancedFeatures";
 import { SearchField } from "../../../shared/ui/SearchField";
 type Props = Pick<
   ChatController,
@@ -51,6 +52,7 @@ export function ConversationList({
   searching,
   loadMoreChats,
 }: Props) {
+  const advanced = useAdvancedFeatures();
   return (
     <>
       <aside className="chat-rail" aria-label={t("Conversations")}>
@@ -140,13 +142,15 @@ export function ConversationList({
           )}
         </div>
         <div className="chat-rail-footer">
-          <button
-            disabled={!!reply || busy}
-            onClick={() => setDialog("profiles")}
-          >
-            <Settings2 size={15} />
-            {t("Model profiles")}
-          </button>
+          {advanced && (
+            <button
+              disabled={!!reply || busy}
+              onClick={() => setDialog("profiles")}
+            >
+              <Settings2 size={15} />
+              {t("Model profiles")}
+            </button>
+          )}
           <button
             onClick={() => {
               setArchived(!archived);

@@ -364,7 +364,7 @@ test("GGUF import selects one pinned quantization and fits narrow screens", asyn
   await page.getByRole("option", { name: "CPU only", exact: true }).click();
   await page.screenshot({ path: "../artifacts/gguf-import-desktop.png" });
   await page.setViewportSize({ width: 360, height: 800 });
-  const dialog = page.getByRole("dialog", { name: "Your text models" });
+  const dialog = page.getByRole("dialog", { name: "Chat models" });
   expect(
     await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
   ).toBeTruthy();
