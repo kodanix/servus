@@ -122,6 +122,38 @@ def test_answer_wrapped_in_one_markdown_fence_is_shown_as_text(task_service):
     assert finish(service, run["id"])["result"]["text"] == "Use this:\n```markdown\n# Plan\n```"
 
 
+def test_document_sources_get_short_readable_labels(task_service):
+    service, project, engine = task_service
+    long_one, long_two = "[D:abc123:0f9e8d7c6b:1]", "[D:def456:1a2b3c4d5e:1]"
+    service.documents.retrieve = lambda *args, **kwargs: {
+        "context": f"{long_one} Miller.txt — Lines 1-3\nTotal 7,250\n{long_two} Harbor.txt — Lines 1-3\nTotal 5,370",
+        "excerpts": [
+            {"citation": long_one, "document_id": "a", "name": "Miller.txt", "locator": "Lines 1-3"},
+            {"citation": long_two, "document_id": "b", "name": "Harbor.txt", "locator": "Lines 1-3"},
+        ],
+    }
+    prompts = []
+    engine.reply = lambda model, snapshot, *args: (
+        prompts.append(snapshot["content"]) or {"content": "Harbor is cheaper [2]."}
+    )
+    task = service.save(
+        TaskDefinition(
+            name="Compare",
+            project_id=project["id"],
+            kind="document_compare",
+            model_id="model",
+            document_ids=["a", "b"],
+        )
+    )
+    result = finish(service, service.run(task["id"], RunTask())["id"])
+    assert "D:" not in prompts[0] and "[1] Miller.txt" in prompts[0] and "[2] Harbor.txt" in prompts[0]
+    assert [(source["citation"], source["name"]) for source in result["sources"]] == [
+        ("[1]", "Miller.txt"),
+        ("[2]", "Harbor.txt"),
+    ]
+    assert result["sources"][0]["reference"] == long_one
+
+
 def test_table_review_uses_exact_values_without_a_model(task_service):
     service, project, engine = task_service
     engine.reply = lambda *args: pytest.fail("A CSV review does not require an LLM")

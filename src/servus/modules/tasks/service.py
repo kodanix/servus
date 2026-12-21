@@ -2,6 +2,7 @@
 
 import copy
 import hashlib
+import re
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -17,6 +18,7 @@ from servus.modules.tasks.templates import template
 from servus.modules.workspace.paths import regular
 
 ACTIVE = {"queued", "running"}
+DOCUMENT_CITATION = re.compile(r"\[D:[0-9a-f]+:[0-9a-f]+:\d+\]")
 
 
 def unfenced(text):
@@ -30,6 +32,20 @@ def unfenced(text):
     ):
         return "\n".join(lines[1:-1]).strip()
     return text
+
+
+def readable_citations(text, sources):
+    """Give document excerpts short labels such as [1]; the stored labels are long internal identifiers."""
+    numbered, labels = [], {}
+    for source in sources:
+        citation = source.get("citation", "")
+        if DOCUMENT_CITATION.fullmatch(citation):
+            labels.setdefault(citation, f"[{len(labels) + 1}]")
+            source = {**source, "citation": labels[citation], "reference": citation}
+        numbered.append(source)
+    for citation, label in labels.items():
+        text = text.replace(citation, label)
+    return text, numbered
 
 
 class Tasks:
@@ -423,6 +439,7 @@ class Tasks:
 
             table_text = decode_text(path.read_bytes())
         combined = "\n\n".join(text for text in texts if text).strip()
+        combined, sources = readable_citations(combined, sources)
         if len(combined) > 64000:
             raise UserError(
                 "The selected inputs are too large to include together. Shorten the request, select fewer inputs or split this work into smaller tasks."
