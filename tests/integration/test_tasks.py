@@ -511,3 +511,82 @@ def test_connector_overflow_requires_narrower_selection(task_service, content):
     run = finish(service, service.run(task["id"])["id"])
     assert run["status"] == "failed"
     assert "Narrow its query" in run["message"]
+
+
+def test_document_results_show_numbered_references_instead_of_internal_labels(task_service):
+    service, project, engine = task_service
+    miller = "[D:acc064c4a9cf42f4a1aa140c07690bb4:f9fab0ab5e:1]"
+    oak = "[D:0b1c2d3e4f5a46b7c8d9e0f1a2b3c4d5:1a2b3c4d5e:1]"
+    excerpts = [
+        {
+            "citation": miller,
+            "document_id": "acc064c4a9cf42f4a1aa140c07690bb4",
+            "name": "Quote - Miller Kitchens.txt",
+            "locator": "Section 1",
+            "text": "Total: EUR 4,200.",
+        },
+        {
+            "citation": oak,
+            "document_id": "0b1c2d3e4f5a46b7c8d9e0f1a2b3c4d5",
+            "name": "Quote - Oak Interiors.txt",
+            "locator": "Section 1",
+            "text": "Total: EUR 3,900.",
+        },
+    ]
+    service.documents.retrieve = lambda *args, **kwargs: {
+        "context": "Cite the exact reference labels.\n"
+        + "".join(
+            f"\n{row['citation']} {row['name']} — {row['locator']}\n{row['text']}\n" for row in excerpts
+        ),
+        "excerpts": excerpts,
+    }
+    prompts = []
+
+    def reply(model, prompt, *args):
+        prompts.append(prompt)
+        # A small model may ignore the short labels and echo internal ones in several shapes.
+        return {
+            "content": "| Item | Reference Document |\n| --- | --- |\n"
+            f"| Miller total EUR 4,200 | {miller[1:-1]} |\n"
+            f"| Oak total EUR 3,900 | {oak} |\n"
+            "| Delivery | D:acc064c4a9cf42f4a1aa140c07690bb4:f9fab0ab5e:7 |\n"
+            "| Warranty | [D:ffffffffffffffffffffffffffffffff:0000000000:1] [2] |"
+        }
+
+    engine.reply = reply
+    task = service.save(
+        TaskDefinition(
+            name="Compare quotes",
+            project_id=project["id"],
+            kind="document_compare",
+            model_id="model",
+            document_ids=[row["document_id"] for row in excerpts],
+        )
+    )
+    run = finish(service, service.run(task["id"], RunTask(input_text="Compare the totals"))["id"])
+    assert run["status"] == "completed"
+    assert "D:" not in prompts[0]["content"]
+    assert "[1] Quote - Miller Kitchens.txt" in prompts[0]["content"]
+    assert "[2] Quote - Oak Interiors.txt" in prompts[0]["content"]
+    text = run["result"]["text"]
+    assert "D:" not in text
+    assert "| Miller total EUR 4,200 | [1] |" in text
+    assert "| Oak total EUR 3,900 | [2] |" in text
+    assert "| Delivery | [1] |" in text
+    assert [(row["citation"], row["name"]) for row in run["sources"]] == [
+        ("[1]", "Quote - Miller Kitchens.txt"),
+        ("[2]", "Quote - Oak Interiors.txt"),
+    ]
+    assert run["sources"][0]["internal_citation"] == miller
+    exported = service.export_result(run["id"], "md")[0].decode()
+    assert "- [1] Quote - Miller Kitchens.txt" in exported
+    assert "D:" not in exported
+
+    # Runs stored before numbering are shown readable too.
+    legacy = service.store.get("task_run", run["id"])
+    legacy["sources"] = excerpts
+    legacy["result"] = {"text": f"Miller is cheaper {miller}."}
+    service._persist("task_run", legacy)
+    shown = service.get_run(run["id"])
+    assert shown["result"]["text"] == "Miller is cheaper [1]."
+    assert shown["sources"][0]["citation"] == "[1]"
