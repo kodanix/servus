@@ -201,13 +201,16 @@ GitHub Actions secret described in step 3.
    explicit older version when testing an upgrade.
 3. **Automated (recommended):** add the private key's PEM text once as the
    repository secret `SERVUS_UPDATE_SIGN_KEY` (Settings → Secrets and variables
-   → Actions). Then push a tag that matches the version, for example
-   `git tag v0.21.0 && git push origin v0.21.0`. The **Release** workflow checks
-   that every version number matches the tag, builds the Windows and Linux
-   installers, signs `servus-win32-x64.json` / `servus-linux-x64.json`, adds
-   `SHA256SUMS.txt` and creates a **draft** release with download instructions
-   for non-technical users. Nothing is public until you open the draft on the
-   Releases page and press **Publish release**.
+   → Actions). After that, merging a version bump into `main` is the release:
+   the **Release** workflow sees a version that has no tag yet, checks that
+   every version number agrees and that the secret matches
+   `desktop/update-public-key.pem`, builds the Windows and Linux installers,
+   signs `servus-win32-x64.json` / `servus-linux-x64.json`, adds
+   `SHA256SUMS.txt` and **publishes** the release `vVERSION` with download
+   instructions for non-technical users. There is no draft step: installed
+   apps are offered the update as soon as the workflow finishes, so merge a
+   version bump only when `main` is ready for everyone. Pushes that leave the
+   version unchanged release nothing.
 4. **Manual alternative:** put the final installers in one folder, set
    `SERVUS_UPDATE_SIGN_KEY_FILE` to the private key file and run
    `node desktop/build/sign-release.cjs OUTPUT_FOLDER` (it refuses a mismatched
