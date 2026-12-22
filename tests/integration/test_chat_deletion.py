@@ -10,7 +10,7 @@ from servus.infrastructure.persistence.store import Store
 
 
 def create(client, title="Delete fixture"):
-    response = client.post("/api/text/chats", json={"title": title})
+    response = client.post("/api/text/chats", json={"title": title, "assistant_enabled": False})
     assert response.status_code == 201
     return response.json()
 

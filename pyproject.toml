@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "servus-runner"
-version = "0.22.0"
+version = "0.23.0"
 description = "A small local workspace for image models and text conversations."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"

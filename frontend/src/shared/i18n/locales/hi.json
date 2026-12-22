@@ -710,7 +710,6 @@
   "Choose this workspace in Chat or in the agent settings before using its tools.": "अपने उपकरणों का उपयोग करने से पहले चैट या एजेंट सेटिंग्स में इस कार्यक्षेत्र का चयन करें।",
   "Choose tools from the available agent tool list.": "उपलब्ध एजेंट टूल सूची से टूल चुनें।",
   "Choose up to four different chats, excluding this chat.": "इस चैट को छोड़कर चार अलग-अलग चैट चुनें।",
-  "Choose what this conversation can do. Assistant mode is off for new chats.": "चुनें कि इस बातचीत में कौन से कार्य किए जा सकते हैं। नई चैट में सहायक मोड बंद रहता है।",
   "Choose which other chats this conversation can see": "चुनें कि अन्य चैट इस वार्तालाप को देख सकते हैं",
   "Choose workflow file": "Workflow फ़ाइल का चयन करें",
   "Choose your labels": "अपने लेबल चुनें",
@@ -3255,7 +3254,6 @@
   "YOUR WORKSPACE": "आपका कार्यक्षेत्र",
   "You": "आप",
   "You can also drag between the dots on the canvas.": "आप कैनवास पर बिंदुओं के बीच भी खींच सकते हैं।",
-  "You can change models later. Assistant tools are off until you enable them.": "आप बाद में मॉडल बदल सकते हैं. सहायक उपकरण तब तक बंद हो जाते हैं जब तक आप उन्हें सक्षम न करें.",
   "You can use several tools in the same project. A template is a starting point.": "आप एक ही परियोजना में कई उपकरणों का उपयोग कर सकते हैं. एक टेम्पलेट एक प्रारंभिक बिंदु है.",
   "Your Linux desktop may ask you to approve the shortcut. Availability depends on its global shortcut portal.": "आपका लिनक्स डेस्कटॉप आपको संक्षिप्त को मंजूरी देने के लिए कह सकता है. उपलब्धता इसके वैश्विक संक्षिप्त पोर्टल पर निर्भर करती है.",
   "Your LoRA will learn from an installed image model.": "आपका LoRA एक स्थापित छवि मॉडल से सीखता है।",
@@ -3566,5 +3564,9 @@
   "Stop sharing": "साझा करना बंद करें",
   "Stop sharing {value0}": "{value0} साझा करना बंद करें",
   "This model has no content filter: it does not refuse requests. Answers can be blunt, wrong or unsuitable for children. You can switch to a filtered model later under Models.": "इस मॉडल में कोई कंटेंट फ़िल्टर नहीं है: यह अनुरोधों को मना नहीं करता। जवाब रूखे, ग़लत या बच्चों के लिए अनुपयुक्त हो सकते हैं। आप बाद में मॉडल मेनू में जाकर फ़िल्टर वाला मॉडल चुन सकते हैं।",
-  "With Assistant mode on, the assistant can look at, read, copy, move and zip files in the folders you share here. It cannot delete or overwrite anything, and cannot reach any other folder.": "सहायक मोड चालू होने पर, सहायक उन फ़ोल्डरों की फ़ाइलें देख, पढ़, कॉपी कर, दूसरी जगह ले जा और ZIP में पैक कर सकता है जिन्हें आप यहाँ साझा करते हैं। वह कुछ भी मिटा या ऊपर से लिख नहीं सकता, और किसी दूसरे फ़ोल्डर तक नहीं पहुँच सकता।"
+  "With Assistant mode on, the assistant can look at, read, copy, move and zip files in the folders you share here. It cannot delete or overwrite anything, and cannot reach any other folder.": "सहायक मोड चालू होने पर, सहायक उन फ़ोल्डरों की फ़ाइलें देख, पढ़, कॉपी कर, दूसरी जगह ले जा और ZIP में पैक कर सकता है जिन्हें आप यहाँ साझा करते हैं। वह कुछ भी मिटा या ऊपर से लिख नहीं सकता, और किसी दूसरे फ़ोल्डर तक नहीं पहुँच सकता।",
+  "Choose what this conversation can do. Assistant mode is on for new chats.": "चुनें कि यह बातचीत क्या कर सकती है। नई चैट में असिस्टेंट मोड चालू रहता है।",
+  "You can change models later. The assistant can search the web and use the app; switch it off in any chat with the Assistant switch.": "आप बाद में मॉडल बदल सकते हैं। असिस्टेंट वेब पर खोज सकता है और ऐप का उपयोग कर सकता है; किसी भी चैट में असिस्टेंट स्विच से इसे बंद करें।",
+  "Set up image project": "इमेज प्रोजेक्ट सेट करें",
+  "Set up an image project where I just type a prompt": "ऐसा इमेज प्रोजेक्ट सेट करें जिसमें मुझे बस प्रॉम्प्ट लिखना हो"
 }

@@ -57,7 +57,7 @@ def test_chat_documents_are_explicit_scoped_versioned_and_not_instructions(clien
         return {"content": "Price 400 EUR."}
 
     monkeypatch.setattr(app.state.chats.engine, "reply", reply)
-    chat = client.post("/api/text/chats", json={"model_id": "fixture-model"}).json()
+    chat = client.post("/api/text/chats", json={"model_id": "fixture-model", "assistant_enabled": False}).json()
     path = f"/api/text/chats/{chat['id']}/messages"
     rejected = client.post(
         path, json={"content": "Price?", "document_ids": [other["id"]], "project_id": one["id"]}
@@ -88,7 +88,7 @@ def test_chat_documents_are_explicit_scoped_versioned_and_not_instructions(clien
         app.state.app_tools.invoke(
             "search_project_documents", {"project_id": two["id"], "query": "PRIVATE_"}, actor
         )
-    isolated = client.post("/api/text/chats", json={"model_id": "fixture-model"}).json()
+    isolated = client.post("/api/text/chats", json={"model_id": "fixture-model", "assistant_enabled": False}).json()
     response = client.post(f"/api/text/chats/{isolated['id']}/messages", json={"content": "Hello"})
     done(app, app.state.jobs.outcome(response.json()["messages"][-1]["job_id"]))
     assert not snapshots[-1].get("document_sources") and "SENTINEL" not in str(snapshots[-1])

@@ -133,13 +133,15 @@ under the message box. Not sure which one to take? Read
 
 ## 6. Let the assistant do more
 
-Normally the model only writes text. Turn on the **Assistant** switch at the top
-of a chat when you want it to **search the web**, read a web page, or work with
-your projects and tasks inside Servus.
+The model can do more than write text: it can **search the web**, read a web
+page, download a model, and set up your projects and tasks inside Servus. Just
+ask, for example *"set up an image project where I just type a prompt"*.
 
-The assistant starts **off** in every new chat. While it is on, it can go online
-to do what you ask; anything that permanently deletes something still asks you
-first. See [Assistant](assistant.md).
+The **Assistant** switch at the top of a chat is **on** in every new chat. While
+it is on, the model can go online to do what you ask. Turn it off when a chat
+should only talk. A folder on your computer is used only after you allow it, and
+anything that permanently deletes something still asks you first. See
+[Assistant](assistant.md).
 
 ## 7. Make it yours
 

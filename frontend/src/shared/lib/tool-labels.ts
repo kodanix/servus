@@ -21,6 +21,7 @@ export function toolLabel(name: string): string {
     refresh_model_labels: t("Re-read local metadata"),
     list_projects: t("Projects"),
     create_project: t("Create project"),
+    setup_image_project: t("Set up image project"),
     update_project: t("Project settings"),
     configure_project: t("Project settings"),
     generate_images: t("Generate images"),

@@ -124,6 +124,10 @@ class Chats:
             )
             if set(request.skill_ids) - {skill["id"] for skill in available}:
                 raise UserError("Enable the selected skills and assign them to this chat model first.")
+        if request.assistant_enabled is None:
+            request.assistant_enabled = not (
+                model.get("execution") == "provider" and not model.get("tools_supported")
+            )
         if request.workspace_id and not request.assistant_enabled:
             raise UserError("Turn on Assistant mode before connecting a workspace.")
         self.validate_workspace(request.workspace_id)
@@ -243,6 +247,10 @@ class Chats:
             changes.update(model_id=model["id"], model_ref=model_reference(model["id"]))
             if model.get("execution") != "provider":
                 changes.setdefault("max_tokens", min(chat["max_tokens"], 2048))
+            elif not model.get("tools_supported") and not chat.get("workspace_id"):
+                # Assistant mode is on in new chats. Choosing an API model that cannot call tools
+                # makes this a plain chat rather than an error; asking for both at once still fails.
+                changes.setdefault("assistant_enabled", False)
         if "workspace_id" in changes:
             if changes["workspace_id"] and not changes.get(
                 "assistant_enabled", chat.get("assistant_enabled")

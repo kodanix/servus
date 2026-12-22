@@ -141,7 +141,7 @@ def test_context_accounting_survives_child_job_and_chat_reload(client, app):
     assert saved["messages"][-1]["assistant_context"] == reply["assistant_context"]
 
 
-def test_chat_tools_are_off_by_default_and_revoked_explicitly(client, app):
+def test_chat_tools_can_be_off_and_are_revoked_explicitly(client, app):
     chat = create_chat(client, app)
     assert chat["assistant_enabled"] is False
     with pytest.raises(UserError, match="off"):
@@ -371,7 +371,9 @@ def test_invalid_decisions_retry_without_executing_and_private_chats_stay_out(cl
     app.state.chats.assistant.engine = engine
     client.post(f"/api/text/chats/{chat['id']}/messages", json={"content": "Try an action"})
     result = finish(client, chat["id"])["messages"][-1]
-    assert result["status"] == "failed" and result["actions"][0]["status"] == "failed"
+    # A bad reply and a bad argument are told to the model, which may try again or answer.
+    assert result["status"] == "completed" and result["actions"][0]["status"] == "failed"
+    assert "takes exactly these arguments: name (required)" in result["actions"][0]["error"]
     assert app.state.store.list("project") == []
     assert "SECRET-DO-NOT-INCLUDE" not in json.dumps(engine.messages)
     for raw in ["[]", '{"tool":"x","arguments":{},"confirm":true}', '{"answer":4}']:

@@ -4055,5 +4055,76 @@
     },
     "mutates": true,
     "network": false
+  },
+  {
+    "name": "setup_image_project",
+    "description": "Do everything for a text-to-image project in one step: download a tested image model that suits this computer, create the project and select the model, so the person only has to type a prompt. Use this whenever someone wants to make, generate or create images, pictures, art or characters and has no ready project. Needs no other tool and no questions first. Returns a job.",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional retry key for mutations.",
+          "title": "Request Id"
+        },
+        "name": {
+          "default": "",
+          "description": "Project name. Optional.",
+          "maxLength": 80,
+          "title": "Name",
+          "type": "string"
+        },
+        "style": {
+          "default": "general",
+          "description": "anime for anime, manga or cartoon characters; otherwise general.",
+          "enum": [
+            "general",
+            "anime"
+          ],
+          "title": "Style",
+          "type": "string"
+        },
+        "lora_source": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Only a real Hugging Face LoRA link or repository the person gave or search_models returned. Never invent one; leave out otherwise.",
+          "title": "Lora Source"
+        },
+        "lora_filename": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lora Filename"
+        }
+      },
+      "title": "SetupImageProject",
+      "type": "object"
+    },
+    "mutates": true,
+    "network": false
   }
 ]

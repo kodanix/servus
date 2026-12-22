@@ -106,6 +106,7 @@ test("chat workspace access is explicit, persists and can be cleared", async ({
       data: {
         title: "Workspace binding test",
         model_id: `provider:${connection.id}:test-chat`,
+        assistant_enabled: false,
       },
     })
   ).json();

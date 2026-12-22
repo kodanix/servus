@@ -27,7 +27,8 @@ class ChatCreate(Strict, ContextOptions, AssistantLimits):
     model_ref: ModelRef | None = None
     workspace_id: str | None = None
     web_project_id: str | None = None
-    assistant_enabled: bool = False
+    # Left out: on, so a new chat can act straight away (off for an API model without tool support).
+    assistant_enabled: bool | None = None
     skill_ids: list[str] | None = Field(default=None, max_length=100)
 
 

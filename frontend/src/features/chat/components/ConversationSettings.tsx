@@ -219,11 +219,11 @@ export function ConversationSettings({
       >
         <p className="field-hint">
           {t(
-            "Choose what this conversation can do. Assistant mode is off for new chats.",
+            "Choose what this conversation can do. Assistant mode is on for new chats.",
           )}
         </p>
         <AssistantControls
-          enabled={!!chat?.assistant_enabled}
+          enabled={chat?.assistant_enabled ?? true}
           disabled={
             locked ||
             loading ||

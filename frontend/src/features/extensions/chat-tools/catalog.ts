@@ -70,6 +70,7 @@ export function toolGroups() {
       ),
       tools: [
         "list_projects",
+        "setup_image_project",
         "create_project",
         "update_project",
         "configure_project",

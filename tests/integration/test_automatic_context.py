@@ -8,7 +8,7 @@ def test_chat_context_controls_and_rename_persist(client, app, tmp_path):
     folder.mkdir()
     (folder / "config.json").write_text(json.dumps({"max_position_embeddings": 32768}))
     app.state.store.put("text_model", {"id": "context-fixture", "name": "Fixture", "path": str(folder)})
-    chat = client.post("/api/text/chats", json={"model_id": "context-fixture"}).json()
+    chat = client.post("/api/text/chats", json={"model_id": "context-fixture", "assistant_enabled": False}).json()
     assert chat["auto_compact"] and chat["context_mode"] == "auto"
     url = f"/api/text/chats/{chat['id']}"
     changes = {

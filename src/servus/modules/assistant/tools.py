@@ -28,6 +28,34 @@ def size_display(value):
     return f"{value / 10**9:.2f} GB ({value / 1024**3:.2f} GiB)"
 
 
+# What small models call an argument when they guess instead of reading the schema.
+ARGUMENT_ALIASES = {
+    "source": ("model_id", "repo", "repo_id", "repository", "model", "url", "link", "id", "name"),
+    "project_id": ("id", "project", "project_name"),
+    "model_id": ("id", "model", "model_name"),
+    "path": ("folder", "directory", "file", "file_path", "folder_path"),
+    "query": ("q", "search", "keywords", "text"),
+    "url": ("link", "source", "address"),
+    "name": ("title", "project_name"),
+}
+
+
+def renamed_arguments(schema, arguments):
+    """Rename an unknown argument to the one required argument it obviously stands for."""
+    if not isinstance(arguments, dict):
+        return arguments
+    fields = schema.model_fields
+    missing = [name for name, field in fields.items() if field.is_required() and name not in arguments]
+    unknown = [key for key in arguments if key not in fields]
+    result = dict(arguments)
+    for name in missing:
+        match = next((key for key in ARGUMENT_ALIASES.get(name, ()) if key in unknown), None)
+        if match:
+            result[name] = result.pop(match)
+            unknown.remove(match)
+    return result
+
+
 class AppTools:
     def __init__(
         self,
@@ -95,12 +123,24 @@ class AppTools:
         tool = self.tools.get(name)
         if not tool:
             raise UserError(f"Unknown application tool: {name}.")
+        arguments = self.named_references(renamed_arguments(tool.schema, arguments))
         try:
             request = tool.schema.model_validate(arguments)
         except ValidationError as exc:
             # Do not echo arbitrary inputs or secrets in validation error messages.
             problems = [f"{'.'.join(map(str, e['loc']))}: {e['msg']}" for e in exc.errors()]
-            raise UserError("Invalid tool arguments. " + "; ".join(problems[:8])) from exc
+            fields = [
+                name + (" (required)" if field.is_required() else "")
+                for name, field in tool.schema.model_fields.items()
+                if name != "request_id"
+            ]
+            raise UserError(
+                "Invalid tool arguments. "
+                + "; ".join(problems[:8])
+                + ". This tool takes exactly these arguments: "
+                + (", ".join(fields) or "none")
+                + "."
+            ) from exc
         params = request.model_dump(exclude_none=True)
         retry = params.pop("request_id", None)
         identity = (
@@ -114,6 +154,9 @@ class AppTools:
             self.authorize(name, actor)
             if cache_id and tool.mutates:
                 cached = next((r for r in self.store.list("tool_request") if r["id"] == cache_id), None)
+                if cached and cached.get("status") == "failed":
+                    # It failed with a known reason and changed nothing: trying again is safe.
+                    cached = None
                 if cached:
                     if cached["signature"] != signature:
                         raise UserError("This request_id was already used with different arguments.")
@@ -160,6 +203,17 @@ class AppTools:
                 return result
             except UserError as exc:
                 event.update(status="failed", error=str(exc), finished_at=now())
+                if cache_id and tool.mutates:
+                    self.store.put(
+                        "tool_request",
+                        {
+                            "id": cache_id,
+                            "signature": signature,
+                            "status": "failed",
+                            "event_id": event["id"],
+                            "actor": actor,
+                        },
+                    )
                 raise
             except Exception as exc:
                 logger.exception("Application tool %s failed", name)
@@ -169,6 +223,45 @@ class AppTools:
                 ) from exc
             finally:
                 self.store.put("tool_event", event)
+
+    REFERENCES = {"project_id": ("project",), "model_id": ("model", "text_model"), "lora_id": ("model",)}
+
+    def named_references(self, arguments):
+        """Models often give a project or model by its name. Use the record that name means."""
+        if not isinstance(arguments, dict):
+            return arguments
+
+        def plain(text):
+            text = str(text or "").casefold().removeprefix("https://huggingface.co/")
+            return "".join(ch for ch in text if ch.isalnum() or ch == "/")
+
+        def resolved(values):
+            values = dict(values)
+            for key, kinds in self.REFERENCES.items():
+                value = values.get(key)
+                if not isinstance(value, str) or not value.strip():
+                    continue
+                rows = [row for kind in kinds for row in self.store.list(kind)]
+                if key == "lora_id":
+                    rows = [row for row in rows if row.get("kind") == "lora"]
+                if any(row["id"] == value for row in rows):
+                    continue
+                wanted = plain(value)
+                matches = [
+                    row
+                    for row in rows
+                    if not row.get("archived")
+                    and wanted
+                    in {plain(row.get("name")), plain(row.get("repo")), plain(row.get("repo")).split("/")[-1]}
+                ]
+                if matches:
+                    values[key] = max(matches, key=lambda row: row.get("created_at") or "")["id"]
+            return values
+
+        result = resolved(arguments)
+        if isinstance(result.get("settings"), dict):
+            result["settings"] = resolved(result["settings"])
+        return result
 
     def workspace_insights(self):
         # Chart series and per-file rows add context without helping a short hardware explanation.

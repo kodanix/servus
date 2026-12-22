@@ -11,6 +11,11 @@ from servus.core.config import Cancelled, OutcomeUnknown, UserError
 from servus.core.identity import now, uid
 from servus.modules.assistant.context import tool_result_content
 
+# Small local models often need a second and third try at a tool's arguments.
+MAX_FAILURES = 4
+# Longest wait for one started job, such as a model download on a slow connection.
+MAX_JOB_WAIT = 6 * 3600
+
 
 def parse_decision(raw):
     if isinstance(raw, dict):
@@ -184,6 +189,8 @@ def run_tool_session(
             context.check()
             if check:
                 check()
+            if discovery:
+                discovery.used(choice["tool"])
             if discovery and choice["tool"] == "discover_tools":
                 result = discovery.discover(choice["arguments"])
             elif (
@@ -224,7 +231,11 @@ def run_tool_session(
                 if child_id:
                     action["job_id"] = child_id
                     notify()
-                    result = {"job": wait_job(child_id, context, deadline)}
+                    # A download or a generation takes as long as it takes. Its waiting time is
+                    # not the model's working time, so it must not use up the run's time limit.
+                    waited = time.monotonic()
+                    result = {"job": wait_job(child_id, context, waited + MAX_JOB_WAIT)}
+                    deadline += time.monotonic() - waited
                 if known[choice["tool"]].get("mutates") or choice["tool"] == "web_search":
                     cached[fingerprint] = result
             action.update(status="completed", result=result, finished_at=now())
@@ -255,9 +266,9 @@ def run_tool_session(
                 "approval_id": result.get("approval_id"),
                 "awaiting_confirmation": True,
             }
-        if failures >= 2:
+        if failures >= MAX_FAILURES:
             raise UserError(
-                "The agent could not complete two actions. Check the action details before trying again."
+                "Several actions in a row did not work. Check the action details before trying again."
             )
         messages.extend(
             [

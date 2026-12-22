@@ -710,7 +710,6 @@
   "Choose this workspace in Chat or in the agent settings before using its tools.": "اختر هذا الفضاء في الدردشة أو في إعدادات الوكيل قبل استخدام أدواته.",
   "Choose tools from the available agent tool list.": "اختر الأدوات من قائمة أدوات الوكيل المتاحة.",
   "Choose up to four different chats, excluding this chat.": "اختر ما يصل إلى أربعة محادثات مختلفة، باستثناء هذا الدردشة.",
-  "Choose what this conversation can do. Assistant mode is off for new chats.": "اختر ما يمكن لهذه المحادثة فعله. يكون وضع المساعد متوقفًا في الدردشات الجديدة.",
   "Choose which other chats this conversation can see": "اختر أي من المحادثات الأخرى يمكن أن ترى هذه المحادثة",
   "Choose workflow file": "اختيار ملف Workflow",
   "Choose your labels": "اختر العلامات الخاصة بك",
@@ -3255,7 +3254,6 @@
   "YOUR WORKSPACE": "مساحة عملك",
   "You": "أنت",
   "You can also drag between the dots on the canvas.": "يمكنك أيضًا سحب بين النقاط على الأقواس.",
-  "You can change models later. Assistant tools are off until you enable them.": "يمكنك تغيير النماذج في وقت لاحق.الأدوات المساعدة مغلقة حتى تتمكن من تشغيلهم.",
   "You can use several tools in the same project. A template is a starting point.": "يمكنك استخدام العديد من الأدوات في نفس المشروع.النموذج هو نقطة انطلاق.",
   "Your Linux desktop may ask you to approve the shortcut. Availability depends on its global shortcut portal.": "قد يطلب منك سطح المكتب لينكس الموافقة على القطع القصيرة.التوفر يعتمد على بوابة القطع القصيرة العالمية.",
   "Your LoRA will learn from an installed image model.": "سوف تتعلم LoRA من نموذج الصورة المثبت.",
@@ -3566,5 +3564,9 @@
   "Stop sharing": "إيقاف المشاركة",
   "Stop sharing {value0}": "إيقاف مشاركة {value0}",
   "This model has no content filter: it does not refuse requests. Answers can be blunt, wrong or unsuitable for children. You can switch to a filtered model later under Models.": "هذا النموذج بلا فلتر للمحتوى: لا يرفض الطلبات. قد تكون الإجابات فظة أو خاطئة أو غير مناسبة للأطفال. يمكنك لاحقًا التبديل إلى نموذج بفلتر من قائمة النماذج.",
-  "With Assistant mode on, the assistant can look at, read, copy, move and zip files in the folders you share here. It cannot delete or overwrite anything, and cannot reach any other folder.": "عند تشغيل وضع المساعد، يستطيع المساعد عرض الملفات في المجلدات التي تشاركها هنا وقراءتها ونسخها ونقلها وضغطها في ملف ZIP. لا يمكنه حذف أي شيء أو الكتابة فوقه، ولا يمكنه الوصول إلى أي مجلد آخر."
+  "With Assistant mode on, the assistant can look at, read, copy, move and zip files in the folders you share here. It cannot delete or overwrite anything, and cannot reach any other folder.": "عند تشغيل وضع المساعد، يستطيع المساعد عرض الملفات في المجلدات التي تشاركها هنا وقراءتها ونسخها ونقلها وضغطها في ملف ZIP. لا يمكنه حذف أي شيء أو الكتابة فوقه، ولا يمكنه الوصول إلى أي مجلد آخر.",
+  "Choose what this conversation can do. Assistant mode is on for new chats.": "اختر ما يمكن لهذه المحادثة فعله. وضع المساعد مفعّل في المحادثات الجديدة.",
+  "You can change models later. The assistant can search the web and use the app; switch it off in any chat with the Assistant switch.": "يمكنك تغيير النموذج لاحقًا. يستطيع المساعد البحث في الويب واستخدام التطبيق؛ أوقفه في أي محادثة بمفتاح المساعد.",
+  "Set up image project": "إعداد مشروع صور",
+  "Set up an image project where I just type a prompt": "جهّز مشروع صور أكتب فيه الوصف فقط"
 }

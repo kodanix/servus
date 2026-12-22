@@ -23,7 +23,7 @@ def install(app, tmp_path):
 
 
 def create(client, model_id, title="New chat"):
-    response = client.post("/api/text/chats", json={"model_id": model_id, "title": title})
+    response = client.post("/api/text/chats", json={"model_id": model_id, "title": title, "assistant_enabled": False})
     assert response.status_code == 201
     return response.json()
 
@@ -124,7 +124,7 @@ def test_new_chats_are_isolated_and_sources_are_explicit_not_transitive(client, 
 
 
 def test_send_validation_no_model_blank_unknown_and_archived_sources(client, app, tmp_path):
-    empty = client.post("/api/text/chats", json={}).json()
+    empty = client.post("/api/text/chats", json={"assistant_enabled": False}).json()
     assert client.post(f"/api/text/chats/{empty['id']}/messages", json={"content": "Hi"}).status_code == 400
     model = install(app, tmp_path)
     chat = create(client, model["id"])

@@ -355,7 +355,7 @@ export function DesktopWelcome({ onDone }: { onDone: () => void }) {
         </div>
         <p className="field-hint">
           {t(
-            "You can change models later. Assistant tools are off until you enable them.",
+            "You can change models later. The assistant can search the web and use the app; switch it off in any chat with the Assistant switch.",
           )}
         </p>
       </div>

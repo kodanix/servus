@@ -108,7 +108,7 @@ def test_comparison_measures_each_configuration_and_applies_verified_result(
     assert {item["profile"] for item in results} == {"speed", "balanced", "long-context"}
     assert all(item["measured"] and len(item["samples"]) == 2 for item in results)
     assert all(item["workload"] == workload for item in results)
-    chat = client.post("/api/text/chats", json={"model_id": model["id"]}).json()
+    chat = client.post("/api/text/chats", json={"model_id": model["id"], "assistant_enabled": False}).json()
     chosen = next(item for item in results if item["profile"] == "balanced")
     response = client.post(f"/api/benchmarks/{chosen['id']}/chats/{chat['id']}")
     assert response.status_code == 200, response.text

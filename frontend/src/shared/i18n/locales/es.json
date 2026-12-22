@@ -710,7 +710,6 @@
   "Choose this workspace in Chat or in the agent settings before using its tools.": "Seleccione este espacio de trabajo en Chat o en las configuraciones de agente antes de utilizar sus herramientas.",
   "Choose tools from the available agent tool list.": "Seleccione las herramientas de la lista de herramientas de agentes disponibles.",
   "Choose up to four different chats, excluding this chat.": "Elija hasta cuatro chats diferentes, excluyendo este chat.",
-  "Choose what this conversation can do. Assistant mode is off for new chats.": "Elige qué puede hacer esta conversación. El modo asistente está desactivado en los chats nuevos.",
   "Choose which other chats this conversation can see": "Seleccione qué otros chats esta conversación puede ver",
   "Choose workflow file": "Elegir el archivo de flujo de trabajo",
   "Choose your labels": "Elegir tus etiquetas",
@@ -3255,7 +3254,6 @@
   "YOUR WORKSPACE": "Tu espacio de trabajo",
   "You": "Tú",
   "You can also drag between the dots on the canvas.": "También puedes atraer entre los puntos en las canvas.",
-  "You can change models later. Assistant tools are off until you enable them.": "Puedes cambiar los modelos más tarde. las herramientas de asistencia están apagadas hasta que las activas.",
   "You can use several tools in the same project. A template is a starting point.": "Usted puede utilizar varias herramientas en el mismo proyecto. un modelo es un punto de partida.",
   "Your Linux desktop may ask you to approve the shortcut. Availability depends on its global shortcut portal.": "Su escritorio de Linux puede pedirle que apruebe la abreviatura. la disponibilidad depende de su portal global de abreviatura.",
   "Your LoRA will learn from an installed image model.": "Su LoRA aprenderá de un modelo de imagen instalado.",
@@ -3566,5 +3564,9 @@
   "Stop sharing": "Dejar de compartir",
   "Stop sharing {value0}": "Dejar de compartir {value0}",
   "This model has no content filter: it does not refuse requests. Answers can be blunt, wrong or unsuitable for children. You can switch to a filtered model later under Models.": "Este modelo no tiene filtro de contenido: no rechaza peticiones. Las respuestas pueden ser bruscas, erróneas o inadecuadas para niños. Más adelante puedes cambiar a un modelo con filtro en Modelos.",
-  "With Assistant mode on, the assistant can look at, read, copy, move and zip files in the folders you share here. It cannot delete or overwrite anything, and cannot reach any other folder.": "Con el modo Asistente activado, el asistente puede ver, leer, copiar, mover y comprimir en ZIP los archivos de las carpetas que compartas aquí. No puede borrar ni sobrescribir nada, y no puede acceder a ninguna otra carpeta."
+  "With Assistant mode on, the assistant can look at, read, copy, move and zip files in the folders you share here. It cannot delete or overwrite anything, and cannot reach any other folder.": "Con el modo Asistente activado, el asistente puede ver, leer, copiar, mover y comprimir en ZIP los archivos de las carpetas que compartas aquí. No puede borrar ni sobrescribir nada, y no puede acceder a ninguna otra carpeta.",
+  "Choose what this conversation can do. Assistant mode is on for new chats.": "Elige qué puede hacer esta conversación. El modo asistente está activado en los chats nuevos.",
+  "You can change models later. The assistant can search the web and use the app; switch it off in any chat with the Assistant switch.": "Puedes cambiar de modelo más adelante. El asistente puede buscar en la web y usar la aplicación; desactívalo en cualquier chat con el interruptor Asistente.",
+  "Set up image project": "Preparar proyecto de imágenes",
+  "Set up an image project where I just type a prompt": "Prepara un proyecto de imágenes en el que solo escriba el prompt"
 }

@@ -24,11 +24,22 @@ def words(text):
     return set(re.findall(r"[\w]+", text.lower().replace("_", " ")))
 
 
+# Always ready, whatever language the request is in: keyword ranking only understands English,
+# and these are what people ask for first (see my things, make images, look something up, get a model).
+CORE = ("list_projects", "list_models", "setup_image_project", "web_search", "import_model")
+
+
 class ToolDiscovery:
-    def __init__(self, catalog, request="", limit=5):
+    def __init__(self, catalog, request="", limit=8):
         self.allowed = {item["name"]: item for item in catalog}
         self.limit = limit
-        self.selected = self.rank(request)[:2]
+        core = [name for name in CORE if name in self.allowed]
+        self.selected = list(dict.fromkeys(self.rank(request)[:2] + core))[:limit]
+
+    def used(self, name):
+        """A tool the model called by name keeps its schema loaded, so a wrong argument can be corrected."""
+        if name in self.allowed and name not in self.selected:
+            self.selected = [name, *self.selected][: self.limit]
 
     def rank(self, query):
         tokens = words(query) - {

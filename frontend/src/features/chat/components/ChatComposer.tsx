@@ -221,7 +221,7 @@ export function ChatComposer({
               disabled={busy || loading}
               placeholder={
                 models.length
-                  ? chat?.assistant_enabled
+                  ? (chat?.assistant_enabled ?? true)
                     ? t("Ask Servus to help or take an action…")
                     : t("Message your model (chat only)…")
                   : t("Download a model to start chatting…")

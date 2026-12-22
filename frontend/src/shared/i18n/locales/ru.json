@@ -710,7 +710,6 @@
   "Choose this workspace in Chat or in the agent settings before using its tools.": "Выберите это рабочее место в чате или в настройках агента, прежде чем использовать его инструменты.",
   "Choose tools from the available agent tool list.": "Выберите инструменты из доступного списка инструментов агента.",
   "Choose up to four different chats, excluding this chat.": "Выберите до четырех различных чатов, исключая этот чат.",
-  "Choose what this conversation can do. Assistant mode is off for new chats.": "Выберите действия, разрешённые в этой беседе. В новых чатах режим помощника выключен.",
   "Choose which other chats this conversation can see": "Выберите, какие другие чаты этот разговор может увидеть",
   "Choose workflow file": "Выберите файл Workflow",
   "Choose your labels": "Выберите свои этикетки",
@@ -3255,7 +3254,6 @@
   "YOUR WORKSPACE": "Ваше рабочее пространство",
   "You": "Вы",
   "You can also drag between the dots on the canvas.": "Вы также можете вытащить между точками на канаве.",
-  "You can change models later. Assistant tools are off until you enable them.": "Вы можете изменить модели позже.Ассистентные инструменты отключены до тех пор, пока вы не включите их.",
   "You can use several tools in the same project. A template is a starting point.": "Вы можете использовать несколько инструментов в одном и том же проекте. шаблон является начальной точкой.",
   "Your Linux desktop may ask you to approve the shortcut. Availability depends on its global shortcut portal.": "Ваш десктоп Linux может попросить вас одобрить сокращение. доступность зависит от его глобального портала сокращения.",
   "Your LoRA will learn from an installed image model.": "Ваш LoRA узнает из установленного образного модела.",
@@ -3566,5 +3564,9 @@
   "Stop sharing": "Закрыть доступ",
   "Stop sharing {value0}": "Закрыть доступ к {value0}",
   "This model has no content filter: it does not refuse requests. Answers can be blunt, wrong or unsuitable for children. You can switch to a filtered model later under Models.": "У этой модели нет фильтра содержимого: она не отказывает в запросах. Ответы могут быть резкими, неверными или неподходящими для детей. Позже вы сможете переключиться на модель с фильтром в разделе «Модели».",
-  "With Assistant mode on, the assistant can look at, read, copy, move and zip files in the folders you share here. It cannot delete or overwrite anything, and cannot reach any other folder.": "Когда включён режим помощника, помощник может просматривать, читать, копировать, перемещать и упаковывать в ZIP файлы в папках, к которым вы открыли доступ здесь. Он не может ничего удалить или перезаписать и не имеет доступа к другим папкам."
+  "With Assistant mode on, the assistant can look at, read, copy, move and zip files in the folders you share here. It cannot delete or overwrite anything, and cannot reach any other folder.": "Когда включён режим помощника, помощник может просматривать, читать, копировать, перемещать и упаковывать в ZIP файлы в папках, к которым вы открыли доступ здесь. Он не может ничего удалить или перезаписать и не имеет доступа к другим папкам.",
+  "Choose what this conversation can do. Assistant mode is on for new chats.": "Выберите, что может делать этот разговор. В новых чатах режим ассистента включён.",
+  "You can change models later. The assistant can search the web and use the app; switch it off in any chat with the Assistant switch.": "Модель можно сменить позже. Ассистент может искать в интернете и пользоваться приложением; отключите его в любом чате переключателем «Ассистент».",
+  "Set up image project": "Настроить проект изображений",
+  "Set up an image project where I just type a prompt": "Настрой проект изображений, где мне нужно только ввести запрос"
 }
