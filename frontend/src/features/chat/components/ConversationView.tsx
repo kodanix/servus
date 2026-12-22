@@ -7,13 +7,7 @@ import { ConversationTitle } from "./ConversationTitle";
 import { ChatHistory } from "./ChatHistory";
 import { DocumentDraftNotice } from "../documentDraft";
 
-import {
-  ArrowDown,
-  ArrowUp,
-  Download,
-  LoaderCircle,
-  LockKeyhole,
-} from "lucide-react";
+import { ArrowDown, ArrowUp, Download, LoaderCircle } from "lucide-react";
 import { api } from "../../../shared/api/client";
 import { useAdvancedFeatures } from "../../../shared/lib/advancedFeatures";
 import { HardwareHints } from "../../insights/HardwareHints";
@@ -60,7 +54,6 @@ type Props = Pick<
   | "saveChat"
   | "chooseModel"
   | "send"
-  | "toggleAssistant"
   | "onNavigate"
 >;
 export function ConversationView({
@@ -98,7 +91,6 @@ export function ConversationView({
   saveChat,
   chooseModel,
   send,
-  toggleAssistant,
   onNavigate,
 }: Props) {
   const advanced = useAdvancedFeatures();
@@ -130,7 +122,6 @@ export function ConversationView({
           busy={busy}
           loading={loading}
           reply={reply}
-          toggleAssistant={toggleAssistant}
         />
         {!models.find((model) => model.id === modelId)?.execution && (
           <HardwareHints modelId={modelId} kind="text" />
@@ -232,15 +223,14 @@ export function ConversationView({
                 <span className="chat-welcome-mark">
                   <img src="/mark.png" alt="" />
                 </span>
-                <p className="eyebrow">{t("YOUR MODELS. YOUR WORDS.")}</p>
                 <h2>{t("What’s on your mind?")}</h2>
-                <p>
-                  {models.length
-                    ? t("A fresh conversation with your chosen model.")
-                    : t(
-                        "Download a free AI model to start. It runs on your computer.",
-                      )}
-                </p>
+                {!models.length && (
+                  <p>
+                    {t(
+                      "Download a free AI model to start. It runs on your computer.",
+                    )}
+                  </p>
+                )}
                 {!models.length ? (
                   <div className="assistant-setup">
                     <button
@@ -282,11 +272,11 @@ export function ConversationView({
                   <div className="chat-starters">
                     {((chat?.assistant_enabled ?? true)
                       ? [
-                          t("Show my installed models"),
                           t(
                             "Set up an image project where I just type a prompt",
                           ),
-                          t("Help me organize my projects"),
+                          t("Search the web for today's tech news"),
+                          t("Find a small coding model and download it"),
                         ]
                       : [
                           t("Help me develop an idea"),
@@ -307,12 +297,6 @@ export function ConversationView({
                     ))}
                   </div>
                 )}
-                <span className="chat-privacy-line">
-                  <LockKeyhole size={13} />
-                  {t(
-                    "Other chats stay separate unless you choose to share them.",
-                  )}
-                </span>
               </div>
             )}
           </div>

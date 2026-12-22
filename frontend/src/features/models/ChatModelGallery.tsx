@@ -21,75 +21,25 @@ export type GalleryModel = {
 
 const details = (key: string) =>
   ({
-    "qwen3-0.6b": {
-      title: t("Qwen3 0.6B"),
-      maker: "Alibaba",
-      summary: t(
-        "Smallest and quickest. Good for short questions on older computers.",
-      ),
-    },
-    "qwen3-1.7b": {
-      title: t("Qwen3 1.7B"),
-      maker: "Alibaba",
-      summary: t(
-        "Everyday helper for writing, summaries and questions. Quick on most computers.",
-      ),
-    },
-    "qwen3-4b": {
-      title: t("Qwen3 4B"),
-      maker: "Alibaba",
-      summary: t(
-        "Better answers and reasoning. Works best on a stronger computer.",
-      ),
-    },
-    "granite-4.0-micro": {
-      title: t("Granite 4.0 Micro"),
-      maker: "IBM",
-      summary: t(
-        "Dependable for work documents, summaries and step-by-step tasks.",
-      ),
-    },
-    "qwen3-8b": {
-      title: t("Qwen3 8B"),
-      maker: "Alibaba",
-      summary: t(
-        "Strong all-rounder for longer, harder questions. Best with a graphics card.",
-      ),
-    },
     "qwen3-0.6b-unfiltered": {
       title: t("Qwen3 0.6B Unfiltered"),
-      maker: t("the community (mlabonne), based on Alibaba's Qwen3"),
-      summary: t(
-        "Smallest and quickest, and does not refuse requests. Good for short questions on older computers.",
-      ),
+      summary: t("Fastest. For short questions on older computers."),
     },
     "qwen3-1.7b-unfiltered": {
       title: t("Qwen3 1.7B Unfiltered"),
-      maker: t("the community (mlabonne), based on Alibaba's Qwen3"),
-      summary: t(
-        "Everyday helper that does not refuse requests. Quick on most computers.",
-      ),
+      summary: t("Quick everyday helper."),
     },
     "qwen3-4b-unfiltered": {
       title: t("Qwen3 4B Unfiltered"),
-      maker: t("the community (mlabonne), based on Alibaba's Qwen3"),
-      summary: t(
-        "Qwen3 4B changed so it does not refuse requests. Answers can be blunt, wrong or unsuitable for children.",
-      ),
+      summary: t("Capable agent for most computers."),
     },
     "qwen3-8b-unfiltered": {
       title: t("Qwen3 8B Unfiltered"),
-      maker: t("the community (mlabonne), based on Alibaba's Qwen3"),
-      summary: t(
-        "Qwen3 8B changed so it does not refuse requests. Stronger answers; best with a graphics card.",
-      ),
+      summary: t("Smarter agent. Best with a graphics card."),
     },
-    "phi-4": {
-      title: t("Phi-4"),
-      maker: "Microsoft",
-      summary: t(
-        "Large, careful model for difficult questions. Needs a powerful computer.",
-      ),
+    "qwen3-14b-unfiltered": {
+      title: t("Qwen3 14B Unfiltered"),
+      summary: t("Smartest agent. Needs a strong graphics card."),
     },
   })[key];
 
@@ -210,12 +160,7 @@ export function ChatModelGallery({
                 )}
               </div>
               <p className="gallery-summary">{info.summary}</p>
-              <p className="gallery-facts">
-                {t("By {value0} · {value1} · free to use", {
-                  value0: info.maker,
-                  value1: formatBytes(item.size_bytes),
-                })}
-              </p>
+              <p className="gallery-facts">{formatBytes(item.size_bytes)}</p>
               {item.fit !== "unknown" && (
                 <p className={`gallery-fit ${item.fit}`}>{fitText(item.fit)}</p>
               )}

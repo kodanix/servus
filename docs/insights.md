@@ -120,8 +120,8 @@ relevant one for an installer user.
 The first matching rule wins. Open Chat and choose **Set up recommended
 starter**. An already installed matching model is reused. Setup also assigns the
 editable **Servus guide** skill, which explains hardware, storage and settings.
-With Assistant mode on, it can inspect current workspace facts through
-`workspace_insights`. New chats still start with Assistant mode off. A small
+The agent can inspect current workspace facts through
+`workspace_insights`. A small
 model's tool reliability can be lower; no model guarantees valid decisions.
 
 **Hardware warnings are off by default.** Enable them in Hardware to show

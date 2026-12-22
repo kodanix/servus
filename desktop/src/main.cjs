@@ -126,7 +126,7 @@ async function quitSafely() {
       updates?.state.phase === "ready" &&
       preferences.value.automaticUpdates
     ) {
-      await updates.install();
+      await updates.install({ restart: false });
       return;
     }
     if (ready) await backend.prepareUpdate();
@@ -457,7 +457,8 @@ if (ownInstance) {
       window.show();
       await startBackend();
       if (preferences.value.automaticUpdates) {
-        const timer = setTimeout(() => void updates.check(), 30000);
+        // Look for a new version right away, so it can download while the person works.
+        const timer = setTimeout(() => void updates.check(), 3000);
         timer.unref();
       }
       const interval = setInterval(

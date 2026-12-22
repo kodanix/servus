@@ -14,31 +14,30 @@ replies.
 
 Open **Models → Chat models**. Every model in this list is free, needs no
 account and has been tested with Servus. Each one downloads with a single
-click. The models marked **No content filter** come first, because one of them
-is what Servus suggests and installs on first start (see below). The others come
-directly from the company that made them.
+click, and the one marked **Best for your computer** is the smartest that runs
+well on it.
 
-![The Servus Models page listing two installed chat models and free models to download, each rated for this computer.](assets/chat-models.png)
+![The Servus Models page listing installed chat models and free models to download, each rated for this computer.](assets/chat-models.png)
 
-| Model                 | Made by   | Download | Good for                                       | Memory (RAM) we suggest      |
-| --------------------- | --------- | -------- | ---------------------------------------------- | ---------------------------- |
-| **Qwen3 0.6B**        | Alibaba   | 0.6 GB   | Short questions on old or small computers      | 4 GB                         |
-| **Qwen3 1.7B**        | Alibaba   | 1.7 GB   | Everyday writing, summaries and questions      | 8 GB                         |
-| **Granite 4.0 Micro** | IBM       | 2.0 GB   | Work documents, summaries, step-by-step tasks  | 8 GB (slow) · 32 GB or a GPU |
-| **Qwen3 4B**          | Alibaba   | 2.3 GB   | Better answers and reasoning                   | 8 GB (slow) · 32 GB or a GPU |
-| **Qwen3 8B**          | Alibaba   | 4.7 GB   | Longer, harder questions                       | 16 GB (slow) · 8 GB GPU      |
-| **Phi-4**             | Microsoft | 7.9 GB   | Difficult questions where quality matters most | 16 GB (slow) · 12 GB GPU     |
+| Model                     | Download | Good for                                  | What it needs              |
+| ------------------------- | -------- | ----------------------------------------- | -------------------------- |
+| **Qwen3 0.6B Unfiltered** | 0.6 GB   | Short questions on old or small computers | 4 GB memory                |
+| **Qwen3 1.7B Unfiltered** | 1.7 GB   | Everyday writing, summaries and questions | 8 GB memory                |
+| **Qwen3 4B Unfiltered**   | 2.3 GB   | A capable agent for most computers        | 32 GB memory or a 6 GB GPU |
+| **Qwen3 8B Unfiltered**   | 4.7 GB   | A smarter agent for multi-step tasks      | An 8 GB graphics card      |
+| **Qwen3 14B Unfiltered**  | 8.4 GB   | The smartest agent Servus offers          | A 12 GB graphics card      |
 
-Qwen3 and Granite are published under the Apache 2.0 license and Phi-4 under the
-MIT license. Both allow personal and commercial use.
+Bigger models follow multi-step requests (search, then download, then set up)
+much more reliably. If your graphics card can hold the 8B or 14B model, use it.
+All five are published under the Apache 2.0 license, which allows personal and
+commercial use.
 
 ### Models without a content filter
 
-Four entries are marked **No content filter**: **Qwen3 0.6B**, **1.7B**, **4B**
-and **8B Unfiltered**. They are community versions of Alibaba's Qwen3, made by
-mlabonne and packaged by bartowski, changed so the model no longer refuses
-requests (often called "abliterated" or "uncensored"). Each needs the same
-computer as the ordinary Qwen3 of the same size.
+Every model in the list is marked **No content filter**. They are community
+versions of Alibaba's Qwen3, made by mlabonne and packaged by bartowski, changed
+so the model no longer refuses requests (often called "abliterated" or
+"uncensored").
 
 **First start installs one of these**, in the size that suits your computer,
 and the list marks it **Best for your computer**. The welcome screen says so
@@ -48,9 +47,9 @@ before anything is downloaded. Keep in mind:
 - the model still makes mistakes, and a missing filter does not make it smarter;
 - you are responsible for what you ask for and what you do with the answer.
 
-Prefer a model that declines harmful requests? Download the ordinary **Qwen3**,
-**Granite** or **Phi-4** from the same list, choose it in your chat, and remove
-the unfiltered one under **Models → Chat models**.
+Prefer a model that declines harmful requests? Press **Add another model** and
+paste the Hugging Face link of any compatible GGUF model, for example an
+official Qwen3, Granite or Phi-4 build.
 
 ## What the coloured labels mean
 

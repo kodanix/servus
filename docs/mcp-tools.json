@@ -167,7 +167,7 @@
   },
   {
     "name": "search_models",
-    "description": "Search Hugging Face for image or text models; returns publisher metadata.",
+    "description": "Search Hugging Face for models to download, by a few keywords. Follow with import_model.",
     "input_schema": {
       "additionalProperties": false,
       "properties": {
@@ -186,14 +186,17 @@
           "title": "Request Id"
         },
         "query": {
+          "description": "One to three keywords, not a sentence.",
           "maxLength": 120,
           "minLength": 1,
           "title": "Query",
           "type": "string"
         },
         "type": {
-          "default": "image",
+          "default": "auto",
+          "description": "\"text\" for chat and coding models, \"image\" for picture models. \"auto\" works it out.",
           "enum": [
+            "auto",
             "image",
             "text"
           ],
@@ -231,14 +234,17 @@
           "title": "Request Id"
         },
         "source": {
+          "description": "Repository id such as owner/name, or its link.",
           "maxLength": 500,
           "minLength": 3,
           "title": "Source",
           "type": "string"
         },
         "type": {
-          "default": "image",
+          "default": "auto",
+          "description": "\"text\" for chat and coding models, \"image\" for picture models. \"auto\" works it out.",
           "enum": [
+            "auto",
             "image",
             "text"
           ],
@@ -271,7 +277,7 @@
   },
   {
     "name": "import_model",
-    "description": "Download a compatible Hugging Face model. Returns a job; wait for completion before using its model ID.",
+    "description": "Download a model from Hugging Face into Servus and wait until it is ready. Only \"source\" is needed; the right file is chosen automatically.",
     "input_schema": {
       "additionalProperties": false,
       "properties": {
@@ -290,14 +296,17 @@
           "title": "Request Id"
         },
         "source": {
+          "description": "Repository id such as owner/name, or its link.",
           "maxLength": 500,
           "minLength": 3,
           "title": "Source",
           "type": "string"
         },
         "type": {
-          "default": "image",
+          "default": "auto",
+          "description": "\"text\" for chat and coding models, \"image\" for picture models. \"auto\" works it out.",
           "enum": [
+            "auto",
             "image",
             "text"
           ],

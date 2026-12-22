@@ -69,7 +69,6 @@ export function BenchmarkPanel() {
       <div className="ops-section-heading">
         <Gauge size={21} />
         <div>
-          <p className="eyebrow">{t("MEASURE ON YOUR MACHINE")}</p>
           <h2>{t("Model benchmark")}</h2>
         </div>
       </div>

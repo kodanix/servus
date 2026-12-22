@@ -151,14 +151,21 @@ class TextModels:
             info = HfApi(token=token).model_info(repo, revision=revision, files_metadata=True)
             files = {item.rfilename: item.size or 0 for item in info.siblings}
             try:
-                if any(name.lower().endswith(".gguf") for name in files) and (
+                has_gguf = any(name.lower().endswith(".gguf") for name in files)
+                if has_gguf and (
                     filename
                     or "model.safetensors" not in files
                     and "model.safetensors.index.json" not in files
                 ):
                     preview = gguf.preview(repo, info, files, filename)
                 else:
-                    preview = self._compatible_preview(repo, info, files, token)
+                    try:
+                        preview = self._compatible_preview(repo, info, files, token)
+                    except UserError:
+                        # A repository that carries both formats is still usable through its GGUF files.
+                        if not has_gguf:
+                            raise
+                        preview = gguf.preview(repo, info, files, filename)
             except UserError as exc:
                 if require_compatible:
                     raise

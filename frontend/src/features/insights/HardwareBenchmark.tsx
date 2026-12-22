@@ -105,7 +105,6 @@ export function HardwareBenchmark({
     <section className="insight-panel compute-benchmark">
       <header>
         <div>
-          <p className="eyebrow">{t("MEASURED ON YOUR MACHINE")}</p>
           <h2>
             <Gauge size={23} />
             {t(" PC benchmark")}

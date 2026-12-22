@@ -32,6 +32,7 @@ import { ActivityPage } from "../features/workspace/ActivityPage";
 
 import { useWorkspaceController } from "./useWorkspaceController";
 import "../styles/integrations.css";
+import "../styles/rail.css";
 const ExtensionsPage = lazy(() =>
   import("../features/extensions/ExtensionsPage").then((module) => ({
     default: module.ExtensionsPage,

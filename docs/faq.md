@@ -156,8 +156,7 @@ point to the parts of the document they came from. See
 
 ### Can it search the internet?
 
-Yes. The **Assistant** switch is on in every new chat; turn it off for a chat
-that should stay offline. See
+Yes, every chat can. Just ask. See
 [Assistant](assistant.md) and [Web tools](web-tools.md).
 
 ### Can it make pictures?

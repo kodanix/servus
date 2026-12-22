@@ -202,7 +202,7 @@ def test_enabling_assistant_removes_only_old_factory_capability_claim(client, ap
     assert result["messages"][-1]["actions"][0]["status"] == "completed"
     assert result["system_prompt"] == legacy  # Reading old instructions never rewrites user data.
     prompt = engine.messages[0][0]["content"]
-    assert "Assistant mode is ON" in prompt and DEFAULT_INSTRUCTIONS in prompt
+    assert "You are Servus, an AI agent" in prompt and DEFAULT_INSTRUCTIONS in prompt
     assert "You have no web access or tools" not in prompt
 
 

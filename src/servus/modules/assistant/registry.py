@@ -82,7 +82,7 @@ def register_models(tools):
     )
     tools.add(
         "search_models",
-        "Search Hugging Face for image or text models; returns publisher metadata.",
+        "Search Hugging Face for models to download, by a few keywords. Follow with import_model.",
         s.ModelSearch,
         tools.search,
         network=True,
@@ -96,7 +96,7 @@ def register_models(tools):
     )
     tools.add(
         "import_model",
-        "Download a compatible Hugging Face model. Returns a job; wait for completion before using its model ID.",
+        "Download a model from Hugging Face into Servus and wait until it is ready. Only \"source\" is needed; the right file is chosen automatically.",
         s.ModelImport,
         tools.import_hub,
         mutates=True,

@@ -3,12 +3,10 @@ import { serverText } from "../../shared/i18n/messages";
 import { toolLabel } from "../../shared/lib/tool-labels";
 import { t } from "../../shared/i18n";
 import {
-  Bot,
   Check,
   CircleAlert,
   Copy,
   LoaderCircle,
-  Plug,
   ShieldCheck,
   Trash2,
 } from "lucide-react";
@@ -26,65 +24,6 @@ export type WorkspaceTarget =
   | "train"
   | "insights"
   | "extensions";
-
-export function AssistantControls({
-  enabled,
-  disabled,
-  onToggle,
-  onConnections,
-  compact = false,
-}: {
-  enabled: boolean;
-  disabled: boolean;
-  onToggle: () => void;
-  onConnections?: () => void;
-  compact?: boolean;
-}) {
-  return (
-    <div
-      className={`assistant-controls ${enabled ? "enabled" : ""} ${compact ? "compact" : ""}`}
-    >
-      <button
-        role="switch"
-        aria-checked={enabled}
-        aria-label={t("Assistant mode")}
-        title={
-          enabled
-            ? t(
-                "Assistant on: app actions, web search and browsing; asks before deleting",
-              )
-            : t("Assistant off: chat only, app tools are off")
-        }
-        className="assistant-switch"
-        disabled={disabled}
-        onClick={onToggle}
-      >
-        <Bot size={18} />
-        <strong>{t("Assistant")}</strong>
-        <span className="switch-track">
-          <span />
-        </span>
-        <span>{enabled ? t("On") : t("Off")}</span>
-      </button>
-      {!compact && (
-        <span className="assistant-mode-hint">
-          {enabled
-            ? t("App actions, web & downloads · asks before deleting")
-            : t("Chat only · app tools are off")}
-        </span>
-      )}
-      {!compact && onConnections && (
-        <button
-          className="text-button assistant-connect"
-          onClick={onConnections}
-        >
-          <Plug size={15} />
-          {t("Tools & connections")}
-        </button>
-      )}
-    </div>
-  );
-}
 
 export function ApprovalCard({
   approval,

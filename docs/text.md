@@ -14,10 +14,8 @@ Fresh desktop installs recommend a Qwen3 GGUF starter based on available
 RAM/VRAM and offer a smaller download. The source-mode **Set up recommended
 starter** action uses the separate Transformers starter. See
 [first-run setup](desktop.md#install-and-chat) and
-[starter selection](insights.md#hardware). **Assistant mode** is off in every
-new chat. Turn it on to let the model operate Servus using the tools shown under
-**MCP & tools**; see [the assistant guide](assistant.md). Turning it off during
-an assistant task also requests cancellation. The external MCP connection has
+[starter selection](insights.md#hardware). Every chat is an agent: the model can operate Servus using the tools shown under
+**MCP & tools**; see [the assistant guide](assistant.md). The external MCP connection has
 its own separate off-by-default switch.
 
 Choose a model and write a message. Models are imported once, loaded on demand
@@ -70,7 +68,7 @@ language-labeled code blocks unless the user requests another output format.
 Saved custom instructions remain unchanged.
 
 The conversation is the main reading area. The compact header keeps the
-Assistant switch, context control and **Settings** available. Use the panel icon
+Context control and **Settings** available. Use the panel icon
 next to **Chat** to hide the conversation list; **Show chats** brings it back.
 The message box starts small and grows with your draft, up to a scrollable
 limit.
@@ -197,8 +195,7 @@ Assistant mode supplies tool instructions as well as the conversation, so even a
 short greeting can require processing thousands of input tokens. A large model
 split between CPU and GPU can be especially slow when other applications consume
 RAM/VRAM. The bottom-left **Computer load** circle opens live resource readings.
-For casual conversation, Assistant mode can be turned off; for constrained
-hardware, use a smaller model or the speed context preference.
+On constrained hardware, use a smaller model or the speed context preference.
 
 GGUF replies and assistant decisions report prompt-token processing and output
 activity. Servus requests non-reasoning output through the pinned llama.cpp

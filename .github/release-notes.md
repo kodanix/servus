@@ -23,28 +23,25 @@ Not on Windows or Linux? Servus currently supports only these two systems.
 
 ## What is new in @VERSION
 
-- **One request, ready to prompt.** Ask in chat for an image project, for example "I want a text to
-  image project for anime characters where I just type a prompt". The assistant picks a tested
-  image model for your computer, downloads it, creates the project and selects the model. Then you
-  only type a prompt and press **Generate**. Name a LoRA by its Hugging Face link and it is added.
-- **Assistant is on in new chats.** The model can search the web and use the app straight away.
-  Turn the **Assistant** switch off in any chat that should only talk. Folders on your computer
-  still need your permission, and nothing is deleted without your confirmation.
-- **Fewer questions, fewer dead ends.** The assistant now carries a request to the end with
-  sensible defaults, always has its most used tools at hand in every language, recovers from a
-  wrongly worded tool call instead of giving up, and no longer runs out of time while a model
-  downloads.
+- **Every chat is an agent.** The Assistant on/off switch is gone. Every chat can search the web,
+  download models and use Servus, including chats made in earlier versions.
+- **Finds and downloads models by itself.** Ask "find a small coding model and download it". The
+  agent searches Hugging Face by keywords, keeps to models your computer can run, picks the right
+  file and downloads it, without asking you which one.
+- **A sharper agent.** Its instructions are a third of their old length, so local models answer
+  faster and follow them better: act first, no placeholders, no needless questions, search when
+  unsure, and answer from knowledge (saying so) when a web search is unavailable.
+- **Only models without a content filter**, in five sizes up to Qwen3 14B. With a graphics card of
+  8 GB or more Servus now suggests the larger, noticeably smarter models.
+- **A lighter look.** Navigation is a slim icon rail, and decorative labels and explanations were
+  removed across the app.
+- **Updates without an installer.** An update downloads in the background. **Restart and update**
+  closes Servus, updates it silently and opens it again; no installer window.
 
 Good to know:
 
-- Image models are large (4 to 7 GB) and need a graphics card to be fast. On a computer without
-  one, a picture can take many minutes.
-- The model installed at first start has no content filter; its answers can be unsuitable for
-  children. Filtered models are one click away under **Models → Chat models**.
-- The smallest models are fast but make mistakes with numbers and reasoning. Check important
-  facts, or download a larger model if your computer can run it.
-- On Linux, chat runs on the processor. Graphics-card acceleration for chat is Windows only.
-- The interface is translated into ten languages. Recent texts were machine-translated and have
-  not yet been reviewed by native speakers.
-
----
+- This update itself still installs the old way one last time; silent updates start with the next
+  one.
+- Bigger models follow multi-step requests more reliably. On a computer without a graphics card the
+  agent works, but each step takes a while.
+- Any other compatible GGUF model can still be added with **Add another model**.

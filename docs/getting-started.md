@@ -137,9 +137,7 @@ The model can do more than write text: it can **search the web**, read a web
 page, download a model, and set up your projects and tasks inside Servus. Just
 ask, for example *"set up an image project where I just type a prompt"*.
 
-The **Assistant** switch at the top of a chat is **on** in every new chat. While
-it is on, the model can go online to do what you ask. Turn it off when a chat
-should only talk. A folder on your computer is used only after you allow it, and
+Every chat is an agent: the model can go online and use Servus to do what you ask. A folder on your computer is used only after you allow it, and
 anything that permanently deletes something still asks you first. See
 [Assistant](assistant.md).
 

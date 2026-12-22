@@ -16,7 +16,7 @@ import { AssistantRunSettings } from "./AssistantRunSettings";
 import { Modal } from "../../../shared/ui/Modal";
 import { HardwareHints } from "../../insights/HardwareHints";
 import { RuntimePanel } from "../../workspace/RuntimePanel";
-import { AssistantControls } from "../AssistantTools";
+import { Plug } from "lucide-react";
 import { SettingsForm } from "../ChatDialogs";
 import { chatApi } from "../api";
 import type { ChatController } from "../useChatController";
@@ -44,7 +44,6 @@ type Props = Pick<
   | "saveChat"
   | "chooseChat"
   | "refresh"
-  | "toggleAssistant"
   | "onNavigate"
 >;
 
@@ -61,7 +60,6 @@ export function ConversationSettings({
   saveChat,
   chooseChat,
   refresh,
-  toggleAssistant,
   onNavigate,
 }: Props) {
   const [section, setSection] = useState<Section>(
@@ -217,22 +215,13 @@ export function ConversationSettings({
         role="tabpanel"
         hidden={section !== "tools"}
       >
-        <p className="field-hint">
-          {t(
-            "Choose what this conversation can do. Assistant mode is on for new chats.",
-          )}
-        </p>
-        <AssistantControls
-          enabled={chat?.assistant_enabled ?? true}
-          disabled={
-            locked ||
-            loading ||
-            !!chat?.archived ||
-            (!!reply && !chat?.assistant_enabled)
-          }
-          onToggle={() => void toggleAssistant()}
-          onConnections={() => setDialog("connections")}
-        />
+        <button
+          className="secondary assistant-connect"
+          onClick={() => setDialog("connections")}
+        >
+          <Plug size={15} />
+          {t("Tools & connections")}
+        </button>
         {chat && (
           <ChatWebPanel
             chat={chat}

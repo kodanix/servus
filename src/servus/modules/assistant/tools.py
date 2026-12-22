@@ -3,6 +3,7 @@
 import hashlib
 import json
 import logging
+import re
 import threading
 from datetime import UTC, datetime, timedelta
 
@@ -11,6 +12,7 @@ from pydantic import ValidationError
 
 from servus.core.config import OutcomeUnknown, UserError
 from servus.core.identity import now, uid
+from servus.infrastructure.huggingface.source import parse_source
 from servus.modules.assistant.registry import Tool, register_tools
 from servus.modules.automation.schemas import Workflow
 from servus.modules.chat.schemas import HubModel, LocalModel
@@ -27,6 +29,20 @@ def size_display(value):
         return "Unknown"
     return f"{value / 10**9:.2f} GB ({value / 1024**3:.2f} GiB)"
 
+
+SEARCH_FILLER = {
+    "a", "an", "the", "and", "or", "for", "on", "in", "of", "to", "with", "me", "my", "good", "best", "great",
+    "nice", "new", "newest", "latest", "small", "smaller", "tiny", "little", "big", "large", "fast", "free",
+    "local", "open", "source", "model", "models", "llm", "ai", "hugging", "face", "huggingface", "hf", "gguf",
+    "download", "find", "search", "please", "that", "can", "run", "some", "one", "text", "image", "chat",
+}  # fmt: skip
+IMAGE_WORDS = {
+    "image", "images", "picture", "pictures", "photo", "photos", "art", "anime", "drawing", "diffusion",
+    "sdxl", "sd", "flux", "lora", "illustration", "realistic", "portrait", "txt2img",
+}  # fmt: skip
+SEARCH_SYNONYMS = {"coding": "coder", "code": "coder", "programming": "coder", "uncensored": "abliterated"}
+# Extra arguments small models add out of habit. They change nothing, so they are dropped, not refused.
+HARMLESS_EXTRAS = {"limit", "count", "max_results", "top_k", "n", "page", "sort", "order"}
 
 # What small models call an argument when they guess instead of reading the schema.
 ARGUMENT_ALIASES = {
@@ -47,7 +63,8 @@ def renamed_arguments(schema, arguments):
     fields = schema.model_fields
     missing = [name for name, field in fields.items() if field.is_required() and name not in arguments]
     unknown = [key for key in arguments if key not in fields]
-    result = dict(arguments)
+    result = {key: value for key, value in arguments.items() if key in fields or key not in HARMLESS_EXTRAS}
+    unknown = [key for key in unknown if key in result]
     for name in missing:
         match = next((key for key in ARGUMENT_ALIASES.get(name, ()) if key in unknown), None)
         if match:
@@ -345,14 +362,108 @@ class AppTools:
         return result
 
     def search(self, r, a):
-        if r.type == "image":
-            return self.library.search(r.query)
-        return [
-            {"id": m.id, "downloads": m.downloads, "pipeline": m.pipeline_tag}
-            for m in HfApi().list_models(search=r.query, filter="text-generation", sort="downloads", limit=10)
-        ]
+        """Hugging Face matches a query against repository names, so a sentence finds nothing useful.
+
+        Search by the meaningful words instead and merge the results, most downloaded first.
+        Chat models are limited to GGUF repositories, the format import_model can download.
+        """
+        if r.type == "auto":
+            r.type = "image" if set(re.findall(r"[a-z0-9]+", r.query.lower())) & IMAGE_WORDS else "text"
+        words = [w for w in re.findall(r"[\w.\-]+", r.query.lower()) if w not in SEARCH_FILLER]
+        words = [SEARCH_SYNONYMS.get(w, w) for w in words] or [r.query]
+        queries = list(dict.fromkeys([" ".join(words), *words]))[:3]
+        largest = None
+        if r.type == "text":
+            # About 0.62 GB per billion parameters at the usual Q4 quality.
+            largest = self.model_room() / 1.2 / 0.62 / 1024**3 or None
+            sizes = [size for size in (14, 8, 7, 4, 3, 1.5) if not largest or size <= largest][:3]
+            queries = [f"{queries[0]} {size:g}b" for size in sizes] + queries
+        found = {}
+        try:
+            for query in queries:
+                if r.type == "image":
+                    rows = self.library.search(query)
+                else:
+                    rows = [
+                        {"id": m.id, "downloads": m.downloads or 0, "format": "GGUF"}
+                        for m in HfApi().list_models(search=query, filter="gguf", sort="downloads", limit=6)
+                    ]
+                for row in rows:
+                    found.setdefault(row["id"], row)
+        except UserError:
+            raise
+        except Exception as exc:
+            raise UserError(
+                "Could not reach Hugging Face. Check the internet connection and try again."
+            ) from exc
+        results = list(found.values())
+        if r.type == "text":
+            for row in results:
+                named = [
+                    float(n) for n in re.findall(r"(?<![\d.])(\d+(?:\.\d+)?)b(?![a-z])", row["id"].lower())
+                ]
+                if named:
+                    row["size"] = f"{max(named):g}B"
+                    row["fits_this_computer"] = not largest or max(named) <= largest
+            fitting = [row for row in results if row.get("fits_this_computer")]
+            results = fitting or [row for row in results if "size" not in row] or results
+        results = sorted(results, key=lambda row: -row["downloads"])[:8]
+        if not results:
+            return {"results": [], "hint": "Nothing found. Search again with one or two different keywords."}
+        return {
+            "results": results,
+            "next": 'To download one, call import_model with its id as "source" and type "'
+            + r.type
+            + '". A suitable file is chosen automatically.',
+        }
+
+    def model_room(self):
+        """Bytes a chat model file may take on this computer, working space included."""
+        hardware = self.insights.hardware.profile()
+        return max(
+            (hardware.get("gpu") or {}).get("total_bytes") or 0, (hardware.get("ram_total") or 0) * 0.6
+        )
+
+    def gguf_choice(self, source):
+        """The file to download when a GGUF repository offers many: a balanced size that fits memory."""
+        details = self.text_models.inspect(source, require_compatible=False)
+        if not details.get("selection_required"):
+            return None
+        room = self.model_room()
+        usable = [v for v in details["variants"] if v["compatible"]]
+        fitting = [v for v in usable if not room or v["size_bytes"] * 1.2 < room]
+        if usable and not fitting:
+            smallest = min(v["size_bytes"] for v in usable) / 1024**3
+            raise UserError(
+                f"{details['id']} is too large for this computer: its smallest file is {smallest:.1f} GB "
+                f"and about {room / 1.2 / 1024**3:.1f} GB fits. Search again for a smaller model, "
+                'for example with "1.5b", "3b" or "4b" in the keywords.'
+            )
+        for wanted in ("q4_k_m", "q4_k_s", "q5_k_m", "q4_0", "q3_k_m", "q6_k", "q8_0"):
+            match = next((v for v in fitting if wanted in v["filename"].lower()), None)
+            if match:
+                return match["filename"]
+        return min(fitting, key=lambda v: v["size_bytes"])["filename"] if fitting else None
+
+    def model_type(self, r):
+        """Picture or chat model? A repository with GGUF files is a chat model."""
+        if r.type != "auto":
+            return r.type
+        if "gguf" in r.source.lower() or (r.filename or "").lower().endswith(".gguf"):
+            return "text"
+        try:
+            repo = parse_source(r.source)[0]
+            names = [item.rfilename.lower() for item in HfApi().model_info(repo).siblings]
+        except Exception:
+            return "image"
+        return (
+            "text"
+            if any(name.endswith(".gguf") for name in names) or "tokenizer_config.json" in names
+            else "image"
+        )
 
     def inspect(self, r, a):
+        r.type = self.model_type(r)
         if r.type == "text":
             result = self.text_models.inspect(r.source, require_compatible=False, filename=r.filename)
             return {
@@ -366,6 +477,9 @@ class AppTools:
         return self.library.inspect(r.source)
 
     def import_hub(self, r, a):
+        r.type = self.model_type(r)
+        if r.type == "text" and not r.filename:
+            r.filename = self.gguf_choice(r.source)
         request = (
             HubModel(source=r.source, filename=r.filename)
             if r.type == "text"

@@ -27,8 +27,8 @@ offline once a model is downloaded.
   files stay on your disk.
 - **Made for everyone.** A simple menu, plain words, and models rated for _your_
   computer: "Runs well", "Slow" or "Too large".
-- **Open models, one click.** Qwen3, IBM Granite and Microsoft Phi-4 from their
-  original makers, or any compatible GGUF model from Hugging Face.
+- **Open models, one click.** Qwen3 models without a content filter, in five
+  sizes, or any compatible GGUF model from Hugging Face.
 - **More than chat.** Ask questions about your documents, save reusable tasks,
   generate images, dictate by voice, and let the optional assistant search the
   web.
@@ -56,9 +56,8 @@ limits are in the [installation guide](docs/desktop.md) and
 1. Open **Servus** after installation.
 2. Press **Download and set up** to get the model recommended for your computer
    (or choose the smaller option, or bring your own compatible model).
-3. Open **Chat** and send a message. The **Assistant** switch is on, so the
-   model can search the web and set things up for you; turn it off for a chat
-   that should only talk.
+3. Open **Chat** and send a message. Every chat is an agent: the model can
+   search the web and set things up for you.
 4. Want a different model? Open **Models → Chat models** and press **Download**
    on any model in the list. [Choosing a model](docs/choosing-a-model.md)
    explains the options.
@@ -161,8 +160,7 @@ Local model inference runs on your computer. Conversations and project files are
 saved locally. Other chats are excluded from a conversation's model input unless
 you explicitly share them.
 
-Assistant mode starts **on** in new chats and can be switched off per chat. With
-it on, requested supported actions (web search, downloads, project setup) run
+Every chat is an agent. Requested supported actions (web search, downloads, project setup) run
 automatically; folders on your computer need your permission and permanent
 deletion needs confirmation. API models send selected
 context to their provider. Web tools and external MCP connections make network

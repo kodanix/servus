@@ -131,9 +131,7 @@ export function ModelsPage({
     <main className="page models-page">
       <div className="page-heading">
         <div>
-          <p className="eyebrow">{t("THE TOOLS BEHIND YOUR IDEAS")}</p>
           <h1>{t("Your models")}</h1>
-          <p className="muted">{t("One library, ready for every project.")}</p>
         </div>
         {(section === "installed" || section === "database") && (
           <button className="button primary" onClick={onAdd}>

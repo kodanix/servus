@@ -80,13 +80,15 @@ def test_starter_matches_memory_and_gpu():
     assert repo(7.7) == unfiltered("1.7B")  # an "8 GB" computer
     assert repo(15.7) == unfiltered("1.7B")  # a "16 GB" computer, CPU only
     assert repo(31.3) == unfiltered("4B")  # a "32 GB" computer
-    assert repo(7.7, vram=8) == unfiltered("4B")
+    assert repo(7.7, vram=6) == unfiltered("4B")
+    assert repo(7.7, vram=8) == unfiltered("8B")  # a graphics card that holds the smarter model
+    assert repo(31.3, vram=24) == unfiltered("8B")  # first start never downloads more than 8B
     assert starter({"ram_total": 64 * gib, "gpu": None}, small=True)["repo"] == unfiltered("0.6B")
     assert starter({"ram_total": 64 * gib, "gpu": None})["unfiltered"] is True
     # The Linux chat engine runs on the processor, so a graphics card there changes nothing.
     linux = {"ram_total": 15.7 * gib, "gpu": {"total_bytes": 24 * gib}, "platform": "Linux"}
     assert starter(linux)["repo"] == unfiltered("1.7B")
-    assert {item["key"]: item["fit"] for item in gallery(linux)}["qwen3-8b"] == "slow"
+    assert {item["key"]: item["fit"] for item in gallery(linux)}["qwen3-8b-unfiltered"] == "slow"
 
 
 def test_model_gallery_rates_each_model_for_the_computer():
@@ -97,14 +99,18 @@ def test_model_gallery_rates_each_model_for_the_computer():
         return {item["key"]: item["fit"] for item in gallery(profile)}
 
     small = fits(7.7)
-    assert small["qwen3-0.6b"] == "good" and small["qwen3-4b"] == "slow"
-    assert small["qwen3-8b"] == small["phi-4"] == "too_large"
+    assert small["qwen3-0.6b-unfiltered"] == "good" and small["qwen3-4b-unfiltered"] == "slow"
+    assert small["qwen3-8b-unfiltered"] == small["qwen3-14b-unfiltered"] == "too_large"
     laptop = fits(15.7)
-    assert laptop["qwen3-1.7b"] == "good" and laptop["qwen3-8b"] == "slow"
-    assert laptop["phi-4"] == "slow"  # measured: loads and answers on a 16 GB computer
+    assert laptop["qwen3-1.7b-unfiltered"] == "good" and laptop["qwen3-8b-unfiltered"] == "slow"
+    assert laptop["qwen3-14b-unfiltered"] == "slow"
     assert set(fits(15.7, vram=24).values()) == {"good"}
     gaming = fits(15.7, vram=8)
-    assert gaming["qwen3-8b"] == "good" and gaming["phi-4"] == "slow"
+    assert gaming["qwen3-8b-unfiltered"] == "good" and gaming["qwen3-14b-unfiltered"] == "slow"
+    # Only models without a content filter are offered, and the best one that fits is suggested.
+    assert all(item["unfiltered"] for item in gallery({"ram_total": 15.7 * gib, "gpu": None}))
+    strong = gallery({"ram_total": 31 * gib, "gpu": {"total_bytes": 16 * gib}})
+    assert [item["key"] for item in strong if item["recommended"]] == ["qwen3-14b-unfiltered"]
 
     items = gallery({"ram_total": 15.7 * gib, "gpu": None})
     assert [item["key"] for item in items if item["recommended"]] == ["qwen3-1.7b-unfiltered"]
@@ -117,7 +123,7 @@ def test_model_gallery_rates_each_model_for_the_computer():
 
     # Every model without a content filter says so; the suggested one is always one of them.
     unfiltered = {item["key"] for item in items if item["unfiltered"]}
-    assert unfiltered == {f"qwen3-{size}-unfiltered" for size in ("0.6b", "1.7b", "4b", "8b")}
+    assert unfiltered == {f"qwen3-{size}-unfiltered" for size in ("0.6b", "1.7b", "4b", "8b", "14b")}
     assert all("abliterated" in item["repo"] for item in items if item["unfiltered"])
     assert not any("abliterated" in item["repo"] for item in items if not item["unfiltered"])
     for ram, vram in ((7.7, 0), (15.7, 0), (31, 0), (15.7, 8), (63, 24)):
