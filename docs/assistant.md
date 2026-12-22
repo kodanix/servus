@@ -2,11 +2,34 @@
 
 [All guides](README.md) · [Home](../README.md)
 
-Open **Chat** and turn on **Assistant mode** in the compact header when you want
-the model to operate the application. It is **off in every new conversation**.
-Ordinary chat continues to work with the switch off and cannot call application
-tools. Workspace access and **MCP & tools** are under **Settings > Tools &
-workspace**.
+**Assistant mode is on in every new conversation**, so the model can search the
+web and operate the application as soon as you ask. Turn the **Assistant**
+switch in the compact header off for a chat that should only talk: with the
+switch off the model cannot go online or call any application tool. Chats made
+before version 0.23 keep the setting they had. A new chat with an API model
+whose tool support is not verified starts off. Workspace access and **MCP &
+tools** are under **Settings > Tools & workspace**.
+
+The assistant works until the request is done and chooses sensible defaults
+instead of asking you questions; afterwards it says what it chose. Folders on
+your computer still need your permission each time a new folder is involved,
+and nothing is deleted without your confirmation.
+
+## One request, ready to prompt
+
+Ask for what you want in your own words, for example *"I want a text to image
+project for anime characters where I just type a prompt"*. The assistant runs
+**Set up image project**, which in one step:
+
+1. picks a tested image model for this computer: Stable Diffusion XL (or
+   Animagine XL 4.0 for anime) with a graphics card of 8 GB or more, otherwise
+   Stable Diffusion 1.5;
+2. downloads it (4 to 7 GB, once; the chat shows the progress and waits);
+3. creates the project and selects the model;
+4. adds a LoRA when you named one by its Hugging Face link or repository.
+
+Then open **Projects**, choose the project, type a prompt and press
+**Generate**. Downloading does not count against the run's time limit.
 
 The header and composer show whether app actions are enabled. If a chat says it
 cannot fetch model details or check your disk, enable Assistant and send the

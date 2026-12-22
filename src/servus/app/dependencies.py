@@ -8,6 +8,7 @@ from servus.infrastructure.persistence.store import Store
 from servus.modules.assistant.agents import Agents
 from servus.modules.assistant.everyday_tools import register_everyday_tools
 from servus.modules.assistant.folder_tools import register_folder_tools
+from servus.modules.assistant.image_setup import register_image_setup
 from servus.modules.assistant.mcp_server import MCPBoundary, build_mcp
 from servus.modules.assistant.runner import AssistantRunner
 from servus.modules.assistant.settings import AssistantSettings
@@ -159,6 +160,7 @@ def build_services(settings, engine_factory=ImageEngine):
     register_everyday_tools(app_tools, documents, tasks, repositories)
     folders = SharedFolders(store, protected=(settings.data_dir, settings.projects_dir))
     register_folder_tools(app_tools, folders)
+    register_image_setup(app_tools)
     agents = Agents(store, jobs, text_engine, app_tools, extensions, sandboxes)
     app_tools.agents = agents
     packages = WorkflowPackages(automations, model_imports, extensions=extensions, providers=providers)

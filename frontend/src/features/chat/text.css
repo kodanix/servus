@@ -879,6 +879,10 @@
 }
 .chat-composer textarea::placeholder {
   color: var(--muted);
+  /* A long hint must not make the empty box taller on narrow phones. */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .composer-toolbar {
   display: flex;

@@ -15,7 +15,7 @@ from servus.infrastructure.persistence.store import Store
 
 
 def transcript(client, app, title="Fixture"):
-    chat = client.post("/api/text/chats", json={"title": title}).json()
+    chat = client.post("/api/text/chats", json={"title": title, "assistant_enabled": False}).json()
     chat["messages"] = [
         {"id": "shared-user", "role": "user", "status": "completed", "content": "Question"},
         {"id": "shared-answer", "role": "assistant", "status": "completed", "content": title},

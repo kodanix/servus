@@ -156,13 +156,16 @@ point to the parts of the document they came from. See
 
 ### Can it search the internet?
 
-Yes, when you turn on the **Assistant** switch in a chat. It starts off. See
+Yes. The **Assistant** switch is on in every new chat; turn it off for a chat
+that should stay offline. See
 [Assistant](assistant.md) and [Web tools](web-tools.md).
 
 ### Can it make pictures?
 
-Yes, with an image model such as Stable Diffusion or FLUX.1. Image models
-generally need a capable graphics card. See
+Yes, with an image model such as Stable Diffusion or FLUX.1. The easiest way is
+to ask in chat, for example "set up an image project where I just type a
+prompt": the assistant downloads a suitable model and prepares the project.
+Image models generally need a capable graphics card. See
 [Projects and templates](projects.md).
 
 ### Can I talk instead of typing?

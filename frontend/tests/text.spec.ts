@@ -943,7 +943,7 @@ test("conversation space, collapsible list and keyboard settings keep chat reada
   ).toBeFocused();
   await expect(
     dialog.getByRole("switch", { name: "Assistant mode" }),
-  ).toHaveAttribute("aria-checked", "false");
+  ).toHaveAttribute("aria-checked", "true");
   await page.keyboard.press("End");
   await expect(
     dialog.getByRole("region", { name: "Model memory" }),

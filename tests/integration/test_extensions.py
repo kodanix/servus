@@ -44,7 +44,7 @@ def test_skill_is_captured_in_reply_snapshot_and_does_not_enable_tools(client, a
     app.state.extensions.save_skill(
         Skill(name="Snapshot", content="Speak in short sentences.", enabled=True, model_ids=["text"])
     )
-    chat = client.post("/api/text/chats", json={"model_id": "text"}).json()
+    chat = client.post("/api/text/chats", json={"model_id": "text", "assistant_enabled": False}).json()
     response = client.post("/api/text/chats/" + chat["id"] + "/messages", json={"content": "Hello"})
     assert response.status_code == 202
     result = response.json()
@@ -63,7 +63,7 @@ def test_skill_trial_uses_only_selected_instructions_and_starts_without_tools(cl
     app.state.extensions.save_skill(
         Skill(name="Other skill", content="Use a different style.", enabled=True, model_ids=["text"])
     )
-    response = client.post("/api/text/chats", json={"model_id": "text", "skill_ids": [selected["id"]]})
+    response = client.post("/api/text/chats", json={"model_id": "text", "skill_ids": [selected["id"]], "assistant_enabled": False})
     assert response.status_code == 201
     chat = response.json()
     assert chat["skill_ids"] == [selected["id"]]
@@ -280,4 +280,5 @@ def test_starter_setup_uses_hardware_choice_and_binds_guide(client, app, monkeyp
     assert app.state.extensions.instructions("big") == ("", [])
     chat = client.post("/api/text/chats", json={}).json()
     assert chat["model_id"] == "small" and chat["context_window"] == 4096
-    assert chat["assistant_enabled"] is False
+    # A new chat can act straight away; the person can switch that off per chat.
+    assert chat["assistant_enabled"] is True

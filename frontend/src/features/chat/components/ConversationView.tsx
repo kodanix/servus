@@ -280,10 +280,12 @@ export function ConversationView({
                   </div>
                 ) : (
                   <div className="chat-starters">
-                    {(chat?.assistant_enabled
+                    {((chat?.assistant_enabled ?? true)
                       ? [
                           t("Show my installed models"),
-                          t("Set up an image workflow"),
+                          t(
+                            "Set up an image project where I just type a prompt",
+                          ),
                           t("Help me organize my projects"),
                         ]
                       : [

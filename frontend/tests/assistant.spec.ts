@@ -30,7 +30,7 @@ s.close()
   });
 });
 
-test("assistant is off by default, can be enabled, and remains per conversation", async ({
+test("assistant is on in a new chat, can be switched off, and remains per conversation", async ({
   page,
 }) => {
   await page.goto("/");
@@ -39,12 +39,6 @@ test("assistant is off by default, can be enabled, and remains per conversation"
     name: "Assistant mode",
     exact: true,
   });
-  await expect(toggle).toHaveAttribute("aria-checked", "false");
-  await expect(page.getByText("Chat only", { exact: true })).toBeVisible();
-  await expect(
-    page.getByPlaceholder("Message your model (chat only)…"),
-  ).toBeVisible();
-  await toggle.click();
   await expect(toggle).toHaveAttribute("aria-checked", "true");
   await expect(
     page.getByText("Assistant can search the web and use the app", {
@@ -54,14 +48,20 @@ test("assistant is off by default, can be enabled, and remains per conversation"
   await expect(
     page.getByPlaceholder("Ask Servus to help or take an action…"),
   ).toBeVisible();
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-checked", "false");
+  await expect(page.getByText("Chat only", { exact: true })).toBeVisible();
+  await expect(
+    page.getByPlaceholder("Message your model (chat only)…"),
+  ).toBeVisible();
   const id = await page.evaluate(() => localStorage.getItem("servus.chat"));
   const chat = await (await page.request.get(`/api/text/chats/${id}`)).json();
-  expect(chat.assistant_enabled).toBe(true);
+  expect(chat.assistant_enabled).toBe(false);
   expect(chat.model_id).toBe("assistant-fixture");
   await page.reload();
-  await expect(toggle).toHaveAttribute("aria-checked", "true");
-  await page.getByRole("button", { name: "New chat", exact: true }).click();
   await expect(toggle).toHaveAttribute("aria-checked", "false");
+  await page.getByRole("button", { name: "New chat", exact: true }).click();
+  await expect(toggle).toHaveAttribute("aria-checked", "true");
   await page.setViewportSize({ width: 390, height: 844 });
   await openChatSettings(page, "Tools & workspace");
   await expect(
@@ -282,10 +282,14 @@ test("a folder on this computer is used only after the person allows it", async 
   await page.getByRole("button", { name: "Chat", exact: true }).click();
   const question = page.getByRole("group", { name: "Folder permission" });
   // Chat-only conversations never show the question.
+  const toggle = page.getByRole("switch", {
+    name: "Assistant mode",
+    exact: true,
+  });
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-checked", "false");
   await expect(question).toHaveCount(0);
-  await page
-    .getByRole("switch", { name: "Assistant mode", exact: true })
-    .click();
+  await toggle.click();
   await expect(question).toContainText("Let the assistant use this folder?");
   await expect(question).toContainText("C:\\Users\\Ana\\Documents\\Trip");
   await expect(question).toContainText("Zip my trip photos");

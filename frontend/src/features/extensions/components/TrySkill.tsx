@@ -40,6 +40,8 @@ export function TrySkill({
               title: `Try ${skill.name}`.slice(0, 100),
               model_id: modelId,
               skill_ids: [skill.id],
+              // A trial shows what the skill's instructions do on their own.
+              assistant_enabled: false,
             });
             onChat(chat.id, modelId);
           });

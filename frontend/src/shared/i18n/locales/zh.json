@@ -710,7 +710,6 @@
   "Choose this workspace in Chat or in the agent settings before using its tools.": "在使用其工具之前,在聊天或代理设置中选择此工作空间。",
   "Choose tools from the available agent tool list.": "从可用的代理工具列表中选择工具。",
   "Choose up to four different chats, excluding this chat.": "选择最多四个不同的聊天,除此之外,这个聊天。",
-  "Choose what this conversation can do. Assistant mode is off for new chats.": "选择此对话可以执行的操作。新聊天默认关闭助手模式。",
   "Choose which other chats this conversation can see": "选择哪个其他聊天 这个聊天可以看到",
   "Choose workflow file": "选择 Workflow 文件",
   "Choose your labels": "选择你的标签",
@@ -3255,7 +3254,6 @@
   "YOUR WORKSPACE": "你的工作区",
   "You": "你",
   "You can also drag between the dots on the canvas.": "您也可以在管道上的点之间拖动。",
-  "You can change models later. Assistant tools are off until you enable them.": "您可以在以后更改模型. 助理工具在您启用之前关闭。",
   "You can use several tools in the same project. A template is a starting point.": "您可以在同一项目中使用多个工具,一个模板是起点。",
   "Your Linux desktop may ask you to approve the shortcut. Availability depends on its global shortcut portal.": "您的 Linux 桌面可能要求您批准短片,可用性取决于其全球短片门户。",
   "Your LoRA will learn from an installed image model.": "您的 LoRA 将从安装的图像模型中学习。",
@@ -3566,5 +3564,9 @@
   "Stop sharing": "停止共享",
   "Stop sharing {value0}": "停止共享 {value0}",
   "This model has no content filter: it does not refuse requests. Answers can be blunt, wrong or unsuitable for children. You can switch to a filtered model later under Models.": "这个模型没有内容过滤：它不会拒绝请求。回答可能很直白、有错误，或不适合儿童。之后你可以在“模型”中换成带过滤的模型。",
-  "With Assistant mode on, the assistant can look at, read, copy, move and zip files in the folders you share here. It cannot delete or overwrite anything, and cannot reach any other folder.": "开启助手模式后，助手可以查看、读取、复制、移动你在这里共享的文件夹里的文件，并把它们打包成 ZIP。它不能删除或覆盖任何内容，也无法访问其他任何文件夹。"
+  "With Assistant mode on, the assistant can look at, read, copy, move and zip files in the folders you share here. It cannot delete or overwrite anything, and cannot reach any other folder.": "开启助手模式后，助手可以查看、读取、复制、移动你在这里共享的文件夹里的文件，并把它们打包成 ZIP。它不能删除或覆盖任何内容，也无法访问其他任何文件夹。",
+  "Choose what this conversation can do. Assistant mode is on for new chats.": "选择此对话可以做什么。新聊天默认开启助手模式。",
+  "You can change models later. The assistant can search the web and use the app; switch it off in any chat with the Assistant switch.": "之后可以更换模型。助手可以搜索网络并使用本应用；在任何聊天中都可以用“助手”开关将其关闭。",
+  "Set up image project": "设置图像项目",
+  "Set up an image project where I just type a prompt": "设置一个我只需输入提示词的图像项目"
 }

@@ -3,7 +3,7 @@ import json
 import pytest
 
 from servus.core.config import UserError
-from servus.modules.assistant.discovery import ToolDiscovery
+from servus.modules.assistant.discovery import CORE, ToolDiscovery
 from servus.modules.assistant.runner import compact_schema
 
 
@@ -18,7 +18,8 @@ def test_tool_discovery_reduces_schema_overhead_and_cannot_expand_permissions(ap
         for tool in app.state.chats.assistant.tools.tools.values()
     ]
     discovery = ToolDiscovery(catalog, "Hello")
-    assert len(discovery.catalog()) <= 3
+    # Discovery itself plus the few tools people ask for first, in any language.
+    assert [item["name"] for item in discovery.catalog()] == ["discover_tools", *CORE]
     assert len(discovery.instructions()) < len(json.dumps(catalog)) * 0.4
     result = discovery.discover({"names": ["list_projects"]})
     assert result["tools"][0]["name"] == "list_projects"
@@ -28,14 +29,14 @@ def test_tool_discovery_reduces_schema_overhead_and_cannot_expand_permissions(ap
         restricted.discover({"names": ["definitely_unavailable"]})
     for tool in catalog:
         discovery.discover({"names": [tool["name"]]})
-        assert len(discovery.catalog()) <= 6
+        assert len(discovery.catalog()) <= 9
 
 
 def test_summary_index_search_pagination_and_atomic_rollback(client, app, monkeypatch):
     store = app.state.store
     ids = []
     for index in range(7):
-        chat = client.post("/api/text/chats", json={"title": f"Árvíztűrő notes {index}"}).json()
+        chat = client.post("/api/text/chats", json={"title": f"Árvíztűrő notes {index}", "assistant_enabled": False}).json()
         ids.append(chat["id"])
     # A list/search never opens full chat records.
     original = store.get
@@ -79,7 +80,7 @@ def test_summary_index_search_pagination_and_atomic_rollback(client, app, monkey
 
 
 def test_message_delta_sends_only_changed_messages_and_handles_cache_eviction(client, app):
-    chat = client.post("/api/text/chats", json={}).json()
+    chat = client.post("/api/text/chats", json={"assistant_enabled": False}).json()
     chat["messages"] = [
         {
             "id": "one",
@@ -114,7 +115,7 @@ def test_message_delta_sends_only_changed_messages_and_handles_cache_eviction(cl
 
 
 def test_stream_patch_avoids_loading_history_and_keeps_portable_record(client, app, monkeypatch):
-    chat = client.post("/api/text/chats", json={}).json()
+    chat = client.post("/api/text/chats", json={"assistant_enabled": False}).json()
     chat["messages"] = [{"id": "one", "role": "assistant", "content": "Before", "status": "running", "created_at": chat["created_at"]}]
     app.state.chats.persist(chat)
     revision = app.state.chats.updates.snapshot(chat["id"])["revision"]

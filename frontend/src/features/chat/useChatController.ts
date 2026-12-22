@@ -454,7 +454,7 @@ export function useChatController({
   }
   async function toggleAssistant() {
     await perform(async () => {
-      const enabled = !chat?.assistant_enabled;
+      const enabled = !(chat?.assistant_enabled ?? true);
       const selectedModel =
         enabled && !models.find((m) => m.id === modelId)?.execution
           ? assistantStatus?.default_model_id || modelId

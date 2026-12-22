@@ -710,7 +710,6 @@
   "Choose this workspace in Chat or in the agent settings before using its tools.": "Válassza ki ezt a munkaterületet a Chat vagy az ügynök beállításaiban, mielőtt az eszközöket használná.",
   "Choose tools from the available agent tool list.": "Válassza ki az eszközöket a rendelkezésre álló ügynök eszközlistából.",
   "Choose up to four different chats, excluding this chat.": "Válasszon akár négy különböző csevegés, kivéve ezt a csevegést.",
-  "Choose what this conversation can do. Assistant mode is off for new chats.": "Válaszd ki, mire legyen képes ez a beszélgetés. Az asszisztens mód új csevegéseknél ki van kapcsolva.",
   "Choose which other chats this conversation can see": "Válassza ki, hogy melyik más csevegés ezt a beszélgetést látja",
   "Choose workflow file": "Válassza ki a Workflow fájlt",
   "Choose your labels": "Válassza ki a címkéjét",
@@ -3255,7 +3254,6 @@
   "YOUR WORKSPACE": "Saját munkaterületed",
   "You": "Te",
   "You can also drag between the dots on the canvas.": "Azt is húzhatja a pontok között a kanvasok.",
-  "You can change models later. Assistant tools are off until you enable them.": "Később bármikor válthatsz modellt. Az asszisztens eszközei addig ki vannak kapcsolva, amíg be nem kapcsolod őket.",
   "You can use several tools in the same project. A template is a starting point.": "Ugyanabban a projektben több eszköz használható.A templom kiindulópont.",
   "Your Linux desktop may ask you to approve the shortcut. Availability depends on its global shortcut portal.": "A Linux asztal kérheti, hogy jóváhagyja a rövidítést. A rendelkezésre állás függ a globális rövidítést portál.",
   "Your LoRA will learn from an installed image model.": "A LoRA megtanul egy telepített képmodellből.",
@@ -3566,5 +3564,9 @@
   "Stop sharing": "Megosztás leállítása",
   "Stop sharing {value0}": "{value0} megosztásának leállítása",
   "This model has no content filter: it does not refuse requests. Answers can be blunt, wrong or unsuitable for children. You can switch to a filtered model later under Models.": "Ennek a modellnek nincs tartalomszűrője: nem utasít vissza kéréseket. A válaszai lehetnek nyersek, tévesek vagy gyerekeknek nem valók. Később a Modellek menüben válthatsz szűrővel ellátott modellre.",
-  "With Assistant mode on, the assistant can look at, read, copy, move and zip files in the folders you share here. It cannot delete or overwrite anything, and cannot reach any other folder.": "Ha az Asszisztens mód be van kapcsolva, az asszisztens megnézheti, elolvashatja, másolhatja, áthelyezheti és ZIP-be csomagolhatja az itt megosztott mappákban lévő fájlokat. Semmit sem tud törölni vagy felülírni, és más mappához nem fér hozzá."
+  "With Assistant mode on, the assistant can look at, read, copy, move and zip files in the folders you share here. It cannot delete or overwrite anything, and cannot reach any other folder.": "Ha az Asszisztens mód be van kapcsolva, az asszisztens megnézheti, elolvashatja, másolhatja, áthelyezheti és ZIP-be csomagolhatja az itt megosztott mappákban lévő fájlokat. Semmit sem tud törölni vagy felülírni, és más mappához nem fér hozzá.",
+  "Choose what this conversation can do. Assistant mode is on for new chats.": "Válaszd ki, mit tehet ez a beszélgetés. Az asszisztens mód új csevegésekben be van kapcsolva.",
+  "You can change models later. The assistant can search the web and use the app; switch it off in any chat with the Assistant switch.": "A modellt később is lecserélheted. Az asszisztens kereshet a weben és használhatja az alkalmazást; bármelyik csevegésben kikapcsolhatod az Asszisztens kapcsolóval.",
+  "Set up image project": "Képprojekt beállítása",
+  "Set up an image project where I just type a prompt": "Állíts be egy képprojektet, ahol csak a promptot kell beírnom"
 }

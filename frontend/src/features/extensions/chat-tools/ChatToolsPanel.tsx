@@ -5,6 +5,7 @@ import {
   Braces,
   FileText,
   Folder,
+  FolderOpen,
   Globe,
   GraduationCap,
   Layers,
@@ -28,6 +29,7 @@ const resource = createResource<ChatTool[]>(
 );
 const icons: Record<string, LucideIcon> = {
   web: Globe,
+  folders: FolderOpen,
   models: Boxes,
   projects: Folder,
   workflows: Workflow,
@@ -123,7 +125,7 @@ export function ChatToolsPanel() {
       )}
       <div className="chat-tools-grid">
         {visible.map((group) => {
-          const Icon = icons[group.id];
+          const Icon = icons[group.id] ?? Layers;
           return (
             <section
               key={group.id}

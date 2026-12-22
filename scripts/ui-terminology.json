@@ -5062,18 +5062,6 @@
       "Изменить чат",
       "چیٹ کو ہٹا دیں"
     ],
-    "Choose what this conversation can do. Assistant mode is off for new chats.": [
-      "Válaszd ki, mire legyen képes ez a beszélgetés. Az asszisztens mód új csevegéseknél ki van kapcsolva.",
-      "Elige qué puede hacer esta conversación. El modo asistente está desactivado en los chats nuevos.",
-      "Choisissez les actions autorisées dans cette conversation. Le mode assistant est désactivé pour les nouvelles discussions.",
-      "Escolha o que esta conversa pode fazer. O modo assistente vem desativado em novos chats.",
-      "选择此对话可以执行的操作。新聊天默认关闭助手模式。",
-      "चुनें कि इस बातचीत में कौन से कार्य किए जा सकते हैं। नई चैट में सहायक मोड बंद रहता है।",
-      "اختر ما يمكن لهذه المحادثة فعله. يكون وضع المساعد متوقفًا في الدردشات الجديدة.",
-      "এই কথোপকথনে কোন কাজগুলো করা যাবে তা বেছে নিন। নতুন চ্যাটে সহকারী মোড বন্ধ থাকে।",
-      "Выберите действия, разрешённые в этой беседе. В новых чатах режим помощника выключен.",
-      "منتخب کریں کہ اس گفتگو میں کون سے کام کیے جا سکتے ہیں۔ نئی چیٹس میں معاون موڈ بند ہوتا ہے۔"
-    ],
     "Model skills & tools": [
       "A modell készségei és eszközei",
       "Habilidades y herramientas de modelo",
@@ -5409,18 +5397,6 @@
       "আমি নিজের মডেল নিয়ে আসবো।",
       "Я приведу свой собственный образ",
       "میں اپنی ماڈل لے جاؤں گا"
-    ],
-    "You can change models later. Assistant tools are off until you enable them.": [
-      "Később bármikor válthatsz modellt. Az asszisztens eszközei addig ki vannak kapcsolva, amíg be nem kapcsolod őket.",
-      "Puedes cambiar los modelos más tarde. las herramientas de asistencia están apagadas hasta que las activas.",
-      "Vous pouvez modifier les modèles plus tard. les outils d'assistance sont désactivés jusqu'à ce que vous les activez.",
-      "Você pode alterar modelos mais tarde. ferramentas de assistência estão apagadas até que você os habilite.",
-      "您可以在以后更改模型. 助理工具在您启用之前关闭。",
-      "आप बाद में मॉडल बदल सकते हैं. सहायक उपकरण तब तक बंद हो जाते हैं जब तक आप उन्हें सक्षम न करें.",
-      "يمكنك تغيير النماذج في وقت لاحق.الأدوات المساعدة مغلقة حتى تتمكن من تشغيلهم.",
-      "আপনি পরে মডেলগুলি পরিবর্তন করতে পারেন. সহকারী সরঞ্জামগুলি আপনাকে তাদের অনুমোদন করার পর্যন্ত বন্ধ থাকে।",
-      "Вы можете изменить модели позже.Ассистентные инструменты отключены до тех пор, пока вы не включите их.",
-      "آپ بعد میں ماڈل تبدیل کر سکتے ہیں مددگار آلات جب تک آپ ان کو فعال نہیں کرتے ہیں."
     ],
     "Your images, files and saved settings, together.": [
       "Képeid, fájljaid és mentett beállításaid egy helyen.",
@@ -10749,6 +10725,54 @@
       "সহকারী মোড চালু থাকলে, আপনি এখানে যে ফোল্ডারগুলো শেয়ার করেন সেগুলোর ফাইল সহকারী দেখতে, পড়তে, কপি করতে, সরাতে এবং ZIP করতে পারে। এটি কিছুই মুছতে বা কোনো ফাইলের ওপর নতুন করে লিখতে পারে না, এবং অন্য কোনো ফোল্ডারে ঢুকতে পারে না।",
       "Когда включён режим помощника, помощник может просматривать, читать, копировать, перемещать и упаковывать в ZIP файлы в папках, к которым вы открыли доступ здесь. Он не может ничего удалить или перезаписать и не имеет доступа к другим папкам.",
       "معاون موڈ آن ہونے پر، معاون ان فولڈروں کی فائلیں دیکھ، پڑھ، کاپی، منتقل اور ZIP کر سکتا ہے جو آپ یہاں شیئر کرتے ہیں۔ وہ کچھ بھی حذف یا اوور رائٹ نہیں کر سکتا، اور کسی دوسرے فولڈر تک نہیں پہنچ سکتا۔"
+    ],
+    "You can change models later. The assistant can search the web and use the app; switch it off in any chat with the Assistant switch.": [
+      "A modellt később is lecserélheted. Az asszisztens kereshet a weben és használhatja az alkalmazást; bármelyik csevegésben kikapcsolhatod az Asszisztens kapcsolóval.",
+      "Puedes cambiar de modelo más adelante. El asistente puede buscar en la web y usar la aplicación; desactívalo en cualquier chat con el interruptor Asistente.",
+      "Vous pourrez changer de modèle plus tard. L’assistant peut chercher sur le web et utiliser l’application ; désactivez-le dans n’importe quelle discussion avec l’interrupteur Assistant.",
+      "Pode trocar de modelo mais tarde. O assistente pode pesquisar na web e usar a aplicação; desative-o em qualquer conversa com o interruptor Assistente.",
+      "之后可以更换模型。助手可以搜索网络并使用本应用；在任何聊天中都可以用“助手”开关将其关闭。",
+      "आप बाद में मॉडल बदल सकते हैं। असिस्टेंट वेब पर खोज सकता है और ऐप का उपयोग कर सकता है; किसी भी चैट में असिस्टेंट स्विच से इसे बंद करें।",
+      "يمكنك تغيير النموذج لاحقًا. يستطيع المساعد البحث في الويب واستخدام التطبيق؛ أوقفه في أي محادثة بمفتاح المساعد.",
+      "পরে মডেল বদলাতে পারবেন। সহকারী ওয়েবে খুঁজতে এবং অ্যাপ ব্যবহার করতে পারে; যেকোনো চ্যাটে সহকারী সুইচ দিয়ে এটি বন্ধ করুন।",
+      "Модель можно сменить позже. Ассистент может искать в интернете и пользоваться приложением; отключите его в любом чате переключателем «Ассистент».",
+      "آپ بعد میں ماڈل بدل سکتے ہیں۔ اسسٹنٹ ویب پر تلاش کر سکتا ہے اور ایپ استعمال کر سکتا ہے؛ کسی بھی چیٹ میں اسسٹنٹ سوئچ سے اسے بند کریں۔"
+    ],
+    "Set up image project": [
+      "Képprojekt beállítása",
+      "Preparar proyecto de imágenes",
+      "Préparer un projet d’images",
+      "Preparar projeto de imagens",
+      "设置图像项目",
+      "इमेज प्रोजेक्ट सेट करें",
+      "إعداد مشروع صور",
+      "ছবির প্রকল্প সেট আপ",
+      "Настроить проект изображений",
+      "تصویری پروجیکٹ ترتیب دیں"
+    ],
+    "Set up an image project where I just type a prompt": [
+      "Állíts be egy képprojektet, ahol csak a promptot kell beírnom",
+      "Prepara un proyecto de imágenes en el que solo escriba el prompt",
+      "Prépare un projet d’images où je n’ai qu’à écrire le prompt",
+      "Prepara um projeto de imagens em que eu só escreva o prompt",
+      "设置一个我只需输入提示词的图像项目",
+      "ऐसा इमेज प्रोजेक्ट सेट करें जिसमें मुझे बस प्रॉम्प्ट लिखना हो",
+      "جهّز مشروع صور أكتب فيه الوصف فقط",
+      "এমন একটি ছবির প্রকল্প সেট আপ করো যেখানে আমি শুধু প্রম্পট লিখব",
+      "Настрой проект изображений, где мне нужно только ввести запрос",
+      "ایسا تصویری پروجیکٹ ترتیب دیں جس میں مجھے صرف پرامپٹ لکھنا ہو"
+    ],
+    "Choose what this conversation can do. Assistant mode is on for new chats.": [
+      "Válaszd ki, mit tehet ez a beszélgetés. Az asszisztens mód új csevegésekben be van kapcsolva.",
+      "Elige qué puede hacer esta conversación. El modo asistente está activado en los chats nuevos.",
+      "Choisissez ce que cette conversation peut faire. Le mode assistant est activé dans les nouvelles discussions.",
+      "Escolha o que esta conversa pode fazer. O modo assistente vem ativado nas novas conversas.",
+      "选择此对话可以做什么。新聊天默认开启助手模式。",
+      "चुनें कि यह बातचीत क्या कर सकती है। नई चैट में असिस्टेंट मोड चालू रहता है।",
+      "اختر ما يمكن لهذه المحادثة فعله. وضع المساعد مفعّل في المحادثات الجديدة.",
+      "এই কথোপকথন কী করতে পারবে তা বেছে নিন। নতুন চ্যাটে সহকারী মোড চালু থাকে।",
+      "Выберите, что может делать этот разговор. В новых чатах режим ассистента включён.",
+      "منتخب کریں کہ یہ گفتگو کیا کر سکتی ہے۔ نئی چیٹس میں اسسٹنٹ موڈ آن ہوتا ہے۔"
     ]
   }
 }

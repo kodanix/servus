@@ -23,18 +23,24 @@ Not on Windows or Linux? Servus currently supports only these two systems.
 
 ## What is new in @VERSION
 
-- **File work in folders you allow.** With **Assistant** on, ask in plain words to list, copy,
-  move, rename or zip files in a folder on your computer. Servus asks you first and shows the
-  exact folder; nothing happens until you press **Allow and continue**. The assistant cannot
-  delete or overwrite anything and cannot reach folders you have not shared.
-- **First start now installs a model without a content filter.** New installations download a
-  Qwen3 "Unfiltered" model sized for the computer: it does not refuse requests, and answers can be
-  unsuitable for children. The welcome screen says so before downloading. The ordinary Qwen3,
-  Granite and Phi-4 models remain one click away under **Models → Chat models**.
-- **Smaller unfiltered models.** Qwen3 0.6B and 1.7B Unfiltered join the 4B and 8B versions.
+- **One request, ready to prompt.** Ask in chat for an image project, for example "I want a text to
+  image project for anime characters where I just type a prompt". The assistant picks a tested
+  image model for your computer, downloads it, creates the project and selects the model. Then you
+  only type a prompt and press **Generate**. Name a LoRA by its Hugging Face link and it is added.
+- **Assistant is on in new chats.** The model can search the web and use the app straight away.
+  Turn the **Assistant** switch off in any chat that should only talk. Folders on your computer
+  still need your permission, and nothing is deleted without your confirmation.
+- **Fewer questions, fewer dead ends.** The assistant now carries a request to the end with
+  sensible defaults, always has its most used tools at hand in every language, recovers from a
+  wrongly worded tool call instead of giving up, and no longer runs out of time while a model
+  downloads.
 
 Good to know:
 
+- Image models are large (4 to 7 GB) and need a graphics card to be fast. On a computer without
+  one, a picture can take many minutes.
+- The model installed at first start has no content filter; its answers can be unsuitable for
+  children. Filtered models are one click away under **Models → Chat models**.
 - The smallest models are fast but make mistakes with numbers and reasoning. Check important
   facts, or download a larger model if your computer can run it.
 - On Linux, chat runs on the processor. Graphics-card acceleration for chat is Windows only.

@@ -18,7 +18,7 @@ def test_examples_compile_and_block_schemas_match_runtime():
 def test_catalog_is_read_only_and_respects_assistant_mode(client, app):
     store = app.state.store
     store.put("text_model", {"id": "catalog-model", "name": "Fixture", "path": "unused"})
-    chat = client.post("/api/text/chats", json={"model_id": "catalog-model"}).json()
+    chat = client.post("/api/text/chats", json={"model_id": "catalog-model", "assistant_enabled": False}).json()
     actor = {"source": "assistant", "chat_id": chat["id"]}
     with pytest.raises(UserError, match="Assistant mode is off"):
         app.state.app_tools.invoke("automation_blocks", {}, actor)

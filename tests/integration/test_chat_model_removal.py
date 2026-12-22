@@ -78,7 +78,7 @@ def remove(client, model_id):
 
 
 def new_chat(client, model_id, **settings):
-    chat = client.post("/api/text/chats", json={"model_id": model_id}).json()
+    chat = client.post("/api/text/chats", json={"model_id": model_id, "assistant_enabled": False}).json()
     if settings:
         response = client.patch(f"/api/text/chats/{chat['id']}", json=settings)
         assert response.status_code == 200, response.text

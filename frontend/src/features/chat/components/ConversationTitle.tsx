@@ -62,7 +62,7 @@ export function ConversationTitle({
             ? chat.assistant_enabled
               ? t("Workspace connected")
               : t("Workspace paused")
-            : chat?.assistant_enabled
+            : (chat?.assistant_enabled ?? true)
               ? t("Assistant can search the web and use the app")
               : t("Chat only")}
         </div>
@@ -70,7 +70,7 @@ export function ConversationTitle({
       <div className="chat-header-actions">
         <AssistantControls
           compact
-          enabled={!!chat?.assistant_enabled}
+          enabled={chat?.assistant_enabled ?? true}
           disabled={
             busy ||
             loading ||
