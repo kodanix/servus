@@ -195,7 +195,6 @@ export function ProjectWorkspace({
     <section className="project-workspace" aria-label={t("Project workspace")}>
       <header className="workspace-heading">
         <div>
-          <p className="eyebrow">{t("A PLACE FOR YOUR AI TO WORK")}</p>
           <h2>
             {t("Project workspace ")}
             <span className="beta-badge">{t("Beta")}</span>

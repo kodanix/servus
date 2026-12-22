@@ -452,34 +452,6 @@ export function useChatController({
       await refresh();
     });
   }
-  async function toggleAssistant() {
-    await perform(async () => {
-      const enabled = !(chat?.assistant_enabled ?? true);
-      const selectedModel =
-        enabled && !models.find((m) => m.id === modelId)?.execution
-          ? assistantStatus?.default_model_id || modelId
-          : modelId;
-      if (!selectedModel) {
-        await api("/assistant/setup", {});
-        await refresh();
-        return;
-      }
-      if (chat)
-        await saveChat({
-          assistant_enabled: enabled,
-          ...(enabled ? { model_id: selectedModel } : {}),
-        });
-      else {
-        const created = await chatApi.request("/text/chats", {
-          model_id: selectedModel,
-          assistant_enabled: enabled,
-        });
-        chooseChat(created.id);
-        setChat(created);
-        await refresh();
-      }
-    });
-  }
   return {
     nextCursor,
     chatTotal,
@@ -532,7 +504,6 @@ export function useChatController({
     chooseModel,
     send,
     newChat,
-    toggleAssistant,
     onNavigate,
   };
 }

@@ -96,7 +96,9 @@ stealing the composer focus.
 Open **Settings → About & updates** for the installed version, **Check for
 updates**, download progress and **Restart and update**. Automatic
 checking/downloading is on by default and can be disabled. A downloaded update
-installs when the app closes while idle, or when the user chooses restart.
+installs silently, without an installer window: choose **Restart and update**
+and Servus reopens on the new version, or simply close Servus while idle and the
+next start is already updated.
 Active downloads, model runs, and workflows prevent the update restart. Linux
 package updates may ask for the OS administrator password.
 

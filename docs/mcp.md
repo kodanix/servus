@@ -13,8 +13,8 @@ http://127.0.0.1:7865/mcp/
 
 The trailing slash is intentional. The server runs inside the app process and
 stops when Servus stops. It starts **disabled**. It is separate from the
-per-chat Assistant mode switch; external clients can operate the app when MCP is
-enabled even if all chat switches are off.
+built-in agent; external clients can operate the app when MCP is
+enabled.
 
 <details>
 <summary>On this page</summary>

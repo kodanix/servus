@@ -68,18 +68,19 @@ test("the Models page offers tested chat models rated for this computer", async 
   ).toHaveCount(0);
   const gallery = page.getByRole("list", { name: "Models you can download" });
   for (const name of [
-    "Qwen3 0.6B",
-    "Qwen3 1.7B",
-    "Granite 4.0 Micro",
-    "Qwen3 4B",
-    "Qwen3 8B",
-    "Phi-4",
+    "Qwen3 0.6B Unfiltered",
+    "Qwen3 1.7B Unfiltered",
+    "Qwen3 4B Unfiltered",
+    "Qwen3 8B Unfiltered",
+    "Qwen3 14B Unfiltered",
   ])
     await expect(
       gallery.getByRole("button", { name: `Download ${name}`, exact: true }),
     ).toBeVisible();
   await expect(gallery.getByText("Best for your computer")).toHaveCount(1);
-  await expect(gallery.getByText("free to use").first()).toBeVisible();
+  // Only models without a content filter are offered.
+  await expect(gallery.getByRole("listitem")).toHaveCount(5);
+  await expect(gallery.getByText("No content filter")).toHaveCount(5);
 
   await page.getByRole("tab", { name: "Image models", exact: true }).click();
   await expect(
@@ -100,7 +101,9 @@ test("one click downloads a chat model and shows its progress", async ({
     progress: 42,
     message: "Downloading 1/1",
     created_at: new Date().toISOString(),
-    payload: { request: { filename: "Qwen3-0.6B-Q8_0.gguf" } },
+    payload: {
+      request: { filename: "mlabonne_Qwen3-0.6B-abliterated-Q8_0.gguf" },
+    },
   };
   await page.route("**/api/text/models/hub", async (route) => {
     requested = route.request().postDataJSON();
@@ -113,15 +116,18 @@ test("one click downloads a chat model and shows its progress", async ({
   await page.addInitScript(() => localStorage.setItem("servus.page", "models"));
   await page.goto("/");
   await page
-    .getByRole("button", { name: "Download Qwen3 0.6B", exact: true })
+    .getByRole("button", {
+      name: "Download Qwen3 0.6B Unfiltered",
+      exact: true,
+    })
     .click();
   const progress = page.getByRole("progressbar", {
-    name: "Downloading Qwen3 0.6B",
+    name: "Downloading Qwen3 0.6B Unfiltered",
   });
   await expect(progress).toContainText("Downloading… 42%");
-  expect(requested.filename).toBe("Qwen3-0.6B-Q8_0.gguf");
+  expect(requested.filename).toBe("mlabonne_Qwen3-0.6B-abliterated-Q8_0.gguf");
   expect(requested.source).toMatch(
-    /^https:\/\/huggingface\.co\/Qwen\/Qwen3-0\.6B-GGUF\/tree\/[0-9a-f]{40}$/,
+    /^https:\/\/huggingface\.co\/bartowski\/mlabonne_Qwen3-0\.6B-abliterated-GGUF\/tree\/[0-9a-f]{40}$/,
   );
 });
 
@@ -130,13 +136,13 @@ test("a downloaded chat model can be removed and offered again", async ({
 }) => {
   const model = {
     id: "model-1",
-    name: "Qwen3-0.6B-Q8_0",
-    path: "/data/text-models/Qwen--Qwen3-0.6B-GGUF--23749fefcc72/Qwen3-0.6B-Q8_0.gguf",
+    name: "mlabonne_Qwen3-0.6B-abliterated-Q8_0",
+    path: "/data/text-models/bartowski--mlabonne_Qwen3-0.6B-abliterated-GGUF--685569d296a7/mlabonne_Qwen3-0.6B-abliterated-Q8_0.gguf",
     size_bytes: 639446688,
     format: "GGUF",
     backend: "llama.cpp",
     license: "Apache-2.0",
-    repo: "Qwen/Qwen3-0.6B-GGUF",
+    repo: "bartowski/mlabonne_Qwen3-0.6B-abliterated-GGUF",
   };
   let installed = true;
   let deleted = "";
@@ -147,7 +153,7 @@ test("a downloaded chat model can be removed and offered again", async ({
     const items = await (await route.fetch()).json();
     await route.fulfill({
       json: items.map((item: { key: string }) =>
-        item.key === "qwen3-0.6b" && installed
+        item.key === "qwen3-0.6b-unfiltered" && installed
           ? { ...item, installed_id: model.id }
           : item,
       ),
@@ -181,10 +187,16 @@ test("a downloaded chat model can be removed and offered again", async ({
 
   const gallery = page.getByRole("list", { name: "Models you can download" });
   await expect(
-    gallery.getByRole("button", { name: "Download Qwen3 1.7B", exact: true }),
+    gallery.getByRole("button", {
+      name: "Download Qwen3 1.7B Unfiltered",
+      exact: true,
+    }),
   ).toBeVisible();
   await expect(
-    gallery.getByRole("button", { name: "Download Qwen3 0.6B", exact: true }),
+    gallery.getByRole("button", {
+      name: "Download Qwen3 0.6B Unfiltered",
+      exact: true,
+    }),
   ).toHaveCount(0);
   // A model without a content filter always says so.
   const unfiltered = gallery
@@ -196,9 +208,11 @@ test("a downloaded chat model can be removed and offered again", async ({
   ).toContainText("No content filter");
 
   await page
-    .getByRole("button", { name: "Remove Qwen3 0.6B", exact: true })
+    .getByRole("button", { name: "Remove Qwen3 0.6B Unfiltered", exact: true })
     .click();
-  const dialog = page.getByRole("dialog", { name: "Remove Qwen3 0.6B?" });
+  const dialog = page.getByRole("dialog", {
+    name: "Remove Qwen3 0.6B Unfiltered?",
+  });
   await expect(dialog).toContainText("frees 609.82 MB of disk space");
   await expect(dialog).toContainText(
     "Chats that used this model (2) can continue after you add another model.",
@@ -210,20 +224,26 @@ test("a downloaded chat model can be removed and offered again", async ({
   expect(deleted).toBe("");
 
   await page
-    .getByRole("button", { name: "Remove Qwen3 0.6B", exact: true })
+    .getByRole("button", { name: "Remove Qwen3 0.6B Unfiltered", exact: true })
     .click();
   await dialog
     .getByRole("button", { name: "Remove model", exact: true })
     .click();
   await expect(page.getByRole("status")).toContainText(
-    "Qwen3 0.6B was removed. 609.82 MB of disk space is free again.",
+    "Qwen3 0.6B Unfiltered was removed. 609.82 MB of disk space is free again.",
   );
   expect(deleted).toBe("DELETE");
   await expect(
-    page.getByRole("button", { name: "Remove Qwen3 0.6B", exact: true }),
+    page.getByRole("button", {
+      name: "Remove Qwen3 0.6B Unfiltered",
+      exact: true,
+    }),
   ).toHaveCount(0);
   await expect(
-    gallery.getByRole("button", { name: "Download Qwen3 0.6B", exact: true }),
+    gallery.getByRole("button", {
+      name: "Download Qwen3 0.6B Unfiltered",
+      exact: true,
+    }),
   ).toBeVisible();
   expect(
     await page.evaluate(() => localStorage.getItem("servus.text.model")),

@@ -100,7 +100,6 @@ export function Studio({
       <HardwareHints modelId={draft.model_id} kind="image" />
       <div className="studio-heading">
         <div>
-          <p className="eyebrow">{t("PROJECT STUDIO")}</p>
           <h1>{project.name}</h1>
         </div>
         <div className="heading-actions">

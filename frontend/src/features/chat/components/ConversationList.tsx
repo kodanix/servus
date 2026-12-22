@@ -100,7 +100,7 @@ export function ConversationList({
               ? t("Search results")
               : archived
                 ? t("ARCHIVED CHATS")
-                : t("YOUR CONVERSATIONS")}
+                : t("Chats")}
           </span>
           <span aria-live="polite">{searching ? "" : number(chatTotal)}</span>
         </div>

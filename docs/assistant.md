@@ -2,12 +2,10 @@
 
 [All guides](README.md) · [Home](../README.md)
 
-**Assistant mode is on in every new conversation**, so the model can search the
-web and operate the application as soon as you ask. Turn the **Assistant**
-switch in the compact header off for a chat that should only talk: with the
-switch off the model cannot go online or call any application tool. Chats made
-before version 0.23 keep the setting they had. A new chat with an API model
-whose tool support is not verified starts off. Workspace access and **MCP &
+**Every conversation is an agent.** The model can search the web and operate the
+application as soon as you ask; there is no switch to turn on. Chats made in
+earlier versions were switched on by the update. The one exception is a chat
+with an API model whose tool support is not verified: it only talks. Workspace access and **MCP &
 tools** are under **Settings > Tools & workspace**.
 
 The assistant works until the request is done and chooses sensible defaults
@@ -31,10 +29,7 @@ project for anime characters where I just type a prompt"*. The assistant runs
 Then open **Projects**, choose the project, type a prompt and press
 **Generate**. Downloading does not count against the run's time limit.
 
-The header and composer show whether app actions are enabled. If a chat says it
-cannot fetch model details or check your disk, enable Assistant and send the
-request again. Previous messages are kept; enabling the switch does not replay
-an earlier request automatically. The internal capability instructions follow
+A chat that can only talk says **Chat only** under its title. The internal capability instructions follow
 the selected mode, including conversations created with older factory
 instructions. Custom instructions remain editable and unchanged.
 
@@ -166,7 +161,7 @@ when you want images.
 
 ## Automatic tasks and deletion
 
-With Assistant mode on, requested imports/downloads, configuration changes,
+Requested imports/downloads, configuration changes,
 workflow runs, generation and training run automatically. No additional approval
 step is inserted for those operations. The assistant may ask for an essential
 missing model, subject, dataset or folder.
@@ -188,8 +183,7 @@ backed up in `servus.automation.previousDraft` when following this link; save
 important drafts with Automation's Save button.
 
 Queued jobs are awaited before the assistant receives their outcome. **Stop
-reply** cancels the assistant and its current child job cooperatively. Turning
-Assistant mode off also stops the active assistant turn. Loading weights or
+reply** cancels the assistant and its current child job cooperatively. Loading weights or
 finishing a file operation may take time to stop. Completed changes, downloads,
 images and trained checkpoints remain; there is no rollback. A server restart
 marks interrupted jobs as stopped rather than repeating them automatically.

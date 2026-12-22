@@ -28,14 +28,22 @@ class ModelList(Args):
     type: Literal["all", "image", "text"] = "all"
 
 
+MODEL_TYPE = Field(
+    default="auto",
+    description='"text" for chat and coding models, "image" for picture models. "auto" works it out.',
+)
+
+
 class ModelSearch(Args):
-    query: str = Field(min_length=1, max_length=120)
-    type: Literal["image", "text"] = "image"
+    query: str = Field(min_length=1, max_length=120, description="One to three keywords, not a sentence.")
+    type: Literal["auto", "image", "text"] = MODEL_TYPE
 
 
 class ModelInspect(Args):
-    source: str = Field(min_length=3, max_length=500)
-    type: Literal["image", "text"] = "image"
+    source: str = Field(
+        min_length=3, max_length=500, description="Repository id such as owner/name, or its link."
+    )
+    type: Literal["auto", "image", "text"] = MODEL_TYPE
     filename: str | None = Field(
         default=None,
         max_length=500,

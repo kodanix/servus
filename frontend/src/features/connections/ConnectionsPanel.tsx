@@ -62,7 +62,6 @@ export function ConnectionsPanel({
     <section className="repository-panel">
       <header>
         <div>
-          <p className="eyebrow">{t("PROJECT CONNECTIONS")}</p>
           <h2>{t("Bring your own inputs")}</h2>
           <p>
             {t(

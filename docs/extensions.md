@@ -206,7 +206,7 @@ These are **outgoing** connections to external tools. Servus's separate
    the configured local process.
 4. Inspect tool descriptions and schemas. Allow the desired tools, assign text
    models and enable the connection.
-5. Turn on Assistant mode in a chat using an assigned model. The assistant can
+5. Open a chat using an assigned model. The assistant can
    list available external tools and call the allowed ones.
 
 Import and Save do not execute a server. **Discover tools does execute a

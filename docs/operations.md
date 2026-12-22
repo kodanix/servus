@@ -41,7 +41,7 @@ required.
   name and does not alter existing chats.
 - Each message has **Branch from here** and **Edit & retry** or **Regenerate in
   a branch**. Originals stay intact. Retrying/regenerating produces a normal
-  chat reply with Assistant mode off so past tool mutations are not replayed.
+  chat reply in a new branch; the original conversation is kept.
   **Duplicate conversation** copies messages and settings with fresh message
   IDs, preserving only explicitly selected context links.
 

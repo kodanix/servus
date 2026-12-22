@@ -2,9 +2,10 @@
 
 Every entry needs no account and is pinned to an exact revision so a download is always the
 file that was tested with the bundled chat engine. STARTERS are published by the model's own
-maker. UNFILTERED are community versions of the same models, changed so they no longer refuse
-requests; by the project owner's decision they are what first start downloads and what the
-model list suggests. They are always labelled as having no content filter.
+maker and are kept only as the size reference for older installations. UNFILTERED are community
+versions of the same models, changed so they no longer refuse requests; by the project owner's
+decision they are the only models first start downloads and the model list offers. They are
+always labelled as having no content filter.
 """
 
 STARTERS = [
@@ -59,41 +60,12 @@ UNFILTERED = [
 ]
 UNFILTERED_8B = _unfiltered("8B", "0e66e6f836c802246b69941780ec8ef32670dc09", "Q4_K_M", 5027784288, 8.2)
 
-# Shown in the app as one-click downloads: the suggested kind first, each group smallest first.
-GALLERY = [
-    *UNFILTERED,
-    UNFILTERED_8B,
-    STARTERS[0],
-    STARTERS[1],
-    {
-        "key": "granite-4.0-micro",
-        "repo": "ibm-granite/granite-4.0-micro-GGUF",
-        "revision": "55cded3dcb8ab9f0fdd5373f4e960ffb7fda1c61",
-        "filename": "granite-4.0-micro-Q4_K_M.gguf",
-        "size_bytes": 2099502528,
-        "params_b": 3.4,
-        "license": "Apache-2.0",
-    },
-    STARTERS[2],
-    {
-        "key": "qwen3-8b",
-        "repo": "Qwen/Qwen3-8B-GGUF",
-        "revision": "7c41481f57cb95916b40956ab2f0b139b296d974",
-        "filename": "Qwen3-8B-Q4_K_M.gguf",
-        "size_bytes": 5027783488,
-        "params_b": 8.2,
-        "license": "Apache-2.0",
-    },
-    {
-        "key": "phi-4",
-        "repo": "microsoft/phi-4-gguf",
-        "revision": "6edc2ef6664b739a8e11e62f2672ff6afe0c15ac",
-        "filename": "phi-4-Q4_K_S.gguf",
-        "size_bytes": 8440762560,
-        "params_b": 14.7,
-        "license": "MIT",
-    },
-]
+UNFILTERED_14B = _unfiltered("14B", "e42ad8d737563dc9c98f4cadf69b076394cec802", "Q4_K_M", 9001753696, 14.8)
+
+# Shown in the app as one-click downloads, smallest first. By the project owner's decision the
+# list holds only models without a content filter; any other GGUF model can still be added by
+# its Hugging Face link.
+GALLERY = [*UNFILTERED, UNFILTERED_8B, UNFILTERED_14B]
 
 
 GIB = 1024**3
@@ -129,13 +101,24 @@ def recommended_index(profile):
     return 1 if ram >= 7.5 else 0
 
 
+def best(profile):
+    """The model to suggest: larger ones act far more reliably, so a strong graphics card gets one."""
+    vram = usable_vram(profile) / GIB
+    if vram >= 11.5:
+        return UNFILTERED_14B
+    if vram >= 7.5:
+        return UNFILTERED_8B
+    return UNFILTERED[recommended_index(profile)]
+
+
 def source(item):
     return f"https://huggingface.co/{item['repo']}/tree/{item['revision']}"
 
 
 def starter(profile, small=False):
-    index = 0 if small else recommended_index(profile)
-    item = UNFILTERED[index]
+    # First start never downloads more than the 8B model (5 GB); the 14B one is a suggestion.
+    suggested = best(profile)
+    item = UNFILTERED[0] if small else UNFILTERED_8B if suggested is UNFILTERED_14B else suggested
     return {
         **item,
         "source": source(item),
@@ -168,7 +151,7 @@ def fit(item, profile):
 
 def gallery(profile, installed=()):
     """The one-click list for this computer. `installed` holds saved text model records."""
-    best = UNFILTERED[recommended_index(profile)]["key"]
+    suggested = best(profile)["key"]
     result = []
     for item in GALLERY:
         stem = item["filename"].removesuffix(".gguf")
@@ -187,7 +170,7 @@ def gallery(profile, installed=()):
                 "unfiltered": bool(item.get("unfiltered")),
                 "source": source(item),
                 "fit": fit(item, profile),
-                "recommended": item["key"] == best,
+                "recommended": item["key"] == suggested,
                 "installed_id": owned["id"] if owned else None,
             }
         )

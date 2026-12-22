@@ -467,7 +467,7 @@ export function ChatComposer({
               ? selectedModel?.execution === "provider"
                 ? t("Provider is replying · stopping may not stop billing")
                 : t("Working on your machine · you can switch chats")
-              : modelHint || t("Enter to send · Shift + Enter for a new line")}
+              : modelHint}
           </span>
           <span>{t("Models can make mistakes.")}</span>
         </div>

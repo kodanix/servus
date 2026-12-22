@@ -82,7 +82,6 @@ export function ActivityPage({
       </div>
       <header className="ops-header">
         <div>
-          <p className="eyebrow">{t("YOUR LOCAL WORKSPACE")}</p>
           <h1>
             <Activity size={28} />
             {t("Activity (archived)")}

@@ -78,7 +78,6 @@ export function ProvidersPage() {
     <section className="providers-page" aria-label={t("API providers")}>
       <div className="providers-heading">
         <div>
-          <p className="eyebrow">{t("OPTIONAL CONNECTIONS")}</p>
           <h2>{t("Bring your own API")}</h2>
           <p className="muted">
             {t(

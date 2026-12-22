@@ -108,7 +108,6 @@ export function RepositoryPanel({
     <section className="repository-panel">
       <header>
         <div>
-          <p className="eyebrow">{t("CODE PROJECT")}</p>
           <h2>{t("Read, improve, then review")}</h2>
           <p>
             {t(

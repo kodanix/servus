@@ -76,7 +76,6 @@ export function TrainPage({
     <main className="page training-page">
       <div className="page-heading">
         <div>
-          <p className="eyebrow">{t("A LITTLE MORE YOURS")}</p>
           <h1>{t("Train your models")}</h1>
           <p className="muted">
             {t(

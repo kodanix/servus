@@ -942,8 +942,8 @@ test("conversation space, collapsible list and keyboard settings keep chat reada
     dialog.getByRole("tab", { name: "Tools & workspace" }),
   ).toBeFocused();
   await expect(
-    dialog.getByRole("switch", { name: "Assistant mode" }),
-  ).toHaveAttribute("aria-checked", "true");
+    dialog.getByRole("button", { name: "Tools & connections", exact: true }),
+  ).toBeVisible();
   await page.keyboard.press("End");
   await expect(
     dialog.getByRole("region", { name: "Model memory" }),

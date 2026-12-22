@@ -1,0 +1,168 @@
+/* The main navigation is a narrow icon rail. The current place is marked by a pill on the
+   rail's edge and a circle that squares off, so no label has to be read to find it. Every
+   button keeps its name for screen readers and as a tooltip. Phones keep their bottom bar. */
+@media (min-width: 651px) {
+  :root {
+    --sidebar: 68px;
+  }
+  .sidebar {
+    padding: 12px 0 10px;
+    align-items: center;
+    background: var(--inset);
+    border-inline-end: 1px solid var(--line);
+    overflow: visible;
+  }
+  .sidebar .brand {
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    margin: 0 0 6px;
+    justify-content: center;
+  }
+  .sidebar .brand img {
+    width: 38px;
+    height: 38px;
+  }
+  .sidebar .brand > span,
+  .sidebar .device-details,
+  .sidebar .device-status > span:not(.status-light),
+  .sidebar .computer-load-label,
+  .sidebar .app-settings-button > span {
+    display: none;
+  }
+  /* Kept for screen readers and tests: the button is still called "Search Ctrl K". */
+  .sidebar .workspace-search > *:not(svg) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .sidebar > nav {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 0 0;
+    border-block-start: 1px solid var(--line);
+    overflow: visible;
+  }
+  .sidebar .nav-item,
+  .sidebar .workspace-search,
+  .sidebar .app-settings-button,
+  .sidebar .sidebar-device,
+  .sidebar .task-status {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    min-height: 46px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 23px;
+    background: var(--surface);
+    font-size: 0;
+    color: var(--text-secondary);
+    transition:
+      border-radius var(--motion-fast) ease,
+      background var(--motion-fast) ease;
+  }
+  .sidebar .nav-item > span:not(.feature-icon) {
+    display: none;
+  }
+  .sidebar .nav-item > .feature-icon {
+    margin: 0;
+    background: none;
+  }
+  .sidebar .nav-item:hover,
+  .sidebar .nav-item.active,
+  .sidebar .workspace-search:hover,
+  .sidebar .app-settings-button:hover,
+  .sidebar .sidebar-device:hover,
+  .sidebar .sidebar-device[aria-current="page"] {
+    border-radius: 15px;
+    background: var(--raised);
+    color: var(--text);
+  }
+  .sidebar .nav-item::before,
+  .sidebar .sidebar-device::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: -11px;
+    width: 4px;
+    height: 0;
+    border-radius: 0 4px 4px 0;
+    background: var(--text);
+    transition: height var(--motion-fast) ease;
+  }
+  [dir="rtl"] .sidebar .nav-item::before,
+  [dir="rtl"] .sidebar .sidebar-device::before {
+    border-radius: 4px 0 0 4px;
+  }
+  .sidebar .nav-item:hover::before,
+  .sidebar .sidebar-device:hover::before {
+    height: 18px;
+  }
+  .sidebar .nav-item.active::before,
+  .sidebar .sidebar-device[aria-current="page"]::before {
+    height: 34px;
+  }
+  .sidebar .sidebar-bottom {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    margin-block-start: auto;
+    padding: 8px 0 0;
+    border: 0;
+  }
+  .sidebar .load-counters {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .sidebar .computer-load {
+    width: 46px;
+    min-height: 0;
+    padding: 0;
+    justify-content: center;
+    border: 0;
+    background: none;
+  }
+  .sidebar .device-status {
+    justify-content: center;
+  }
+  .sidebar .device-status > svg {
+    margin: 0;
+  }
+  .sidebar .device-status .status-light {
+    position: absolute;
+    inset-block-end: 4px;
+    inset-inline-end: 4px;
+    width: 11px;
+    height: 11px;
+    border: 2px solid var(--inset);
+  }
+  .sidebar .sidebar-utilities {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .toast,
+  .toast-region {
+    left: calc(var(--sidebar) + 16px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sidebar .nav-item,
+  .sidebar .nav-item::before {
+    transition: none;
+  }
+}

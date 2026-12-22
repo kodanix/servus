@@ -129,10 +129,13 @@ test("chat workspace access is explicit, persists and can be cleared", async ({
   await expect(
     page.getByRole("combobox", { name: "Chat workspace" }),
   ).toBeDisabled();
-  await page
-    .getByRole("dialog")
-    .getByRole("switch", { name: "Assistant mode" })
-    .click();
+  await page.request.patch(`/api/text/chats/${chat.id}`, {
+    headers,
+    data: { assistant_enabled: true },
+  });
+  await page.reload();
+  await openChatSettings(page, "Tools & workspace");
+  await page.locator(".chat-workspace-panel summary").click();
   await expect(
     page.getByRole("combobox", { name: "Chat workspace" }),
   ).toBeEnabled();
@@ -167,17 +170,21 @@ test("chat workspace access is explicit, persists and can be cleared", async ({
   await expect(page.locator(".chat-workspace-panel summary")).toContainText(
     "Connected",
   );
-  await page
-    .getByRole("dialog")
-    .getByRole("switch", { name: "Assistant mode" })
-    .click();
+  await page.request.patch(`/api/text/chats/${chat.id}`, {
+    headers,
+    data: { assistant_enabled: false },
+  });
+  await page.reload();
+  await openChatSettings(page, "Tools & workspace");
   await expect(page.locator(".chat-workspace-panel summary")).toContainText(
     "Paused",
   );
-  await page
-    .getByRole("dialog")
-    .getByRole("switch", { name: "Assistant mode" })
-    .click();
+  await page.request.patch(`/api/text/chats/${chat.id}`, {
+    headers,
+    data: { assistant_enabled: true },
+  });
+  await page.reload();
+  await openChatSettings(page, "Tools & workspace");
   await page.locator(".chat-workspace-panel summary").click();
   await chooseOption(
     page.getByRole("combobox", { name: "Chat workspace" }),

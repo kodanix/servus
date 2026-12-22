@@ -113,7 +113,6 @@ export function AutomationPage({
     <main className={`page automation-page${focused ? " flow-focused" : ""}`}>
       <div className="page-heading">
         <div>
-          <p className="eyebrow">{t("A LITTLE LESS REPETITION")}</p>
           <h1>
             {t("Automation ")}
             <span className="beta-badge">{t("BETA")}</span>

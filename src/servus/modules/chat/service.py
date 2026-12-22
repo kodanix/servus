@@ -31,11 +31,37 @@ class Chats:
         self.sandboxes = None
         self.attachments = self.web_access = None
         self.memory_status = None
-        self.residency = None
         self.deletion = ChatDeletion(self)
         self.model_removal = None
         self.summaries = ChatSummaries(store)
         self.updates = ChatMessages(store)
+        self.residency = None
+        self.enable_agent_everywhere()
+
+    def enable_agent_everywhere(self):
+        """Once, when updating from a version with an Assistant switch: every chat becomes an agent.
+
+        The switch is gone from the app, so a chat left off could never search or act again.
+        Chats with an API model that cannot call tools stay plain.
+        """
+        with self.store.lock:
+            if self.store.list("agent_always_on"):
+                return
+            for chat in self.store.list("chat"):
+                if chat.get("assistant_enabled"):
+                    continue
+                try:
+                    reference = model_reference(chat.get("model_id"), chat.get("model_ref"))
+                    if reference["kind"] == "provider" and not self.resolve_model(
+                        chat.get("model_id"), chat.get("model_ref")
+                    ).get("tools_supported"):
+                        continue
+                except Exception:
+                    if (chat.get("model_ref") or {}).get("kind") == "provider":
+                        continue
+                chat["assistant_enabled"] = True
+                self.store.persist("chat", chat, Path(chat["folder"]) / "chat.json")
+            self.store.put("agent_always_on", {"id": "done", "at": now()})
 
     def resolve_model(self, model_id=None, model_ref=None):
         if hasattr(self.engine, "resolve"):
@@ -324,9 +350,9 @@ class Chats:
             branch = self.duplicate(chat_id, source["messages"][index]["id"])
             images = branch["messages"][index].get("attachments", [])
             branch["messages"] = branch["messages"][:index]
-            # Retrying tool-assisted work must not replay external mutations.
-            # Keep tool history in the original and generate a normal reply here.
-            branch["assistant_enabled"] = False
+            # The retry keeps acting as an agent: a branch that silently lost its tools made the
+            # model say it could not search or download. What already ran stays in the original.
+            branch["assistant_enabled"] = source.get("assistant_enabled", False)
             self.persist(branch)
             return self.send(branch["id"], text, attachment_ids=[r["id"] for r in images][:4])
 
@@ -344,11 +370,10 @@ class Chats:
             branch.update(
                 model_id=payload["model_id"],
                 model_ref=model_reference(payload["model_id"], payload.get("model_ref")),
-                assistant_enabled=False,
                 **payload["settings"],
             )
             branch.update(payload.get("chat_settings", {}))
-            branch["assistant_enabled"] = False
+            branch["assistant_enabled"] = source.get("assistant_enabled", False)
             branch["context_chat_ids"] = [s["id"] for s in payload["snapshot"]["sources"]]
             self.persist(branch)
             return self.send(

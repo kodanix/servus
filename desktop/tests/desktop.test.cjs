@@ -89,8 +89,10 @@ function harness(automatic = true) {
     downloaded++;
   };
   updater.checkForUpdates = async () => {};
-  updater.quitAndInstall = () => {
+  const installs = [];
+  updater.quitAndInstall = (...args) => {
     installed++;
+    installs.push(args);
   };
   const preferences = {
     value: { automaticUpdates: automatic },
@@ -113,6 +115,7 @@ function harness(automatic = true) {
     backend,
     updates,
     installed: () => installed,
+    installs,
     downloaded: () => downloaded,
   };
 }
@@ -128,6 +131,8 @@ test("active tasks prevent update installation without losing the download", asy
   h.backend.prepareUpdate = async () => {};
   assert.equal(await h.updates.install(), true);
   assert.equal(h.installed(), 1);
+  // No installer window; Servus reopens on the new version.
+  assert.deepEqual(h.installs[0], [true, true]);
   assert.equal(h.updater.allowDowngrade, false);
   assert.equal(h.updater.autoInstallOnAppQuit, false);
 });

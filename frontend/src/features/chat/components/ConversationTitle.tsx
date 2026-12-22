@@ -1,6 +1,5 @@
 import { t } from "../../../shared/i18n";
 import { Link2, LockKeyhole, PanelLeft, Settings2 } from "lucide-react";
-import { AssistantControls } from "../AssistantTools";
 import type { ChatController } from "../useChatController";
 import { useAdvancedFeatures } from "../../../shared/lib/advancedFeatures";
 
@@ -13,7 +12,6 @@ type Props = Pick<
   | "busy"
   | "loading"
   | "reply"
-  | "toggleAssistant"
 >;
 
 export function ConversationTitle({
@@ -24,7 +22,6 @@ export function ConversationTitle({
   busy,
   loading,
   reply,
-  toggleAssistant,
 }: Props) {
   const advanced = useAdvancedFeatures();
   return (
@@ -56,29 +53,18 @@ export function ConversationTitle({
           {chat?.title ||
             (loading ? t("Opening chat...") : t("New conversation"))}
         </button>
-        <div>
-          <span className="mini-dot" />
-          {chat?.workspace_id
-            ? chat.assistant_enabled
-              ? t("Workspace connected")
-              : t("Workspace paused")
-            : (chat?.assistant_enabled ?? true)
-              ? t("Assistant can search the web and use the app")
+        {(chat?.workspace_id || chat?.assistant_enabled === false) && (
+          <div>
+            <span className="mini-dot" />
+            {chat.workspace_id
+              ? chat.assistant_enabled
+                ? t("Workspace connected")
+                : t("Workspace paused")
               : t("Chat only")}
-        </div>
+          </div>
+        )}
       </div>
       <div className="chat-header-actions">
-        <AssistantControls
-          compact
-          enabled={chat?.assistant_enabled ?? true}
-          disabled={
-            busy ||
-            loading ||
-            !!chat?.archived ||
-            (!!reply && !chat?.assistant_enabled)
-          }
-          onToggle={() => void toggleAssistant()}
-        />
         {chat && (advanced || !!chat.context_chat_ids.length) && (
           <button
             className={`context-button ${chat.context_chat_ids.length ? "shared" : ""}`}

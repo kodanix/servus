@@ -73,7 +73,6 @@ export function ChatPage({
     chooseModel,
     send,
     newChat,
-    toggleAssistant,
   } = useChatController({ onNavigate });
   return (
     <main
@@ -141,7 +140,6 @@ export function ChatPage({
         saveChat={saveChat}
         chooseModel={chooseModel}
         send={send}
-        toggleAssistant={toggleAssistant}
         onNavigate={onNavigate}
       />
       {dialog === "models" && (
@@ -176,7 +174,7 @@ export function ChatPage({
         >
           <p className="field-hint">
             {t(
-              "Your original conversation is kept. The new branch starts here with Assistant mode off, so earlier tool actions are not repeated.",
+              "Your original conversation is kept. The new branch starts here.",
             )}
           </p>
           <textarea
@@ -229,7 +227,6 @@ export function ChatPage({
           saveChat={saveChat}
           chooseChat={chooseChat}
           refresh={refresh}
-          toggleAssistant={toggleAssistant}
           onNavigate={onNavigate}
         />
       )}

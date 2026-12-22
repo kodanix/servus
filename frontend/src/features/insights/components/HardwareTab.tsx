@@ -66,7 +66,6 @@ export function HardwareTab({
               </dl>
             </section>
             <section className="insight-panel starter-panel">
-              <p className="eyebrow">{t("RECOMMENDED FIRST MODEL")}</p>
               <h2>{hardware.starter.repo.split("/")[1]}</h2>
               <p>
                 {t("Apache-2.0 · about ")}

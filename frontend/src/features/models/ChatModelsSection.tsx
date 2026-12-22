@@ -129,21 +129,13 @@ export function ChatModelsSection({
         aria-label={t("Recommended chat models")}
       >
         <div className="section-heading">
-          <h2>{t("Free models you can add")}</h2>
+          <h2>{t("Add a model")}</h2>
         </div>
-        <p className="chat-models-intro">
-          {t(
-            "Each model is a free download from its original maker and has been tested with Servus. Press Download and it is saved on your computer. After that it works without internet and nothing you type leaves your computer.",
-          )}
-        </p>
         <ChatModelGallery onChanged={changed} hideInstalled refresh={version} />
       </section>
       <div className="chat-models-other">
         <div>
           <strong>{t("Looking for a different model?")}</strong>
-          {t(
-            "Add any compatible model from Hugging Face or from a file you already have.",
-          )}
         </div>
         <button className="button secondary" onClick={() => setAdding(true)}>
           <Plus size={15} />

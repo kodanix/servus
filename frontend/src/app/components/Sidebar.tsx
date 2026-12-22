@@ -1,7 +1,7 @@
 import { t } from "../../shared/i18n";
 import type { ReactNode } from "react";
 import type { WorkspacePage } from "../../shared/navigation";
-import { Cpu, Folder, Plus, Settings } from "lucide-react";
+import { Cpu, Settings } from "lucide-react";
 import { FeatureIcon, featureTone } from "../../shared/ui/FeatureIcon";
 import { ComputerLoad } from "../../features/workspace/ComputerLoad";
 import {
@@ -15,11 +15,9 @@ export function Sidebar({
   modelCount,
   system,
   page,
-  projectId,
   connected,
   setPage,
   setModal,
-  openProject,
   taskStatus,
   searchAction,
 }: {
@@ -50,10 +48,6 @@ export function Sidebar({
           <span className="brand-period">.</span>
         </span>
       </button>
-      <div className="workspace-label">
-        {t("YOUR WORKSPACE")}
-        <span>{t("LOCAL")}</span>
-      </div>
       <nav aria-label={t("Main navigation")}>
         {searchAction}
         {(
@@ -118,35 +112,6 @@ export function Sidebar({
             );
           })}
       </nav>
-      <div className="sidebar-section-heading">
-        <span>{t("RECENT PROJECTS")}</span>
-        <button
-          className="icon-button"
-          aria-label={t("New project")}
-          onClick={() => setModal("project")}
-        >
-          <Plus size={16} />
-        </button>
-      </div>
-      <div className="project-nav">
-        {projects.slice(0, 12).map((item) => (
-          <button
-            key={item.id}
-            className={`project-link ${page === "studio" && projectId === item.id ? "selected" : ""}`}
-            onClick={() => openProject(item)}
-          >
-            <Folder size={16} />
-            <span>{item.name}</span>
-          </button>
-        ))}
-        {projects.length === 0 && (
-          <p className="sidebar-empty">{t("Your ideas will live here.")}</p>
-        )}
-      </div>
-      <button className="sidebar-new" onClick={() => setModal("project")}>
-        <Plus size={16} />
-        {t("New project")}
-      </button>
       <div className="sidebar-bottom">
         <div className="load-counters">
           <ComputerLoad connected={connected} application />

@@ -114,7 +114,9 @@ class Updates {
     }
     return this.state;
   }
-  async install() {
+  // Silent: no installer window. restart reopens Servus on the new version; closing the app
+  // applies the update without reopening it, so the next start is already current.
+  async install({ restart = true } = {}) {
     if (!this.enabled || this.installing || this.state.phase !== "ready")
       return false;
     this.installing = true;
@@ -122,7 +124,7 @@ class Updates {
       await this.backend.prepareUpdate();
       this.set({ phase: "installing", message: "Installing update…" });
       this.onInstall();
-      this.updater.quitAndInstall(false, true);
+      this.updater.quitAndInstall(true, restart);
       return true;
     } catch (error) {
       this.set({ phase: "ready", message: error.message });

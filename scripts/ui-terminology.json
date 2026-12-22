@@ -10773,6 +10773,126 @@
       "এই কথোপকথন কী করতে পারবে তা বেছে নিন। নতুন চ্যাটে সহকারী মোড চালু থাকে।",
       "Выберите, что может делать этот разговор. В новых чатах режим ассистента включён.",
       "منتخب کریں کہ یہ گفتگو کیا کر سکتی ہے۔ نئی چیٹس میں اسسٹنٹ موڈ آن ہوتا ہے۔"
+    ],
+    "Add a model": [
+      "Modell hozzáadása",
+      "Añadir un modelo",
+      "Ajouter un modèle",
+      "Adicionar um modelo",
+      "添加模型",
+      "मॉडल जोड़ें",
+      "إضافة نموذج",
+      "মডেল যোগ করুন",
+      "Добавить модель",
+      "ماڈل شامل کریں"
+    ],
+    "Capable agent for most computers.": [
+      "Ügyes ügynök a legtöbb számítógépre.",
+      "Agente capaz para la mayoría de los ordenadores.",
+      "Agent efficace pour la plupart des ordinateurs.",
+      "Agente capaz para a maioria dos computadores.",
+      "适合大多数电脑的得力智能体。",
+      "ज़्यादातर कंप्यूटरों के लिए सक्षम एजेंट।",
+      "وكيل قدير لمعظم أجهزة الكمبيوتر.",
+      "বেশিরভাগ কম্পিউটারের জন্য দক্ষ এজেন্ট।",
+      "Толковый агент для большинства компьютеров.",
+      "زیادہ تر کمپیوٹروں کے لیے قابل ایجنٹ۔"
+    ],
+    "Fastest. For short questions on older computers.": [
+      "A leggyorsabb. Rövid kérdésekhez, régebbi számítógépekre.",
+      "El más rápido. Para preguntas cortas en ordenadores antiguos.",
+      "Le plus rapide. Pour des questions courtes sur des ordinateurs anciens.",
+      "O mais rápido. Para perguntas curtas em computadores antigos.",
+      "最快。适合在较旧的电脑上问简短的问题。",
+      "सबसे तेज़। पुराने कंप्यूटरों पर छोटे सवालों के लिए।",
+      "الأسرع. للأسئلة القصيرة على الأجهزة القديمة.",
+      "সবচেয়ে দ্রুত। পুরোনো কম্পিউটারে ছোট প্রশ্নের জন্য।",
+      "Самая быстрая. Для коротких вопросов на старых компьютерах.",
+      "سب سے تیز۔ پرانے کمپیوٹروں پر مختصر سوالوں کے لیے۔"
+    ],
+    "Find a small coding model and download it": [
+      "Keress egy kis programozó modellt, és töltsd le",
+      "Busca un modelo pequeño de programación y descárgalo",
+      "Trouve un petit modèle de programmation et télécharge-le",
+      "Encontre um modelo pequeno de programação e baixe-o",
+      "找一个小型编程模型并下载",
+      "एक छोटा कोडिंग मॉडल ढूँढ़ो और डाउनलोड करो",
+      "ابحث عن نموذج برمجة صغير ونزّله",
+      "একটি ছোট কোডিং মডেল খুঁজে ডাউনলোড করো",
+      "Найди небольшую модель для программирования и скачай её",
+      "ایک چھوٹا کوڈنگ ماڈل ڈھونڈو اور ڈاؤن لوڈ کرو"
+    ],
+    "Quick everyday helper.": [
+      "Gyors mindennapi segítő.",
+      "Ayudante rápido para el día a día.",
+      "Assistant rapide pour tous les jours.",
+      "Ajudante rápido para o dia a dia.",
+      "快速的日常助手。",
+      "रोज़मर्रा का तेज़ सहायक।",
+      "مساعد يومي سريع.",
+      "দৈনন্দিন কাজের দ্রুত সহায়ক।",
+      "Быстрый помощник на каждый день.",
+      "روزمرہ کا تیز مددگار۔"
+    ],
+    "Qwen3 14B Unfiltered": [
+      "Qwen3 14B szűretlen",
+      "Qwen3 14B sin filtro",
+      "Qwen3 14B sans filtre",
+      "Qwen3 14B sem filtro",
+      "Qwen3 14B 无过滤版",
+      "Qwen3 14B बिना फ़िल्टर",
+      "Qwen3 14B بدون فلتر",
+      "Qwen3 14B ফিল্টারবিহীন",
+      "Qwen3 14B без фильтра",
+      "Qwen3 14B بغیر فلٹر"
+    ],
+    "Search the web for today's tech news": [
+      "Keress rá a neten a mai technológiai hírekre",
+      "Busca en la web las noticias de tecnología de hoy",
+      "Cherche sur le web les actualités tech du jour",
+      "Pesquise na web as notícias de tecnologia de hoje",
+      "在网上搜索今天的科技新闻",
+      "वेब पर आज की टेक ख़बरें खोजो",
+      "ابحث في الويب عن أخبار التقنية اليوم",
+      "ওয়েবে আজকের প্রযুক্তি খবর খোঁজো",
+      "Найди в интернете сегодняшние новости технологий",
+      "ویب پر آج کی ٹیک خبریں تلاش کرو"
+    ],
+    "Smarter agent. Best with a graphics card.": [
+      "Okosabb ügynök. Videokártyával a legjobb.",
+      "Agente más inteligente. Mejor con tarjeta gráfica.",
+      "Agent plus intelligent. Idéal avec une carte graphique.",
+      "Agente mais inteligente. Melhor com placa de vídeo.",
+      "更聪明的智能体。最好配有显卡。",
+      "ज़्यादा समझदार एजेंट। ग्राफ़िक्स कार्ड के साथ सबसे अच्छा।",
+      "وكيل أذكى. الأفضل مع بطاقة رسومات.",
+      "আরও বুদ্ধিমান এজেন্ট। গ্রাফিক্স কার্ড থাকলে সেরা।",
+      "Более умный агент. Лучше с видеокартой.",
+      "زیادہ ذہین ایجنٹ۔ گرافکس کارڈ کے ساتھ بہترین۔"
+    ],
+    "Smartest agent. Needs a strong graphics card.": [
+      "A legokosabb ügynök. Erős videokártya kell hozzá.",
+      "El agente más inteligente. Necesita una tarjeta gráfica potente.",
+      "L’agent le plus intelligent. Nécessite une carte graphique puissante.",
+      "O agente mais inteligente. Precisa de uma placa de vídeo potente.",
+      "最聪明的智能体。需要性能强的显卡。",
+      "सबसे समझदार एजेंट। दमदार ग्राफ़िक्स कार्ड चाहिए।",
+      "الوكيل الأذكى. يحتاج إلى بطاقة رسومات قوية.",
+      "সবচেয়ে বুদ্ধিমান এজেন্ট। শক্তিশালী গ্রাফিক্স কার্ড লাগে।",
+      "Самый умный агент. Нужна мощная видеокарта.",
+      "سب سے ذہین ایجنٹ۔ طاقتور گرافکس کارڈ درکار ہے۔"
+    ],
+    "Your original conversation is kept. The new branch starts here.": [
+      "Az eredeti beszélgetés megmarad. Az új ág innen indul.",
+      "Tu conversación original se conserva. La nueva rama empieza aquí.",
+      "Votre conversation d’origine est conservée. La nouvelle branche commence ici.",
+      "Sua conversa original é mantida. O novo ramo começa aqui.",
+      "原对话会保留。新分支从这里开始。",
+      "आपकी मूल बातचीत सुरक्षित रहती है। नई शाखा यहाँ से शुरू होती है।",
+      "تبقى محادثتك الأصلية محفوظة. يبدأ الفرع الجديد من هنا.",
+      "আপনার মূল কথোপকথন রাখা হয়। নতুন শাখা এখান থেকে শুরু হয়।",
+      "Исходный разговор сохраняется. Новая ветка начинается здесь.",
+      "آپ کی اصل گفتگو محفوظ رہتی ہے۔ نئی شاخ یہاں سے شروع ہوتی ہے۔"
     ]
   }
 }

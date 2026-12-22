@@ -111,5 +111,5 @@ def search(client, query, limit):
         "query": query,
         "search_query": query,
         "sources": [],
-        "note": "No usable search results were returned. Providers may be unavailable or rate limited. Do not repeat this query or invent sources. Read a known URL, try one different query, or explain this limitation to the user.",
+        "note": "No usable search results were returned. Providers may be unavailable or rate limited. Do not repeat this query or invent sources. Try ONE shorter query of two or three keywords. If that also fails, answer from your own knowledge and say that the web search was unavailable, so the answer is not checked against current sources.",
     }
