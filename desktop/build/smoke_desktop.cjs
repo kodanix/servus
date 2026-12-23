@@ -1,6 +1,7 @@
 const {
   _electron: electron,
 } = require("../../frontend/node_modules/playwright");
+const { mainWindow } = require("./main_window.cjs");
 const path = require("node:path");
 const fs = require("node:fs");
 const root = path.resolve(process.argv[2]);
@@ -36,7 +37,7 @@ const env = Object.fromEntries(
     timeout: 60000,
   });
   try {
-    const page = await app.firstWindow();
+    const page = await mainWindow(app);
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.waitForURL("servus://app/", { timeout: 90000 });

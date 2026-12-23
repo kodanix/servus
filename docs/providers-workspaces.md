@@ -1,25 +1,26 @@
-# API connections and isolated workspaces
+# Cloud AI and isolated workspaces
 
 [All guides](README.md) · [Home](../README.md)
 
-Servus 0.14 adds optional API models, project workspaces and saved workflow
-agents. Local models remain available without an API account. Servus source and
-adapters are MIT licensed; connected services, model weights, container images
-and dependencies retain their own terms.
+You can use models from OpenAI, Anthropic, Google, OpenRouter, Groq, Mistral,
+DeepSeek and other services in the same chats. You need an account and an API key
+from that service. Models on your own computer keep working without any account.
 
-## Connect an API model
+## Connect a service
 
-1. Open **Models → Providers → Add provider**. Choose OpenAI or an explicitly
-   compatible endpoint.
-2. Name the connection and enter your API key. Choose the system credential
-   store or session-only storage.
-3. **Verify connection** reads the model list without generating a reply. Choose
-   the model IDs you want to use.
-4. Configure context/output limits and supported parameters. Enable tool support
-   only for models that support it. Optional token prices enable usage estimates
-   and a local monthly budget.
-5. Select the API model in Chat or a workflow text step. The interface
-   identifies API models and explains where selected content goes.
+1. Open **Models → Cloud AI** and press the service.
+2. Press **Get a key**, create one in your account, and copy it.
+3. Paste it and press **Connect**. Servus checks the key, reads which models you
+   may use and picks good defaults.
+4. Choose one of its models at the top of any chat.
+
+![The Cloud AI page with the services you can connect.](assets/cloud-ai.png)
+
+What you write in those chats is sent to that company, which may charge your
+account. **Another service** connects any address that works like OpenAI's.
+Programs on this computer such as Ollama or LM Studio need no key. **…** next to a
+connected service changes the key, switches it off or disconnects it. Limits for
+context, output, prices and a monthly budget are under the expert options.
 
 OpenAI uses Responses with `store=false`; compatible endpoints use streaming
 Chat Completions. Provider retention and billing follow the provider's terms.
@@ -52,7 +53,7 @@ provider stopped billing.
    edit first. **Run history** shows output and exit status; **Export files**
    downloads an ordinary ZIP.
 5. Enable **Allow the assistant to use this workspace**, then open **Chat >
-   Settings > Tools & workspace > Container workspace** and select it with
+   Chat settings → Tools & workspace → Container workspace** and select it with
    Assistant mode on. Both permissions start off.
 
 The model can configure a supported recipe, prepare it, write/read files and run
@@ -94,7 +95,7 @@ are outside this release.
 
 ## Saved agents and MCP
 
-Open **Automation → Agents → New agent**. Choose a model, instructions, optional
+Open **Automations → Agents → New agent**. Choose a model, instructions, optional
 workspace and explicit allowed actions. Advanced settings contain skills,
 individual MCP grants and step/time limits. Save and enable it, then add an
 **Agent** workflow step. Imported agents start off with tool grants cleared.
@@ -104,7 +105,7 @@ grants are checked at dispatch. Incoming MCP clients do not gain workspace
 execution tools. Request identities are scoped to their conversation, agent run
 or authenticated MCP token.
 
-In **Extensions → MCP**, choose **Isolated workspace · stdio** for a server
+In **Add-ons → Connections**, choose **Isolated workspace · stdio** for a server
 present in a prepared workspace. Select its executable/arguments, discover and
 allow tools, then assign models and conversation/agent permissions. It runs
 under the same offline limits. Existing configured host stdio/HTTP connections

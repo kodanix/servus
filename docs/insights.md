@@ -1,15 +1,15 @@
-# Insights: usage, storage and hardware
+# Performance: usage, storage and speed
 
 [All guides](README.md) · [Home](../README.md)
 
-Open **Insights** by clicking the **Running locally** hardware row above
-**Settings** at the bottom of the sidebar. In a compact window, use its CPU
-icon. Everything is computed locally. The tabs keep daily activity, disk
-inventory and hardware guidance separate.
+Open **More → Performance**. Everything is computed on your computer. **Now**
+shows how busy the computer is and what you made, **Storage** what fills your
+disk, **Speed test** how fast a model answers here, and **History** what Servus
+did.
 
-## Overview
+## Now
 
-The dashboard shows stored image/chat counts, recorded input/output tokens, jobs
+The page shows stored image/chat counts, recorded input/output tokens, jobs
 by status, image dimensions, activity over the last 30 UTC dates and activity by
 model. Storage charts show category totals and changes between scans with the
 same scope. Point controls on line charts work with the mouse and keyboard.

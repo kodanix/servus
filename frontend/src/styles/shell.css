@@ -160,6 +160,11 @@ body {
 .nav-item[aria-expanded="true"] > .nav-chevron {
   transform: rotate(180deg);
 }
+/* "More" stays open while one of its pages is shown. It is not unavailable. */
+.nav-item:disabled {
+  opacity: 1;
+  cursor: default;
+}
 /* Rows open to their own height; nothing below jumps. */
 .nav-more {
   display: grid;
@@ -282,6 +287,10 @@ body {
     padding: 9px;
     background: var(--surface);
     border-radius: var(--radius);
+  }
+  /* The menu button lies over the page, so headings leave its corner free. */
+  .page-heading {
+    padding-inline-start: 42px;
   }
   .main-shell {
     border-radius: 0;

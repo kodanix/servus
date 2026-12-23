@@ -2,6 +2,7 @@ const {
   _electron: electron,
   expect,
 } = require("../../frontend/node_modules/playwright/test");
+const { mainWindow } = require("./main_window.cjs");
 const path = require("node:path");
 const fs = require("node:fs");
 const root = path.resolve(process.argv[2] || "");
@@ -31,7 +32,7 @@ const env = Object.fromEntries(
     timeout: 60000,
   });
   try {
-    const page = await app.firstWindow();
+    const page = await mainWindow(app);
     await page.waitForURL("servus://app/", { timeout: 90000 });
     const welcome = page.getByRole("dialog", { name: "Hello! I’m Servus." });
     if (

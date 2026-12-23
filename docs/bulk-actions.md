@@ -2,18 +2,11 @@
 
 [All guides](README.md) · [Home](../README.md)
 
-The main navigation order is **Chat, Projects, Tasks, Train, Automation, Models,
-Extensions**. **Insights** opens from the hardware/status row above **Settings**
-at the bottom of the sidebar (the CPU icon in compact windows). Text was renamed
-to Chat in page labels, headings and links. Existing chat records, browser
-selections, drafts and `/api/text` endpoints stay compatible. A fresh workspace
-opens Chat; a previously selected Activity page also opens Chat.
-
-Activity is archived from the main navigation. Its task history, retry and
-result controls remain under **Insights > Workspace tools > Archived pages >
-Open archived Activity**. Backups, model-library moves and model memory controls
-are directly available in Workspace tools. Model memory is also available in
-Chat. Running work appears in the compact task indicator beside Settings.
+The menu has **Chat, Create, Files** and **Models**; **More** opens **Tasks,
+Automations, Train, Add-ons** and **Performance**. What Servus did earlier, with
+retry and result controls, is under **More → Performance → History**. Backups and
+moving the model library are in **Settings → Storage**. Running work appears in
+the small indicator beside the gear.
 
 ## Projects
 

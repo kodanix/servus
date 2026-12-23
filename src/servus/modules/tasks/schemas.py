@@ -77,7 +77,7 @@ class TaskDefinition(Strict):
     def watch_requires_folder(self):
         if self.kind == "workflow" and (self.document_ids or self.input_sources or self.input_text.strip()):
             raise ValueError(
-                "Workflow tasks use the saved graph inputs. Edit those in Automation instead of adding separate task inputs."
+                "Automation tasks use the saved inputs. Edit those in Automations instead of adding separate task inputs."
             )
         if (
             self.schedule.enabled

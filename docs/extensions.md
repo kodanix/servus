@@ -1,14 +1,11 @@
-# Skills, Chat Tools and MCP connections
+# Add-ons: skills, tools and connections
 
 [All guides](README.md) · [Home](../README.md)
 
-> [!TIP]
-> Extensions is an advanced feature. If it is not in the sidebar, turn on
-> **Settings → Show advanced features**.
-
-Open **Extensions** in the sidebar, or **Model skills & tools** from Chat.
-Skills, MCP connections, Chat Tools and activity have separate tabs. Skills and
-connections support search/model filtering. All custom extension code and the
+Open **More → Add-ons**. A **skill** tells Servus how you like something done, in
+your own words. A **connection** lets it use another program through MCP. **What
+Servus can do** lists every built-in tool. New skills and connections are on for
+all your chat models; the switch next to one turns it off. All custom extension code and the
 bundled guide are MIT licensed. Third-party files and servers keep their own
 licenses.
 
@@ -28,7 +25,7 @@ licenses.
 
 ## Chat Tools
 
-**Extensions → Chat Tools**, next to MCP connections, lists the built-in
+**Add-ons → What Servus can do**, next to MCP connections, lists the built-in
 assistant capabilities returned by the running app. The current catalogue has 61
 tools, grouped into web/browsing, models, projects/images, automation, code
 workspaces, tasks/documents, training, app/chat and MCP access. Counts come from
@@ -43,7 +40,7 @@ and input schema. Technical identifiers and JSON remain unchanged; directory
 labels and explanatory copy support all eleven interface languages.
 
 This is a capability directory, not an access toggle or a guarantee that every
-tool is ready for every chat. Turn on **Assistant** in the intended chat; model
+tool is ready for every chat. Model
 support, selected project/workspace, installed dependencies and existing
 permissions still apply. External MCP tool grants remain in **MCP connections**.
 Browsing the directory makes only read requests and does not execute tools,

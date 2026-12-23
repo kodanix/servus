@@ -151,7 +151,7 @@ export function WorkflowCanvas({
             onConnect={(c: Connection) => connect(c.source, c.target)}
             isValidConnection={(c) => canConnect(c.source, c.target)}
             deleteKeyCode={["Backspace", "Delete"]}
-            aria-label={t("Automation automation editor")}
+            aria-label={t("Automation editor")}
           >
             <Background color="var(--line)" gap={22} size={1.4} />
             <Controls showInteractive={false} />

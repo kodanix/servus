@@ -154,7 +154,8 @@
   }
   .settings-layout > nav {
     display: flex;
-    padding: 10px 56px 10px 10px;
+    margin-inline-end: 56px;
+    padding: 10px;
     scrollbar-width: none;
   }
   .settings-layout .nav-item {

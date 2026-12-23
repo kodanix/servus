@@ -5,6 +5,7 @@ import { SwitchRow } from "../../../shared/ui/SettingRow";
 import { Bars, Timeline } from "../Charts";
 import type { InsightsPageController } from "../useInsightsController";
 import { ComputerNow } from "./ComputerNow";
+import { friendlyModelName } from "../../../shared/lib/modelNames";
 
 type Props = Pick<
   InsightsPageController,
@@ -34,7 +35,7 @@ export function OverviewTab({
   const facts = hardware
     ? [
         [t("Processor"), hardware.cpu_name],
-        [t("Memory"), formatBytes(hardware.ram_total)],
+        [t("Working memory"), formatBytes(hardware.ram_total)],
         [t("Graphics card"), hardware.gpu.name],
         ...(hardware.gpu.total_bytes
           ? [[t("Graphics memory"), formatBytes(hardware.gpu.total_bytes)]]
@@ -87,7 +88,7 @@ export function OverviewTab({
           <h2>{t("Models you use")}</h2>
           <Bars
             data={(usage?.models || []).slice(0, 6).map((model) => ({
-              name: model.name,
+              name: friendlyModelName(model.name),
               value: model.images + model.replies,
             }))}
           />

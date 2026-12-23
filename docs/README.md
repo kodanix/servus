@@ -25,6 +25,7 @@ them.
 | ------------------------------------ | -------------------------------------------------------------------------- |
 | [Chat](text.md)                      | Conversations, profiles, edit/retry, branches and sharing selected history |
 | [Voice dictation](dictation.md)      | Microphone setup, live draft text and local speech processing              |
+| [Files](files.md)                    | Making and reading Excel, Word, PowerPoint, PDF and CSV files              |
 | [Documents](documents.md)            | Importing files, asking questions and checking source references           |
 | [Saved tasks](tasks.md)              | Templates, repeated work, schedules and result history                     |
 | [Projects](projects.md)              | Templates, folders, archives, restoration and permanent deletion           |
@@ -40,23 +41,23 @@ them.
 | [Model database](model-database.md)                      | Catalogue filters, labels, download sizes and recommendations     |
 | [Automatic context](automatic-context.md)                | Hardware-aware sizing, compaction and manual overrides            |
 | [System usage](resource-usage.md)                        | Low, Moderate and High allocation settings                        |
-| [Insights](insights.md)                                  | Storage paths, resource readings and hardware measurements        |
+| [Performance](insights.md)                               | Storage paths, resource readings and hardware measurements        |
 | [Performance and languages](performance-localization.md) | Measured model profiles, responsiveness and localization behavior |
 | [Image LoRA training](training.md)                       | Supported models, datasets, requirements and reproducibility      |
 
-## Assistant, workflows and connections
+## Assistant, automations and connections
 
-| Guide                                                   | What it covers                                                       |
-| ------------------------------------------------------- | -------------------------------------------------------------------- |
-| [Assistant mode](assistant.md)                          | Supported actions, permissions, deletion confirmation and run limits |
-| [Web tools](web-tools.md)                               | Search, webpages, downloads, browser actions and screenshot text     |
-| [Skills, Chat Tools and MCP](extensions.md)             | Discovering tools, organizing extensions and enabling access         |
-| [Visual automation · beta](automation.md)               | Connecting steps, running workflows and inspecting results           |
-| [Share a workflow](workflow-packages.md)                | Exporting and importing portable packages                            |
-| [Workflow environments](automation-environments.md)     | Project binding, isolation and capability limits                     |
-| [API providers and containers](providers-workspaces.md) | Hosted models, credentials and Docker/Podman workspaces              |
-| [Personal connections](personal-connections.md)         | Selected folders, read-only mailbox inputs and MCP inputs            |
-| [Developer projects](developer-projects.md)             | Reviewing a code copy, patches and optional isolated test runs       |
+| Guide                                                 | What it covers                                                       |
+| ----------------------------------------------------- | -------------------------------------------------------------------- |
+| [Assistant](assistant.md)                             | Supported actions, permissions, deletion confirmation and run limits |
+| [Web tools](web-tools.md)                             | Search, webpages, downloads, browser actions and screenshot text     |
+| [Skills, Chat Tools and MCP](extensions.md)           | Discovering tools, organizing extensions and enabling access         |
+| [Automations](automation.md)                          | Connecting steps, running automations and inspecting results         |
+| [Share an automation](workflow-packages.md)           | Exporting and importing portable packages                            |
+| [Automation environments](automation-environments.md) | Project binding, isolation and capability limits                     |
+| [Cloud AI and containers](providers-workspaces.md)    | Hosted models, credentials and Docker/Podman workspaces              |
+| [Personal connections](personal-connections.md)       | Selected folders, read-only mailbox inputs and MCP inputs            |
+| [Developer projects](developer-projects.md)           | Reviewing a code copy, patches and optional isolated test runs       |
 
 ## Build and contribute
 

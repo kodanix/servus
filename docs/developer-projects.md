@@ -2,7 +2,7 @@
 
 [All guides](README.md) · [Home](../README.md)
 
-Open **Projects → Code**, choose a local source folder, select Python or Node.js
+Open **Create → your project → Code**, choose a local source folder, select Python or Node.js
 and import a project copy. Servus reads bounded UTF-8 source files and creates a
 saved isolated workspace snapshot. The original folder is not modified by edits
 in Servus. Common credential files, linked paths, dependencies and build folders

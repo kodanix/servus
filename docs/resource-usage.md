@@ -2,7 +2,7 @@
 
 [All guides](README.md) · [Home](../README.md)
 
-Open **Settings → System usage** and select a preset. Changes save immediately,
+Open **Settings → Performance** and select a preset. Changes save immediately,
 survive restarts and are shared by all windows using this Servus installation.
 **Moderate is the default.** The command palette also links to this setting.
 

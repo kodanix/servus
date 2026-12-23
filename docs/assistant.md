@@ -1,4 +1,4 @@
-# Servus assistant
+# What Servus can do for you
 
 [All guides](README.md) · [Home](../README.md)
 
@@ -6,7 +6,19 @@
 application as soon as you ask; there is no switch to turn on. Chats made in
 earlier versions were switched on by the update. The one exception is a chat
 with an API model whose tool support is not verified: it only talks. Workspace access and **MCP &
-tools** are under **Settings > Tools & workspace**.
+tools** are under **Chat settings → Tools & workspace**.
+
+In a chat it can, among other things:
+
+- search the web, read a page and check the weather;
+- make and change Excel tables, Word documents, PDFs and presentations, and read
+  files you add ([Files](files.md));
+- make pictures, and download the model it needs for that;
+- calculate exactly, instead of guessing;
+- find and download AI models from Hugging Face;
+- remember things about you, when you ask (**Settings → Memory**);
+- look, copy, move and zip in folders you allow (**Settings → Folders**);
+- set up projects, tasks and automations, and explain how Servus works.
 
 The assistant works until the request is done and chooses sensible defaults
 instead of asking you questions; afterwards it says what it chose. Folders on
@@ -15,8 +27,8 @@ and nothing is deleted without your confirmation.
 
 ## One request, ready to prompt
 
-Ask for what you want in your own words, for example *"I want a text to image
-project for anime characters where I just type a prompt"*. The assistant runs
+Ask for what you want in your own words, for example _"I want a text to image
+project for anime characters where I just type a prompt"_. The assistant runs
 **Set up image project**, which in one step:
 
 1. picks a tested image model for this computer: Stable Diffusion XL (or
@@ -26,8 +38,8 @@ project for anime characters where I just type a prompt"*. The assistant runs
 3. creates the project and selects the model;
 4. adds a LoRA when you named one by its Hugging Face link or repository.
 
-Then open **Projects**, choose the project, type a prompt and press
-**Generate**. Downloading does not count against the run's time limit.
+Then open **Create**, choose the project, type a prompt and press
+**Make picture**. Downloading does not count against the run's time limit.
 
 A chat that can only talk says **Chat only** under its title. The internal capability instructions follow
 the selected mode, including conversations created with older factory
@@ -52,15 +64,15 @@ and uncertain external outcomes keep their existing error semantics; there is no
 automatic replay of old failed work.
 
 New saved agents also default to 32 steps and support up to 128. Existing
-explicit limits stay unchanged. A workflow agent reaching its budget writes its
-summary/results but stops the workflow as incomplete, rather than letting
+explicit limits stay unchanged. An automation agent reaching its budget writes its
+summary/results but stops the automation as incomplete, rather than letting
 downstream nodes treat partial work as success. Larger budgets permit more work
 and provider cost; duplicate-mutation receipts, failure limits, revocation and
 cancellation remain active.
 
 ## Folders on this computer
 
-With **Assistant** on, you can ask for simple file work in plain words, with the
+You can ask for simple file work in plain words, with the
 full path of the folder:
 
 > Zip the photos folder inside C:\Users\Ana\Documents\Trip into photos.zip
@@ -118,7 +130,7 @@ model's tool reliability or a particular CPU/GPU response time; see
 
 Web search, readable webpages, project downloads and a private browser are now
 built in. Ask for source links, name a download project, or choose it under
-**Settings → Tools & workspace**. The composer paperclip accepts screenshots for
+**Chat settings → Tools & workspace**. The composer paperclip accepts screenshots for
 local text extraction. See [web tools and screenshot limits](web-tools.md).
 
 - “Create a project called Mountain studies.”
@@ -208,7 +220,7 @@ allowed external MCP tools. External servers can have their own
 filesystem/network capabilities; inspect them before enabling. Assistant mode
 can use `workspace_insights` to explain real hardware/storage, and
 `list_extension_tools` / `call_extension_tool` to use configured tools. External
-deletion-like tools require human confirmation under Extensions → Activity.
+deletion-like tools require human confirmation under Add-ons → Activity.
 Plain chat still cannot call tools.
 
 The coordinator allows up to twelve model decisions per message, retries invalid

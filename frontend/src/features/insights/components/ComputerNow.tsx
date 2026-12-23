@@ -25,7 +25,7 @@ export function ComputerNow() {
       detail: t("Thinks and calculates"),
     },
     {
-      name: t("Memory"),
+      name: t("Working memory"),
       value: share(ram, data?.ram_total),
       detail: data ? of(ram!, data.ram_total) : "",
     },

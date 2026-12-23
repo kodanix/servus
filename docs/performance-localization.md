@@ -33,14 +33,14 @@ independent of speech recognition and the language a chat model speaks. See
 
 ## Measured model configurations
 
-**Settings → System usage** selects Low (40%), Moderate (65%, default) or High
+**Settings → Performance** selects Low (40%), Moderate (65%, default) or High
 (90%) allocation targets for local models. It saves immediately and applies to
 the next model operation. These are CPU-thread and model-memory targets, not a
 hard total-app utilization limit. See [system usage](resource-usage.md). Model
 comparisons record the preset and must be rerun when it changes.
 
 Use **Chat settings → Model & memory → Measured performance**, or the benchmark
-area in **Insights**, to compare a local model on this computer:
+area in **More → Performance**, to compare a local model on this computer:
 
 - **Speed:** a smaller context, prioritizing GPU placement where the backend
   supports it.
@@ -134,7 +134,7 @@ session so later recognition cannot overwrite the edit. Initial setup and system
 microphone permission are required where applicable. Speech alone never triggers
 sending.
 
-**Settings → Enable microphone** shows the microphone in Chat, with a remembered
+**Settings → Voice** shows the microphone in Chat, with a remembered
 input-device selector underneath. Advanced speech controls are removed from
 Settings; existing server preferences remain compatible through the dictation
 API. The default warm period is one minute. Keeping the process ready avoids

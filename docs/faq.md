@@ -22,8 +22,8 @@ downloads from their makers.
 
 ### Do I need an account or an API key?
 
-No. You install the app, download a model and start chatting. An API key is only
-needed if you choose to connect an online AI service yourself.
+No. You install the app, download a model and start chatting. You can connect an
+online AI service with your own key, but you do not have to.
 
 ### Is Servus like ChatGPT?
 
@@ -47,12 +47,12 @@ Not when you chat with a model that runs on your computer. Your chats, documents
 and projects are saved in a folder on your own disk, and Servus has no analytics
 or tracking.
 
-Three things do use the internet, and only when you choose them:
+Three things do use the internet, and only when you ask for them:
 
 - downloading a model or an app update;
-- turning on **Assistant** in a chat, which lets the model search the web and
-  open web pages;
-- connecting an online AI service under **Models → Providers**, which sends
+- asking for something that needs the web, such as the weather, a search or a
+  web page;
+- connecting an online AI service under **Models → Cloud AI**, which sends
   those chats to that service.
 
 ### Does it work without internet?
@@ -62,7 +62,7 @@ only to download models and updates, or for web search.
 
 ### Where are my chats and files stored?
 
-In the Servus data folder on your computer. Open **Settings → About & updates →
+In the Servus data folder on your computer. Open **Settings → Updates →
 Open data folder** to see it. See [Where files live](workspace-files.md) and
 [Backup and recovery](operations.md).
 
@@ -71,8 +71,7 @@ Open data folder** to see it. See [Where files live](workspace-files.md) and
 ### What is a model, and which one should I choose?
 
 A model is the file that writes the answers. Servus suggests one for your
-computer the first time you open it. To change it, open **Models → Chat
-models**, where each model is rated for your computer. See
+computer the first time you open it. To change it, open **Models**, where each model is rated for your computer. See
 [Choosing a model](choosing-a-model.md).
 
 ### Do I need a powerful computer or a graphics card?
@@ -89,13 +88,13 @@ download.
 
 ### Why are replies slow?
 
-The model is probably large for your computer. Open **Models → Chat models** and
+The model is probably large for your computer. Open **Models → Chat** and
 pick one marked **Runs well on this computer**. The first reply after opening
 Servus is also slower, because the model has to be loaded into memory.
 
 ### Can I use other models from Hugging Face?
 
-Yes. Open **Models → Chat models → Add another model** and paste the model's
+Yes. Open **Models → Use my own model** and paste the model's
 name or link. Models in GGUF format work best. See
 [Choosing a model](choosing-a-model.md#using-a-model-that-is-not-in-the-list).
 
@@ -107,7 +106,7 @@ information before relying on them.
 
 ### Can I remove a model to free disk space?
 
-Yes. Open **Models → Chat models**, find the model under **On this computer**
+Yes. Open **Models → Chat**, find the model under **On this computer**
 and press **Remove**. Servus shows how much disk space will be freed and asks
 you to confirm.
 
@@ -120,8 +119,7 @@ you to confirm.
 - A model cannot be removed while it is downloading or writing a reply. Wait
   for it to finish, or stop it, and try again.
 
-To see what else uses space, click the **Computer load** meter at the bottom of
-the menu to open Insights, where **Storage** shows how much space each kind of
+To see what else uses space, open **More → Performance → Storage**, which shows how much space each kind of
 file uses. See [Storage](insights.md#storage).
 
 ## Installing and updating
@@ -137,7 +135,7 @@ the file can be verified.
 ### How do I update Servus?
 
 Installed versions check for updates and offer to install them. You can also
-look in **Settings → About & updates**. See
+look in **Settings → Updates**. See
 [Installation and updates](desktop.md#updates-and-installed-versions).
 
 ### How do I uninstall it? Will I lose my chats?
@@ -148,11 +146,16 @@ folder as well. See [Storage and uninstall](desktop.md#storage-and-uninstall).
 
 ## Using Servus
 
-### Can it read my PDF or Word files?
+### Can it make Excel, Word or PDF files?
 
-Yes. Add PDF, Word or spreadsheet files and ask questions about them. Answers
-point to the parts of the document they came from. See
-[Documents](documents.md).
+Yes. Ask for it in a chat, for example "make an Excel table of my budget". The
+finished file appears in the answer and under **Files**. See [Files](files.md).
+
+### Can it read my PDF, Word or Excel files?
+
+Yes. Drop them into the chat and ask. See [Files](files.md). For many documents
+about one topic, use a project: answers then point to the parts of the document
+they came from. See [Documents](documents.md).
 
 ### Can it search the internet?
 
@@ -161,15 +164,14 @@ Yes, every chat can. Just ask. See
 
 ### Can it make pictures?
 
-Yes, with an image model such as Stable Diffusion or FLUX.1. The easiest way is
-to ask in chat, for example "set up an image project where I just type a
-prompt": the assistant downloads a suitable model and prepares the project.
-Image models generally need a capable graphics card. See
+Yes. Ask in a chat, for example "draw a cat in space", or open **Create →
+Pictures** for all settings. The first time, Servus downloads a picture model.
+Pictures need a good graphics card to be quick. See
 [Projects and templates](projects.md).
 
 ### Can I talk instead of typing?
 
-Yes. Enable the microphone in **Settings**, then use the microphone button in
+Yes. Set it up in **Settings → Voice**, then use the microphone button in
 the message box. Speech is processed on your computer. See
 [Voice dictation](dictation.md).
 
@@ -177,13 +179,20 @@ the message box. Speech is processed on your computer. See
 
 The app's menus are available in English, Hungarian, Spanish, French,
 Portuguese, Chinese, Hindi, Arabic, Bengali, Russian and Urdu. Change it in
-**Settings → Language**. Many models can also answer in other languages; just
+**Settings → General**. Many models can also answer in other languages; just
 write to them in yours.
 
-### I do not see Train, Automation or Extensions in the menu.
+### Where are Tasks, Automations, Train and Add-ons?
 
-They are hidden to keep the menu simple. Tick **Settings → Show advanced
-features** to show them.
+Press **More** in the menu. Tools for programmers, such as code workspaces and
+agents, appear after you switch on **Settings → General → Show expert options**.
+
+### Can I use ChatGPT, Claude or another online model?
+
+Yes, with your own API key from that service. Open **Models → Cloud AI**, choose
+the service and paste the key. The key stays in your computer's password store.
+The service charges you for what you use, and it receives what you write in those
+chats. See [Cloud AI](providers-workspaces.md).
 
 ## Help
 

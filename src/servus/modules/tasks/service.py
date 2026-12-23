@@ -281,14 +281,14 @@ class Tasks:
                 snapshot = {"definition": definition}
                 if definition["kind"] == "workflow":
                     if not self.automations or not definition["workflow_id"]:
-                        raise UserError("Choose a workflow before running this task.")
+                        raise UserError("Choose an automation before running this task.")
                     workflow = self.store.get("workflow", definition["workflow_id"])
                     model = self.automations.definition(workflow)
                     project = (workflow.get("environment_binding") or {}).get(
                         "project_id"
                     ) or self.automations.preview(model).get("project_id")
                     if project and project != task["project_id"]:
-                        raise UserError("Choose the workflow's own project for this task.")
+                        raise UserError("Choose the automation's own project for this task.")
                     snapshot["workflow"] = model.model_dump()
                 elif template(definition["kind"])["requires_model"]:
                     if not definition.get("model_id") and not definition.get("model_ref"):
@@ -343,7 +343,7 @@ class Tasks:
         if run["status"] not in {"failed", "cancelled"}:
             raise UserError("Only failed or stopped runs can be retried.")
         if run.get("automation_run_id"):
-            raise UserError("Resume this workflow from Automation so completed steps are not repeated.")
+            raise UserError("Resume this automation from Automations so completed steps are not repeated.")
         return self.run(run["task_id"], snapshot=run["snapshot"], retry_of=identity)
 
     def _wait(self, job_id, context):
@@ -468,7 +468,7 @@ class Tasks:
             if definition["kind"] == "table_review":
                 result = review_csv(inputs["table_text"])
             elif definition["kind"] == "workflow":
-                context.update(15, "Running the saved workflow")
+                context.update(15, "Running the saved automation")
                 with self.jobs.lock:
                     current = self.store.get("workflow", definition["workflow_id"])
                     graph = self.automations.definition(snapshot["workflow"])
@@ -477,7 +477,7 @@ class Tasks:
                     ) or self.automations.preview(graph).get("project_id")
                     if project and project != run["project_id"]:
                         raise UserError(
-                            "This workflow no longer belongs to the task project. Save a new task for its current project."
+                            "This automation no longer belongs to the task project. Save a new task for its current project."
                         )
                     child = self.automations.start(definition["workflow_id"], snapshot=snapshot["workflow"])
                 self._update_run(identity, automation_run_id=child["id"], child_job_id=child["job_id"])

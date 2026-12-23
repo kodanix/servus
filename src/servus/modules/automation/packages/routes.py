@@ -19,7 +19,7 @@ def package_router(packages):
         try:
             content = base64.b64decode(request.content, validate=True)
         except (ValueError, binascii.Error) as exc:
-            raise UserError("The workflow upload is invalid.") from exc
+            raise UserError("The automation upload is invalid.") from exc
         return packages.preview_bytes(content, request.filename)
 
     @router.post("/export")

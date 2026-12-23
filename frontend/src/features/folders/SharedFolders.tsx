@@ -137,7 +137,7 @@ export function SharedFolderList({ disabled }: { disabled?: boolean }) {
     >
       <p className="settings-intro">
         {t(
-          "Servus can read, copy, move and zip files in the folders you share here. It asks you before it deletes anything, and it cannot open any other folder.",
+          "Servus can read, copy, move and zip files in the folders you share here. It never deletes or overwrites anything, and it cannot open any other folder.",
         )}
       </p>
       {folders.length > 0 && (

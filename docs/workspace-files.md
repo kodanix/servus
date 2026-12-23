@@ -15,7 +15,7 @@ library. Normal app uninstall preserves personal data.
 | Source checkout | The checkout folder, unless overridden                    |
 
 Use **About Servus → Open data folder** in the desktop app to reveal the actual
-personal root. Insights shows item paths and storage sizes. Default project and
+personal root. **More → Performance → Storage** shows item paths and storage sizes. Default project and
 data folders beneath the root look like this:
 
 ```text
@@ -42,7 +42,7 @@ data/
 
 Projects and the model library can also use other locations. Choose a parent
 folder when creating a project, or use the checked model-library move workflow
-under **Insights → Workspace tools**. Use backup/restore to transfer a workspace
+under **Settings → Storage**. Use backup/restore to transfer a workspace
 between a source checkout and the installed desktop app. See
 [backup and storage tools](operations.md) and [project deletion](projects.md).
 

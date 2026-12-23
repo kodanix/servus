@@ -11,7 +11,7 @@ You can also stop dictation first and review the text before sending. Cancelling
 final transcription or leaving Chat cancels the pending send; a recognition
 error keeps the draft for review.
 
-**Settings → Enable microphone** controls the Chat microphone. When enabled,
+**Settings → Voice** controls the Chat microphone. When enabled,
 **Microphone device** selects the system default or a specific input. Both
 choices are remembered on this device. Opening Settings or enabling the feature
 does not start capture. Opening the device picker can request audio permission

@@ -39,7 +39,7 @@ TEMPLATES = (
     ProjectTemplateResponse(
         id="text-to-speech",
         title="Text to speech",
-        description="Keep scripts and spoken audio together, ready for a voice workflow.",
+        description="Keep scripts and spoken audio together, ready for a voice automation.",
         setup_required=True,
         setup_note="Built-in speech generation is not available yet. This template prepares folders only. "
         "To create audio now, configure your own compatible voice model, audio dependencies and script in a container workspace.",

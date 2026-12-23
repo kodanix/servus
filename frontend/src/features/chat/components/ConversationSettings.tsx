@@ -334,7 +334,7 @@ export function ConversationSettings({
           </>
         )}
         <button className="text-button" onClick={() => navigate("insights")}>
-          {t("Computer performance ")}
+          {t("Computer performance")}
           <ExternalLink size={14} />
         </button>
       </section>

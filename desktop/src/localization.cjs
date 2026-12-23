@@ -45,14 +45,14 @@ class Localization {
     return this.messages[source] || source;
   }
   startup() {
-    return Object.fromEntries(
-      [
-        "Opening…",
+    return {
+      "Opening…": this.t("Opening…"),
+      "The first start takes a little longer.": this.t(
         "The first start takes a little longer.",
-        "Try again",
-        "Show the log files",
-      ].map((source) => [source, this.t(source)]),
-    );
+      ),
+      "Try again": this.t("Try again"),
+      "Show the log files": this.t("Show the log files"),
+    };
   }
 }
 module.exports = { Localization, localeCode };
