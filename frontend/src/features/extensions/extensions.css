@@ -12,13 +12,13 @@
 }
 .extension-intro p {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.7;
 }
 .extension-intro span {
   display: block;
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: 14px;
   margin-top: 4px;
 }
 .extension-grid {
@@ -61,7 +61,7 @@
   margin: 0;
 }
 .extension-card > p {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text-secondary);
   line-height: 1.7;
   margin: 0;
@@ -75,14 +75,14 @@
   align-items: center;
   gap: 9px;
   margin: 0 0 15px;
-  font-size: 14px;
+  font-size: 15px;
   color: var(--text);
 }
 .collection-heading svg {
   color: var(--accent);
 }
 .collection-heading span {
-  font-size: 10px;
+  font-size: 12px;
   padding: 3px 7px;
   border-radius: 5px;
   background: var(--raised);
@@ -92,7 +92,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--text-secondary);
   min-height: 32px;
 }
@@ -138,11 +138,11 @@
   flex-wrap: wrap;
   gap: 7px;
   color: var(--accent);
-  font-size: 10px;
+  font-size: 12px;
 }
 .connection-summary {
   overflow-wrap: anywhere;
-  font-size: 11px;
+  font-size: 13px;
 }
 .connection-summary span {
   display: block;
@@ -158,11 +158,11 @@
   padding-top: 8px;
 }
 .extension-card-actions .button {
-  font-size: 12px;
+  font-size: 14px;
   padding: 10px 14px;
 }
 .extension-card-actions .text-button {
-  font-size: 12px;
+  font-size: 14px;
 }
 .extension-delete {
   margin-left: auto;
@@ -183,7 +183,7 @@
   display: grid;
   gap: 7px;
   min-width: 145px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text-secondary);
   flex: 1;
 }
@@ -192,17 +192,17 @@
 }
 .extension-filter-options .text-button {
   padding: 12px 3px;
-  font-size: 11px;
+  font-size: 13px;
 }
 .extension-count {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
   margin: 0 0 24px;
 }
 .extension-details {
   display: grid;
   gap: 22px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.7;
   min-width: 0;
 }
@@ -224,23 +224,23 @@
 }
 .extension-facts dt {
   color: var(--text-secondary);
-  font-size: 11px;
+  font-size: 13px;
 }
 .extension-facts dd {
   margin: 0;
   text-align: left;
   overflow-wrap: anywhere;
-  font-size: 12px;
+  font-size: 14px;
 }
 .extension-facts ul {
   padding-left: 20px;
   margin: 6px 0;
 }
 .extension-facts code {
-  font-size: 11px;
+  font-size: 13px;
 }
 .extension-details h3 {
-  font-size: 14px;
+  font-size: 15px;
   margin: 0 0 12px;
 }
 .skill-reading {
@@ -276,7 +276,7 @@
   background: var(--bg);
   padding: 14px;
   border-radius: 7px;
-  font-size: 11px;
+  font-size: 13px;
   max-height: 350px;
   overflow: auto;
 }
@@ -310,7 +310,7 @@
 }
 .readable-tools small {
   color: var(--accent);
-  font-size: 11px;
+  font-size: 13px;
 }
 .extension-file {
   display: grid;
@@ -320,11 +320,11 @@
 .extension-file > code {
   color: var(--text-secondary);
   overflow-wrap: anywhere;
-  font-size: 11px;
+  font-size: 13px;
 }
 .extension-file > button {
   justify-self: start;
-  font-size: 11px;
+  font-size: 13px;
 }
 .extension-detail-actions {
   display: flex;
@@ -344,7 +344,7 @@
   border-radius: 8px;
   border: 1px solid var(--line);
   background: var(--bg);
-  font-size: 11px;
+  font-size: 13px;
   overflow-wrap: anywhere;
 }
 @media (max-width: 650px) {
@@ -387,7 +387,7 @@
   flex-wrap: wrap;
 }
 .model-bindings span {
-  font-size: 9px;
+  font-size: 12px;
   color: var(--text-secondary);
   background: var(--raised);
   border-radius: 4px;
@@ -401,7 +401,7 @@
   min-width: 0;
 }
 .extension-path code {
-  font-size: 9px;
+  font-size: 12px;
   color: var(--muted);
   overflow-wrap: anywhere;
   flex: 1;
@@ -410,7 +410,7 @@
   flex-shrink: 0;
 }
 .extension-path small {
-  font-size: 9px;
+  font-size: 12px;
   color: var(--green);
 }
 .extension-empty {
@@ -427,7 +427,7 @@
   max-width: 520px;
   margin: 15px auto 25px;
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.8;
 }
 .extension-empty h2 {
@@ -441,7 +441,7 @@
 .extension-fields > label {
   display: grid;
   gap: 8px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text-secondary);
 }
 .extension-form .field-hint {
@@ -491,7 +491,7 @@
   gap: 12px;
 }
 .binding-models legend {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--text-secondary);
   padding: 0 7px;
 }
@@ -500,7 +500,7 @@
   flex-direction: row;
   gap: 9px;
   align-items: center;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.5;
 }
 .binding-models input {
@@ -513,7 +513,7 @@
 .binding-models small {
   display: block;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 .tool-discovery-heading {
   display: flex;
@@ -522,7 +522,7 @@
   gap: 10px;
 }
 .tool-discovery-heading h3 {
-  font-size: 13px;
+  font-size: 14px;
 }
 .external-tools {
   display: grid;
@@ -540,17 +540,17 @@
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
   overflow-wrap: anywhere;
 }
 .external-tools summary small {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
   flex-shrink: 0;
 }
 .external-tools p {
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.7;
   color: var(--text-secondary);
 }
@@ -562,7 +562,7 @@
 }
 .readable-config summary {
   cursor: pointer;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text-secondary);
 }
 .pending-extension {
@@ -574,13 +574,13 @@
   border-top: 1px solid var(--line);
 }
 .pending-extension strong {
-  font-size: 12px;
+  font-size: 14px;
   overflow-wrap: anywhere;
 }
 .pending-extension small {
   display: block;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   margin-top: 7px;
 }
 .extension-history {
@@ -596,7 +596,7 @@
   gap: 15px;
 }
 .extension-history summary span {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
 }
 @media (max-width: 700px) {
@@ -665,7 +665,7 @@
 .collection-heading-row > p {
   margin: 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 .extension-card-identity {
   display: flex;
@@ -683,7 +683,7 @@
 .extension-card-identity p {
   margin: 6px 0 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.7;
   overflow-wrap: anywhere;
 }
@@ -701,7 +701,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px 12px;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.7;
 }
 .extension-readiness strong {
@@ -722,7 +722,7 @@
 }
 .extension-editor-intro {
   margin: 0 0 5px;
-  font-size: 13px;
+  font-size: 14px;
 }
 .skill-editor-layout {
   display: grid;
@@ -741,7 +741,7 @@
 }
 .skill-assignment-panel h3 {
   margin: 0;
-  font-size: 15px;
+  font-size: 16px;
 }
 .skill-assignment-panel .binding-models {
   display: flex;
@@ -765,7 +765,7 @@
   overflow-wrap: anywhere;
 }
 .skill-activation-summary {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.7;
   color: var(--text-secondary);
   margin: 0;
@@ -783,7 +783,7 @@
 }
 .try-skill-form > .muted {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
 }
 .try-skill-form > .text-button {
   justify-self: start;

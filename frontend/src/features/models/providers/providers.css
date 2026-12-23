@@ -23,7 +23,7 @@
   padding: 0;
   margin: 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 .provider-steps li {
   display: flex;
@@ -56,7 +56,7 @@
 }
 .provider-privacy p {
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.6;
   margin: 0;
 }
@@ -102,7 +102,7 @@
 .provider-card header p {
   margin: 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 .provider-icon {
   width: 42px;
@@ -116,7 +116,7 @@
 }
 .provider-status {
   margin-left: auto;
-  font-size: 11px;
+  font-size: 13px;
   padding: 5px 8px;
   border-radius: 6px;
   background: var(--raised);
@@ -133,7 +133,7 @@
   background: var(--accent-soft);
 }
 .provider-endpoint {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
   overflow-wrap: anywhere;
   margin: 17px 0;
@@ -149,10 +149,10 @@
   padding: 5px 8px;
   border-radius: 6px;
   background: var(--raised);
-  font-size: 12px;
+  font-size: 14px;
 }
 .provider-key-line {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text-secondary);
   margin: 16px 0;
 }
@@ -163,7 +163,7 @@
   margin-top: 18px;
   border-top: 1px solid var(--line);
   padding-top: 16px;
-  font-size: 13px;
+  font-size: 14px;
 }
 .provider-notice {
   color: var(--green);
@@ -176,7 +176,7 @@
 .provider-form label {
   display: grid;
   gap: 7px;
-  font-size: 13px;
+  font-size: 14px;
 }
 .provider-form .provider-check {
   display: flex;
@@ -194,7 +194,7 @@
   align-items: center;
   gap: 9px;
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
   margin: 0;
 }
@@ -212,7 +212,7 @@
   border: 1px dashed var(--line);
   border-radius: 10px;
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.6;
 }
 .provider-model-editor {
@@ -231,7 +231,7 @@
 }
 .provider-model-editor details,
 .provider-form details {
-  font-size: 13px;
+  font-size: 14px;
 }
 .provider-field-grid {
   display: grid;

@@ -76,7 +76,7 @@
   width: 100%;
   font-family: ui-monospace, monospace;
   line-height: 1.6;
-  font-size: 13px;
+  font-size: 14px;
   resize: vertical;
   tab-size: 2;
 }
@@ -87,7 +87,7 @@
   background: var(--raised);
   overflow: auto;
   max-height: 360px;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
 }
 .repository-matches {

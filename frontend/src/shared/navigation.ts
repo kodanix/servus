@@ -8,4 +8,5 @@ export type WorkspacePage =
   | "text"
   | "insights"
   | "extensions"
-  | "tasks";
+  | "tasks"
+  | "files";

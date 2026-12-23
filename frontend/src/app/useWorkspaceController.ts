@@ -15,6 +15,7 @@ import { emptyGeneration, isActive } from "../shared/api/types";
 
 import type { TrainingRun } from "../features/training/types";
 
+import { selectChat } from "../features/chat/selectedChat";
 import { type ActivityJob } from "../features/workspace/ActivityPage";
 function lastWorkspace(): WorkspacePage {
   const saved = readPreference("servus.page");
@@ -28,6 +29,7 @@ function lastWorkspace(): WorkspacePage {
     "insights",
     "extensions",
     "tasks",
+    "files",
   ].includes(saved || "")
     ? (saved as WorkspacePage)
     : "text";
@@ -171,7 +173,7 @@ export function useWorkspaceController() {
     const result = job.result || {};
     const chatId = result.chat_id || job.payload?.chat_id;
     if (chatId) {
-      localStorage.setItem("servus.chat", String(chatId));
+      selectChat(String(chatId));
       setPage("text");
     } else if (job.kind === "task" || result.task_id) {
       if (result.task_id)
@@ -309,9 +311,15 @@ export function useWorkspaceController() {
     }
   }
   const activeJobs = jobs.filter(isActive);
+  // A step of a chat or workflow tells about its failure there, not on every page.
   const failure = jobs.find(
     (job) =>
-      job.status === "failed" && !job.dismissed && !dismissed.has(job.id),
+      job.status === "failed" &&
+      !job.dismissed &&
+      !dismissed.has(job.id) &&
+      !job.parent_job_id &&
+      !job.payload?.chat_id &&
+      job.kind !== "chat-model-load",
   );
   const currentJob = activeJobs.find(
     (job) => job.project_id === projectId && job.kind === "generate",

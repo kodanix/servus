@@ -27,7 +27,7 @@
   gap: 8px;
 }
 .gallery-card-head strong {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--text);
 }
@@ -36,7 +36,7 @@
   align-items: center;
   gap: 4px;
   padding: 3px 8px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--accent);
   background: var(--accent-soft);
   border-radius: 999px;
@@ -48,17 +48,17 @@
   border: 1px solid var(--line);
 }
 .gallery-summary {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.55;
   color: var(--text-secondary);
   flex: 1;
 }
 .gallery-facts {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
 }
 .gallery-fit {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 500;
 }
 .gallery-fit::before {
@@ -98,7 +98,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--green);
 }
 .gallery-progress {
@@ -124,7 +124,7 @@
   gap: 7px;
   height: 100%;
   font-style: normal;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--text);
 }
 .chat-model-gallery.compact {
@@ -133,13 +133,6 @@
 }
 .chat-model-gallery.compact > li {
   padding: 14px;
-}
-.chat-models-intro {
-  font-size: 12px;
-  line-height: 1.6;
-  color: var(--text-secondary);
-  max-width: 720px;
-  margin-bottom: 18px;
 }
 .chat-models-section {
   margin-bottom: 34px;
@@ -154,7 +147,7 @@
   border: 1px dashed var(--line);
   border-radius: 9px;
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: 14px;
 }
 .chat-models-other strong {
   display: block;
@@ -163,7 +156,7 @@
   margin-bottom: 4px;
 }
 .text-model-heading {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--text);
   margin-bottom: -8px;
@@ -175,7 +168,7 @@
   border: 1px solid var(--line);
   border-radius: 9px;
   background: var(--surface);
-  font-size: 12px;
+  font-size: 14px;
 }
 .remove-model p {
   margin: 0 0 12px;
@@ -185,6 +178,6 @@
   padding: 8px 10px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  font-size: 12px;
+  font-size: 14px;
   overflow-wrap: anywhere;
 }

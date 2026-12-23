@@ -24,8 +24,7 @@
   background: var(--accent-soft);
   border: 1px solid var(--accent-border);
   padding: 3px 6px;
-  font-size: 9px;
-  letter-spacing: 1px;
+  font-size: 12px;
   line-height: 1.2;
   border-radius: 4px;
   font-weight: 650;
@@ -36,7 +35,7 @@
   gap: 10px;
   color: var(--muted);
   margin: -8px 0 24px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .automation-intro > svg {
   color: var(--accent);
@@ -45,7 +44,7 @@
 .local-pill {
   margin-left: auto;
   white-space: nowrap;
-  font-size: 10px;
+  font-size: 12px;
   border: 1px solid var(--line);
   border-radius: 20px;
   padding: 5px 9px;
@@ -69,7 +68,7 @@
   width: 100%;
   background: transparent;
   border: 1px solid transparent;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   padding: 3px;
   color: var(--text);
@@ -77,13 +76,12 @@
 .draft-label {
   display: block;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   padding: 3px;
 }
 .flow-actions,
 .flow-file-actions,
-.flow-tabs,
-.flow-detail-actions {
+.flow-tabs {
   display: flex;
   gap: 8px;
   align-items: center;
@@ -144,7 +142,7 @@
   padding: 8px 11px;
   border-radius: 5px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   min-height: 40px;
   white-space: nowrap;
 }
@@ -153,7 +151,7 @@
   background: var(--accent-soft);
 }
 .flow-tabs button > span {
-  font-size: 10px;
+  font-size: 12px;
 }
 .flow-workspace {
   display: grid;
@@ -190,13 +188,13 @@
 }
 .flow-canvas-tools > span {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 .flow-canvas-hint {
   position: absolute;
   bottom: 15px;
   left: 65px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
   pointer-events: none;
 }
@@ -242,16 +240,15 @@
 }
 .flow-port-type {
   color: var(--muted);
-  font-size: 9px;
-  letter-spacing: 1.3px;
+  font-size: 12px;
   flex: 1;
 }
 .flow-step > strong {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
 }
 .flow-step > p {
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.5;
   color: var(--text-secondary);
   margin-top: 6px;
@@ -266,7 +263,7 @@
   border-top: 1px solid var(--line);
   display: flex;
   justify-content: space-between;
-  font-size: 9px;
+  font-size: 12px;
   color: var(--muted);
 }
 .flow-step .react-flow__handle {
@@ -295,7 +292,7 @@
 }
 .flow-canvas .react-flow__attribution {
   background: var(--surface);
-  font-size: 8px;
+  font-size: 12px;
 }
 .flow-canvas .react-flow__attribution a {
   color: var(--muted);
@@ -316,7 +313,7 @@
 }
 .inspector-heading .eyebrow {
   margin: 0;
-  font-size: 9px;
+  font-size: 12px;
 }
 .flow-inspector h3 {
   font-size: 16px;
@@ -324,7 +321,7 @@
 }
 .flow-inspector .field-hint {
   line-height: 1.6;
-  font-size: 11px;
+  font-size: 13px;
 }
 .inspector-empty {
   display: flex;
@@ -338,7 +335,7 @@
 }
 .inspector-empty > p {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.7;
 }
 .inspector-fields {
@@ -351,7 +348,7 @@
   display: flex;
   flex-direction: column;
   gap: 7px;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--text-secondary);
 }
 .inspector-fields input,
@@ -363,7 +360,7 @@
   color: var(--text);
   border-radius: 6px;
   padding: 9px 10px;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .inspector-fields textarea {
@@ -381,7 +378,7 @@
 .inspector-fields legend {
   padding: 0;
   margin-bottom: 14px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text-secondary);
 }
 .inspector-fields .check-option {
@@ -396,7 +393,7 @@
 }
 .inspector-fields details summary {
   color: var(--accent);
-  font-size: 11px;
+  font-size: 13px;
   cursor: pointer;
   margin-bottom: 14px;
 }
@@ -404,7 +401,7 @@
   margin-bottom: 14px;
 }
 .inspector-note {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.7;
   color: var(--text-secondary);
   border: 1px solid var(--line);
@@ -420,14 +417,14 @@
 }
 .flow-connections h4 {
   margin: 0 0 4px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .connection-row {
   display: flex;
   align-items: center;
   gap: 7px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 .connection-row > span {
   flex: 1;
@@ -469,19 +466,19 @@
   flex: 1;
 }
 .step-palette strong {
-  font-size: 12px;
+  font-size: 14px;
   display: block;
   font-weight: 500;
 }
 .step-palette small {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
   display: block;
   margin-top: 4px;
 }
 .flow-beta-note {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
   margin-top: 14px;
   line-height: 1.6;
 }
@@ -506,18 +503,18 @@
 }
 .flow-current-run strong {
   margin-left: 10px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .flow-current-run p {
   margin-top: 8px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 .run-status {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text-secondary);
   border: 1px solid var(--line);
   border-radius: 5px;
@@ -541,7 +538,7 @@
   min-width: 100px;
   width: 18%;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 .run-progress > span {
   display: block;
@@ -585,18 +582,18 @@
 }
 .flow-history > details > summary strong {
   flex: 1;
-  font-size: 12px;
+  font-size: 14px;
 }
 .flow-history > details > summary > span:not(.run-status) {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 .run-details {
   padding: 6px 18px 18px;
 }
 .run-details > p {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.7;
 }
 .run-details ol {
@@ -610,11 +607,11 @@
   gap: 10px;
   border-bottom: 1px solid var(--line);
   padding: 9px 0;
-  font-size: 12px;
+  font-size: 14px;
 }
 .run-details li > span:last-child {
   margin-left: auto;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
 }
 .step-status {
@@ -680,7 +677,7 @@
 }
 .workflow-templates p {
   margin: 10px 0 18px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
   line-height: 1.6;
 }
@@ -689,7 +686,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--accent);
 }
 .workflow-review > p {
@@ -715,7 +712,7 @@
   font-weight: 550;
 }
 .review-counts span {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
   display: block;
   margin-top: 7px;
@@ -732,7 +729,7 @@
   align-items: center;
   gap: 12px;
   border-bottom: 1px solid var(--line);
-  font-size: 12px;
+  font-size: 14px;
 }
 .workflow-review li:before {
   counter-increment: review;
@@ -743,7 +740,7 @@
 .workflow-review li strong {
   margin-left: auto;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 .smart-collections {
   border: 1px solid var(--line);
@@ -759,10 +756,10 @@
   justify-content: space-between;
 }
 .smart-collections h2 {
-  font-size: 15px;
+  font-size: 16px;
 }
 .smart-collections p {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
   margin-top: 7px;
   line-height: 1.6;
@@ -777,7 +774,7 @@
   padding: 6px 9px;
   color: var(--muted);
   border-radius: 5px;
-  font-size: 11px;
+  font-size: 13px;
 }
 .collection-dimensions button.active {
   color: var(--accent);
@@ -795,7 +792,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 12px;
+  font-size: 14px;
   background: var(--raised);
 }
 .collection-chips button.active {
@@ -805,7 +802,7 @@
 }
 .collection-chips button > span {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 .model-label.custom {
   color: var(--text);
@@ -821,7 +818,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .organization-form input {
   width: 100%;
@@ -883,7 +880,7 @@
     gap: 0;
   }
   .sidebar .nav-item {
-    font-size: 10px;
+    font-size: 12px;
     padding: 8px 7px;
     gap: 4px;
   }
@@ -927,7 +924,7 @@
   }
   .flow-tabs button {
     padding: 7px;
-    font-size: 11px;
+    font-size: 13px;
     gap: 5px;
   }
   .flow-subbar {
@@ -946,14 +943,14 @@
     align-items: flex-start;
   }
   .smart-collections .text-button {
-    font-size: 11px;
+    font-size: 13px;
   }
   .collection-dimensions {
     gap: 2px;
   }
   .collection-dimensions button {
     padding: 6px 7px;
-    font-size: 10px;
+    font-size: 12px;
   }
 }
 .flow-step-picker {
@@ -970,7 +967,7 @@
 }
 .flow-step-picker > span {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
   white-space: nowrap;
 }
 .flow-focused {
@@ -988,7 +985,7 @@
 }
 .flow-focused .flow-canvas,
 .flow-focused .flow-inspector {
-  height: max(350px, calc(100dvh - 240px));
+  height: max(350px, calc(var(--app-height) - 240px));
   max-height: none;
 }
 .run-text-results {
@@ -1004,14 +1001,14 @@
 }
 .run-text-results summary {
   color: var(--accent);
-  font-size: 12px;
+  font-size: 14px;
   overflow-wrap: anywhere;
 }
 .run-text-results pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   font: inherit;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.8;
   max-height: 340px;
   overflow: auto;
@@ -1071,7 +1068,7 @@
   align-items: center;
   gap: 8px;
   cursor: pointer;
-  font-size: 13px;
+  font-size: 14px;
 }
 .flow-environment summary span {
   color: var(--muted);
@@ -1079,7 +1076,7 @@
 }
 .flow-environment > div {
   max-width: 760px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.6;
 }
 .flow-environment-path {

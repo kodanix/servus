@@ -28,7 +28,7 @@
 .package-option > span:not(.text-button) {
   line-height: 1.6;
   color: var(--muted, var(--text-secondary));
-  font-size: 13px;
+  font-size: 14px;
 }
 .package-upload {
   display: flex;
@@ -47,7 +47,7 @@
   color: var(--accent);
 }
 .package-upload > span {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted, var(--text-secondary));
 }
 .package-summary {
@@ -61,7 +61,7 @@
   margin: 6px 0;
 }
 .package-summary p {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.6;
 }
 .package-requirements {
@@ -88,7 +88,7 @@
   overflow-wrap: anywhere;
 }
 .package-requirement .muted {
-  font-size: 12px;
+  font-size: 14px;
 }
 .package-requirement .servus-select {
   max-width: 240px;
@@ -110,7 +110,7 @@
 }
 .package-pending-item span:last-child {
   color: var(--accent);
-  font-size: 12px;
+  font-size: 14px;
 }
 @media (max-width: 640px) {
   .package-export-options {
@@ -139,5 +139,5 @@
   padding: 1rem;
   background: var(--bg, var(--surface));
   border-radius: 8px;
-  font-size: 12px;
+  font-size: 14px;
 }

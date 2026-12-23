@@ -1,4 +1,4 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 from fastapi.responses import FileResponse
 
 from servus.core.contracts import JobResponse, OutputResponse
@@ -15,6 +15,10 @@ def images_router(generation, images):
     )
     def outputs(project_id: str):
         return images.list(project_id)
+
+    @router.get("/images", response_model=list[OutputResponse], response_model_exclude_unset=True)
+    def recent(limit: int = Query(default=60, ge=1, le=300)):
+        return images.recent(limit)
 
     @router.get("/images/{output_id}")
     def image(output_id: str, download: bool = False):

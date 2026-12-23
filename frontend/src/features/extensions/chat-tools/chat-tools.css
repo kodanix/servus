@@ -17,7 +17,7 @@
 .chat-tools-intro p,
 .chat-tool-group > p {
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.7;
   margin: 0;
 }
@@ -79,7 +79,7 @@
 .chat-tool-group header > span {
   color: var(--muted);
   margin-inline-start: auto;
-  font-size: 12px;
+  font-size: 14px;
 }
 .chat-tool-list {
   margin-top: 18px;
@@ -90,7 +90,7 @@
 .chat-tool > summary {
   padding-block: 12px;
   gap: 9px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .chat-tool-label {
   flex: 1;
@@ -103,7 +103,7 @@
   align-items: center;
   gap: 7px;
   color: var(--text-secondary);
-  font-size: 10px;
+  font-size: 12px;
   max-width: 40%;
 }
 .chat-tool-tags > svg {
@@ -118,7 +118,7 @@
 }
 .chat-tool-definition {
   padding-block: 6px 14px;
-  font-size: 11px;
+  font-size: 13px;
 }
 .chat-tool-definition pre {
   background: var(--inset);

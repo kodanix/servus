@@ -10,7 +10,7 @@
   padding: 12px 20px;
   background: var(--raised);
   border-bottom: 1px solid var(--accent-border);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.7;
   color: var(--accent);
 }
@@ -21,20 +21,8 @@
   margin: 3px 0;
 }
 .hardware-hints .text-button {
-  font-size: 10px;
+  font-size: 12px;
   flex-shrink: 0;
-}
-.starter-shortcut {
-  font-size: 10px;
-  padding: 12px 18px;
-  margin-bottom: 20px;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-}
-.starter-shortcut > span {
-  display: block;
-  color: var(--muted);
-  margin-top: 6px;
 }
 @media (max-width: 650px) {
   .sidebar nav {
@@ -99,7 +87,7 @@
   gap: 11px;
   width: 100%;
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 500;
 }
 .stat-card-arrow {
@@ -117,7 +105,7 @@
   animation: appear var(--motion-stat) ease-out;
 }
 .stat-card small {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
   line-height: 1.6;
 }
@@ -145,7 +133,7 @@
   margin: 0 0 10px;
 }
 .insight-panel .muted {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.7;
 }
 .insight-panel .field-hint {
@@ -161,7 +149,7 @@
   display: flex;
   justify-content: space-between;
   gap: 15px;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--text);
   margin-bottom: 8px;
 }
@@ -191,7 +179,7 @@
   display: block;
 }
 .chart-readout {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--accent);
   margin-top: 20px;
   min-height: 18px;
@@ -200,7 +188,7 @@
   display: flex;
   justify-content: space-between;
   gap: 10px;
-  font-size: 9px;
+  font-size: 12px;
   color: var(--muted);
 }
 .metric-pills {
@@ -211,7 +199,7 @@
 }
 .metric-pills span,
 .category-chip {
-  font-size: 10px;
+  font-size: 12px;
   padding: 5px 9px;
   border: 1px solid var(--line);
   border-radius: 6px;
@@ -248,7 +236,7 @@
   font-size: 20px;
 }
 .storage-ring span {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
 }
 .ring-legend {
@@ -261,7 +249,7 @@
   display: flex;
   gap: 8px;
   align-items: center;
-  font-size: 10px;
+  font-size: 12px;
 }
 .ring-legend strong {
   margin-left: auto;
@@ -274,14 +262,14 @@
   flex-shrink: 0;
 }
 .insight-footnote {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
   line-height: 1.8;
   margin: 23px 0;
 }
 .insight-notice {
   color: var(--green);
-  font-size: 12px;
+  font-size: 14px;
 }
 .storage-controls {
   display: flex;
@@ -297,7 +285,7 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--text-secondary);
 }
 .check-label input {
@@ -324,7 +312,7 @@
 .insight-table {
   border-collapse: collapse;
   width: 100%;
-  font-size: 11px;
+  font-size: 13px;
   min-width: 750px;
 }
 .insight-table th {
@@ -332,7 +320,7 @@
   padding: 15px;
   background: var(--raised);
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 500;
   white-space: nowrap;
 }
@@ -346,21 +334,21 @@
   max-width: 320px;
 }
 .insight-table strong {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text);
   display: block;
   overflow-wrap: anywhere;
 }
 .insight-table code {
   display: block;
-  font-size: 9px;
+  font-size: 12px;
   color: var(--muted);
   margin: 7px 0 0;
   overflow-wrap: anywhere;
 }
 .insight-table small {
   display: block;
-  font-size: 9px;
+  font-size: 12px;
   color: var(--muted);
   margin-top: 5px;
 }
@@ -375,14 +363,14 @@
 }
 .path-note {
   overflow-wrap: anywhere;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
 }
 .hardware-facts {
   display: grid;
   grid-template-columns: 110px 1fr;
   gap: 13px;
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.6;
 }
 .hardware-facts dt {
@@ -398,19 +386,19 @@
   background: linear-gradient(120deg, var(--bg), var(--surface));
 }
 .starter-panel > p {
-  font-size: 12px;
+  font-size: 14px;
 }
 .starter-panel > a {
   display: block;
   color: var(--accent);
-  font-size: 11px;
+  font-size: 13px;
   margin-top: 15px;
 }
 .preference-row {
   display: flex;
   gap: 20px;
   align-items: center;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
   margin: 25px 0;
 }
@@ -419,7 +407,7 @@
 }
 .preference-row small {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
   margin-top: 7px;
 }
@@ -437,7 +425,7 @@
   margin-top: 18px;
 }
 .profile-grid strong {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.7;
 }
 .profile-grid .category-chip {
@@ -447,7 +435,7 @@
 .insight-panel summary {
   cursor: pointer;
   color: var(--text);
-  font-size: 12px;
+  font-size: 14px;
 }
 @media (max-width: 1200px) {
   .stat-grid,
@@ -508,7 +496,7 @@
     padding: 15px;
   }
   .profile-grid .category-chip {
-    font-size: 9px;
+    font-size: 12px;
   }
   .insight-tabs {
     overflow: auto;
@@ -546,7 +534,7 @@
 .compute-benchmark header p:not(.eyebrow),
 .compute-overview p {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.8;
   margin-top: 9px;
 }
@@ -570,7 +558,7 @@
 }
 .compute-score span {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.6;
   display: block;
   margin-top: 8px;
@@ -607,7 +595,7 @@
   display: grid;
   grid-template-columns: 1fr auto auto;
   gap: 12px;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
 }
 .compute-timings strong {
@@ -620,7 +608,7 @@
   flex-wrap: wrap;
   gap: 12px;
   padding: 20px 0;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
 }
 .compute-method {
@@ -630,7 +618,7 @@
 }
 .compute-method p {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.8;
   margin-top: 12px;
 }
@@ -643,7 +631,7 @@
   padding: 16px;
   background: var(--accent-soft);
   border-radius: 8px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .compute-progress progress {
   flex: 1;
@@ -662,10 +650,10 @@
 }
 
 .insight-panel h2 {
-  font-size: 15px;
+  font-size: 16px;
 }
 .insight-bar > div:first-child {
-  font-size: 12px;
+  font-size: 14px;
 }
 .insight-bar > div:first-child > span {
   min-width: 0;
@@ -692,13 +680,13 @@
 .ring-legend > div {
   display: grid;
   grid-template-columns: 9px minmax(0, 1fr) auto;
-  font-size: 12px;
+  font-size: 14px;
   gap: 9px;
   line-height: 1.5;
 }
 .ring-legend small {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
   display: block;
   text-align: right;
 }
@@ -708,7 +696,7 @@
   align-items: baseline;
   gap: 12px;
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: 14px;
   margin-top: 16px;
 }
 .chart-readout strong {
@@ -716,7 +704,7 @@
   font-variant-numeric: tabular-nums;
 }
 .chart-scale {
-  font-size: 11px;
+  font-size: 13px;
   fill: var(--muted);
 }
 .chart-line {
@@ -733,7 +721,7 @@
 .chart-view button {
   padding: 7px 10px;
   min-height: 32px;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
   border: 1px solid var(--line);
   border-radius: 6px;
@@ -758,7 +746,7 @@
 }
 .outcome-chart > p {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 .outcome-chart > p strong {
   font-size: 28px;
@@ -791,7 +779,7 @@
 }
 .outcome-legend > div {
   justify-content: space-between;
-  font-size: 12px;
+  font-size: 14px;
 }
 .outcome-legend dt {
   text-transform: capitalize;
@@ -821,14 +809,14 @@
 }
 .chart-data {
   margin-top: 12px;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
 }
 .chart-data table {
   width: 100%;
   border-collapse: collapse;
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: 14px;
 }
 .chart-data th,
 .chart-data td {
@@ -860,7 +848,7 @@
     display: none;
   }
   .stat-card small {
-    font-size: 11px;
+    font-size: 13px;
   }
   .stat-card-heading .feature-icon {
     width: 32px;

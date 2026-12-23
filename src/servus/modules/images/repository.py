@@ -2,6 +2,7 @@
 
 import json
 from datetime import datetime
+from itertools import islice
 from pathlib import Path
 
 from PIL.PngImagePlugin import PngInfo
@@ -24,6 +25,17 @@ class ImageRepository:
             for item in self.store.list("output")
             if item["project_id"] == project_id
         ]
+
+    def recent(self, limit: int):
+        """The newest pictures of every project, for the page that shows all files."""
+        folders = {row["id"]: Path(row["folder"]) / "outputs" for row in self.store.list("project")}
+        rows = sorted(self.store.list("output"), key=lambda row: row["created_at"], reverse=True)
+        found = (
+            row
+            for row in rows
+            if row["project_id"] in folders and (folders[row["project_id"]] / row["filename"]).is_file()
+        )
+        return list(islice(found, limit))
 
     def favorite(self, output_id: str, favorite: bool):
         with self.store.transaction(flush=True):

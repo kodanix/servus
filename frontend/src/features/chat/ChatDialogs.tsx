@@ -13,12 +13,10 @@ import type { Chat, ChatSummary, TextModel } from "./types";
 
 export function ContextDialog({
   chat,
-  chats,
   onSave,
   onClose,
 }: {
   chat: Chat;
-  chats: ChatSummary[];
   onSave: (patch: Partial<Chat>) => Promise<void>;
   onClose: () => void;
 }) {
@@ -26,7 +24,7 @@ export function ContextDialog({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
-  const [items, setItems] = useState(chats);
+  const [items, setItems] = useState<ChatSummary[]>([]);
   const [known, setKnown] = useState<Record<string, ChatSummary>>({});
   const [cursor, setCursor] = useState<string | null>(null);
   const [listing, setListing] = useState(false);

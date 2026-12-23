@@ -1,105 +1,60 @@
+import { Link2, Settings2 } from "lucide-react";
 import { t } from "../../../shared/i18n";
-import { Link2, LockKeyhole, PanelLeft, Settings2 } from "lucide-react";
-import type { ChatController } from "../useChatController";
 import { useAdvancedFeatures } from "../../../shared/lib/advancedFeatures";
-
-type Props = Pick<
-  ChatController,
-  | "chat"
-  | "setRailOpen"
-  | "setRailCollapsed"
-  | "setDialog"
-  | "busy"
-  | "loading"
-  | "reply"
->;
+import type { ChatController } from "../useChatController";
 
 export function ConversationTitle({
-  chat,
-  setRailOpen,
-  setRailCollapsed,
-  setDialog,
-  busy,
-  loading,
-  reply,
-}: Props) {
+  controller: { chat, setDialog, busy, loading, reply },
+}: {
+  controller: ChatController;
+}) {
   const advanced = useAdvancedFeatures();
+  const shared = chat?.context_chat_ids.length || 0;
   return (
     <header className="chat-header">
       <button
-        className="icon-button chat-menu-button"
-        aria-label={t("Show chats")}
-        title={t("Show conversations")}
-        onClick={() => {
-          setRailCollapsed(false);
-          setRailOpen(true);
-          requestAnimationFrame(() =>
-            document
-              .querySelector<HTMLInputElement>(".chat-search input")
-              ?.focus(),
-          );
-        }}
+        className="chat-rename-title"
+        aria-label={t("Rename conversation")}
+        disabled={!chat || busy || loading || !!reply}
+        onClick={() => setDialog("rename")}
+        title={t("Rename conversation")}
       >
-        <PanelLeft size={19} />
+        {chat?.title || t("New chat")}
       </button>
-      <div className="chat-header-title">
+      {chat?.assistant_enabled === false && (
+        <span className="chat-header-note">{t("Chat only")}</span>
+      )}
+      {chat?.workspace_id && (
+        <span className="chat-header-note">
+          {chat.assistant_enabled
+            ? t("Workspace connected")
+            : t("Workspace paused")}
+        </span>
+      )}
+      {chat && (advanced || !!shared) && (
         <button
-          className="chat-rename-title"
-          aria-label={t("Rename conversation")}
-          disabled={!chat || busy || loading || !!reply}
-          onClick={() => setDialog("rename")}
-          title={t("Rename conversation")}
+          className={`context-button ${shared ? "shared" : ""}`}
+          disabled={!!reply || busy}
+          onClick={() => setDialog("context")}
+          title={t("Choose which other chats this conversation can see")}
         >
-          {chat?.title ||
-            (loading ? t("Opening chat...") : t("New conversation"))}
+          <Link2 size={16} />
+          <span>
+            {shared
+              ? t("Sees {count} other chats", { count: shared })
+              : t("Other chats")}
+          </span>
         </button>
-        {(chat?.workspace_id || chat?.assistant_enabled === false) && (
-          <div>
-            <span className="mini-dot" />
-            {chat.workspace_id
-              ? chat.assistant_enabled
-                ? t("Workspace connected")
-                : t("Workspace paused")
-              : t("Chat only")}
-          </div>
-        )}
-      </div>
-      <div className="chat-header-actions">
-        {chat && (advanced || !!chat.context_chat_ids.length) && (
-          <button
-            className={`context-button ${chat.context_chat_ids.length ? "shared" : ""}`}
-            disabled={!!reply || busy}
-            onClick={() => setDialog("context")}
-            title={t("Choose which other chats this conversation can see")}
-          >
-            {chat.context_chat_ids.length ? (
-              <Link2 size={15} />
-            ) : (
-              <LockKeyhole size={15} />
-            )}
-            <span>
-              {chat.context_chat_ids.length
-                ? t("{value0} shared {value1}", {
-                    value0: chat.context_chat_ids.length,
-                    value1:
-                      chat.context_chat_ids.length === 1 ? "chat" : "chats",
-                  })
-                : t("Isolated")}
-            </span>
-            <span className="sr-only">{t("Chat context")}</span>
-          </button>
-        )}
-        <button
-          className="icon-button chat-settings-button"
-          aria-label={t("Chat settings")}
-          title={t("Chat settings: responses, tools and model memory")}
-          disabled={busy || loading}
-          onClick={() => setDialog("settings")}
-        >
-          <Settings2 size={18} />
-          <span>{t("Settings")}</span>
-        </button>
-      </div>
+      )}
+      <button
+        className="icon-button chat-settings-button"
+        aria-label={t("Chat settings")}
+        title={t("Chat settings")}
+        disabled={busy || loading}
+        onClick={() => setDialog("settings")}
+      >
+        <Settings2 size={19} />
+      </button>
     </header>
   );
 }

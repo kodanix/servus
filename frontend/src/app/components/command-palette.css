@@ -13,7 +13,7 @@
 }
 .workspace-search kbd {
   margin-inline-start: auto;
-  font-size: 10px;
+  font-size: 12px;
 }
 @media (min-width: 651px) and (max-width: 850px) {
   .workspace-search {
@@ -72,5 +72,5 @@
 }
 .command-palette [role="option"] small {
   color: var(--text-secondary);
-  font-size: 11px;
+  font-size: 13px;
 }

@@ -46,7 +46,7 @@
 .catalog-status,
 .catalog-footnote {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.7;
 }
 .catalog-status {
@@ -64,7 +64,7 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  font-size: 12px;
+  font-size: 14px;
   min-height: 40px;
 }
 .catalog-toggle input {
@@ -88,14 +88,14 @@
   border-radius: 8px;
   background: var(--surface);
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: 14px;
   transition:
     border-color var(--motion-fast),
     background-color var(--motion-fast);
 }
 .catalog-task-choice > span:last-child:not(.catalog-task) {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
 .catalog-task-choice[aria-pressed="true"] {
@@ -112,7 +112,7 @@
   align-items: center;
   gap: 7px;
   color: var(--catalog-task-color, var(--muted));
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.5;
 }
 .catalog-task svg {
@@ -166,7 +166,7 @@
 .catalog-filters label {
   min-width: 0;
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: 14px;
 }
 .catalog-advanced {
   margin-top: 14px;
@@ -175,7 +175,7 @@
 }
 .catalog-advanced summary {
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: 14px;
   min-height: 40px;
   align-items: center;
 }
@@ -188,7 +188,7 @@
 .catalog-results-heading {
   margin: 18px 0 12px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 .catalog-results-heading strong {
   color: var(--text);
@@ -243,7 +243,7 @@
 }
 .catalog-publisher {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   overflow-wrap: anywhere;
 }
 .catalog-tags {
@@ -256,7 +256,7 @@
   display: inline-flex;
   gap: 4px;
   align-items: center;
-  font-size: 11px;
+  font-size: 13px;
   padding: 3px 6px;
   border: 1px solid var(--line);
   border-radius: 4px;
@@ -280,7 +280,7 @@
   border: 0;
 }
 .catalog-numbers dt {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
   line-height: 1.5;
   margin-bottom: 3px;
@@ -288,7 +288,7 @@
 .catalog-numbers dd {
   margin: 0;
   text-align: left;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
@@ -304,21 +304,21 @@
   display: block;
   color: var(--muted);
   margin-top: 3px;
-  font-size: 11px;
+  font-size: 13px;
 }
 .catalog-compatibility {
   display: flex;
   flex-direction: column;
   gap: 6px;
   align-items: flex-start;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.5;
 }
 .catalog-compatibility strong {
   display: flex;
   align-items: flex-start;
   gap: 7px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
 }
 .catalog-compatibility strong svg {
@@ -382,7 +382,7 @@
   border: 1px solid var(--accent-border);
   border-radius: 8px;
   color: var(--accent);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
 }
 .catalog-progress {
@@ -392,7 +392,7 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .catalog-progress span {
   flex: 1;
@@ -404,7 +404,7 @@
   accent-color: var(--accent);
 }
 .catalog-refresh-errors {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
   color: var(--accent);
 }
@@ -432,7 +432,7 @@
 }
 .catalog-detail-summary span {
   display: block;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
   margin-bottom: 8px;
 }
@@ -454,7 +454,7 @@
   font-weight: 600;
 }
 .catalog-detail-grid p {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.7;
   margin-top: 12px;
 }
@@ -468,7 +468,7 @@
   justify-content: space-between;
   padding: 12px 0;
   border-bottom: 1px solid var(--line);
-  font-size: 12px;
+  font-size: 14px;
 }
 .catalog-evaluation small {
   display: block;
@@ -489,7 +489,7 @@
   gap: 15px;
   padding: 9px 0;
   border-bottom: 1px solid var(--line);
-  font-size: 12px;
+  font-size: 14px;
 }
 .catalog-file-list span {
   overflow-wrap: anywhere;
@@ -577,7 +577,7 @@
     align-items: baseline;
   }
   .catalog-detail-summary strong {
-    font-size: 15px;
+    font-size: 16px;
     text-align: right;
   }
   .catalog-detail-actions > .button {

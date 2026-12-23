@@ -13,26 +13,11 @@
   padding: 14px 30px;
   background: var(--raised);
   color: var(--accent);
-  font-size: 12px;
+  font-size: 14px;
 }
 .connection-banner button {
   margin-left: auto;
   text-decoration: underline;
-}
-.toast {
-  position: fixed;
-  bottom: 25px;
-  left: calc(var(--sidebar) + 25px);
-  z-index: 30;
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  max-width: 520px;
-  padding: 17px;
-  border-radius: 9px;
-  box-shadow: 0 10px 40px var(--shadow-color);
-  font-size: 12px;
-  line-height: 1.65;
 }
 .error-toast {
   border: 1px solid var(--line);

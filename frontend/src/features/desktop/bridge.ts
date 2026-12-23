@@ -23,6 +23,8 @@ export interface DesktopStatus {
 declare global {
   interface Window {
     servusDesktop?: {
+      /** The window draws its own title bar. */
+      titleBar?: boolean;
       status(): Promise<DesktopStatus>;
       setLanguage?(value: string): Promise<DesktopStatus>;
       checkUpdates(): Promise<DesktopStatus>;

@@ -1,159 +1,198 @@
-import { t } from "../../shared/i18n";
-import type { ReactNode } from "react";
-import type { WorkspacePage } from "../../shared/navigation";
-import { Cpu, Settings } from "lucide-react";
-import { FeatureIcon, featureTone } from "../../shared/ui/FeatureIcon";
-import { ComputerLoad } from "../../features/workspace/ComputerLoad";
 import {
-  ADVANCED_PAGES,
-  useAdvancedFeatures,
-} from "../../shared/lib/advancedFeatures";
+  Blocks,
+  Boxes,
+  ChevronDown,
+  Files,
+  Gauge,
+  Layers3,
+  LayoutGrid,
+  ListChecks,
+  MessageCircle,
+  Palette,
+  Plus,
+  Settings,
+  Workflow,
+  type LucideIcon,
+} from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { ChatList } from "../../features/chat/components/ChatList";
+import { useChatList } from "../../features/chat/useChatList";
+import { useRuntime } from "../../shared/api/resources";
+import type { Job, System } from "../../shared/api/types";
+import { t } from "../../shared/i18n";
+import { friendlyModelName } from "../../shared/lib/modelNames";
+import type { WorkspacePage } from "../../shared/navigation";
 
-import type { Project, System } from "../../shared/api/types";
+type Place = { id: WorkspacePage; label: string; icon: LucideIcon };
+
+/** The one navigation: every place has its name, and the chats are always below it. */
 export function Sidebar({
-  projects,
-  modelCount,
-  system,
   page,
   connected,
+  system,
+  jobs,
+  modelCount,
   setPage,
-  setModal,
+  onSettings,
   taskStatus,
   searchAction,
 }: {
+  page: WorkspacePage;
+  connected: boolean;
+  system: System | null;
+  jobs: Job[];
+  /** Installed chat and picture models together. */
+  modelCount: number;
+  setPage: (page: WorkspacePage) => void;
+  onSettings: () => void;
   taskStatus: ReactNode;
   searchAction: ReactNode;
-  projects: Project[];
-  /** Installed chat and image models together. */
-  modelCount: number;
-  system: System | null;
-  page: WorkspacePage;
-  projectId: string | null;
-  connected: boolean;
-  setPage: (page: WorkspacePage) => void;
-  setModal: (modal: "project" | "model" | "about" | "settings" | null) => void;
-  openProject: (project: Project) => void;
 }) {
-  const advanced = useAdvancedFeatures();
+  const list = useChatList();
+  const places: Place[] = [
+    { id: "text", label: t("Chat"), icon: MessageCircle },
+    { id: "projects", label: t("Create"), icon: Palette },
+    { id: "files", label: t("Files"), icon: Files },
+    { id: "models", label: t("Models"), icon: Boxes },
+  ];
+  const more: Place[] = [
+    { id: "tasks", label: t("Tasks"), icon: ListChecks },
+    { id: "automation", label: t("Automations"), icon: Workflow },
+    { id: "train", label: t("Train"), icon: Layers3 },
+    { id: "extensions", label: t("Add-ons"), icon: Blocks },
+    { id: "insights", label: t("Performance"), icon: Gauge },
+  ];
+  const current = (id: WorkspacePage) =>
+    page === id ||
+    (id === "projects" && page === "studio") ||
+    (id === "insights" && page === "activity");
+  const inMore = more.some((item) => current(item.id));
+  const [opened, setOpened] = useState(inMore);
+  const open = opened || inMore;
+  const link = ({ id, label, icon: Icon }: Place) => (
+    <button
+      key={id}
+      className={`nav-item ${current(id) ? "active" : ""}`}
+      aria-current={current(id) ? "page" : undefined}
+      onClick={() => setPage(id)}
+    >
+      <Icon size={19} aria-hidden="true" />
+      {label}
+    </button>
+  );
   return (
-    <aside className="sidebar">
-      <button
-        className="brand"
-        onClick={() => setPage("text")}
-        aria-label={t("Servus home")}
-      >
-        <img src="/mark.png" alt="" />
-        <span>
-          {t("servus")}
-          <span className="brand-period">.</span>
-        </span>
-      </button>
-      <nav aria-label={t("Main navigation")}>
-        {searchAction}
-        {(
-          [
-            { id: "text", label: t("Chat"), icon: "chat" },
-            {
-              id: "projects",
-              label: t("Projects"),
-              icon: "projects",
-              count: projects.length,
-            },
-            { id: "tasks", label: t("Tasks"), icon: "tasks" },
-            { id: "train", label: t("Train"), icon: "train" },
-            {
-              id: "automation",
-              label: t("Automation"),
-              icon: "automation",
-              beta: true,
-            },
-            {
-              id: "models",
-              label: t("Models"),
-              icon: "models",
-              count: modelCount,
-            },
-            {
-              id: "extensions",
-              label: t("Extensions"),
-              icon: "extensions",
-            },
-          ] as const
-        )
-          .filter(
-            (item) =>
-              advanced ||
-              item.id === page ||
-              !(ADVANCED_PAGES as readonly string[]).includes(item.id),
-          )
-          .map((item) => {
-            return (
-              <button
-                key={item.id}
-                title={item.label}
-                aria-label={item.label}
-                data-tone={featureTone(item.icon)}
-                aria-current={
-                  page === item.id ||
-                  (item.id === "projects" && page === "studio")
-                    ? "page"
-                    : undefined
-                }
-                className={`nav-item ${page === item.id || (item.id === "projects" && page === "studio") ? "active" : ""}`}
-                onClick={() => setPage(item.id)}
-              >
-                <FeatureIcon name={item.icon} />
-                {item.label}
-                {"count" in item && <span>{item.count}</span>}
-                {"beta" in item && (
-                  <span className="beta-badge">{t("BETA")}</span>
-                )}
-              </button>
-            );
-          })}
-      </nav>
-      <div className="sidebar-bottom">
-        <div className="load-counters">
-          <ComputerLoad connected={connected} application />
-          <ComputerLoad connected={connected} />
+    <aside className="sidebar" id="sidebar">
+      <div className="sidebar-top">
+        <div className="brand-row">
+          <button
+            className="brand"
+            onClick={() => setPage("text")}
+            aria-label={t("Servus home")}
+          >
+            <img src="/mark.png" alt="" />
+            {t("Servus")}
+          </button>
+          {searchAction}
         </div>
         <button
-          className="sidebar-device"
-          data-tone={featureTone("insights")}
-          aria-label={t("Insights")}
-          aria-current={page === "insights" ? "page" : undefined}
-          title={t("Insights")}
-          onClick={() => setPage("insights")}
+          className="button primary new-chat-button"
+          disabled={!connected}
+          onClick={() => void list.startChat().then(() => setPage("text"))}
         >
-          <span className="device-status">
-            <span
-              className={`status-light ${!connected ? "offline" : ""}`}
-              aria-hidden="true"
-            />
-            <span>{connected ? t("Running locally") : t("Disconnected")}</span>
-            <Cpu size={18} aria-hidden="true" />
-          </span>
-          <span className="device-details">
-            {system?.device.replace("NVIDIA GeForce ", "") ||
-              t("Checking your device…")}
-            {system?.vram_gb
-              ? t(" · {value0} GB", { value0: Math.round(system.vram_gb) })
-              : ""}
-          </span>
+          <Plus size={18} />
+          {t("New chat")}
         </button>
-        <div className="sidebar-utilities">
-          {taskStatus}
+        <nav aria-label={t("Main navigation")}>
+          {places.map(link)}
           <button
-            className="app-settings-button"
-            aria-label={t("App settings")}
-            title={t("Settings")}
-            onClick={() => setModal("settings")}
+            className="nav-item"
+            aria-expanded={open}
+            aria-controls="more-places"
+            disabled={inMore}
+            onClick={() => setOpened(!open)}
           >
-            <Settings size={18} />
-            <span>{t("Settings")}</span>
+            <LayoutGrid size={19} aria-hidden="true" />
+            {t("More")}
+            <ChevronDown size={16} className="nav-chevron" aria-hidden="true" />
           </button>
-        </div>
+          <div className="nav-more" id="more-places" data-open={open}>
+            <div>{more.map(link)}</div>
+          </div>
+        </nav>
       </div>
+      <ChatList
+        list={list}
+        active={page === "text"}
+        onOpen={() => setPage("text")}
+      />
+      <footer className="sidebar-footer">
+        <StatusCard
+          connected={connected}
+          system={system}
+          jobs={jobs}
+          modelCount={modelCount}
+          onOpen={() => setPage(modelCount ? "insights" : "models")}
+        />
+        {taskStatus}
+        <button
+          className="icon-button app-settings-button"
+          aria-label={t("App settings")}
+          title={t("Settings")}
+          onClick={onSettings}
+        >
+          <Settings size={19} />
+        </button>
+      </footer>
     </aside>
+  );
+}
+
+/** Which model is awake, in one line. The dot says the same in colour. */
+function StatusCard({
+  connected,
+  system,
+  jobs,
+  modelCount,
+  onOpen,
+}: {
+  connected: boolean;
+  system: System | null;
+  jobs: Job[];
+  modelCount: number;
+  onOpen: () => void;
+}) {
+  const { data: runtime } = useRuntime();
+  const loading = runtime?.chat_focus?.phase === "loading";
+  const answering = jobs.some((job) =>
+    ["text", "assistant"].includes(job.kind),
+  );
+  const name =
+    typeof runtime?.model_name === "string" && runtime.model_name
+      ? friendlyModelName(runtime.model_name)
+      : t("Servus");
+  const [state, text] = !connected
+    ? ["offline", t("Disconnected")]
+    : answering
+      ? ["busy", t("Answering")]
+      : loading
+        ? ["busy", t("Waking up")]
+        : !modelCount
+          ? ["empty", t("No model yet")]
+          : ["ready", t("Ready")];
+  return (
+    <button
+      className="status-card"
+      onClick={onOpen}
+      title={system?.device || undefined}
+    >
+      <span className="status-avatar">
+        <img src="/mark.png" alt="" />
+        <span className="status-light" data-state={state} />
+      </span>
+      <span className="status-text">
+        <strong>{name}</strong>
+        <span role="status">{text}</span>
+      </span>
+    </button>
   );
 }

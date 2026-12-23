@@ -1,5 +1,5 @@
 import { t } from "../shared/i18n";
-import { AlertCircle, LoaderCircle, X } from "lucide-react";
+import { AlertCircle, LoaderCircle, Menu as MenuIcon, X } from "lucide-react";
 import { lazy, Suspense, useState, useEffect } from "react";
 import { api, errorMessage } from "../shared/api/client";
 import { DesktopWelcome } from "../features/desktop/DesktopWelcome";
@@ -8,6 +8,7 @@ import { useDesktopQuickCapture } from "../features/desktop/DesktopQuickCapture"
 import { CommandPalette, type SearchTarget } from "./components/CommandPalette";
 import { saveDocumentDraft } from "../features/chat/documentDraft";
 
+import type { Project } from "../shared/api/types";
 import type { WorkspacePage } from "../shared/navigation";
 
 import { OutputPreview } from "../features/images/components/OutputPreview";
@@ -24,6 +25,9 @@ import { Modal } from "../shared/ui/Modal";
 import { AppSettings } from "./components/AppSettings";
 import { TaskStatus } from "./components/TaskStatus";
 import { Sidebar } from "./components/Sidebar";
+import { TitleBar } from "./components/TitleBar";
+import { selectChat } from "../features/chat/selectedChat";
+import { FilesPage } from "../features/files/FilesPage";
 
 import "../features/automation/automation.css";
 import "../features/chat/text.css";
@@ -32,7 +36,6 @@ import { ActivityPage } from "../features/workspace/ActivityPage";
 
 import { useWorkspaceController } from "./useWorkspaceController";
 import "../styles/integrations.css";
-import "../styles/rail.css";
 const ExtensionsPage = lazy(() =>
   import("../features/extensions/ExtensionsPage").then((module) => ({
     default: module.ExtensionsPage,
@@ -55,11 +58,11 @@ const TaskPage = lazy(() =>
 );
 
 export default function App() {
-  const [chatSession, setChatSession] = useState(0);
   const [modelTask, setModelTask] = useState("");
   const [projectSectionVersion, setProjectSectionVersion] = useState(0);
   const [taskSession, setTaskSession] = useState(0);
   const [settingsSection, setSettingsSection] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
   const {
     projects,
     setProjects,
@@ -138,17 +141,27 @@ export default function App() {
         "insights",
         "extensions",
         "train",
+        "files",
       ].includes(target)
     )
       setPage(target as WorkspacePage);
+  }
+  /** A project the assistant made a moment ago may not be in the loaded list yet. */
+  async function openMadeProject(id: string) {
+    const known = projects.find((item) => item.id === id);
+    try {
+      openProject(known || (await api<Project>(`/projects/${id}`)));
+      if (!known) void refresh();
+    } catch (e) {
+      setError(errorMessage(e));
+    }
   }
   function openSearch(target: SearchTarget) {
     if (target.page === "settings") {
       setSettingsSection(target.id);
       setModal("settings");
     } else if (target.kind === "chat") {
-      localStorage.setItem("servus.chat", target.id);
-      setChatSession((value) => value + 1);
+      selectChat(target.id);
       setPage("text");
     } else if (target.kind === "task") {
       localStorage.setItem("servus.open.task", target.id);
@@ -183,8 +196,7 @@ export default function App() {
         "servus.text.drafts",
         JSON.stringify({ ...drafts, [chat.id]: question }),
       );
-      localStorage.setItem("servus.chat", chat.id);
-      setChatSession((value) => value + 1);
+      selectChat(chat.id);
       setPage("text");
     } catch (e) {
       setError(errorMessage(e));
@@ -198,29 +210,45 @@ export default function App() {
     [setModal],
   );
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-menu={menuOpen ? "open" : undefined}>
+      <TitleBar />
+      <button
+        className="icon-button menu-button"
+        aria-label={t("Open menu")}
+        aria-controls="sidebar"
+        aria-expanded={menuOpen}
+        onClick={() => setMenuOpen(true)}
+      >
+        <MenuIcon size={20} />
+      </button>
+      <button
+        className="sidebar-backdrop"
+        aria-label={t("Close menu")}
+        tabIndex={menuOpen ? 0 : -1}
+        onClick={() => setMenuOpen(false)}
+      />
       {loaded && (
         <DesktopWelcome
           onDone={() => {
-            setChatSession((value) => value + 1);
             setPage("text");
             void refresh();
           }}
         />
       )}
       <Sidebar
-        projects={projects.filter((item) => !item.archived)}
-        modelCount={models.length + textModelCount}
-        system={system}
         page={page}
-        projectId={projectId}
         connected={connected}
-        setPage={setPage}
-        setModal={(value) => {
-          if (value === "settings") setSettingsSection("");
-          setModal(value);
+        system={system}
+        jobs={activeJobs}
+        modelCount={models.length + textModelCount}
+        setPage={(next) => {
+          setPage(next);
+          setMenuOpen(false);
         }}
-        openProject={openProject}
+        onSettings={() => {
+          setSettingsSection("");
+          setModal("settings");
+        }}
         taskStatus={<TaskStatus jobs={activeJobs} refresh={refresh} />}
         searchAction={<CommandPalette onOpen={openSearch} />}
       />
@@ -234,164 +262,175 @@ export default function App() {
             <button onClick={() => void refresh()}>{t("Retry")}</button>
           </div>
         )}
-        {!loaded ? (
-          <div className="loading-screen">
-            <LoaderCircle className="spin" />
-            {t("Opening your workspace…")}
-          </div>
-        ) : page === "projects" ? (
-          <ProjectsPage
-            onRestore={(project) => void restoreProject(project)}
-            projects={projects}
-            system={system}
-            onNew={() => setModal("project")}
-            onOpen={openProject}
-            onManage={setManagedProject}
-            beforeChange={beforeProjectChange}
-            onUpdated={projectsSaved}
-            onDeleted={projectDeleted}
-          />
-        ) : page === "tasks" ? (
-          <Suspense
-            fallback={
-              <div className="loading-screen">
-                <LoaderCircle className="spin" />
-              </div>
-            }
-          >
-            <TaskPage
-              key={taskSession}
-              initialProjectId={projectId || undefined}
-              onNavigate={navigateFeature}
-            />
-          </Suspense>
-        ) : page === "models" ? (
-          <ModelsPage
-            initialTask={modelTask}
-            models={models}
-            system={system}
-            onAdd={() => setModal("model")}
-            onUpdated={() => void refresh()}
-            onAutomate={() => setPage("automation")}
-            onChat={() => setPage("text")}
-          />
-        ) : page === "activity" ? (
-          <ActivityPage
-            onOpen={openActivityResult}
-            onReturn={() => {
-              localStorage.setItem("servus.insights.tab", "tools");
-              setPage("insights");
-            }}
-          />
-        ) : page === "insights" ? (
-          <InsightsPage
-            onText={() => setPage("text")}
-            onActivity={() => setPage("activity")}
-          />
-        ) : page === "extensions" ? (
-          <Suspense
-            fallback={
-              <div className="loading-screen">
-                <LoaderCircle className="spin" />
-                {t("Opening extensions…")}
-              </div>
-            }
-          >
-            <ExtensionsPage
-              onChat={(chatId, modelId) => {
-                localStorage.setItem("servus.chat", chatId);
-                localStorage.setItem("servus.text.model", modelId);
-                setChatSession((value) => value + 1);
-                setPage("text");
-              }}
-            />
-          </Suspense>
-        ) : page === "text" ? (
-          <Suspense
-            fallback={
-              <div className="loading-screen">
-                <LoaderCircle className="spin" />
-                {t("Opening chat workspace…")}
-              </div>
-            }
-          >
-            <ChatPage key={chatSession} onNavigate={setPage} />
-          </Suspense>
-        ) : page === "automation" ? (
-          <Suspense
-            fallback={
-              <div className="loading-screen">
-                <LoaderCircle className="spin" />
-                {t("Opening the workflow editor…")}
-              </div>
-            }
-          >
-            <AutomationPage
-              models={models}
+        <div className="page-transition" key={page}>
+          {!loaded ? (
+            <div className="loading-screen">
+              <LoaderCircle className="spin" />
+              {t("Opening your workspace…")}
+            </div>
+          ) : page === "projects" ? (
+            <ProjectsPage
+              onRestore={(project) => void restoreProject(project)}
               projects={projects}
-              projectId={projectId}
-              onChanged={() => void refresh()}
-              onNewProject={() => setModal("project")}
-              onOpenProject={openProject}
+              system={system}
+              onNew={() => setModal("project")}
+              onOpen={openProject}
+              onManage={setManagedProject}
+              beforeChange={beforeProjectChange}
+              onUpdated={projectsSaved}
+              onDeleted={projectDeleted}
             />
-          </Suspense>
-        ) : page === "train" ? (
-          <TrainPage
-            projects={projects}
-            models={models}
-            projectId={projectId}
-            onAddModel={() => setModal("model")}
-            onNewProject={() => setModal("project")}
-            onChanged={() => void refresh()}
-            onUse={(run) => void useTrainedLora(run)}
-          />
-        ) : project ? (
-          <ProjectShell
-            key={`${project.id}-${projectSectionVersion}`}
-            project={project}
-            onManage={() => setManagedProject(project)}
-            onOpenFolder={openFolder}
-            onModels={(task) => {
-              setModelTask(task);
-              localStorage.setItem("servus.models.section", "database");
-              setPage("models");
-            }}
-            onAutomation={() => setPage("automation")}
-            onAskDocuments={(ids, question) => void askDocuments(ids, question)}
-            onTasks={() => setPage("tasks")}
-          >
-            <Studio
-              key={project.id}
-              project={project}
-              outputs={outputs}
-              outputsLoading={outputsLoading}
-              currentJob={currentJob}
+          ) : page === "tasks" ? (
+            <Suspense
+              fallback={
+                <div className="loading-screen">
+                  <LoaderCircle className="spin" />
+                </div>
+              }
+            >
+              <TaskPage
+                key={taskSession}
+                initialProjectId={projectId || undefined}
+                onNavigate={navigateFeature}
+              />
+            </Suspense>
+          ) : page === "files" ? (
+            <FilesPage onChat={() => setPage("text")} />
+          ) : page === "models" ? (
+            <ModelsPage
+              initialTask={modelTask}
               models={models}
               system={system}
-              draft={draft}
-              submitting={submitting}
-              setDraft={setDraft}
-              setPreview={setPreview}
-              generate={generate}
-              openFolder={openFolder}
-              onAddModel={() => setModal("model")}
-              onManage={() => setManagedProject(project)}
-              onFavorite={(output) => void toggleFavorite(output)}
-              favoriteBusy={favoriteBusy}
-              onBulkImages={bulkImages}
+              onAdd={() => setModal("model")}
+              onUpdated={() => void refresh()}
+              onAutomate={() => setPage("automation")}
+              onChat={() => setPage("text")}
             />
-          </ProjectShell>
-        ) : (
-          <main className="page">
-            <h1>{t("Choose a project")}</h1>
-            <button
-              className="button primary"
-              onClick={() => setPage("projects")}
+          ) : page === "activity" ? (
+            <ActivityPage
+              onOpen={openActivityResult}
+              onReturn={() => {
+                localStorage.setItem("servus.insights.tab", "tools");
+                setPage("insights");
+              }}
+            />
+          ) : page === "insights" ? (
+            <InsightsPage
+              onText={() => setPage("text")}
+              onActivity={() => setPage("activity")}
+            />
+          ) : page === "extensions" ? (
+            <Suspense
+              fallback={
+                <div className="loading-screen">
+                  <LoaderCircle className="spin" />
+                  {t("Opening extensions…")}
+                </div>
+              }
             >
-              {t("Your projects")}
-            </button>
-          </main>
-        )}
+              <ExtensionsPage
+                onChat={(chatId, modelId) => {
+                  localStorage.setItem("servus.text.model", modelId);
+                  selectChat(chatId);
+                  setPage("text");
+                }}
+              />
+            </Suspense>
+          ) : page === "text" ? (
+            <Suspense
+              fallback={
+                <div className="loading-screen">
+                  <LoaderCircle className="spin" />
+                  {t("Opening chat workspace…")}
+                </div>
+              }
+            >
+              <ChatPage
+                onNavigate={(target) =>
+                  target.startsWith("project:")
+                    ? void openMadeProject(target.slice(8))
+                    : setPage(target as WorkspacePage)
+                }
+              />
+            </Suspense>
+          ) : page === "automation" ? (
+            <Suspense
+              fallback={
+                <div className="loading-screen">
+                  <LoaderCircle className="spin" />
+                  {t("Opening the workflow editor…")}
+                </div>
+              }
+            >
+              <AutomationPage
+                models={models}
+                projects={projects}
+                projectId={projectId}
+                onChanged={() => void refresh()}
+                onNewProject={() => setModal("project")}
+                onOpenProject={openProject}
+              />
+            </Suspense>
+          ) : page === "train" ? (
+            <TrainPage
+              projects={projects}
+              models={models}
+              projectId={projectId}
+              onAddModel={() => setModal("model")}
+              onNewProject={() => setModal("project")}
+              onChanged={() => void refresh()}
+              onUse={(run) => void useTrainedLora(run)}
+            />
+          ) : project ? (
+            <ProjectShell
+              key={`${project.id}-${projectSectionVersion}`}
+              project={project}
+              onManage={() => setManagedProject(project)}
+              onOpenFolder={openFolder}
+              onModels={(task) => {
+                setModelTask(task);
+                localStorage.setItem("servus.models.section", "database");
+                setPage("models");
+              }}
+              onAutomation={() => setPage("automation")}
+              onAskDocuments={(ids, question) =>
+                void askDocuments(ids, question)
+              }
+              onTasks={() => setPage("tasks")}
+            >
+              <Studio
+                key={project.id}
+                project={project}
+                outputs={outputs}
+                outputsLoading={outputsLoading}
+                currentJob={currentJob}
+                models={models}
+                system={system}
+                draft={draft}
+                submitting={submitting}
+                setDraft={setDraft}
+                setPreview={setPreview}
+                generate={generate}
+                openFolder={openFolder}
+                onAddModel={() => setModal("model")}
+                onManage={() => setManagedProject(project)}
+                onFavorite={(output) => void toggleFavorite(output)}
+                favoriteBusy={favoriteBusy}
+                onBulkImages={bulkImages}
+              />
+            </ProjectShell>
+          ) : (
+            <main className="page">
+              <h1>{t("Choose a project")}</h1>
+              <button
+                className="button primary"
+                onClick={() => setPage("projects")}
+              >
+                {t("Your projects")}
+              </button>
+            </main>
+          )}
+        </div>
       </div>
       {(error || failure) && (
         <div className="toast error-toast" role="alert">

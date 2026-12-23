@@ -3,7 +3,7 @@
 }
 .model-picker .field-hint {
   margin-top: 8px;
-  font-size: 9px;
+  font-size: 12px;
   gap: 0;
 }
 .model-list {
@@ -40,14 +40,14 @@
   min-width: 0;
 }
 .model-row-title h3 {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text);
   margin-bottom: 7px;
   overflow-wrap: anywhere;
 }
 .model-row-title p {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   overflow-wrap: anywhere;
 }
 .model-library-note {
@@ -61,12 +61,12 @@
   color: var(--text-secondary);
 }
 .model-library-note strong {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--text);
 }
 .model-library-note p {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
   line-height: 1.7;
   margin-top: 6px;
@@ -97,17 +97,17 @@
   min-width: 0;
 }
 .search-results strong {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 500;
   overflow-wrap: anywhere;
 }
 .search-results small {
-  font-size: 9px;
+  font-size: 12px;
   color: var(--muted);
 }
 .search-results > .muted {
   padding: 15px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .model-preview {
   border: 1px solid var(--line);
@@ -124,7 +124,7 @@
   gap: 8px;
 }
 .model-facts > span {
-  font-size: 9px;
+  font-size: 12px;
   padding: 4px 7px;
   background: var(--hover);
   border-radius: 4px;
@@ -141,7 +141,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.4;
   padding: 4px 7px;
   border-radius: 5px;

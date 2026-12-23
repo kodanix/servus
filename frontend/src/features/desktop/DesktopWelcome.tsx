@@ -14,6 +14,7 @@ import {
 import { api, errorMessage } from "../../shared/api/client";
 import { Modal } from "../../shared/ui/Modal";
 import { formatBytes } from "../../shared/lib/format";
+import { selectChat } from "../chat/selectedChat";
 import "./bridge";
 import "./desktop.css";
 
@@ -142,7 +143,7 @@ export function DesktopWelcome({ onDone }: { onDone: () => void }) {
         model_id: setup.model_id,
         title: t("New chat"),
       });
-      localStorage.setItem("servus.chat", created.id);
+      selectChat(created.id);
       localStorage.setItem("servus.text.model", setup.model_id);
     }
     await api("/onboarding/complete", {});

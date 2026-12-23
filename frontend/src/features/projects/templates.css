@@ -71,17 +71,17 @@
   min-width: 0;
 }
 .project-template-copy strong {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
 }
 .project-template-copy > span {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.65;
   color: var(--muted);
   text-wrap: pretty;
 }
 .project-template-copy > small {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--template-color);
 }
 .project-template-card .template-check {
@@ -94,7 +94,7 @@
 .project-template-note {
   border-left: 2px solid var(--cyan);
   padding: 2px 0 2px 14px;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.7;
   color: var(--text-secondary);
   margin: 0;
@@ -129,7 +129,7 @@
   gap: 8px;
   align-items: center;
   color: var(--template-color);
-  font-size: 12px;
+  font-size: 14px;
   margin-bottom: 12px;
 }
 .project-overview .page-heading {
@@ -172,11 +172,11 @@
   gap: 12px;
 }
 .project-overview-panel > .muted {
-  font-size: 13px;
+  font-size: 14px;
   margin: 14px 0;
 }
 .project-setup-badge {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--cyan);
   border: 1px solid var(--cyan-border);
   border-radius: 5px;
@@ -221,7 +221,7 @@
 }
 .project-root-path code {
   overflow-wrap: anywhere;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
   flex: 1;
   min-width: 0;
@@ -253,12 +253,12 @@
   min-width: 0;
 }
 .project-folder-list code {
-  font-size: 12px;
+  font-size: 14px;
   overflow-wrap: anywhere;
 }
 .project-folder-list span {
   display: block;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
   margin-top: 5px;
   line-height: 1.6;
@@ -270,7 +270,7 @@
 .project-card-details > .project-card-template {
   display: block;
   color: var(--template-color);
-  font-size: 11px;
+  font-size: 13px;
   margin-bottom: 8px;
 }
 .project-card[data-template] .blank-cover {
