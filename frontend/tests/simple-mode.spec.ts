@@ -70,9 +70,12 @@ test("the Models page offers tested chat models rated for this computer", async 
   await expect(
     page.getByRole("tab", { name: "Chat", exact: true }),
   ).toHaveAttribute("aria-selected", "true");
-  await expect(
-    page.getByRole("tab", { name: "Find more", exact: true }),
-  ).toHaveCount(0);
+  // Everybody can look for more, without the filters and numbers for experts.
+  await page.getByRole("tab", { name: "Find more", exact: true }).click();
+  await expect(page.getByLabel("Search model database")).toBeVisible();
+  await expect(page.getByText("Refresh settings")).toHaveCount(0);
+  await expect(page.locator(".catalog-advanced")).toHaveCount(0);
+  await page.getByRole("tab", { name: "Chat", exact: true }).click();
   const gallery = page.getByRole("list", { name: "Models you can download" });
   for (const name of [
     "Qwen3 0.6B Unfiltered",

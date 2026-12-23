@@ -30,7 +30,7 @@ import { FileIcon, fileKindLabel } from "./FileIcon";
 import { FilePreview } from "./FilePreview";
 import "./files.css";
 
-type View = "all" | "spreadsheet" | "document" | "picture";
+type View = "all" | "spreadsheet" | "document" | "picture" | "audio";
 
 /** Everything Servus made and everything the person added, in one place. */
 export function FilesPage({ onChat }: { onChat: () => void }) {
@@ -97,7 +97,8 @@ export function FilesPage({ onChat }: { onChat: () => void }) {
           (view === "spreadsheet" && file.kind === "spreadsheet") ||
           (view === "document" &&
             ["document", "pdf", "presentation", "text"].includes(file.kind)) ||
-          (view === "picture" && file.kind === "image")),
+          (view === "picture" && file.kind === "image") ||
+          (view === "audio" && file.kind === "audio")),
     );
   }, [files, query, view]);
   const shownPictures = ["all", "picture"].includes(view)
@@ -202,6 +203,7 @@ export function FilesPage({ onChat }: { onChat: () => void }) {
                 { id: "spreadsheet", label: t("Tables") },
                 { id: "document", label: t("Documents") },
                 { id: "picture", label: t("Pictures") },
+                { id: "audio", label: t("Sounds") },
               ]}
             />
             <div

@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import Field, field_validator
 
 from servus.modules.chat.schemas import Strict
@@ -17,6 +19,7 @@ class VocabularyCorrection(Strict):
 
 
 class SpeechSettings(Strict):
+    model: Literal["base", "small", "large"] = "small"
     warm_seconds: int = Field(default=60, ge=0, le=300)
     hotwords: str = Field(default="", max_length=1000)
     use_draft_context: bool = True

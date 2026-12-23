@@ -41,7 +41,6 @@ class ProjectTemplateResponse(Response):
     id: ProjectTemplateID
     title: str
     description: str
-    setup_required: bool = False
     setup_note: str
     model_task: str | None = None
     folders: list[ProjectFolder]

@@ -5,6 +5,7 @@ import importlib.util
 import logging
 import os
 import secrets
+import sys
 import time
 from pathlib import Path
 
@@ -44,11 +45,29 @@ def generation_settings(model, request):
     return {"width": width, "height": height, "num_inference_steps": steps, "guidance_scale": cfg}
 
 
+def out_of_memory(exc):
+    """Whether the computer ran out of memory, in the words of PyTorch, Linux or Windows."""
+    text = f"{type(exc).__name__} {exc}".lower()
+    # 1455 is what Windows says when a big file does not fit into memory and its paging file.
+    return isinstance(exc, MemoryError) or any(
+        words in text
+        for words in ("out of memory", "outofmemory", "not enough memory", "paging file", "1455", "allocate")
+    )
+
+
+def reason(exc):
+    """The first line of an error, short enough to show to a person."""
+    text = (str(exc).strip() or type(exc).__name__).splitlines()[0]
+    return text if len(text) <= 200 else text[:199] + "…"
+
+
 class ImageEngine:
     def __init__(self, store: Store):
         self.store = store
         self.pipeline = None
         self.loaded_id = None
+        # Models that only fit when their parts take turns on the graphics card.
+        self.frugal = set()
 
     def unload(self):
         self.pipeline = None
@@ -94,7 +113,9 @@ class ImageEngine:
         pipeline.enable_vae_slicing()
         pipeline.enable_vae_tiling()
         if gpu:
-            if model["family"] == "flux" or ResourceSettings(self.store).policy().level != "high":
+            if model["id"] in self.frugal:
+                pipeline.enable_sequential_cpu_offload()
+            elif model["family"] == "flux" or ResourceSettings(self.store).policy().level != "high":
                 pipeline.enable_model_cpu_offload()
             else:
                 pipeline.to("cuda")
@@ -106,6 +127,41 @@ class ImageEngine:
         return pipeline
 
     def generate(self, project_id, request, context):
+        """Paint the pictures. A graphics card that is too full gets a second, slower try."""
+        try:
+            return self._generate(project_id, request, context)
+        except (Cancelled, UserError):
+            raise
+        except Exception as exc:
+            logger.exception("Generation failed")
+            full = out_of_memory(exc)
+            problem = reason(exc)
+        # Outside the handler, because the error holds on to the memory it ran out of.
+        self.unload()
+        if full and request.model_id not in self.frugal and self._has_gpu():
+            self.frugal.add(request.model_id)
+            context.update(1, "The graphics card is full. Trying again with less memory…")
+            try:
+                return self._generate(project_id, request, context)
+            except (Cancelled, UserError):
+                raise
+            except Exception as exc:
+                logger.exception("Generation failed with less memory")
+                full, problem = out_of_memory(exc), reason(exc)
+            self.unload()
+        if full:
+            raise UserError(
+                "This computer ran out of memory. Close other programs or use a smaller picture model, then try again."
+            )
+        raise UserError(f"This model could not make a picture. The reason: {problem}")
+
+    @staticmethod
+    def _has_gpu():
+        # A failure can also come from PyTorch itself not being there.
+        torch = sys.modules.get("torch")
+        return bool(torch) and torch.cuda.is_available()
+
+    def _generate(self, project_id, request, context):
         model = self.store.get("model", request.model_id)
         project = self.store.get("project", project_id)
         lora = self.store.get("model", request.lora_id) if request.lora_id else None
@@ -121,14 +177,22 @@ class ImageEngine:
             if lora:
                 context.update(3, "Applying LoRA…")
                 lora_path = Path(lora["path"])
-                pipe.load_lora_weights(
-                    str(lora_path.parent),
-                    weight_name=lora_path.name,
-                    adapter_name="selected",
-                    local_files_only=True,
-                    use_safetensors=True,
-                )
-                pipe.set_adapters(["selected"], adapter_weights=[request.lora_strength])
+                try:
+                    pipe.load_lora_weights(
+                        str(lora_path.parent),
+                        weight_name=lora_path.name,
+                        adapter_name="selected",
+                        local_files_only=True,
+                        use_safetensors=True,
+                    )
+                    pipe.set_adapters(["selected"], adapter_weights=[request.lora_strength])
+                except (KeyError, RuntimeError, ValueError) as exc:
+                    if out_of_memory(exc):
+                        raise
+                    logger.exception("LoRA could not be applied")
+                    raise UserError(
+                        "This style add-on (LoRA) does not fit the picture model. Choose another one or none."
+                    ) from exc
             initial_seed = request.seed if request.seed is not None else secrets.randbelow(2**32)
             output_ids = []
             for image_index in range(request.count):
@@ -199,18 +263,6 @@ class ImageEngine:
                     output_ids=output_ids,
                 )
             return {"output_ids": output_ids}
-        except (Cancelled, UserError):
-            raise
-        except Exception as exc:
-            logger.exception("Generation failed")
-            self.unload()
-            if "out of memory" in str(exc).lower():
-                raise UserError(
-                    "The model ran out of memory. Close other GPU apps, choose a smaller model, and try again."
-                ) from exc
-            raise UserError(
-                "This model could not generate an image. Check that its files and LoRA are compatible. Details are in data/servus.log."
-            ) from exc
         finally:
             if lora and self.pipeline:
                 try:

@@ -1,0 +1,88 @@
+.voice-intro {
+  max-width: 68ch;
+  margin: -4px 0 14px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+.voice-setup {
+  max-width: 320px;
+}
+.voice-setup .button {
+  width: 100%;
+  justify-content: center;
+}
+.voice-studio {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border-radius: var(--radius-large);
+  background: var(--surface);
+}
+.voice-choices {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.voice-choices button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: var(--radius);
+  background: var(--inset);
+  color: var(--text-secondary);
+  font-size: 14px;
+  transition: background var(--motion-enter) ease;
+}
+.voice-choices button:hover {
+  background: var(--raised);
+  color: var(--text);
+}
+.voice-choices button[aria-checked="true"] {
+  background: var(--accent-soft);
+  color: var(--text);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.voice-studio .voice-speed {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  width: min(100%, 360px);
+  margin: 0;
+  font-size: 14px;
+}
+.voice-studio .voice-speed input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.voice-studio textarea {
+  width: 100%;
+  resize: vertical;
+}
+.voice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.voice-model-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+@media (max-width: 900px) {
+  .voice-choices {
+    grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  }
+}
+.voice-hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 13px;
+}

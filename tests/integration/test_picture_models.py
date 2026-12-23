@@ -70,9 +70,10 @@ def test_a_model_in_use_cannot_be_removed(client, app):
 
 
 def test_picture_models_offered_suit_the_computer(client):
-    assert [row["family"] for row in starter_choices(None, [])] == ["sd"]
-    strong = starter_choices(12 * 1024**3, [{"id": "x", "repo": IMAGE_STARTERS[("sdxl", "anime")]["repo"]}])
-    assert [(row["style"], row["installed_id"]) for row in strong] == [("general", None), ("anime", "x")]
+    assert {row["family"] for row in starter_choices(None, [])} == {"sd"}
+    strong = starter_choices(12 * 1024**3, [{"id": "x", "repo": IMAGE_STARTERS["sdxl"][1]["repo"]}])
+    assert [row["good_for"] for row in strong] == ["everything", "photos", "scenes", "art"]
+    assert [row["installed_id"] for row in strong] == [None, "x", None, None]
     assert client.get("/api/assistant/picture-models").status_code == 200
 
 

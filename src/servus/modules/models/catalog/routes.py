@@ -37,6 +37,9 @@ def catalog_router(catalog, imports):
 
     @router.post("/install", status_code=202)
     def install(request: Install):
-        return imports.install_catalogue(catalog.record(request.repo), request.token)
+        record = catalog.record(request.repo)
+        if record.get("runner") == "speech":
+            return catalog.install_speech(record["repo"])
+        return imports.install_catalogue(record, request.token)
 
     return router

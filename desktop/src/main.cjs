@@ -22,6 +22,7 @@ const { QuickCapture } = require("./quick-capture.cjs");
 const { Localization } = require("./localization.cjs");
 const { recoverWindow } = require("./recovery.cjs");
 const { prepareUpdate } = require("./prepare-update.cjs");
+const { removeUpdateLeftovers } = require("./update-leftovers.cjs");
 const localization = new Localization(
   app.isPackaged
     ? path.join(app.getAppPath(), "locales")
@@ -511,6 +512,14 @@ if (ownInstance) {
         // Look for a new version right away, so it can download while the person works.
         const timer = setTimeout(() => void updates.check(), 3000);
         timer.unref();
+      }
+      if (app.isPackaged) {
+        // After the installer had its own chance to tidy up.
+        const tidy = setTimeout(
+          () => void removeUpdateLeftovers(path.dirname(process.execPath)),
+          60_000,
+        );
+        tidy.unref();
       }
       const interval = setInterval(
         () => {

@@ -5,20 +5,19 @@ import pytest
 
 from servus.core.config import UserError
 from servus.modules.assistant import image_setup
-from servus.modules.assistant.image_setup import GIB, IMAGE_STARTERS, choose_starter, starter_source
+from servus.modules.assistant.image_setup import GIB, IMAGE_STARTERS, starter_source, suitable_starters
 from servus.modules.assistant.schemas import ModelImport, ProjectID
 from servus.modules.assistant.tools import renamed_arguments
 
 ASSISTANT = {"source": "assistant", "chat_id": "c"}
 
 
-def test_the_image_model_follows_the_graphics_card_and_the_wanted_style():
-    assert choose_starter("anime", 12 * GIB)["repo"] == "cagliostrolab/animagine-xl-4.0"
-    assert choose_starter("general", 8 * GIB)["family"] == "sdxl"
-    # Without a strong graphics card the small model is the only one that can finish a picture.
-    assert choose_starter("anime", None)["family"] == "sd"
-    assert choose_starter("general", 4 * GIB)["family"] == "sd"
-    for item in IMAGE_STARTERS.values():
+def test_the_image_model_follows_the_graphics_card():
+    assert {item["family"] for item in suitable_starters(8 * GIB)} >= {"sdxl"}
+    # Without a strong graphics card the small models are the only ones that can finish a picture.
+    for memory in (None, 4 * GIB):
+        assert {item["family"] for item in suitable_starters(memory)} == {"sd"}
+    for item in (item for items in IMAGE_STARTERS.values() for item in items):
         assert len(item["revision"]) == 40 and item["filename"].endswith(".safetensors")
         assert starter_source(item).endswith("/tree/" + item["revision"])
 
@@ -45,7 +44,7 @@ def test_one_request_sets_up_a_project_that_only_needs_a_prompt(client, app, mon
 
     monkeypatch.setattr(app.state.app_tools.library, "import_hub", import_hub)
     chat = client.post("/api/text/chats", json={}).json()
-    chat["messages"] = [{"role": "user", "status": "completed", "content": "make an anime picture project"}]
+    chat["messages"] = [{"role": "user", "status": "completed", "content": "make a picture project"}]
     app.state.chats.persist(chat)
     actor = {"source": "assistant", "chat_id": chat["id"]}
 
@@ -58,21 +57,71 @@ def test_one_request_sets_up_a_project_that_only_needs_a_prompt(client, app, mon
         return app.state.jobs.outcome(job["id"])["result"]
 
     # A link the model made up is never downloaded.
-    result = run({"style": "anime", "lora_source": "https://huggingface.co/ModelName/x"}, "one")
-    assert result["ready"] and result["project_name"] == "Anime images" and result["lora"] is None
+    result = run({"lora_source": "https://huggingface.co/ModelName/x"}, "one")
+    assert result["ready"] and result["project_name"] == "My images" and result["lora"] is None
     assert "none was named" in result["note"] and len(asked) == 1
     # A LoRA the person named is tried; when it cannot be fetched, the rest of the setup still stands.
     chat["messages"] = [
-        {"role": "user", "status": "completed", "content": "anime, use the lora someone/pretty-lora"}
+        {"role": "user", "status": "completed", "content": "use the lora someone/pretty-lora"}
     ]
     app.state.chats.persist(chat)
-    named = run({"style": "anime", "lora_source": "https://huggingface.co/someone/pretty-lora"}, "two")
+    named = run({"lora_source": "https://huggingface.co/someone/pretty-lora"}, "two")
     assert named["ready"] and "not added" in named["note"] and asked[-1].kind == "lora"
     # Asking again reuses the project instead of creating a second one.
     assert named["project_id"] == result["project_id"] and len(app.state.store.list("project")) == 1
     assert asked[0].filename.endswith(".safetensors") and "/tree/" in asked[0].source
     project = app.state.store.get("project", result["project_id"])
     assert project["draft"]["model_id"] == "base" and project["draft"]["prompt"] == ""
+
+
+def test_a_picture_uses_what_suits_the_computer_and_tries_another_model(client, app, monkeypatch, tmp_path):
+    tools = app.state.app_tools
+    for name, family, added in (("New big", "sdxl", "3"), ("New small", "sd", "2"), ("Old small", "sd", "1")):
+        app.state.store.put(
+            "model",
+            {
+                "id": name.lower().replace(" ", "-"),
+                "name": name,
+                "kind": "model",
+                "family": family,
+                "path": str(tmp_path),
+                "created_at": added,
+            },
+        )
+    memory, tried, broken = [None], [], {"new-small"}
+    monkeypatch.setattr(
+        tools.insights.hardware, "profile", lambda: {"gpu": memory[0] and {"total_bytes": memory[0]}}
+    )
+
+    def start(project_id, request):
+        tried.append(request.model_id)
+
+        def work(context):
+            if request.model_id in broken:
+                raise UserError("No room for this one.")
+            return {"output_ids": ["picture"]}
+
+        return tools.jobs.submit("generate", "Making a picture", work)
+
+    monkeypatch.setattr(tools.generation, "start", start)
+    chat = client.post("/api/text/chats", json={}).json()
+
+    def draw(key):
+        tried.clear()
+        actor = {"source": "assistant", "chat_id": chat["id"]}
+        job = tools.invoke("create_image", {"prompt": "a red bicycle", "request_id": key}, actor)
+        deadline = time.monotonic() + 8
+        while app.state.jobs.outcome(job["id"])["status"] in {"queued", "running"}:
+            assert time.monotonic() < deadline
+            time.sleep(0.02)
+        return app.state.jobs.outcome(job["id"])["result"]
+
+    # Without a graphics card the big model waits, although it is the newest.
+    result = draw("one")
+    assert tried == ["new-small", "old-small"] and result["images"] == ["picture"]
+    assert "New small did not work: No room for this one." in result["message"]
+    memory[0] = 12 * GIB
+    assert draw("two")["model"] == "New big" and tried == ["new-big"]
 
 
 def test_names_work_where_ids_are_expected_and_a_failed_call_can_be_repeated(client, app):
@@ -128,7 +177,7 @@ def test_make_project_understands_a_generator_a_general_project_and_small_mistak
     assert len(asked) == 2
 
 
-def test_an_unasked_style_or_lora_is_ignored_and_a_wished_lora_is_searched(client, app, monkeypatch):
+def test_an_unasked_lora_is_ignored_and_a_wished_lora_is_searched(client, app, monkeypatch):
     tools, found = app.state.app_tools, []
     model = {"id": "base", "name": "Starter", "kind": "model", "family": "sd", "path": "unused"}
     monkeypatch.setattr(
@@ -148,7 +197,7 @@ def test_an_unasked_style_or_lora_is_ignored_and_a_wished_lora_is_searched(clien
             time.sleep(0.05)
         return app.state.jobs.outcome(job["id"])["result"]
 
-    plain = run("a", "Készíts egy képgenerátor projektet", style="anime", lora="watercolor")
+    plain = run("a", "Készíts egy képgenerátor projektet", lora="watercolor")
     assert plain["project"]["name"] == "My images" and plain["note"] is None and not found
     run("b", "make a picture project with a watercolor lora", name="Paint", lora="watercolor")
     assert found == [("watercolor", "sd")]

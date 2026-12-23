@@ -1,7 +1,8 @@
 // Windows only: update an installed Servus the way the app does it and time every step.
-// node update_check.cjs <old installer> <new installer> <new version> <first|prepared|interrupted>
+// node update_check.cjs <old installer> <new installer> <new version> <first|prepared|interrupted|desktop>
 //   first        a version that does not prepare updates installs the new one
 //   prepared     the new version is unpacked while Servus is open, then it restarts
+//   desktop      like prepared, but installed in a folder on the desktop, where nothing else may appear
 //   interrupted  the computer goes off in the middle; the old version must still open
 const { spawn, execFileSync } = require("node:child_process");
 const fs = require("node:fs");
@@ -15,7 +16,9 @@ const log = (...parts) =>
     ...parts,
   );
 const programs = path.join(process.env.LOCALAPPDATA, "Programs");
+const desktop = path.join(process.env.USERPROFILE, "Desktop");
 const findApp = () => {
+  if (mode === "desktop") return path.join(desktop, "Servus", "Servus.exe");
   if (!fs.existsSync(programs)) return null;
   for (const name of fs.readdirSync(programs)) {
     const file = path.join(programs, name, "Servus.exe");
@@ -75,12 +78,27 @@ const picture = (name) =>
     `Add-Type -AssemblyName System.Windows.Forms,System.Drawing; $b=[Windows.Forms.Screen]::PrimaryScreen.Bounds; $i=New-Object Drawing.Bitmap $b.Width,$b.Height; [Drawing.Graphics]::FromImage($i).CopyFromScreen(0,0,0,0,$i.Size); $i.Save('${path.resolve(name)}')`,
   );
 (async () => {
-  log("installed, exit code", await run(oldInstaller, ["/S"]));
+  const place =
+    mode === "desktop" ? [`/D=${path.join(desktop, "Servus")}`] : [];
+  log("installed, exit code", await run(oldInstaller, ["/S", ...place]));
   const app = findApp();
   const folder = path.dirname(app);
   log(app, version(app));
   if (!(await open(app))) return fail("the old version does not open");
-  if (mode === "prepared") {
+  const ready = mode === "prepared" || mode === "desktop";
+  // Every other Servus folder that was ever visible beside the program.
+  const strangers = new Set();
+  const look = () => {
+    for (const name of fs.readdirSync(path.dirname(folder)))
+      if (
+        /^servus/i.test(name) &&
+        !/\.lnk$/i.test(name) &&
+        name !== path.basename(folder)
+      )
+        strangers.add(name);
+  };
+  const looking = setInterval(look, 100);
+  if (ready) {
     const code = await run(newInstaller, ["--prepare", "/S"]);
     log("prepared, exit code", code);
     if (code !== 0) fail("not prepared");
@@ -99,7 +117,7 @@ const picture = (name) =>
   while (code === null && Date.now() - begin < 480000) {
     if (!fs.existsSync(app)) missing += 50;
     await wait(50);
-    if (!shown && Date.now() - begin > 12000) {
+    if (!shown && Date.now() - begin > (ready ? 2500 : 12000)) {
       shown = true;
       picture(`${mode}.png`);
       if (mode === "interrupted") {
@@ -132,9 +150,27 @@ const picture = (name) =>
   log(processes());
   const beside = fs
     .readdirSync(path.dirname(folder))
-    .filter((name) => /^servus/i.test(name));
-  log("folders:", beside.join(", "));
-  if (beside.length !== 1) fail("something was left behind");
+    .filter((name) => /^servus/i.test(name) && !/\.lnk$/i.test(name));
+  clearInterval(looking);
+  log(
+    "folders:",
+    beside.join(", "),
+    "seen meanwhile:",
+    [...strangers].join(", ") || "nothing",
+  );
+  if (beside.length !== 1 || strangers.size)
+    fail("something was beside the program");
+  const hidden = path.join(programs, ".servus");
+  if (fs.existsSync(hidden))
+    fail("left in the hidden place: " + fs.readdirSync(hidden).join(", "));
+  if (
+    !(await until(
+      () => !/servus-update/i.test(processes()),
+      20,
+      "the update window to close",
+    ))
+  )
+    fail("the update window stayed open");
   if (!fs.existsSync(path.join(folder, "Uninstall Servus.exe")))
     fail("no uninstaller");
   log(

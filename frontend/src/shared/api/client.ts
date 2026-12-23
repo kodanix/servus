@@ -10,7 +10,8 @@ export class ApiError extends Error {
   }
 }
 
-async function request(
+/** The whole answer, for the few places that need its headers. */
+export async function apiResponse(
   path: string,
   body?: unknown,
   method?: string,
@@ -52,7 +53,7 @@ export async function api<T>(
   method?: string,
   signal?: AbortSignal,
 ): Promise<T> {
-  return (await request(path, body, method, signal)).json();
+  return (await apiResponse(path, body, method, signal)).json();
 }
 export async function apiBlob(
   path: string,
@@ -60,5 +61,5 @@ export async function apiBlob(
   method?: string,
   signal?: AbortSignal,
 ): Promise<Blob> {
-  return (await request(path, body, method, signal)).blob();
+  return (await apiResponse(path, body, method, signal)).blob();
 }

@@ -7,7 +7,7 @@ import { api, errorMessage } from "../../../shared/api/client";
 
 import { isActive } from "../../../shared/api/types";
 import type { CatalogData, CatalogModel } from "./types";
-export function useModelDatabase(initialTask = "") {
+export function useModelDatabase(initialTask = "", initialFit = "") {
   const {
     busy,
     error,
@@ -21,7 +21,7 @@ export function useModelDatabase(initialTask = "") {
   const [data, setData] = useState<CatalogData | null>(null);
   const [query, setQuery] = useState(""),
     [task, setTask] = useState(initialTask),
-    [fit, setFit] = useState("");
+    [fit, setFit] = useState(initialFit);
   const [license, setLicense] = useState(""),
     [format, setFormat] = useState(""),
     [maxSize, setMaxSize] = useState("");
@@ -150,7 +150,7 @@ export function useModelDatabase(initialTask = "") {
   function clear() {
     setQuery("");
     setTask("");
-    setFit("");
+    setFit(initialFit);
     setLicense("");
     setFormat("");
     setMaxSize("");

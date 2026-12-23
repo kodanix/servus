@@ -4,7 +4,6 @@ import { WorkflowCanvas } from "./components/WorkflowCanvas";
 import { WorkflowHistory } from "./components/WorkflowHistory";
 import { WorkflowReview } from "./components/WorkflowReview";
 import { WorkflowEnvironment } from "./components/WorkflowEnvironment";
-import { cleanWorkflow } from "./workflow";
 
 import { Menu } from "../../shared/ui/Menu";
 import { useAdvancedFeatures } from "../../shared/lib/advancedFeatures";
@@ -25,11 +24,13 @@ import {
 import { api } from "../../shared/api/client";
 import type { Model, Project } from "../../shared/api/types";
 
+import { ConfirmDialog } from "../../shared/ui/ConfirmDialog";
 import { Modal } from "../../shared/ui/Modal";
 
 import { template } from "./catalog";
 import type { Plan, Workflow } from "./types";
 import { useAutomationController } from "./useAutomationController";
+import { cleanWorkflow, OPEN_KEY } from "./workflow";
 import { WorkflowSharing } from "./packages/WorkflowSharing";
 import { useUnfinishedImports } from "./packages/useUnfinishedImports";
 import { AgentsPanel } from "./agents/AgentsPanel";
@@ -84,7 +85,10 @@ export function AutomationPage({
     run,
     refresh,
     load,
-    canReplace,
+    replace,
+    leaving,
+    setLeaving,
+    discard,
     canConnect,
     connect,
     addStep,
@@ -113,19 +117,21 @@ export function AutomationPage({
   const [environmentOpen, setEnvironmentOpen] = useState(false);
   const advanced = useAdvancedFeatures();
   // A result opened from elsewhere goes straight to it; otherwise the page starts at the list.
-  const [editing, setEditing] = useState(
-    () => tab === "history" || !!localStorage.getItem("servus.automation.edit"),
-  );
-  useEffect(() => localStorage.removeItem("servus.automation.edit"), []);
+  const [editing, setEditing] = useState(() => tab === "history");
   const imports = useUnfinishedImports(!editing && !sharing);
-  const openImport = () => {
-    if (canReplace()) fileInput.current?.click();
-  };
-  function edit(next: Workflow, copy = false) {
-    if (!canReplace()) return;
-    load(next, copy);
-    setEditing(true);
-  }
+  const openImport = () => replace(() => fileInput.current?.click());
+  const edit = (next: Workflow, copy = false) =>
+    replace(() => {
+      load(next, copy);
+      setEditing(true);
+    });
+  useEffect(() => {
+    // An automation the assistant made, opened from its card in a chat.
+    const made = localStorage.getItem(OPEN_KEY);
+    localStorage.removeItem(OPEN_KEY);
+    if (made) edit(JSON.parse(made) as Workflow);
+    // Only once, when the page opens.
+  }, []);
   function start() {
     void perform(async () => {
       const saved = await save();
@@ -241,6 +247,7 @@ export function AutomationPage({
             setTab("editor");
             setEditing(true);
           }}
+          onDiscard={discard}
           imports={sharing ? null : imports}
           onContinue={(id) => {
             setPackageId(id);
@@ -274,6 +281,18 @@ export function AutomationPage({
             )
           }
         />
+      )}
+      {leaving && (
+        <ConfirmDialog
+          title={t("Throw away your changes?")}
+          action={t("Throw away")}
+          onClose={() => setLeaving(null)}
+          onConfirm={async () => leaving()}
+        >
+          {t("“{name}” has changes that are not saved.", {
+            name: name || t("Untitled"),
+          })}
+        </ConfirmDialog>
       )}
       {agentsOpen && <AgentsPanel onClose={() => setAgentsOpen(false)} />}
       {environmentOpen && (
@@ -372,7 +391,7 @@ export function AutomationPage({
           busy={busy}
           refresh={refresh}
           load={load}
-          canReplace={canReplace}
+          replace={replace}
           perform={perform}
           projects={projects}
           onOpenProject={onOpenProject}

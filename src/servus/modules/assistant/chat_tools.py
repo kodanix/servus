@@ -5,6 +5,7 @@ finds, picks and downloads a model, or makes a finished spreadsheet. The detaile
 available behind more_tools.
 """
 
+import logging
 import re
 import time
 from pathlib import Path
@@ -15,12 +16,12 @@ from pydantic import BaseModel, Field, WithJsonSchema, field_validator
 from servus.core.config import UserError
 from servus.modules.assistant.help import help_for
 from servus.modules.assistant.image_setup import (
-    IMAGE_STARTERS,
     SetupImageProject,
-    choose_starter,
     find_image_model,
     graphics_memory,
     repository_in,
+    small_image_model,
+    suits,
 )
 from servus.modules.assistant.schemas import Args, ModelSearch
 from servus.modules.assistant.session import MAX_JOB_WAIT, wait_job
@@ -31,6 +32,8 @@ from servus.modules.images.schemas import GenerateRequest
 from servus.modules.projects.schemas import ProjectCreate
 from servus.runtime.recovery import import_payload
 
+logger = logging.getLogger(__name__)
+
 # Small models name a project rightly more often than they choose its kind, so the name decides too.
 PICTURES = re.compile(
     r"image|picture|photo|\bart\b|artwork|paint|draw|anime|manga|character|portrait|illustration|txt2img|"
@@ -39,6 +42,7 @@ PICTURES = re.compile(
 )
 # What small models write in an argument they should have left out.
 NOTHING = re.compile(r"(?i)(?:none|null|no|n/?a|default|any|auto)?")
+VOICES = re.compile(r"text[- ]to[- ]speech|\btts\b|\bvoices?\b|read(?:ing)? aloud|supertonic", re.I)
 SPEECH = re.compile(r"whisper|speech[- ]to[- ]text|speech recognition|transcri|dictat|voice typing", re.I)
 
 
@@ -65,7 +69,6 @@ class MakeProject(Args):
         "general for notes, school, work, code and everything else"
     )
     name: str = Field(min_length=1, max_length=80, description="A short name")
-    style: Literal["general", "anime"] = "general"
     model: str = Field(
         default="",
         max_length=300,
@@ -77,10 +80,22 @@ class MakeProject(Args):
 
 
 class CreateImage(Args):
-    prompt: str = Field(min_length=1, max_length=4000, description="Detailed description in English")
-    style: Literal["general", "anime"] = "general"
+    prompt: str = Field(
+        min_length=1, max_length=4000, description="What the picture shows, in English, with details"
+    )
     shape: Literal["square", "portrait", "landscape"] = "square"
     count: int = Field(default=1, ge=1, le=4)
+
+    @field_validator("prompt")
+    @classmethod
+    def real_prompt(cls, value):
+        if re.match(
+            r"(?i)\W*(?:a |the )?(?:detailed )?description (?:of|in)\b.*(?:image|picture|english)", value
+        ):
+            raise ValueError(
+                "Write what the picture really shows. Choose something nice if the user did not say."
+            )
+        return value
 
 
 # Both shapes models write are accepted; the prompt shows only the shorter one.
@@ -132,6 +147,12 @@ class CreatePresentation(Args):
         description="One entry per slide, each with its own title and 3 to 5 points",
     )
     single_slide: bool = Field(default=False, description="Only when exactly one slide is wanted")
+
+
+class CreateSpeech(Args):
+    text: str = Field(min_length=1, max_length=40_000, description="The words to say, complete")
+    name: str = Field(default="", max_length=160, description="File name")
+    voice: Literal["female", "male"] | None = None
 
 
 class ReadFile(Args):
@@ -209,18 +230,34 @@ def register_chat_tools(tools, files, memories):
             if not tools.dictation.ready():
                 tools.dictation.install(context)
             return {
-                "name": "Whisper Small",
+                "name": tools.dictation.model.title,
                 "message": "Downloaded and ready. The user can now talk instead of typing: "
-                "the microphone is in the message field.",
+                "the microphone is in the message field. read_file also writes down what is said in sound files.",
             }
 
         job = tools.jobs.submit("dictation-setup", "Downloading Whisper", work, lane="download")
         tools.dictation.setup_job_id = job["id"]
         return job
 
+    def download_voices():
+        def work(context):
+            if not tools.speaking.ready():
+                tools.speaking.install(context)
+            return {
+                "name": "Supertonic 3",
+                "message": "Downloaded and ready. Servus can now read texts aloud: with create_speech, or with "
+                "the speaker button under every answer.",
+            }
+
+        job = tools.jobs.submit("speaking-setup", "Getting the voices", work, lane="download")
+        tools.speaking.setup_job_id = job["id"]
+        return job
+
     def download_model(request, actor):
         if SPEECH.search(request.what):
             return download_speech()
+        if VOICES.search(request.what):
+            return download_voices()
         if request.kind == "chat":
             source, filename = find_chat_model(request.what)
             wanted, service, job = (
@@ -251,27 +288,62 @@ def register_chat_tools(tools, files, memories):
 
     # Pictures
 
-    def ready_image_model(style):
-        """An installed model that suits the style, or None when one must be downloaded first."""
-        installed = [
-            row
-            for row in tools.store.list("model")
-            if row.get("kind") == "model" and Path(row.get("path") or "").exists()
-        ]
-        wanted = choose_starter(style, graphics_memory(tools))["repo"]
-        anime = {item["repo"] for (_, look), item in IMAGE_STARTERS.items() if look == "anime"}
-        exact_match = next((row for row in installed if row.get("repo") == wanted), None)
-        if exact_match or (style == "anime" and wanted in anime):
-            return exact_match
-        return max(installed, key=lambda row: row.get("created_at") or "", default=None)
+    def installed_image_models():
+        """The installed models. First those that suit this computer, and among them the one somebody
+        added last: they want to see it at work."""
+        gpu = graphics_memory(tools)
+        return sorted(
+            (
+                row
+                for row in tools.store.list("model")
+                if row.get("kind") == "model" and Path(row.get("path") or "").exists()
+            ),
+            key=lambda row: (suits(row.get("family"), gpu), row.get("created_at") or ""),
+            reverse=True,
+        )
+
+    def paint(project, models, request, context):
+        """The first of these models that makes the picture, and what the others said."""
+        problems = []
+        for model in models:
+            if callable(model):
+                model = model()
+            if any(model["id"] == failed["id"] for failed, _ in problems):
+                continue
+            context.update(5, "Painting your picture")
+            try:
+                with tools.jobs.child_scope(context.record["id"]):
+                    job = tools.generation.start(
+                        project["id"],
+                        GenerateRequest(
+                            model_id=model["id"],
+                            prompt=request.prompt,
+                            aspect=request.shape,
+                            count=request.count,
+                        ),
+                    )
+                return (
+                    wait_job(job["id"], context, time.monotonic() + MAX_JOB_WAIT)["result"],
+                    model,
+                    problems,
+                )
+            except UserError as exc:
+                logger.warning("%s could not paint: %s", model["name"], exc)
+                problems.append((model, str(exc)))
+        raise UserError(" ".join(dict.fromkeys(problem for _, problem in problems)))
 
     def create_image(request, actor):
         def work(context):
-            model = ready_image_model(request.style)
-            if not model:
-                wanted, title = find_image_model(tools, "", request.style)
+            def fetch(what):
+                wanted, title = what
                 context.update(1, f"Downloading {title}")
-                model = tools.library.import_hub(wanted, context)
+                return tools.library.import_hub(wanted, context)
+
+            installed = installed_image_models()
+            # A model that does not work on this computer is no reason to give up: another one here,
+            # and at last the small tested one, which runs almost everywhere.
+            models = installed[:2] or [lambda: fetch(find_image_model(tools, ""))]
+            models.append(lambda: fetch(small_image_model()))
             with tools.jobs.lock:
                 project = next(
                     (
@@ -281,22 +353,14 @@ def register_chat_tools(tools, files, memories):
                     ),
                     None,
                 ) or tools.projects.create(ProjectCreate(name="Chat pictures", template_id="text-to-image"))
-            prompt = request.prompt
-            if request.style == "anime" and "anime" not in prompt.lower():
-                prompt = "anime style, " + prompt
-            context.update(5, "Painting your picture")
-            with tools.jobs.child_scope(context.record["id"]):
-                job = tools.generation.start(
-                    project["id"],
-                    GenerateRequest(
-                        model_id=model["id"], prompt=prompt, aspect=request.shape, count=request.count
-                    ),
-                )
-            result = wait_job(job["id"], context, time.monotonic() + MAX_JOB_WAIT)["result"]
+            result, model, problems = paint(project, models, request, context)
+            note = "".join(f" {failed['name']} did not work: {why}" for failed, why in problems)
             return {
                 "images": result["output_ids"],
                 "project_id": project["id"],
-                "message": "The picture is ready and already visible to the user in this chat. Do not write a link to it.",
+                "model": model["name"],
+                "message": "The picture is ready and already visible to the user in this chat. Do not write a "
+                "link to it, and leave out all IDs." + note,
             }
 
         return tools.jobs.submit("create-image", "Making a picture", work, lane="preparation")
@@ -329,7 +393,6 @@ def register_chat_tools(tools, files, memories):
         return tools.tools["setup_image_project"].handler(
             SetupImageProject(
                 name=name,
-                style=request.style,
                 model=model,
                 lora="" if link else lora,
                 lora_source=link,
@@ -381,8 +444,27 @@ def register_chat_tools(tools, files, memories):
             "slides": len(slides),
         }
 
+    def create_speech(request, actor):
+        voice = {"female": "F1", "male": "M1"}.get(request.voice)
+
+        def work(context):
+            saved = tools.speaking.save(
+                request.text, request.name, context, voice=voice, chat_id=chat_of(actor)
+            )
+            return {**made(saved["file"]), "seconds": saved["seconds"]}
+
+        return tools.jobs.submit("speech-file", "Making a sound file", work)
+
     def read_file(request, actor):
-        return files.describe(files.find(request.name, chat_of(actor))["id"], part=request.part)
+        record = files.find(request.name, chat_of(actor))
+        if record["kind"] == "audio" and record.get("transcript") is None:
+
+            def work(context):
+                files.transcribe(record["id"], context)
+                return files.describe(record["id"], part=request.part)
+
+            return tools.jobs.submit("transcription", f"Listening to {record['name']}", work)
+        return files.describe(record["id"], part=request.part)
 
     # Everything else
 
@@ -480,8 +562,16 @@ def register_chat_tools(tools, files, memories):
             {"mutates": True},
         ),
         (
+            "create_speech",
+            "Read a text aloud and save it as a sound file (.mp3).",
+            CreateSpeech,
+            create_speech,
+            {"mutates": True},
+        ),
+        (
             "read_file",
-            "Read a file the user attached or that you made: Excel, CSV, Word, PowerPoint, PDF, text or picture.",
+            "Read a file the user attached or that you made: Excel, CSV, Word, PowerPoint, PDF, text, picture, "
+            "or a sound recording, which it writes down as text.",
             ReadFile,
             read_file,
             {},

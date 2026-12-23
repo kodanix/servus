@@ -78,7 +78,7 @@ def test_worker_crash_hard_cancel_restart_and_idle_release(app):
         first = done(store, submit("ping"))
         assert first["result"]["pid"] != os.getpid()
         crash = done(store, submit("crash"))
-        assert crash["status"] == "failed"
+        assert crash["status"] == "failed" and "ran out of memory" in crash["message"]
         next_job = done(store, submit("ping"))
         assert next_job["result"]["pid"] != first["result"]["pid"]
         hang = submit("hang")

@@ -1,6 +1,6 @@
 import { api } from "../../shared/api/client";
 import { t } from "../../shared/i18n";
-import type { Output } from "../../shared/api/types";
+import type { Job, Output } from "../../shared/api/types";
 
 export type FileKind =
   | "spreadsheet"
@@ -8,6 +8,7 @@ export type FileKind =
   | "presentation"
   | "pdf"
   | "image"
+  | "audio"
   | "text";
 export type FileRecord = {
   id: string;
@@ -26,12 +27,13 @@ export type FileContents = FileRecord & {
 };
 
 export const FILE_TYPES =
-  ".xlsx,.csv,.tsv,.docx,.pptx,.pdf,.png,.jpg,.jpeg,.webp,.gif,.txt,.md,.json,.log,.html,.css,.js,.ts,.py,.java,.c,.cpp,.cs,.go,.rs,.sql,.xml,.yaml,.yml,.ini,.toml,.sh,.ps1,.srt,.tex";
+  ".xlsx,.csv,.tsv,.docx,.pptx,.pdf,.png,.jpg,.jpeg,.webp,.gif,.mp3,.wav,.m4a,.ogg,.opus,.flac,.txt,.md,.json,.log,.html,.css,.js,.ts,.py,.java,.c,.cpp,.cs,.go,.rs,.sql,.xml,.yaml,.yml,.ini,.toml,.sh,.ps1,.srt,.tex";
 
 export const filesApi = {
   list: () => api<FileRecord[]>("/files"),
   pictures: () => api<Output[]>("/images"),
   preview: (id: string) => api<FileContents>(`/files/${id}/preview`),
+  transcribe: (id: string) => api<Job>(`/files/${id}/transcribe`, {}),
   rename: (id: string, name: string) =>
     api<FileRecord>(`/files/${id}`, { name }, "PATCH"),
   open: (id: string) => api(`/files/${id}/open`, {}),

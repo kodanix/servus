@@ -25,8 +25,12 @@ def dictation_router(dictation):
         return dictation.status()
 
     @router.post("/setup", status_code=202)
-    def setup(verify: bool = False):
-        return dictation.setup(force=verify)
+    def setup(verify: bool = False, model: str | None = None):
+        return dictation.setup(model, force=verify)
+
+    @router.delete("/models/{model}")
+    def remove(model: str):
+        return dictation.remove(model)
 
     @router.post("/transcribe")
     async def transcribe(request: Request):

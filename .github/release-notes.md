@@ -23,30 +23,35 @@ Not on Windows or Linux? Servus currently supports only these two systems.
 
 ## What is new in @VERSION
 
-**Updates no longer take Servus away.**
+**Servus has a voice.**
 
-- An update is now prepared while you keep working. The restart only takes a few seconds.
-- Until the last moment your installed version stays complete. If the computer turns off in the
-  middle of an update, Servus still opens.
-- **This one time** the update is still the older kind: Servus closes, a small window says that it
-  is updating, and it opens by itself after one to three minutes.
+- **Models → Voice**: ten natural voices read any text and save it as an MP3 file. They speak 31
+  languages (not Chinese, Bengali or Urdu yet) and run on your computer.
+- A speaker button under every answer reads it to you.
+- Add a recording to a chat, or open it under **Files**, and Servus writes down what is said. There
+  are three speech models to choose from.
 
-**Ask for a project, get a project.**
+**Pictures work more often.**
 
-- "Make a project that is a text to image generator" now really makes one, in any language: it
-  finds an image model, downloads it, creates the project and shows **Open project**. All that is
-  left is to write what you want to see. Before, this could end in a PowerPoint file.
-- Name a look or a model, such as "realistic photos", and Servus searches Hugging Face for it. Ask
-  for "a watercolor LoRA" and it finds and adds one.
+- Several general picture models to choose from: for everything, realistic photos, film-like scenes
+  and art. The anime model is no longer suggested.
+- A wrong message said that some models are "FLUX, not SDXL". That is fixed.
+- In a chat, Servus uses the model that suits your computer. When memory runs out, it tries again
+  with less, then with another model. If nothing works, it says why.
 
-**Deleting a chat cleans up.**
+**The assistant does what it says.**
 
-- The files and pictures made in a chat are deleted with it. Untick the box to keep them.
-- **Files** offers to delete what earlier deleted chats left behind.
+- It no longer stops after "Let me try again". It goes on until the work is done, or tells you
+  honestly what did not work.
 
-**Fixed.**
+**Easier on the eyes.**
 
-- When Servus was closed by force, parts of it could stay behind and keep memory busy.
+- Updates show a new small window with the Servus mascot, in your language, and no longer leave
+  folders such as "Servus.old" next to the program. Old ones are cleaned up.
+- The search in a chat no longer lets the text behind it shine through.
+- Automations: clearer start page, no more mixed-up drafts.
+- All eleven languages were read through and corrected, and more of the app is translated.
+- **Models → Find more** is there for everyone and shows first what Servus can run.
 
 Good to know:
 

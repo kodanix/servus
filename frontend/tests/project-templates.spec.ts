@@ -32,9 +32,6 @@ for (const theme of ["dark", "light"]) {
     await expect(
       dialog.getByRole("radio", { name: "Speech to text", exact: true }),
     ).toBeChecked();
-    await expect(dialog).toContainText(
-      "Built-in transcription is not available yet",
-    );
     await dialog.getByText("More options", { exact: true }).click();
     await dialog
       .getByLabel("Project brief (optional)")
@@ -58,7 +55,10 @@ for (const theme of ["dark", "light"]) {
       .getByRole("button", { name: "Create project", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Audio setup required", exact: true }),
+      page.getByRole("heading", {
+        name: "Make this project yours",
+        exact: true,
+      }),
     ).toBeVisible();
     await expect(page.locator(".project-folder-list")).toContainText(
       "inputs/audio/",
@@ -107,11 +107,12 @@ for (const theme of ["dark", "light"]) {
       "Updated project goal",
     );
     await page
-      .getByRole("button", { name: "Explore models", exact: true })
+      .locator(".project-tool-actions")
+      .getByRole("button", { name: "Voice", exact: true })
       .click();
     await expect(
-      page.getByRole("combobox", { name: "Database task", exact: true }),
-    ).toContainText("Speech to text");
+      page.getByRole("tab", { name: "Voice", exact: true }),
+    ).toHaveAttribute("aria-selected", "true");
     const project = (
       await (await page.request.get("/api/projects")).json()
     ).find((item: { name: string }) => item.name === `Interview ${theme}`);

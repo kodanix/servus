@@ -1,4 +1,5 @@
 import {
+  FileAudio,
   FileCode2,
   FileImage,
   FileSpreadsheet,
@@ -17,6 +18,7 @@ const kinds: Record<FileKind, [LucideIcon, string, () => string]> = {
   presentation: [Presentation, "orange", () => t("Presentation")],
   pdf: [FileType2, "rose", () => t("PDF")],
   image: [FileImage, "violet", () => t("Picture")],
+  audio: [FileAudio, "orange", () => t("Sound")],
   text: [FileCode2, "teal", () => t("Text")],
 };
 export const fileKindLabel = (kind: FileKind) =>
@@ -43,5 +45,7 @@ export function kindOfName(name: string): FileKind {
   if (ending === "pptx") return "presentation";
   if (ending === "pdf") return "pdf";
   if (["png", "jpg", "jpeg", "webp", "gif"].includes(ending)) return "image";
+  if (["mp3", "wav", "m4a", "ogg", "opus", "flac"].includes(ending))
+    return "audio";
   return "text";
 }

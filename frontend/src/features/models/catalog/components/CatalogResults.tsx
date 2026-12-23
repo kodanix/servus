@@ -23,9 +23,10 @@ type Props = Pick<
   | "metricValue"
   | "filtered"
   | "install"
->;
+> & { advanced: boolean };
 
 export function CatalogResults({
+  advanced,
   metric,
   setSelected,
   setToken,
@@ -57,18 +58,20 @@ export function CatalogResults({
                 </button>
               </h3>
               <p className="catalog-publisher">{model.repo.split("/")[0]}</p>
-              <div className="catalog-tags">
-                <span>{model.license}</span>
-                {model.formats.slice(0, 2).map((format) => (
-                  <span key={format}>{format}</span>
-                ))}
-                {model.gated && (
-                  <span>
-                    <LockKeyhole size={12} />
-                    {t(" Access required")}
-                  </span>
-                )}
-              </div>
+              {(advanced || model.gated) && (
+                <div className="catalog-tags">
+                  <span>{model.license}</span>
+                  {model.formats.slice(0, 2).map((format) => (
+                    <span key={format}>{format}</span>
+                  ))}
+                  {model.gated && (
+                    <span>
+                      <LockKeyhole size={12} />
+                      {t(" Access required")}
+                    </span>
+                  )}
+                </div>
+              )}
             </div>
             <dl className="catalog-numbers">
               <div className="catalog-download-size">
@@ -82,17 +85,19 @@ export function CatalogResults({
                   <small>{t("Choose a GGUF file")}</small>
                 )}
               </div>
-              <div>
-                <dt>{metric ? t("Evaluation") : t("Parameters")}</dt>
-                <dd>
-                  {metric
-                    ? (metricValue(model)?.toLocaleString(getLocale()) ??
-                      t("Not rated"))
-                    : model.parameters
-                      ? number(model.parameters)
-                      : t("Not reported")}
-                </dd>
-              </div>
+              {advanced && (
+                <div>
+                  <dt>{metric ? t("Evaluation") : t("Parameters")}</dt>
+                  <dd>
+                    {metric
+                      ? (metricValue(model)?.toLocaleString(getLocale()) ??
+                        t("Not rated"))
+                      : model.parameters
+                        ? number(model.parameters)
+                        : t("Not reported")}
+                  </dd>
+                </div>
+              )}
               <div>
                 <dt>{t("Downloads / month")}</dt>
                 <dd>{number(model.downloads)}</dd>
@@ -113,14 +118,16 @@ export function CatalogResults({
                     ? t("Check requirements")
                     : t("Catalog only")}
               </strong>
-              <p>
-                {model.runner
-                  ? model.fit.status === "fits"
-                    ? t("Estimated memory fit")
-                    : t("Memory fit needs review")
-                  : t("No built-in runner for this model")}
-              </p>
-              {model.fit.estimated_bytes !== null && (
+              {advanced && (
+                <p>
+                  {model.runner
+                    ? model.fit.status === "fits"
+                      ? t("Estimated memory fit")
+                      : t("Memory fit needs review")
+                    : t("No built-in runner for this model")}
+                </p>
+              )}
+              {advanced && model.fit.estimated_bytes !== null && (
                 <span>
                   {t("Working memory ~")}
                   {size(model.fit.estimated_bytes)}

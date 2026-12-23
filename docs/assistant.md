@@ -17,6 +17,7 @@ In a chat it can, among other things:
 - calculate exactly, instead of guessing;
 - find and download AI models from Hugging Face;
 - remember things about you, when you ask (**Settings → Memory**);
+- read a text aloud into an MP3 and write down what is said in a recording;
 - look, copy, move and zip in folders you allow (**Settings → Folders**);
 - set up projects, tasks and automations, and explain how Servus works.
 
@@ -25,16 +26,20 @@ instead of asking you questions; afterwards it says what it chose. Folders on
 your computer still need your permission each time a new folder is involved,
 and nothing is deleted without your confirmation.
 
+When a picture model does not work on your computer, Servus tries it again with
+less memory, then another installed model, and at last a small tested one. If
+nothing works, the answer names the reason.
+
 ## One request, ready to prompt
 
 Ask for what you want in your own words, for example _"make a project that is a
-text to image generator"_ or _"a project for anime characters where I just type
+text to image generator"_ or _"a project for realistic photos where I just type
 a prompt"_. The assistant uses **Set up a project**, which in one step:
 
 1. picks an image model. Without a special wish this is a tested one for this
-   computer: Stable Diffusion XL (or Animagine XL 4.0 for anime) with a graphics
-   card of 8 GB or more, otherwise Stable Diffusion 1.5. If you name a model or
-   a look, such as "realistic photos", it searches Hugging Face for it;
+   computer: Stable Diffusion XL with a graphics card of 8 GB or more, otherwise
+   Stable Diffusion 1.5. If you name a model or a look, such as "realistic
+   photos", it searches Hugging Face for it;
 2. downloads it (4 to 7 GB, once; the chat shows the progress and waits);
 3. creates the project and selects the model;
 4. adds a LoRA when you asked for one. A style is enough, for example "with a

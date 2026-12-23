@@ -117,7 +117,7 @@ export function History({ onOpen }: { onOpen: (job: ActivityJob) => void }) {
           <li key={job.id} data-status={job.status}>
             <StatusIcon job={job} />
             <div>
-              <strong>{job.title}</strong>
+              <strong>{serverText(job.title)}</strong>
               <p>
                 {statusLabel(job.status)}
                 {job.message && job.status !== "completed"
@@ -128,7 +128,9 @@ export function History({ onOpen }: { onOpen: (job: ActivityJob) => void }) {
                 <progress
                   max={100}
                   value={job.progress}
-                  aria-label={t("{value0} progress", { value0: job.title })}
+                  aria-label={t("{value0} progress", {
+                    value0: serverText(job.title),
+                  })}
                 />
               )}
             </div>

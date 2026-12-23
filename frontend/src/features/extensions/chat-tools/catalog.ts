@@ -19,6 +19,7 @@ export function toolGroups() {
         "edit_spreadsheet",
         "create_document",
         "create_presentation",
+        "create_speech",
         "calculate",
       ],
     },

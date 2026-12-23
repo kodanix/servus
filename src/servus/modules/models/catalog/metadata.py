@@ -4,10 +4,16 @@ from pathlib import PurePosixPath
 from types import SimpleNamespace
 
 from servus.core.identity import now
+from servus.modules.dictation.model import MODELS
 from servus.modules.models.catalog.provider import TASKS
 from servus.modules.models.gguf import variants
 from servus.modules.models.image_imports import PIPELINES, select_files
 from servus.modules.models.text_imports import ASSETS, SUPPORTED_FAMILIES
+from servus.modules.speaking.model import SUPERTONIC
+
+# The speech models Servus can run, by where they come from.
+VOICES = {SUPERTONIC.repo: SUPERTONIC}
+LISTENERS = {model.repo: name for name, model in MODELS.items()}
 
 
 def key(repo):
@@ -76,6 +82,9 @@ def normalize(data):
     }
     sizes = {name: size for name, size in files.items() if isinstance(size, int) and size >= 0}
     task = data.get("pipeline_tag") or card.get("pipeline_tag") or "unknown"
+    if repo in LISTENERS:
+        # Not every publisher says what their model is for.
+        task = "automatic-speech-recognition"
     tags = [str(t)[:120] for t in data.get("tags", []) if isinstance(t, str)][:80]
     family = config.get("model_type")
     pipeline = (config.get("diffusers") or {}).get("_class_name")
@@ -104,6 +113,11 @@ def normalize(data):
         selected, _ = select_files([SimpleNamespace(rfilename=n) for n in files])
         family = PIPELINES[pipeline]
         support = "Supported image family. Import validates the full pipeline before downloading."
+    elif repo in VOICES or repo in LISTENERS:
+        model = VOICES.get(repo) or MODELS[LISTENERS[repo]]
+        runner = "speech"
+        selected = [name for name in model.files if name in files]
+        support = "Built into Servus: it is under Models, Voice."
     gguf = variants({name: size or 0 for name, size in files.items()})
     if (
         not runner
@@ -162,7 +176,8 @@ def fit(record, hardware):
             "reason": "Runtime or selected download size is not verified.",
             "estimated_bytes": None,
         }
-    gpu = hardware["gpu"]["total_bytes"]
+    # Speech models are small and work on the processor of any computer.
+    gpu = None if record["runner"] == "speech" else hardware["gpu"]["total_bytes"]
     available = gpu * 0.85 if gpu else hardware["ram_available"] * 0.8
     # Capacity is separate from measured speed. Context/activations need extra memory.
     estimated = size * (1.3 if gpu else 2.5) + 1024**3

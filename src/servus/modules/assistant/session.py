@@ -18,6 +18,13 @@ from servus.modules.assistant.toolset import MORE
 
 # Small local models often need a second and third try at a tool's arguments.
 MAX_FAILURES = 5
+# How often a model that stops too early is asked to go on.
+MAX_REMINDERS = 3
+PROMISED = (
+    "You only said what you will do; nothing happened yet. Call the tool for it now. "
+    "If everything is already done, just say so."
+)
+HONEST = "Stop here. Tell me briefly and honestly what did not work, why, and what I could try."
 # Longest wait for one started job, such as a model download on a slow connection.
 MAX_JOB_WAIT = 6 * 3600
 SEARCH_UNAVAILABLE = (
@@ -72,18 +79,44 @@ def started_job(result):
 
 
 def spoken_call(text, known):
-    """A tool call written as plain text. Small models sometimes forget the markers around it."""
-    text = re.sub(r"^```(?:json)?\s*|\s*```$|</?tool_call>", "", text.strip()).strip()
-    if not text.startswith("{"):
-        return None
-    try:
-        value, _ = json.JSONDecoder().raw_decode(text)
-    except ValueError:
-        return None
-    arguments = value.get("arguments", value.get("parameters"))
-    if value.get("name") not in known or not isinstance(arguments, dict):
-        return None
-    return {"id": "", "name": value["name"], "arguments": json.dumps(arguments, ensure_ascii=False)}
+    """A tool call written as plain text, alone or between other words.
+
+    Small models sometimes forget the markers around a call, or copy how an earlier one looked.
+    """
+    decoder = json.JSONDecoder()
+    start = text.find("{")
+    while start >= 0:
+        try:
+            value, length = decoder.raw_decode(text[start:])
+        except ValueError:
+            start = text.find("{", start + 1)
+            continue
+        if isinstance(value.get("function"), dict):
+            value = value["function"]
+        name = next((value[key] for key in ("name", "tool", "function") if value.get(key)), None)
+        arguments = value.get("arguments", value.get("parameters"))
+        if isinstance(name, str) and name in known and isinstance(arguments, dict):
+            return {"id": "", "name": name, "arguments": json.dumps(arguments, ensure_ascii=False)}
+        start = text.find("{", start + length)
+    return None
+
+
+# How a small model ends a reply when it means to go on but calls nothing: "Let me try again."
+ANNOUNCED = re.compile(
+    r"\b(?:let me|let's|i(?:'|’)ll|i will|i(?:'|’)m going to|i am going to|i(?:'|’)m now|now i|next,? i)\s+(?!know\b)"
+    r"(?:\w+\s+){0,2}?(?:try|retry|do|search|look|download|get|fetch|create|make|generate|set|fix|check|find|"
+    r"adjust|start|run|use|open|read|add|call|install|prepare|proceed|continue|switch|change|build|write)\b"
+    r"|\b(?:one moment|please wait|hold on|just a (?:moment|second))\b"
+    r"|\b(?:máris|azonnal|rögtön|mindjárt)\s+\w+(?:om|em|öm|ok|ek|ök)\b|\b(?:megpróbálom|újrapróbálom|hadd)\b"
+    r"|\b(?:voy a|déjame|permíteme|je vais|laissez-moi|vou|deixe-me)\s+\w+(?:r|re)\b|\b(?:сейчас я|позвольте|давайте я)\b",
+    re.IGNORECASE,
+)
+
+
+def announces(content):
+    """Whether a reply ends with something the model is about to do instead of doing it."""
+    ending = re.split(r"(?<=[.!?…])\s+|\n+", content.strip())[-2:]
+    return bool(ANNOUNCED.search(" ".join(ending)))
 
 
 # Requests that only a tool can fulfil. Small models sometimes just say that they did it.
@@ -201,8 +234,10 @@ class ToolSession:
 
     def show(self, content):
         # A tool call written as text is for Servus, not for the person.
-        if self.on_text and content and not content.lstrip().startswith(("{", "```json", "<tool")):
-            self.on_text(content)
+        if self.on_text and content:
+            shown = re.split(r"```(?:json)?\s*\{|<tool", content, maxsplit=1)[0].rstrip()
+            if shown and not shown.lstrip().startswith("{"):
+                self.on_text(shown)
 
     def think(self, tools, note=None):
         """One model turn as its own job on the lane the model needs."""
@@ -341,7 +376,7 @@ class ToolSession:
         return self.finished(content or self.summary(), **extra)
 
     def run(self):
-        failures, reminded, hinted = 0, False, False
+        failures, reminders, hinted = 0, 0, False
         request = next((m["content"] for m in reversed(self.messages) if m["role"] == "user"), "")
         tools = self.toolset.definitions()
         names = {tool["function"]["name"] for tool in tools}
@@ -357,14 +392,21 @@ class ToolSession:
                     calls, reply = [spoken], {"content": ""}
             if not calls:
                 content = (reply.get("content") or "").strip()
-                missing = not reminded and forgotten_step(str(request), self.actions, names)
+                missing = None
+                if announces(content):
+                    missing = reminders < MAX_REMINDERS and PROMISED
+                elif not reminders:
+                    missing = forgotten_step(str(request), self.actions, names)
                 if content and missing:
-                    reminded = True
+                    reminders += 1
                     self.messages += [
                         {"role": "assistant", "content": content},
                         {"role": "user", "content": missing},
                     ]
                     continue
+                if content and self.actions and announces(content):
+                    # It keeps promising. An honest account is worth more than another promise.
+                    return self.closing(HONEST)
                 if content:
                     return self.finished(content)
                 if step and self.actions:
@@ -409,9 +451,7 @@ class ToolSession:
                     return self.finished(SEARCH_UNAVAILABLE)
                 self.remember_result(call, result)
             if failures >= MAX_FAILURES:
-                return self.closing(
-                    "Stop here. Tell me briefly and honestly what did not work, why, and what I could try."
-                )
+                return self.closing(HONEST)
         return self.closing(
             "Stop here, the step limit is reached. Tell me what is done and what is still missing. "
             "Do not say that unfinished work succeeded.",

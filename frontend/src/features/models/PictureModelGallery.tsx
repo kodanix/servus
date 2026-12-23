@@ -12,7 +12,7 @@ type PictureModel = {
   family: string;
   title: string;
   source: string;
-  style: "general" | "anime";
+  good_for: "everything" | "photos" | "scenes" | "art";
   installed_id: string | null;
 };
 
@@ -85,9 +85,13 @@ export function PictureModelGallery({
             key={item.repo}
             title={item.title}
             summary={
-              item.style === "anime"
-                ? t("Made for anime and manga characters.")
-                : t("For photos, drawings and everything in between.")
+              item.good_for === "photos"
+                ? t("Photos that look real: people, places and things.")
+                : item.good_for === "scenes"
+                  ? t("Strong light and rich detail, like a scene in a film.")
+                  : item.good_for === "art"
+                    ? t("Paintings, fantasy and illustrations.")
+                    : t("For photos, drawings and everything in between.")
             }
             size={item.size_bytes}
             recommended={!index}

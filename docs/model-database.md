@@ -2,8 +2,11 @@
 
 [All guides](README.md) · [Home](../README.md)
 
-Turn on **Settings → General → Show expert options**, then open **Models → Find
-more**. Installed models remain in the **Chat** and **Pictures** tabs. The
+Open **Models → Find more**. It first shows the models Servus can run: chat,
+picture, text to speech and speech to text. **Also show models Servus cannot
+run** adds the rest. **Settings → General → Show expert options** adds the
+filters, quality results and refresh settings described below. Installed models
+are in the **Chat**, **Pictures** and **Voice** tabs. The
 database is a local SQLite cache of public Hugging Face metadata; browsing
 cached entries works offline. The first visit fetches a small starter catalog.
 Automatic refresh, enabled initially, runs when the database is opened and its
@@ -53,8 +56,8 @@ Supported standard safetensors text and Diffusers image candidates use the
 existing download/import queue, pinned to the cached commit revision. The normal
 importer validates architecture, tokenizer, chat template, quantization and
 required files before installing. Unsupported formats/tasks are labeled
-**Catalog only** and link to the source; displaying speech models does not add a
-speech runner. Gated repositories require a read token and publisher access.
+**Catalog only** and link to the source. Servus runs the speech models listed in
+[Voice](voice.md); other speech models are shown for information. Gated repositories require a read token and publisher access.
 Tokens are not stored with retry inputs.
 
 Refreshes run on the download lane, can be cancelled in the database or

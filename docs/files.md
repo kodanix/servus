@@ -17,6 +17,7 @@ sending anything anywhere when you use a local model.
 | "Write a letter to my landlord, as a Word document."                 | `.docx` with headings, lists and tables |
 | "Make it a PDF."                                                     | `.pdf`                                  |
 | "Make a presentation about volcanoes with 5 slides."                 | `.pptx`                                 |
+| "Read this text aloud and save it."                                  | `.mp3`, see [Voice](voice.md)           |
 
 Totals are real Excel formulas, so they change when you edit a number later.
 
@@ -27,7 +28,8 @@ own program, show it in its folder, or save a copy.
 
 Drop files into the chat, or press **+** and choose **Add files or pictures**.
 You can add up to 10 files (50 MB each) and 4 pictures (10 MB each) to one
-message. Servus reads PDF, Word, Excel, PowerPoint, CSV and text files.
+message. Servus reads PDF, Word, Excel, PowerPoint, CSV and text files, and
+writes down what is said in sound recordings.
 
 - "What is the total for March?"
 - "Summarize this contract in five sentences."
@@ -41,7 +43,7 @@ on a receipt. It cannot describe what a photo shows.
 ## Find files again
 
 **Files** in the menu keeps everything Servus made and everything you added.
-Filter by tables, documents and pictures, or search by name.
+Filter by tables, documents, pictures and sounds, or search by name.
 
 When you delete a chat, its files and pictures are deleted with it. Untick the box
 in the question to keep them. A file that another chat also shows always stays. If

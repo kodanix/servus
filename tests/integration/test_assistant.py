@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from servus.core.config import UserError
-from servus.modules.assistant.session import better_tool, forgotten_step, spoken_call
+from servus.modules.assistant.session import announces, better_tool, forgotten_step, spoken_call
 from servus.modules.assistant.tools import size_display
 from servus.modules.images.repository import ImageRepository
 
@@ -454,6 +454,9 @@ def test_a_tool_call_written_as_plain_text_still_runs(client, app):
         "{bad",
     ):
         assert spoken_call(text, known) is None
+    # Copied from how an earlier step looked, between two sentences.
+    copied = call.replace('"name"', '"tool"')
+    assert spoken_call(f"Let me look.\n```\n{copied}\n```\nDone {{soon}}", known)["name"] == "list_library"
     chat = create_chat(client, app, True)
     app.state.chats.assistant.engine = Decisions(call, {"answer": "You have none."})
     client.post(f"/api/text/chats/{chat['id']}/messages", json={"content": "Which projects do I have?"})
@@ -596,6 +599,63 @@ def test_a_model_that_only_claims_the_work_is_reminded_once(client, app):
     result = finish(client, chat["id"])["messages"][-1]
     assert result["content"] == "Noted, Sam." and result["actions"][0]["status"] == "completed"
     assert "remember tool" in engine.messages[1][-1]["content"]
+
+
+def test_a_model_that_only_announces_work_is_sent_to_do_it(client, app):
+    chat = create_chat(client, app, True)
+    engine = Decisions(
+        {"answer": "Sure! Let me check your projects."},
+        {"answer": "I'll look at the list now. One moment."},
+        {"tool": "list_library", "arguments": {"kind": "projects"}},
+        {"answer": "You have none yet. Let me know if you want one."},
+    )
+    app.state.chats.assistant.engine = engine
+    client.post(f"/api/text/chats/{chat['id']}/messages", json={"content": "What do I have here?"})
+    result = finish(client, chat["id"])["messages"][-1]
+    assert result["content"].startswith("You have none yet.") and not engine.choices
+    assert [action["tool"] for action in result["actions"]] == ["list_library"]
+
+
+def test_a_model_that_keeps_promising_ends_with_an_honest_account(client, app):
+    chat = create_chat(client, app, True)
+    engine = Decisions(
+        {"tool": "calculate", "arguments": {"expression": "import os"}},
+        *[{"answer": "The tool failed. Let me adjust and try again."}] * 4,
+        {"answer": "It did not work: that is not a calculation."},
+    )
+    app.state.chats.assistant.engine = engine
+    client.post(f"/api/text/chats/{chat['id']}/messages", json={"content": "Work this out"})
+    result = finish(client, chat["id"])["messages"][-1]
+    assert result["content"] == "It did not work: that is not a calculation." and not engine.choices
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Let me try again.",
+        "The model is FLUX, not SDXL. Let me adjust and try again.",
+        "I'll download the model now.",
+        "Now I will create the picture.",
+        "Please wait.",
+        "Megpróbálom újra.",
+    ],
+)
+def test_announcements_are_recognised(text):
+    assert announces(text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Your picture is ready.",
+        "Let me know if you want another one.",
+        "I will always be honest with you.",
+        "Kész, a kép elkészült.",
+        "A cat sleeps most of the day. It likes warm places.",
+    ],
+)
+def test_ordinary_answers_are_not_announcements(text):
+    assert not announces(text)
 
 
 def test_a_model_that_gives_up_after_a_failure_is_reminded_once(client, app):

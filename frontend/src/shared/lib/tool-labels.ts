@@ -10,6 +10,7 @@ export function toolLabel(name: string): string {
     edit_spreadsheet: t("Change an Excel table"),
     create_document: t("Write a Word document or PDF"),
     create_presentation: t("Make a presentation"),
+    create_speech: t("Read a text aloud"),
     read_file: t("Read your files"),
     calculate: t("Calculate"),
     list_library: t("Look through your files"),

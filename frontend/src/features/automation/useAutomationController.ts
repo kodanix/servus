@@ -151,7 +151,11 @@ export function useAutomationController({
       if (edited)
         localStorage.setItem(
           draftKey,
-          JSON.stringify({ ...JSON.parse(hash), id: workflowId }),
+          JSON.stringify({
+            ...JSON.parse(hash),
+            id: workflowId,
+            edited: true,
+          }),
         );
       else localStorage.removeItem(draftKey);
     } catch {
@@ -172,16 +176,28 @@ export function useAutomationController({
     setWorkflowId(copy ? undefined : w.id);
     setName(copy ? `${w.name.slice(0, 73)} (copy)` : w.name);
     setDedicatedEnvironment(w.dedicated_environment ?? false);
-    setGraph(graphOf(w));
-    setSelected(null);
+    // Its first step is open, so the panel beside it says what to fill in.
+    const next = graphOf(w);
+    setGraph({
+      ...next,
+      nodes: next.nodes.map((n, index) => ({ ...n, selected: !index })),
+    });
+    setSelected(next.nodes[0]?.id ?? null);
     setCanvasKey((k) => k + 1);
     setTab("editor");
     setError("");
     setNotice("");
     setRunId(null);
   }
-  function canReplace() {
-    return !edited || window.confirm(t("Leave without saving your changes?"));
+  const [leaving, setLeaving] = useState<(() => void) | null>(null);
+  /** Does something that replaces what is open, and asks first when changes would be lost. */
+  function replace(next: () => void) {
+    if (edited) setLeaving(() => next);
+    else next();
+  }
+  function discard() {
+    load(template("organize"));
+    localStorage.removeItem(draftKey);
   }
   const canConnect = (source: string, target: string) =>
     canConnectNodes(graph, source, target);
@@ -379,7 +395,10 @@ export function useAutomationController({
     run,
     refresh,
     load,
-    canReplace,
+    replace,
+    leaving,
+    setLeaving,
+    discard,
     canConnect,
     connect,
     addStep,

@@ -64,7 +64,7 @@ export function OrganizeModel({
             aria-label={t("Custom labels")}
             value={customLabels}
             onChange={(e) => setCustomLabels(e.target.value)}
-            placeholder={t("portraits, anime")}
+            placeholder={t("portraits, landscapes")}
           />
           <span className="field-hint">
             {t(
