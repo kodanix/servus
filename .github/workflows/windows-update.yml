@@ -1,0 +1,31 @@
+name: Windows update check
+# Updates an installed Servus on a real Windows computer, the way a person does.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: [desktop/build/update_check.cjs, .github/workflows/windows-update.yml]
+permissions:
+  contents: read
+jobs:
+  update:
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [app, killed]
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.11.1'
+      - name: Get two versions
+        shell: bash
+        run: |
+          for v in 0.24.0 0.25.0; do
+            curl -sSfL -o "$v.exe" "https://github.com/$GITHUB_REPOSITORY/releases/download/v$v/Servus-$v-win-x64.exe"
+          done
+      - run: node desktop/build/update_check.cjs 0.24.0.exe 0.25.0.exe ${{ matrix.mode }}
