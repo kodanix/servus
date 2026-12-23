@@ -154,7 +154,7 @@ export function StorageTab({
             {rows.slice(0, limit).map((r) => (
               <tr key={r.id}>
                 <td>
-                  <strong>{r.name}</strong>
+                  <strong>{r.name === r.category ? t(r.name) : r.name}</strong>
                   <code title={r.path}>{r.path}</code>
                   {r.project_name && <small>{r.project_name}</small>}
                 </td>

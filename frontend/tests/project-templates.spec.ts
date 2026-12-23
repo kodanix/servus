@@ -1,3 +1,4 @@
+import { goTo } from "./nav-helpers";
 import { test, expect } from "./fixtures";
 import AxeBuilder from "@axe-core/playwright";
 
@@ -17,11 +18,8 @@ for (const theme of ["dark", "light"]) {
       theme,
     );
     await page.goto("/");
-    await page.getByRole("button", { name: /^Projects/ }).click();
-    await page
-      .getByRole("button", { name: "New project", exact: true })
-      .first()
-      .click();
+    await goTo(page, "Create");
+    await page.getByRole("button", { name: /^New project/ }).click();
     const dialog = page.getByRole("dialog", {
       name: "New project",
       exact: true,
@@ -68,7 +66,7 @@ for (const theme of ["dark", "light"]) {
     await expect(page.locator(".project-folder-list")).toContainText(
       "outputs/transcripts/",
     );
-    await expect(page.locator(".project-brief")).toHaveText(
+    await expect(page.locator(".project-overview .page-heading p")).toHaveText(
       "Summarize interview recordings",
     );
     await page.reload();
@@ -95,7 +93,9 @@ for (const theme of ["dark", "light"]) {
       path: `../artifacts/project-audio-${theme}.png`,
       fullPage: true,
     });
-    await page.getByRole("button", { name: "Edit brief", exact: true }).click();
+    await page
+      .getByRole("button", { name: "Project settings", exact: true })
+      .click();
     await page
       .getByRole("dialog")
       .getByRole("textbox", { name: "Project brief", exact: true })
@@ -103,7 +103,7 @@ for (const theme of ["dark", "light"]) {
     await page
       .getByRole("button", { name: "Save changes", exact: true })
       .click();
-    await expect(page.locator(".project-brief")).toHaveText(
+    await expect(page.locator(".project-overview .page-heading p")).toHaveText(
       "Updated project goal",
     );
     await page
@@ -133,11 +133,8 @@ test("custom and voice projects have tailored folders and can use the existing t
     ["Custom", "Custom workspace", "inputs/"],
     ["Text to speech", "Voice workspace", "outputs/audio/"],
   ]) {
-    await page.getByRole("button", { name: /^Projects/ }).click();
-    await page
-      .getByRole("button", { name: "New project", exact: true })
-      .first()
-      .click();
+    await goTo(page, "Create");
+    await page.getByRole("button", { name: /^New project/ }).click();
     await page.getByRole("radio", { name: title, exact: true }).check();
     await page.getByLabel("Project name", { exact: true }).fill(name);
     await page
@@ -154,22 +151,19 @@ test("custom and voice projects have tailored folders and can use the existing t
       }),
     ).toBeVisible();
     await page
-      .getByRole("navigation", { name: "Project sections" })
-      .getByRole("button", { name: "Images", exact: true })
+      .getByRole("tablist", { name: "Project sections" })
+      .getByRole("tab", { name: "Pictures", exact: true })
       .click();
     await expect(page.locator("#prompt")).toBeVisible();
   }
-  await page.getByRole("button", { name: /^Projects/ }).click();
-  await page
-    .getByRole("combobox", { name: "Filter project templates" })
-    .click();
-  await page.getByRole("option", { name: "Custom", exact: true }).click();
-  await expect(
-    page.getByRole("button", { name: "Open Custom workspace", exact: true }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "Open Voice workspace", exact: true }),
-  ).toHaveCount(0);
+  await goTo(page, "Create");
+  for (const [title, name] of [
+    ["Custom", "Custom workspace"],
+    ["Text to speech", "Voice workspace"],
+  ])
+    await expect(
+      page.getByRole("button", { name: `Open ${name}`, exact: true }),
+    ).toContainText(title);
 });
 
 test("template load failure offers retry, and narrow picker stays within the dialog", async ({
@@ -183,11 +177,8 @@ test("template load failure offers retry, and narrow picker stays within the dia
   );
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto("/");
-  await page.getByRole("button", { name: /^Projects/ }).click();
-  await page
-    .getByRole("button", { name: "New project", exact: true })
-    .first()
-    .click();
+  await goTo(page, "Create");
+  await page.getByRole("button", { name: /^New project/ }).click();
   await page.getByLabel("Project name", { exact: true }).fill("Retry template");
   await expect(
     page.getByRole("button", { name: "Create project", exact: true }),
@@ -226,11 +217,8 @@ test("an older server gives an actionable restart message instead of Not Found",
     route.fulfill({ status: 404, json: { detail: "Not Found" } }),
   );
   await page.goto("/");
-  await page.getByRole("button", { name: /^Projects/ }).click();
-  await page
-    .getByRole("button", { name: "New project", exact: true })
-    .first()
-    .click();
+  await goTo(page, "Create");
+  await page.getByRole("button", { name: /^New project/ }).click();
   await expect(page.getByRole("dialog").getByRole("alert")).toContainText(
     "Restart Servus",
   );

@@ -68,14 +68,11 @@ test("saved manual task context is accessible, editable and preserves copied set
     { taskId: saved.id, projectId: project.id },
   );
   await page.goto("/");
-  await expect(page.getByLabel("Task name", { exact: true })).toHaveValue(
+  await expect(page.getByLabel("Name", { exact: true })).toHaveValue(
     "Saved manual context",
   );
-  await page
-    .locator("summary")
-    .filter({ hasText: "Schedule and options" })
-    .click();
-  await page.locator("summary").filter({ hasText: "Model context" }).click();
+  await page.locator("summary").filter({ hasText: "More options" }).click();
+  await page.locator("summary").filter({ hasText: "Model memory" }).click();
   await expect(page.getByLabel("Manual context capacity")).toHaveValue("12288");
   await expect(
     page.getByText("Automatically compact this chat", { exact: true }),
@@ -88,7 +85,9 @@ test("saved manual task context is accessible, editable and preserves copied set
   await expect(page.getByLabel("Memory reserve", { exact: true })).toHaveValue(
     "2048",
   );
-  await page.getByRole("button", { name: "Save task", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Save for later", exact: true })
+    .click();
   await expect
     .poll(
       async () =>
@@ -107,7 +106,9 @@ test("saved manual task context is accessible, editable and preserves copied set
     page.getByLabel("Context sizing", { exact: true }),
     "auto",
   );
-  await page.getByRole("button", { name: "Save task", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Save for later", exact: true })
+    .click();
   await expect
     .poll(
       async () =>
@@ -116,14 +117,11 @@ test("saved manual task context is accessible, editable and preserves copied set
     )
     .toBe("auto");
   await page.reload();
-  await expect(page.getByLabel("Task name", { exact: true })).toHaveValue(
+  await expect(page.getByLabel("Name", { exact: true })).toHaveValue(
     "Saved manual context",
   );
-  await page
-    .locator("summary")
-    .filter({ hasText: "Schedule and options" })
-    .click();
-  await page.locator("summary").filter({ hasText: "Model context" }).click();
+  await page.locator("summary").filter({ hasText: "More options" }).click();
+  await page.locator("summary").filter({ hasText: "Model memory" }).click();
   await expect(
     page.getByLabel("Automatic priority", { exact: true }),
   ).toBeVisible();

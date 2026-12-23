@@ -134,7 +134,7 @@ async function fixture(page: Page, messageCount = 124, conversationCount = 1) {
     });
   });
   await page.goto("/");
-  await expect(page.locator(".chat-header-title")).toContainText(chat.title);
+  await expect(page.locator(".chat-rename-title")).toContainText(chat.title);
   await expect(
     page.locator(`[data-message-index="${messageCount - 1}"]`),
   ).toBeVisible();
@@ -167,16 +167,20 @@ for (const { width, height, messages } of [
   }) => {
     await page.setViewportSize({ width, height });
     const { consoleErrors } = await fixture(page, messages, 48);
-    const rail = page.locator(".chat-rail");
+    const rail = page.locator(".sidebar");
     const list = page.locator(".chat-list");
     const history = page.locator(".chat-scroll");
     async function showConversations() {
-      if (!(await rail.isVisible()))
-        await page.locator(".chat-menu-button").click();
+      const menu = page.getByRole("button", { name: "Open menu", exact: true });
+      if (
+        (await menu.isVisible()) &&
+        (await menu.getAttribute("aria-expanded")) === "false"
+      )
+        await menu.click();
     }
     await showConversations();
     await page.locator(".chat-list-item").nth(1).click();
-    await expect(page.locator(".chat-header-title")).toContainText(
+    await expect(page.locator(".chat-rename-title")).toContainText(
       "Conversation 1",
     );
     await expect.poll(() => bottomDistance(page)).toBeLessThan(4);
@@ -200,10 +204,16 @@ for (const { width, height, messages } of [
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
     expect(await history.evaluate((el) => el.scrollTop)).toBe(historyBefore);
     await expect(
-      rail.getByRole("button", { name: "Archived chats" }),
+      rail.getByRole("button", { name: "Chat list options" }),
     ).toBeInViewport();
 
-    if (width <= 1000) await page.locator(".chat-rail-close").click();
+    const closeMenu = page.getByRole("button", {
+      name: "Close menu",
+      exact: true,
+    });
+    // The rest of the page beside the open menu closes it.
+    if (await closeMenu.isVisible())
+      await closeMenu.click({ position: { x: width - 10, y: 300 } });
     await history.hover();
     await page.mouse.wheel(0, -500);
     await expect

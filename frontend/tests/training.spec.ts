@@ -1,3 +1,4 @@
+import { goTo } from "./nav-helpers";
 import { chooseOption } from "./select-helper";
 import { test, expect, venvPython } from "./fixtures";
 import { execFileSync } from "node:child_process";
@@ -81,27 +82,34 @@ Image.new('RGB',(96,96),'navy').save(folder/'two.png')
     await route.fulfill({ json: { status: "cancelled" } });
   });
   await page.goto("/");
-  await page.getByRole("button", { name: "Train", exact: true }).click();
+  await goTo(page, "Train");
+  await page.getByText("More options", { exact: true }).click();
   await chooseOption(
-    page.getByRole("combobox", { name: "Project", exact: true }),
+    page.getByRole("combobox", { name: "Save results in", exact: true }),
     project.id,
   );
-  await page.getByLabel("LoRA name", { exact: true }).fill("Orange studies");
-  await page.getByRole("button", { name: /Quick try/ }).click();
-  await page.getByRole("button", { name: /Add an image folder/ }).click();
   await page
-    .getByLabel("Dataset name", { exact: true })
-    .fill("Caption practice");
-  await page.getByRole("textbox", { name: /Image folder/ }).fill(source);
+    .getByLabel("Name of what it learns", { exact: true })
+    .fill("Orange studies");
+  await page.getByRole("button", { name: /^A little/ }).click();
   await page
-    .getByRole("button", { name: "Import images", exact: true })
+    .getByRole("button", { name: /Choose a folder with pictures/ })
     .click();
-  await expect(page.getByText("1/2 captioned", { exact: true })).toBeVisible();
+  await page
+    .getByLabel("Name of this set", { exact: true })
+    .fill("Caption practice");
+  await page
+    .getByRole("textbox", { name: /Folder with the pictures/ })
+    .fill(source);
+  await page.getByRole("button", { name: "Add pictures", exact: true }).click();
   await expect(
-    page.getByRole("button", { name: "Start training", exact: true }),
+    page.getByText("1 pictures need a description", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Start teaching", exact: true }),
   ).toBeDisabled();
   await page
-    .getByRole("button", { name: "Review captions", exact: true })
+    .getByRole("button", { name: "Describe the pictures", exact: true })
     .click();
   await expect(
     page.getByLabel("Caption for one.png", { exact: true }),
@@ -109,13 +117,13 @@ Image.new('RGB',(96,96),'navy').save(folder/'two.png')
   await page
     .getByLabel("Caption for missing images", { exact: true })
     .fill("a painting in srvorange style");
-  await page.getByRole("button", { name: /Fill missing/ }).click();
+  await page.getByRole("button", { name: /Fill 1 empty/ }).click();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(
+    page.getByText("All pictures have a description", { exact: true }),
+  ).toBeVisible();
   await page
-    .getByRole("button", { name: "Save captions", exact: true })
-    .click();
-  await expect(page.getByText("2/2 captioned", { exact: true })).toBeVisible();
-  await page
-    .getByRole("button", { name: "Start training", exact: true })
+    .getByRole("button", { name: "Start teaching", exact: true })
     .click();
   await expect(
     page.getByRole("heading", { name: "Orange studies", exact: true }),
@@ -130,15 +138,13 @@ Image.new('RGB',(96,96),'navy').save(folder/'two.png')
     await page.request.get(`/api/training/datasets?project_id=${project.id}`)
   ).json();
   expect(datasets[0].items[1].caption).toBe("a painting in srvorange style");
-  await page
-    .getByRole("button", { name: "Stop training", exact: true })
-    .click();
-  await expect(page.locator(".run-status")).toHaveText("cancelled");
+  await page.getByRole("button", { name: "Stop", exact: true }).click();
+  await expect(page.locator(".run-status")).toHaveText("Stopped");
   await page.reload();
-  await page.getByRole("button", { name: "Train", exact: true }).click();
-  await expect(page.getByLabel("LoRA name", { exact: true })).toHaveValue(
-    "Orange studies",
-  );
+  await goTo(page, "Train");
+  await expect(
+    page.getByLabel("Name of what it learns", { exact: true }),
+  ).toHaveValue("Orange studies");
 });
 
 test("completed training is inspectable on mobile and applies its LoRA", async ({
@@ -209,8 +215,9 @@ test("completed training is inspectable on mobile and applies its LoRA", async (
   );
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await page.getByRole("button", { name: "Train", exact: true }).click();
-  await page.getByRole("button", { name: /Run history/ }).click();
+  await goTo(page, "Train");
+  await page.getByRole("tab", { name: /^Results/ }).click();
+  await page.getByText("Technical details", { exact: true }).click();
   await expect(
     page.getByRole("img", { name: /Training loss from/ }),
   ).toBeVisible();
@@ -219,13 +226,15 @@ test("completed training is inspectable on mobile and applies its LoRA", async (
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
-  await page.getByRole("button", { name: "Use LoRA", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Make pictures with it", exact: true })
+    .click();
   await expect(
     page.getByRole("heading", { name: "Ready to create", exact: true }),
   ).toBeVisible();
   await expect(page.locator("#model")).toHaveText(base.name);
   await page.getByText("More options", { exact: true }).click();
   await expect(
-    page.getByRole("combobox", { name: "LoRA add-on", exact: true }),
+    page.getByRole("combobox", { name: "Style add-on", exact: true }),
   ).toHaveText(lora.name);
 });

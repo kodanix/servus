@@ -296,7 +296,7 @@ export function Inspector({
             </label>
             {!textModels.length && (
               <p className="field-hint">
-                {t("Import a chat model from Chat or Models → Database first.")}
+                {t("Get a chat model on the Models page first.")}
               </p>
             )}
             <label>

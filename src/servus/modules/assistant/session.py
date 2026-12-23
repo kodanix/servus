@@ -48,6 +48,10 @@ def wait_job(job_id, context, deadline):
             raise OutcomeUnknown(
                 "Stopped waiting for a dispatched tool. Inspect its recorded outcome before repeating it."
             ) from None
+        if outcome.get("lane") == "provider" and outcome["status"] == "running":
+            raise OutcomeUnknown(
+                "Stopped. The online service had already started and may still charge for this reply."
+            ) from None
         raise
     except UserError:
         manager.cancel(job_id)

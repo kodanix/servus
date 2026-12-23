@@ -244,6 +244,26 @@ export default function App() {
       }),
     [setModal],
   );
+  useEffect(() => {
+    if (!menuOpen) return;
+    const button = document.querySelector<HTMLElement>(".menu-button");
+    // The drawer is visible one frame after it opens.
+    const frame = requestAnimationFrame(() =>
+      document
+        .querySelector<HTMLElement>("#sidebar button:not(:disabled)")
+        ?.focus(),
+    );
+    const close = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !event.defaultPrevented) setMenuOpen(false);
+    };
+    window.addEventListener("keydown", close);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("keydown", close);
+      if (document.querySelector("#sidebar")?.contains(document.activeElement))
+        button?.focus();
+    };
+  }, [menuOpen]);
   return (
     <div className="app-shell" data-menu={menuOpen ? "open" : undefined}>
       <TitleBar />

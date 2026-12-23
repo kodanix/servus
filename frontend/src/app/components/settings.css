@@ -97,6 +97,7 @@
   border: 0;
 }
 .resource-level {
+  position: relative;
   display: grid;
   gap: 4px;
   padding: 14px;
@@ -123,6 +124,10 @@
 }
 .resource-level input {
   position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
   opacity: 0;
   pointer-events: none;
 }
@@ -232,4 +237,9 @@
 }
 .settings-content .shared-folders ul {
   margin-block-end: 6px;
+}
+@media (max-width: 480px) {
+  .resource-levels {
+    grid-template-columns: 1fr;
+  }
 }

@@ -1,10 +1,17 @@
+import { goTo } from "./nav-helpers";
 import { chatResponse } from "./chat-helpers";
 import { chooseOption } from "./select-helper";
-import { test, expect, venvPython } from "./fixtures";
+import { test, expect, venvPython, type Page } from "./fixtures";
 import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import path from "node:path";
 import AxeBuilder from "@axe-core/playwright";
+
+/** One skill or connection in the list. */
+const rowOf = (page: Page, name: string) =>
+  page.getByRole("listitem").filter({
+    has: page.getByRole("switch", { name: `Use ${name}`, exact: true }),
+  });
 
 test.beforeEach(async ({ page }) => {
   const system = await (await page.request.get("/api/system")).json();
@@ -24,32 +31,38 @@ test("skill editor assigns one model and persists readable instructions", async 
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Extensions", exact: true }).click();
+  await goTo(page, "Add-ons");
   await page.getByRole("button", { name: "New skill", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "New skill", exact: true });
   await dialog.getByLabel("Name", { exact: true }).fill("Writing helper test");
   await dialog
-    .getByLabel("Description", { exact: true })
-    .fill("Clear local instructions");
-  await dialog
-    .getByLabel("Skill instructions")
+    .getByLabel("What should Servus do?")
     .fill("# Writing\nUse clear, short sentences.");
+  // A new skill works right after saving: it is on, for every chat model.
+  await expect(
+    dialog.getByRole("switch", { name: "Use this skill" }),
+  ).toBeChecked();
+  await dialog.getByText("More options", { exact: true }).click();
   await dialog
-    .getByRole("checkbox", { name: /Extension model fixture/ })
-    .check();
-  await dialog.getByLabel("Enable this skill for assigned models").check();
-  await dialog.getByRole("button", { name: "Save skill", exact: true }).click();
+    .getByLabel("Short description", { exact: true })
+    .fill("Clear local instructions");
+  const models = dialog.getByRole("group", { name: "Models that use it" });
+  await expect(
+    models.getByRole("checkbox", { name: /Extension model fixture/ }),
+  ).toBeChecked();
+  for (const other of await models
+    .locator("label")
+    .filter({ hasNotText: "Extension model fixture" })
+    .getByRole("checkbox")
+    .all())
+    await other.uncheck();
+  await dialog.getByRole("button", { name: "Save", exact: true }).click();
   await expect(dialog).toHaveCount(0);
-  await chooseOption(
-    page.getByLabel("Filter extensions by model"),
-    "extension-fixture",
-  );
-  const card = page
-    .locator(".extension-card")
-    .filter({ hasText: "Writing helper test" });
-  await expect(card).toContainText("Enabled");
-  await card.getByRole("button", { name: "Read & configure" }).click();
-  await expect(page.getByLabel("Skill instructions")).toHaveValue(
+  const row = rowOf(page, "Writing helper test");
+  await expect(row).toContainText("Clear local instructions");
+  await expect(row.getByRole("switch")).toBeChecked();
+  await row.getByRole("button", { name: /^Writing helper test/ }).click();
+  await expect(page.getByLabel("What should Servus do?")).toHaveValue(
     "# Writing\nUse clear, short sentences.",
   );
   const data = await (await page.request.get("/api/extensions")).json();
@@ -82,17 +95,23 @@ test("skills show setup status, open an explicitly selected trial chat and discl
     })
   ).json();
   await page.goto("/");
-  await page.getByRole("button", { name: "Extensions", exact: true }).click();
-  const card = page.getByRole("article", { name: "Trial helper", exact: true });
-  await expect(card).toContainText("Needs a model");
-  await expect(card.getByRole("button", { name: "Try in Chat" })).toHaveCount(
-    0,
-  );
-  await card.getByRole("button", { name: "Read & configure" }).click();
+  await goTo(page, "Add-ons");
+  const row = rowOf(page, "Trial helper");
+  const options = row.getByRole("button", { name: "Options for Trial helper" });
+  const trial = page.getByRole("menuitem", { name: "Try it in a chat" });
+  await expect(row).toContainText("Choose a chat model that uses it.");
+  await options.click();
+  await expect(
+    page.getByRole("menuitem", { name: "Change", exact: true }),
+  ).toBeVisible();
+  await expect(trial).toHaveCount(0);
+  await page.getByRole("menuitem", { name: "Change", exact: true }).click();
+  await page.getByText("More options", { exact: true }).click();
   await page.getByRole("checkbox", { name: /Extension model fixture/ }).check();
-  await page.getByRole("button", { name: "Save skill", exact: true }).click();
-  await expect(card).toContainText("Ready for Chat");
-  await card.getByRole("button", { name: "Try in Chat" }).click();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(row).toContainText("Used in new answers.");
+  await options.click();
+  await trial.click();
   await expect(
     page.getByRole("combobox", { name: "Model for skill trial" }),
   ).toContainText("Extension model fixture");
@@ -151,8 +170,8 @@ for (const theme of ["dark", "light"]) {
     );
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
-    await page.getByRole("button", { name: "Extensions", exact: true }).click();
-    await expect(page.getByRole("article").first()).toBeVisible();
+    await goTo(page, "Add-ons");
+    await expect(rowOf(page, "Servus guide")).toBeVisible();
     expect(
       (
         await new AxeBuilder({ page })
@@ -213,39 +232,44 @@ test("MCP configuration discovers a real local server and allows selected tools"
     ].join("\n"),
   );
   await page.goto("/");
-  await page.getByRole("button", { name: "Extensions", exact: true }).click();
-  await page.getByRole("tab", { name: "MCP connections", exact: true }).click();
+  await goTo(page, "Add-ons");
+  await page.getByRole("tab", { name: "Connections", exact: true }).click();
   await page
-    .getByRole("button", { name: "Add MCP server", exact: true })
+    .getByRole("button", { name: "New connection", exact: true })
     .click();
   const dialog = page.getByRole("dialog");
   await dialog
     .getByLabel("Name", { exact: true })
     .fill("Local browser fixture");
-  await chooseOption(dialog.getByLabel("Transport", { exact: true }), "stdio");
+  await chooseOption(
+    dialog.getByLabel("How to reach it", { exact: true }),
+    "stdio",
+  );
   await dialog.getByLabel("MCP executable").fill(venvPython);
   await dialog.getByLabel("MCP command arguments").fill(server);
-  await dialog
-    .getByRole("checkbox", { name: /Extension model fixture/ })
-    .check();
-  await dialog
-    .getByRole("button", { name: "Save connection", exact: true })
-    .click();
+  await dialog.getByText("More options", { exact: true }).click();
   await expect(
-    dialog.getByRole("button", { name: "Discover tools", exact: true }),
+    dialog.getByRole("checkbox", { name: /Extension model fixture/ }),
+  ).toBeChecked();
+  await dialog.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(
+    dialog.getByRole("button", { name: "Look what it can do", exact: true }),
   ).toBeEnabled();
   await dialog
-    .getByRole("button", { name: "Discover tools", exact: true })
+    .getByRole("button", { name: "Look what it can do", exact: true })
     .click();
   await dialog
     .locator(".external-tools summary")
     .filter({ hasText: "echo" })
     .click({ timeout: 15000 });
-  await dialog.getByLabel("Allow this tool", { exact: true }).check();
-  await dialog.getByLabel("Enable allowed tools for assigned models").check();
-  await dialog
-    .getByRole("button", { name: "Save connection", exact: true })
-    .click();
+  // Nothing is allowed until a person says so.
+  const allow = dialog.getByLabel("Allow", { exact: true });
+  await expect(allow).not.toBeChecked();
+  await allow.check();
+  await expect(
+    dialog.getByRole("switch", { name: "Use this connection" }),
+  ).toBeChecked();
+  await dialog.getByRole("button", { name: "Save", exact: true }).click();
   await expect
     .poll(async () => {
       const d = await (await page.request.get("/api/extensions")).json();
@@ -254,9 +278,7 @@ test("MCP configuration discovers a real local server and allows selected tools"
       )?.allowed_tools;
     })
     .toEqual(["echo"]);
-  await dialog
-    .getByText("Human-readable configuration", { exact: true })
-    .click();
+  await dialog.getByText("Technical details", { exact: true }).click();
   await expect(dialog.locator(".readable-config pre")).toContainText(
     '"transport": "stdio"',
   );
@@ -267,9 +289,7 @@ test("MCP configuration discovers a real local server and allows selected tools"
     ),
   ).toBe(true);
   await dialog.getByRole("button", { name: "Close", exact: true }).click();
-  await expect(
-    page
-      .locator(".extension-card")
-      .filter({ hasText: "Local browser fixture" }),
-  ).toContainText("1 allowed tools");
+  await expect(rowOf(page, "Local browser fixture")).toContainText(
+    "Used in new answers.",
+  );
 });

@@ -1,3 +1,4 @@
+import { goTo } from "./nav-helpers";
 import { test, expect } from "./fixtures";
 
 test("project workspace files are understandable, persistent and usable on mobile", async ({
@@ -6,19 +7,13 @@ test("project workspace files are understandable, persistent and usable on mobil
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
-  await page.getByRole("button", { name: /^Projects/ }).click();
-  await page
-    .getByRole("button", { name: "New project", exact: true })
-    .first()
-    .click();
+  await goTo(page, "Create");
+  await page.getByRole("button", { name: /^New project/ }).click();
   await page.getByLabel("Project name").fill("Workspace UI validation");
   await page
     .getByRole("button", { name: "Create project", exact: true })
     .click();
-  await page
-    .getByRole("navigation", { name: "Project sections" })
-    .getByRole("button", { name: "Workspace", exact: true })
-    .click();
+  await page.getByRole("tab", { name: "Workspace", exact: true }).click();
   await page
     .getByRole("button", { name: "Create your first workspace" })
     .click();
@@ -37,7 +32,7 @@ test("project workspace files are understandable, persistent and usable on mobil
   await page.getByLabel("Workspace filename").fill("notes.json");
   await page.getByLabel("Workspace file contents").fill('{"saved": true}');
   await page.getByRole("button", { name: "Save file", exact: true }).click();
-  await expect(page.getByRole("status")).toHaveText("File saved.");
+  await expect(page.locator(".workspace-notice")).toHaveText("File saved.");
   await page.getByRole("button", { name: "notes.json", exact: true }).click();
   await expect(page.getByLabel("Workspace file contents")).toHaveValue(
     '{"saved": true}',
@@ -66,16 +61,16 @@ test("agents can be saved off, reviewed, and deleted with exact confirmation", a
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: /^Automation/ }).click();
+  await goTo(page, "Automations");
   await page.getByRole("button", { name: "Agents", exact: true }).click();
-  const modal = page.getByRole("dialog", { name: "Workflow agents" });
+  const modal = page.getByRole("dialog", { name: "Automation agents" });
   await modal.getByRole("button", { name: "New agent" }).click();
   await modal.getByLabel("Name", { exact: true }).fill("Writing helper");
   await modal
     .getByLabel("Agent instructions", { exact: true })
     .fill("Summarize the input in plain language.");
   await expect(
-    modal.getByLabel("Enable this agent for workflow runs"),
+    modal.getByLabel("Enable this agent for automation runs"),
   ).not.toBeChecked();
   await modal.getByRole("button", { name: "Save agent", exact: true }).click();
   await expect(
@@ -100,6 +95,6 @@ test("agents can be saved off, reviewed, and deleted with exact confirmation", a
     .getByRole("button", { name: "Delete permanently", exact: true })
     .click();
   await expect(
-    modal.getByText("A reusable assistant for a workflow"),
+    modal.getByText("A reusable assistant for an automation"),
   ).toBeVisible();
 });

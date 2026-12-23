@@ -257,7 +257,7 @@ export function AgentsPanel({ onClose }: { onClose: () => void }) {
               </Select>
               <small>
                 {t(
-                  "Set up a workspace under Projects and allow assistant access there first.",
+                  "Set up a workspace in a project under Create and allow Servus to use it there first.",
                 )}
               </small>
             </label>
@@ -312,7 +312,7 @@ export function AgentsPanel({ onClose }: { onClose: () => void }) {
                     ))}
                   <small>
                     {t(
-                      "Only enabled skills assigned to the chosen model appear here. Manage them in Extensions.",
+                      "Only enabled skills assigned to the chosen model appear here. Manage them under Add-ons.",
                     )}
                   </small>
                 </fieldset>

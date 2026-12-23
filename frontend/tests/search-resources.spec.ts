@@ -1,6 +1,17 @@
 import AxeBuilder from "@axe-core/playwright";
-import { test, expect } from "./fixtures";
+import { test, expect, type Page } from "./fixtures";
 import { expectSearchLayout } from "./search-helpers";
+
+async function openPerformance(page: Page) {
+  const menu = page.getByRole("button", { name: "Open menu", exact: true });
+  await page.locator(".app-settings-button").waitFor({ state: "attached" });
+  if (await menu.isVisible()) await menu.click();
+  await page.locator(".app-settings-button").click();
+  await page
+    .getByRole("navigation", { name: "Settings sections" })
+    .getByRole("button", { name: "Performance", exact: true })
+    .click();
+}
 
 const headers = { "X-Servus-Client": "1" };
 test("older running backends explain the required restart", async ({
@@ -10,12 +21,12 @@ test("older running backends explain the required restart", async ({
     route.fulfill({ status: 404, json: { detail: "Not Found" } }),
   );
   await page.goto("/");
-  await page.locator(".app-settings-button").click();
+  await openPerformance(page);
   await expect(page.getByRole("alert")).toHaveText(
     "Restart Servus to enable system usage presets. Your saved work is kept.",
   );
   await expect(
-    page.getByRole("radio", { name: "High", exact: true }),
+    page.getByRole("radio", { name: "A lot", exact: true }),
   ).toBeDisabled();
 });
 test.afterEach(async ({ request }) => {
@@ -34,15 +45,18 @@ test("usage presets save immediately, survive reload, and stay in Settings", asy
     data: { level: "moderate" },
   });
   await page.goto("/");
-  await page.locator(".app-settings-button").click();
-  const group = page.getByRole("group", { name: "System usage", exact: true });
+  await openPerformance(page);
+  const group = page.getByRole("group", {
+    name: "Computer usage",
+    exact: true,
+  });
   await expect(
-    group.getByRole("radio", { name: "Moderate", exact: true }),
+    group.getByRole("radio", { name: "Balanced", exact: true }),
   ).toBeChecked();
   await expect(group).toContainText("65%");
-  await group.getByRole("radio", { name: "High", exact: true }).check();
+  await group.getByText("A lot", { exact: true }).click();
   await expect(
-    group.getByRole("radio", { name: "High", exact: true }),
+    group.getByRole("radio", { name: "A lot", exact: true }),
   ).toBeChecked();
   await expect
     .poll(
@@ -51,18 +65,16 @@ test("usage presets save immediately, survive reload, and stay in Settings", asy
     )
     .toBe("high");
   await page.reload();
-  await page.locator(".app-settings-button").click();
+  await openPerformance(page);
   await expect(
-    group.getByRole("radio", { name: "High", exact: true }),
+    group.getByRole("radio", { name: "A lot", exact: true }),
   ).toBeChecked();
-  await group.getByRole("radio", { name: "Low", exact: true }).check();
+  // The arrow keys choose too, as in any group of radio buttons.
+  await group.getByRole("radio", { name: "A lot", exact: true }).focus();
+  await page.keyboard.press("ArrowRight");
   await expect(
-    group.getByRole("radio", { name: "Low", exact: true }),
+    group.getByRole("radio", { name: "A little", exact: true }),
   ).toBeChecked();
-  await page.getByText("What does this control?", { exact: true }).click();
-  await expect(page.getByRole("dialog")).toContainText(
-    "GPU activity can still reach 100%",
-  );
 });
 
 test("failed preset saves preserve the selected value", async ({
@@ -79,15 +91,18 @@ test("failed preset saves preserve the selected value", async ({
       : route.continue(),
   );
   await page.goto("/");
-  await page.locator(".app-settings-button").click();
-  const group = page.getByRole("group", { name: "System usage", exact: true });
+  await openPerformance(page);
+  const group = page.getByRole("group", {
+    name: "Computer usage",
+    exact: true,
+  });
   await expect(
-    group.getByRole("radio", { name: "Moderate", exact: true }),
+    group.getByRole("radio", { name: "Balanced", exact: true }),
   ).toBeChecked();
-  await group.getByRole("radio", { name: "High", exact: true }).click();
+  await group.getByText("A lot", { exact: true }).click();
   await expect(page.getByRole("alert")).toContainText("Storage unavailable");
   await expect(
-    group.getByRole("radio", { name: "Moderate", exact: true }),
+    group.getByRole("radio", { name: "Balanced", exact: true }),
   ).toBeChecked();
 });
 
@@ -130,6 +145,10 @@ test("chat search shows pending work, ignores stale replies, and clears without 
     });
   });
   await page.goto("/");
+  await page
+    .getByRole("button", { name: "Chat list options", exact: true })
+    .click();
+  await page.getByRole("menuitem", { name: "Search chats" }).click();
   const search = page.getByRole("textbox", {
     name: "Search chats",
     exact: true,
@@ -174,9 +193,9 @@ for (const theme of ["dark", "light"])
       theme,
     );
     await page.goto("/");
-    await page.locator(".app-settings-button").click();
+    await openPerformance(page);
     await expect(
-      page.getByRole("radio", { name: "Moderate", exact: true }),
+      page.getByRole("radio", { name: "Balanced", exact: true }),
     ).toBeChecked();
     const bounds = await page.locator(".resource-levels").evaluate((node) => ({
       width: node.scrollWidth,
@@ -184,7 +203,7 @@ for (const theme of ["dark", "light"])
     }));
     expect(bounds.width).toBeLessThanOrEqual(bounds.client + 1);
     const results = await new AxeBuilder({ page })
-      .include(".app-settings-modal")
+      .include(".settings-modal")
       .withTags(["wcag2a", "wcag2aa"])
       .analyze();
     expect(results.violations).toEqual([]);

@@ -84,7 +84,11 @@ export function useChatList() {
   /** Opens an untouched conversation if there is one, so empty ones never pile up. */
   async function startChat() {
     const blank = chats.find(
-      (chat) => !chat.message_count && !chat.archived && !chat.active,
+      (chat) =>
+        !chat.message_count &&
+        !chat.archived &&
+        !chat.active &&
+        chat.title === "New chat",
     );
     if (blank && !archived) {
       selectChat(blank.id);

@@ -41,7 +41,7 @@ export function ConversationTitle({
           <Link2 size={16} />
           <span>
             {shared
-              ? t("Sees {count} other chats", { count: shared })
+              ? t("Other chats: {count}", { count: shared })
               : t("Other chats")}
           </span>
         </button>

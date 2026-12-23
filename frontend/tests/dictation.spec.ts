@@ -255,6 +255,16 @@ async function fixture(
   };
 }
 
+async function openVoiceSettings(page: Page) {
+  await page.getByRole("button", { name: "App settings", exact: true }).click();
+  const settings = page.getByRole("dialog", { name: "Settings", exact: true });
+  await settings
+    .getByRole("navigation", { name: "Settings sections" })
+    .getByRole("button", { name: "Voice", exact: true })
+    .click();
+  return settings;
+}
+
 async function clickMic(page: Page) {
   await page
     .getByRole("button", { name: "Dictate a message", exact: true })
@@ -334,9 +344,8 @@ test("first use offers explicit setup, settings remember microphone visibility",
     setup.getByText("Ready · automatic language detection"),
   ).toBeVisible();
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "App settings", exact: true }).click();
-  const settings = page.getByRole("dialog", { name: "Settings", exact: true });
-  const pin = settings.getByRole("checkbox", { name: "Enable microphone" });
+  const settings = await openVoiceSettings(page);
+  const pin = settings.getByRole("switch", { name: "Speak instead of typing" });
   await expect(pin).toBeChecked();
   await pin.uncheck();
   await page.keyboard.press("Escape");
@@ -527,7 +536,7 @@ for (const action of ["cancel", "navigate"]) {
     else {
       await page
         .getByRole("navigation", { name: "Main navigation" })
-        .getByRole("button", { name: "Projects", exact: true })
+        .getByRole("button", { name: "Create", exact: true })
         .click();
       await page
         .getByRole("navigation", { name: "Main navigation" })
@@ -545,12 +554,11 @@ test("simple microphone settings remember the device and stop capture when disab
   page,
 }) => {
   const calls = await fixture(page);
-  await page.getByRole("button", { name: "App settings", exact: true }).click();
-  const settings = page.getByRole("dialog", { name: "Settings", exact: true });
+  const settings = await openVoiceSettings(page);
   await expect(
     settings
-      .getByRole("region", { name: "Microphone", exact: true })
-      .getByRole("checkbox"),
+      .getByRole("region", { name: "Voice", exact: true })
+      .getByRole("switch"),
   ).toHaveCount(1);
   await expect(settings.getByRole("searchbox")).toHaveCount(0);
   await expect(
@@ -580,8 +588,10 @@ test("simple microphone settings remember the device and stop capture when disab
       () => (window as any).speechFixture.constraints.audio.deviceId,
     ),
   ).toEqual({ exact: "headset" });
-  await page.getByRole("button", { name: "App settings", exact: true }).click();
-  await settings.getByRole("checkbox", { name: "Enable microphone" }).uncheck();
+  await openVoiceSettings(page);
+  await settings
+    .getByRole("switch", { name: "Speak instead of typing" })
+    .uncheck();
   await expect(devices).toHaveCount(0);
   await expect
     .poll(() => page.evaluate(() => (window as any).speechFixture.stopped))
@@ -597,8 +607,7 @@ test("closing settings releases a late device permission grant without recording
   page,
 }) => {
   const calls = await fixture(page, { permissionDelay: 800 });
-  await page.getByRole("button", { name: "App settings", exact: true }).click();
-  const settings = page.getByRole("dialog", { name: "Settings", exact: true });
+  const settings = await openVoiceSettings(page);
   await settings
     .getByRole("combobox", { name: "Microphone device", exact: true })
     .click();
@@ -619,7 +628,7 @@ test("unplugged selection stays explicit and never silently uses another microph
   page,
 }) => {
   await fixture(page);
-  await page.getByRole("button", { name: "App settings", exact: true }).click();
+  await openVoiceSettings(page);
   const devices = page.getByRole("combobox", {
     name: "Microphone device",
     exact: true,

@@ -1,4 +1,4 @@
-import { chooseOption } from "./select-helper";
+import { goTo } from "./nav-helpers";
 import { test, expect, venvPython } from "./fixtures";
 import { execFileSync } from "node:child_process";
 
@@ -14,7 +14,7 @@ test("rename, archive and restore a project without losing its draft", async ({
     })
   ).json();
   await page.goto("/");
-  await page.getByRole("button", { name: /^Projects/ }).click();
+  await goTo(page, "Create");
   await page
     .getByRole("button", { name: "Open Organize this", exact: true })
     .click();
@@ -39,14 +39,21 @@ test("rename, archive and restore a project without losing its draft", async ({
   await expect(
     page.getByRole("button", { name: "Open Renamed project", exact: true }),
   ).toHaveCount(0);
-  await page.getByRole("button", { name: /^Archived/ }).click();
   await page
-    .getByRole("button", { name: "Settings for Renamed project", exact: true })
+    .getByRole("button", { name: "Project list options", exact: true })
     .click();
+  await page.getByRole("menuitem", { name: "Archived projects" }).click();
+  await page
+    .getByRole("button", { name: "Options for Renamed project", exact: true })
+    .click();
+  await page.getByRole("menuitem", { name: "Settings" }).click();
   await page
     .getByRole("button", { name: "Restore project", exact: true })
     .click();
-  await page.getByRole("button", { name: /^Active/ }).click();
+  await page
+    .getByRole("button", { name: "Project list options", exact: true })
+    .click();
+  await page.getByRole("menuitem", { name: "Back to active projects" }).click();
   await page
     .getByRole("button", { name: "Open Renamed project", exact: true })
     .click();
@@ -98,7 +105,7 @@ store.close()
     { windowsHide: true },
   );
   await page.goto("/");
-  await page.getByRole("button", { name: /^Projects/ }).click();
+  await goTo(page, "Create");
   await page
     .getByRole("button", { name: "Open Favorite validation", exact: true })
     .click();
@@ -110,10 +117,10 @@ store.close()
   await expect(
     page.getByRole("button", { name: "Remove from favorites", exact: true }),
   ).toHaveCount(1);
-  await page.getByRole("button", { name: /^Favorites/ }).click();
+  await page.getByRole("button", { name: "Favorites", exact: true }).click();
   await expect(page.locator(".image-tile")).toHaveCount(1);
   await page.reload();
-  await page.getByRole("button", { name: /^Favorites/ }).click();
+  await page.getByRole("button", { name: "Favorites", exact: true }).click();
   await expect(page.locator(".image-tile")).toHaveCount(1);
   await page.locator(".image-card").click();
   await page
@@ -126,21 +133,35 @@ store.close()
       .getByRole("button", { name: "Add to favorites", exact: true }),
   ).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(page.getByText("Keep your best ideas close.")).toBeVisible();
+  await expect(page.getByText("No favorites yet")).toBeVisible();
   await page
-    .getByRole("button", { name: "Show all images", exact: true })
+    .getByRole("button", { name: "Show all pictures", exact: true })
     .click();
   await expect(page.locator(".image-tile")).toHaveCount(2);
 });
 
-test("model labels and combined filters work on desktop and mobile", async ({
+test("model labels are shown and searchable on desktop and mobile", async ({
   page,
 }) => {
   // Browser filtering uses fixed API fixtures; metadata detection has backend integration coverage.
+  const local = (id: string, name: string) => ({
+    id,
+    name,
+    family: "sd",
+    kind: "lora",
+    source: "local",
+    repo: null,
+    license: "User supplied",
+    path: "fixture",
+    labels: [
+      { name: "SD 1.x", category: "family", source: "detected" },
+      { name: "LoRA", category: "kind", source: "detected" },
+    ],
+  });
   const models = [
     {
       id: "one",
-      name: "Orange illustration",
+      name: "Orange picture",
       family: "sdxl",
       kind: "model",
       source: "huggingface",
@@ -152,44 +173,33 @@ test("model labels and combined filters work on desktop and mobile", async ({
         { name: "illustration", category: "tag", source: "publisher" },
       ],
     },
-    {
-      id: "two",
-      name: "Local detail",
-      family: "sd",
-      kind: "lora",
-      source: "local",
-      repo: null,
-      license: "User supplied",
-      path: "fixture",
-      labels: [
-        { name: "SD 1.x", category: "family", source: "detected" },
-        { name: "LoRA", category: "kind", source: "detected" },
-      ],
-    },
+    // The search field appears once the list is long enough to need it.
+    ...["one", "two", "three", "four", "five"].map((name) =>
+      local(`local-${name}`, `Local detail ${name}`),
+    ),
   ];
   await page.route("**/api/models", (route) => route.fulfill({ json: models }));
   await page.goto("/");
-  await page.getByRole("button", { name: /^Models/ }).click();
-  await expect(page.locator(".model-row")).toHaveCount(2);
+  await goTo(page, "Models");
+  const rows = page.locator(".model-row");
+  await expect(rows).toHaveCount(6);
   await expect(page.locator(".model-label.publisher")).toContainText(
     "illustration",
   );
-  await chooseOption(page.getByLabel("Model architecture"), "sdxl");
-  await chooseOption(page.getByLabel("Model tag"), "illustration");
-  await expect(page.locator(".model-row")).toHaveCount(1);
-  await chooseOption(page.getByLabel("Model type"), "lora");
+  const search = page.getByRole("textbox", { name: "Search models" });
+  await search.fill("illustration");
+  await expect(rows.locator("h3")).toHaveText(["Orange picture"]);
+  await search.fill("lora");
+  await expect(rows).toHaveCount(5);
+  await search.fill("nothing like this");
+  await expect(rows).toHaveCount(0);
   await expect(
-    page.getByText("No matching models", { exact: true }),
+    page.getByText("No model has that name.", { exact: true }),
   ).toBeVisible();
-  await page
-    .getByRole("button", { name: "Clear filters", exact: true })
-    .first()
-    .click();
-  await page.getByLabel("Search models").fill("local");
-  await chooseOption(page.getByLabel("Model source"), "local");
-  await expect(page.locator(".model-row h3")).toHaveText("Local detail");
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.getByLabel("Model source")).toBeVisible();
+  await search.fill("detail two");
+  await expect(rows.locator("h3")).toHaveText(["Local detail two"]);
+  await expect(search).toBeInViewport();
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,

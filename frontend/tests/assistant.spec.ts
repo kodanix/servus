@@ -1,3 +1,4 @@
+import { goTo } from "./nav-helpers";
 import { chatResponse } from "./chat-helpers";
 import { openChatSettings } from "./chat-helpers";
 import { test, expect, venvPython } from "./fixtures";
@@ -34,10 +35,8 @@ test("every chat is an agent: there is no switch to turn on", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Chat", exact: true }).click();
-  await expect(
-    page.getByPlaceholder("Ask Servus to help or take an action…"),
-  ).toBeVisible();
+  await goTo(page, "Chat");
+  await expect(page.getByPlaceholder("Ask for anything")).toBeVisible();
   await expect(
     page.getByRole("switch", { name: "Assistant mode" }),
   ).toHaveCount(0);
@@ -126,7 +125,7 @@ test("completed tool actions are inspectable and open their saved visual flow", 
     route.fulfill({ json: chatResponse(route.request().url(), chat) }),
   );
   await page.goto("/");
-  await page.getByRole("button", { name: "Chat", exact: true }).click();
+  await goTo(page, "Chat");
   await page
     .locator(".chat-list-item")
     .filter({ hasText: "Tool history fixture" })
@@ -134,14 +133,13 @@ test("completed tool actions are inspectable and open their saved visual flow", 
   await expect(
     page.getByText("Saved your visual flow.", { exact: true }),
   ).toBeVisible();
-  await page.locator(".assistant-action summary").click();
-  await expect(page.locator(".action-data")).toContainText(
-    "Assistant saved flow",
-  );
+  const steps = page.getByRole("group", { name: "What the assistant did" });
+  await steps.getByRole("button", { name: "Details", exact: true }).click();
+  await expect(steps.locator("pre")).toContainText("Assistant saved flow");
   await page
-    .getByRole("button", { name: "Open saved flow", exact: true })
+    .getByRole("button", { name: "Open automation", exact: true })
     .click();
-  await expect(page.getByLabel("Workflow name", { exact: true })).toHaveValue(
+  await expect(page.getByLabel("Automation name", { exact: true })).toHaveValue(
     "Assistant saved flow",
   );
   await expect(page.locator(".react-flow__node")).toHaveCount(1);
@@ -151,7 +149,7 @@ test("MCP access requires opt-in token and deletion waits for human confirmation
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Chat", exact: true }).click();
+  await goTo(page, "Chat");
   await openChatSettings(page, "Tools & workspace");
   await page
     .getByRole("button", { name: "Tools & connections", exact: true })
@@ -276,7 +274,7 @@ test("a folder on this computer is used only after the person allows it", async 
     localStorage.setItem("servus.page", "text");
   }, chat.id);
   await page.goto("/");
-  await page.getByRole("button", { name: "Chat", exact: true }).click();
+  await goTo(page, "Chat");
   const question = page.getByRole("group", { name: "Folder permission" });
   await expect(question).toContainText("Let the assistant use this folder?");
   await expect(question).toContainText("C:\\Users\\Ana\\Documents\\Trip");
@@ -294,5 +292,5 @@ test("a folder on this computer is used only after the person allows it", async 
   const dialog = await openChatSettings(page, "Tools & workspace");
   await expect(
     dialog.getByRole("region", { name: "Folders on this computer" }),
-  ).toContainText("cannot delete or overwrite");
+  ).toContainText("never deletes or overwrites anything");
 });
