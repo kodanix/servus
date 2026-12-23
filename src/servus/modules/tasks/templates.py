@@ -85,7 +85,7 @@ TEMPLATES = [
     {
         "id": "workflow",
         "name": "Run an automation",
-        "description": "Reuse a saved automation without opening the graph editor.",
+        "description": "Run one of your saved automations.",
         "input_label": "Saved automation inputs",
         "requires_model": False,
         "requires_documents": False,

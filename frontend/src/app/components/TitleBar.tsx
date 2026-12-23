@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { t } from "../../shared/i18n";
 
 /** The desktop window has no system frame. This strip moves it and carries its name. */
 export function TitleBar() {
@@ -9,7 +10,7 @@ export function TitleBar() {
   if (!custom) return null;
   return (
     <div className="titlebar" aria-hidden="true">
-      Servus
+      {t("Servus")}
     </div>
   );
 }

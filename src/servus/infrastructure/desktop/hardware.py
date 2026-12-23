@@ -63,7 +63,7 @@ def gpu_info():
         }
     except (OSError, ValueError, subprocess.SubprocessError):
         return {
-            "name": "CPU / no supported NVIDIA GPU detected",
+            "name": "No NVIDIA graphics card",
             "total_bytes": 0,
             "used_bytes": 0,
             "percent": None,

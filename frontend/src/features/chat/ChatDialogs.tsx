@@ -231,6 +231,7 @@ export function SettingsForm({
   chat,
   model,
   contextOnly = false,
+  simple = false,
   disabled = false,
   onSave,
   onClose,
@@ -238,6 +239,8 @@ export function SettingsForm({
   chat: Chat;
   model?: TextModel;
   contextOnly?: boolean;
+  /** Only the name and the instructions, for people who have not asked for more. */
+  simple?: boolean;
   disabled?: boolean;
   onSave: (patch: Partial<Chat>) => Promise<void>;
   onClose: () => void;
@@ -320,69 +323,80 @@ export function SettingsForm({
                 placeholder={t("How would you like the model to respond?")}
               />
             </label>
-            <div className="text-settings-grid">
-              <label>
-                {t("Response length")}
-                <Select
-                  value={values.max_tokens}
-                  onValueChange={(nextValue) =>
-                    setValues({ ...values, max_tokens: Number(nextValue) })
-                  }
-                >
-                  <option value={256}>{t("Short · 256 tokens")}</option>
-                  <option value={512}>{t("Standard · 512 tokens")}</option>
-                  <option value={1024}>{t("Long · 1,024 tokens")}</option>
-                  <option value={2048}>{t("Extended · 2,048 tokens")}</option>
-                  {(model?.execution === "provider" ||
-                    model?.backend === "llama.cpp") &&
-                    [4096, 8192, 16384, 32768]
-                      .filter(
-                        (limit) => limit <= (model.max_output_tokens || 4096),
-                      )
-                      .map((limit) => (
-                        <option key={limit} value={limit}>
-                          {limit.toLocaleString(getLocale())}
-                          {t(" tokens")}
-                        </option>
-                      ))}
-                </Select>
-              </label>
-            </div>
-            <label>
-              {t("Creativity")}{" "}
-              <span className="temperature-value">
-                {values.temperature.toFixed(1)}
-              </span>
-              <input
-                aria-label={t("Creativity")}
-                type="range"
-                min={0}
-                max={1.5}
-                step={0.1}
-                value={values.temperature}
-                disabled={
-                  model?.execution === "provider" &&
-                  !model.temperature_supported
-                }
-                onChange={(e) =>
-                  setValues({ ...values, temperature: Number(e.target.value) })
-                }
-              />
-              <span className="field-hint">
-                {model?.execution === "provider" && !model.temperature_supported
-                  ? t(
-                      "This API model uses its provider's default creativity setting.",
-                    )
-                  : t(
-                      "Lower is more consistent. Higher gives more varied wording.",
-                    )}
-              </span>
-            </label>
-            <p className="field-hint">
-              {t(
-                "Longer replies use more memory or API tokens. Context capacity and automatic compaction are in Model & memory.",
-              )}
-            </p>
+            {!simple && (
+              <>
+                <div className="text-settings-grid">
+                  <label>
+                    {t("Response length")}
+                    <Select
+                      value={values.max_tokens}
+                      onValueChange={(nextValue) =>
+                        setValues({ ...values, max_tokens: Number(nextValue) })
+                      }
+                    >
+                      <option value={256}>{t("Short · 256 tokens")}</option>
+                      <option value={512}>{t("Standard · 512 tokens")}</option>
+                      <option value={1024}>{t("Long · 1,024 tokens")}</option>
+                      <option value={2048}>
+                        {t("Extended · 2,048 tokens")}
+                      </option>
+                      {(model?.execution === "provider" ||
+                        model?.backend === "llama.cpp") &&
+                        [4096, 8192, 16384, 32768]
+                          .filter(
+                            (limit) =>
+                              limit <= (model.max_output_tokens || 4096),
+                          )
+                          .map((limit) => (
+                            <option key={limit} value={limit}>
+                              {limit.toLocaleString(getLocale())}
+                              {t(" tokens")}
+                            </option>
+                          ))}
+                    </Select>
+                  </label>
+                </div>
+                <label>
+                  {t("Creativity")}{" "}
+                  <span className="temperature-value">
+                    {values.temperature.toFixed(1)}
+                  </span>
+                  <input
+                    aria-label={t("Creativity")}
+                    type="range"
+                    min={0}
+                    max={1.5}
+                    step={0.1}
+                    value={values.temperature}
+                    disabled={
+                      model?.execution === "provider" &&
+                      !model.temperature_supported
+                    }
+                    onChange={(e) =>
+                      setValues({
+                        ...values,
+                        temperature: Number(e.target.value),
+                      })
+                    }
+                  />
+                  <span className="field-hint">
+                    {model?.execution === "provider" &&
+                    !model.temperature_supported
+                      ? t(
+                          "This API model uses its provider's default creativity setting.",
+                        )
+                      : t(
+                          "Lower is more consistent. Higher gives more varied wording.",
+                        )}
+                  </span>
+                </label>
+                <p className="field-hint">
+                  {t(
+                    "Longer replies use more memory or API tokens. Context capacity and automatic compaction are in Model & memory.",
+                  )}
+                </p>
+              </>
+            )}
           </>
         )}
       </fieldset>
