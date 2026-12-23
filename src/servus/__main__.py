@@ -1,5 +1,6 @@
 import argparse
 import logging
+import os
 import threading
 import time
 import urllib.error
@@ -12,6 +13,7 @@ import uvicorn
 from servus import __version__
 from servus.app.factory import create_app
 from servus.core.config import Settings
+from servus.infrastructure.desktop.owner import close_with_owner
 from servus.infrastructure.desktop.upgrades import prepare_upgrade
 from servus.infrastructure.web.trust import use_computer_certificates
 
@@ -58,6 +60,9 @@ def main():
         server.should_exit = True
 
     app.state.request_shutdown = shutdown
+    owner = os.environ.get("SERVUS_DESKTOP_PID", "")
+    if owner.isdigit():
+        close_with_owner(int(owner), shutdown)
     server.run()
 
 
