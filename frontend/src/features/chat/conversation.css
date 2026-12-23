@@ -319,11 +319,15 @@
 }
 .tool-step-progress {
   display: grid;
-  flex-basis: 100%;
+  flex: 0 0 100%;
   gap: 6px;
-  max-width: 420px;
   padding-block: 2px 6px;
-  padding-inline-start: 35px;
+  padding-inline: 35px max(0px, calc(100% - 420px));
+}
+.tool-step-progress small {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
 }
 .tool-step-progress .progress-track {
   height: 6px;

@@ -14,5 +14,7 @@
   "Declared tag: {value0}",
   "{value0} · {value1} context tokens · 512 reply tokens",
   "Your disk is too full for this model. Free up {value0} and try again.",
-  "This has only 1 slide. Make each of these its own slide, with 3 to 5 points that explain it: {value0}"
+  "This has only 1 slide. Make each of these its own slide, with 3 to 5 points that explain it: {value0}",
+  "Painting picture {value0} of {value1}",
+  "Downloading {value0}"
 ]

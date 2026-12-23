@@ -2,8 +2,10 @@
 
 import os
 import secrets
+import signal
 import socket
 import subprocess
+import sys
 import time
 
 import httpx
@@ -69,6 +71,27 @@ def windows_job(process):
             "Could not supervise the GGUF process safely. Close other runtime managers and retry."
         )
     return lambda: api.CloseHandle(handle)
+
+
+def end_with_parent():
+    """On Linux, let the kernel stop the engine when its owner ends, however that happens.
+
+    Without this, an engine keeps gigabytes of memory after Servus was closed by force.
+    Windows gets the same from windows_job.
+    """
+    if not sys.platform.startswith("linux"):
+        return None
+    import ctypes
+
+    # Looked up before the new process exists: only the call itself is safe in between.
+    prctl, owner = ctypes.CDLL(None).prctl, os.getpid()
+
+    def prepare():
+        prctl(1, signal.SIGKILL)  # PR_SET_PDEATHSIG
+        if os.getppid() != owner:
+            os._exit(1)
+
+    return prepare
 
 
 class LlamaServer:
@@ -162,6 +185,7 @@ class LlamaServer:
                 stdout=self.log,
                 stderr=subprocess.STDOUT,
                 creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
+                preexec_fn=end_with_parent(),
             )
             self.close_job = windows_job(self.process)
             self.client = httpx.Client(

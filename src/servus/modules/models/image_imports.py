@@ -41,6 +41,11 @@ CONFIG_REPOS = {
     "sd": "stable-diffusion-v1-5/stable-diffusion-v1-5",
     "sdxl": "stabilityai/stable-diffusion-xl-base-1.0",
 }
+TITLES = {
+    ("stable-diffusion-v1-5/stable-diffusion-v1-5", "v1-5-pruned-emaonly.safetensors"): "Stable Diffusion 1.5",
+    ("stabilityai/stable-diffusion-xl-base-1.0", "sd_xl_base_1.0.safetensors"): "Stable Diffusion XL",
+    ("cagliostrolab/animagine-xl-4.0", "animagine-xl-4.0-opt.safetensors"): "Animagine XL 4.0",
+}
 logger = logging.getLogger(__name__)
 
 
@@ -55,11 +60,11 @@ def read_header(path: Path):
         with path.open("rb") as file:
             length = int.from_bytes(file.read(8), "little")
             if not 2 <= length <= min(size - 8, 100_000_000):
-                raise ValueError("header length")
+                raise ValueError
             header = json.loads(file.read(length))
         metadata = header.pop("__metadata__", None) or {}
         if max((entry["data_offsets"][1] for entry in header.values()), default=0) != size - 8 - length:
-            raise ValueError("file size")
+            raise ValueError
         return list(header), metadata
     except (OSError, ValueError, KeyError, TypeError, IndexError, AttributeError) as exc:
         logger.info("Unreadable weights %s: %r", path.name, exc)
@@ -281,7 +286,9 @@ class ModelLibrary:
             context.check()
             record = {
                 "id": uid(),
-                "name": PurePosixPath(filename).stem if filename else repo.split("/")[-1],
+                # A chosen file is told apart by its own name; the picture models Servus suggests have a title.
+                "name": TITLES.get((repo, filename))
+                or (PurePosixPath(filename).stem if filename else repo.split("/")[-1]),
                 "repo": repo,
                 "path": str(local_path),
                 "kind": kind,

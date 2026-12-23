@@ -117,7 +117,7 @@ def register_image_setup(tools):
         )
 
         def work(context):
-            context.update(1, f"Getting {starter['title']} ({starter['size_bytes'] / 1e9:.1f} GB)")
+            context.update(1, f"Downloading {starter['title']}")
             # Already installed models are returned at once; a download reports its own progress.
             model = tools.library.import_hub(
                 HubImport(

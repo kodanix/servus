@@ -41,6 +41,14 @@ IMAGE_WORDS = {
     "sdxl", "sd", "flux", "lora", "illustration", "realistic", "portrait", "txt2img",
 }  # fmt: skip
 SEARCH_SYNONYMS = {"coding": "coder", "code": "coder", "programming": "coder", "uncensored": "abliterated"}
+
+
+def search_words(text):
+    """The words of a request that can be part of a model's name."""
+    words = [word for word in re.findall(r"[\w.\-]+", text.lower()) if word not in SEARCH_FILLER]
+    return [SEARCH_SYNONYMS.get(word, word) for word in words]
+
+
 # Extra arguments small models add out of habit. They change nothing, so they are dropped, not refused.
 HARMLESS_EXTRAS = {"limit", "count", "max_results", "top_k", "n", "page", "sort", "order"}
 
@@ -369,8 +377,7 @@ class AppTools:
         """
         if r.type == "auto":
             r.type = "image" if set(re.findall(r"[a-z0-9]+", r.query.lower())) & IMAGE_WORDS else "text"
-        words = [w for w in re.findall(r"[\w.\-]+", r.query.lower()) if w not in SEARCH_FILLER]
-        words = [SEARCH_SYNONYMS.get(w, w) for w in words] or [r.query]
+        words = search_words(r.query) or [r.query]
         queries = list(dict.fromkeys([" ".join(words), *words]))[:3]
         largest = None
         if r.type == "text":

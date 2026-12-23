@@ -855,6 +855,7 @@
   "This is a file. Choose a folder.",
   "This is a file. List its folder instead.",
   "This is larger than 20 GB. Choose a smaller part of it.",
+  "This is not a chat model. It was made for another job, such as speech or search.",
   "This is not a plain text file.",
   "This is not a readable safetensors file.",
   "This is not a supported Servus backup.",

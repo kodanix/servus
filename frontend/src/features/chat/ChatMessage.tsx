@@ -106,10 +106,9 @@ function MessageContent({
           <span />
           <span />
           <p>
-            {(job?.message ? serverText(job.message) : "") ||
-              (message.status === "queued"
-                ? t("Waiting for its turn…")
-                : t("Thinking…"))}
+            {message.status === "queued" && job?.status !== "running"
+              ? t("Another task is running. This one is next…")
+              : (job?.message && serverText(job.message)) || t("Thinking…")}
           </p>
         </div>
       ) : null}

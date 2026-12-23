@@ -159,6 +159,7 @@ def build_services(settings, engine_factory=ImageEngine):
         model_imports=model_imports,
     )
     app_tools.insights, app_tools.extensions = insights, extensions
+    app_tools.dictation = dictation
     app_tools.providers, app_tools.sandboxes = providers, sandboxes
     register_workspace_tools(app_tools)
     register_web_tools(app_tools, web_access)

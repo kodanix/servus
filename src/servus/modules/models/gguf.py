@@ -9,9 +9,17 @@ from servus.core.config import UserError
 SHARD = re.compile(r"^(.*)-(\d{5})-of-(\d{5})\.gguf$", re.I)
 SCALARS = {0: "B", 1: "b", 2: "H", 3: "h", 4: "I", 5: "i", 6: "f", 7: "?", 10: "Q", 11: "q", 12: "d"}
 
+# Parts of a model and models with another job, which are published in the same file format.
+NOT_CHAT = re.compile(
+    r"(?:^|[/._-])(?:mtp|draft|imatrix|whisper|asr|tts|vocoder|vae|clip|embed(?:ding)?s?|rerank(?:er)?)(?=[/._-]|$)",
+    re.I,
+)
+
 
 def exclusion(name):
     value = name.lower()
+    if NOT_CHAT.search(value):
+        return "This file is not a chat model. It has another job, or is only one part of a model."
     if "patch" in value:
         return "Patch file: apply it to its base model outside Servus first."
     if "mmproj" in value or "projector" in value:
@@ -54,6 +62,8 @@ def variants(files):
 
 def preview(repo, info, files, filename=None):
     choices = variants(files)
+    if NOT_CHAT.search(repo):
+        raise UserError("This is not a chat model. It was made for another job, such as speech or search.")
     if not any(choice["compatible"] for choice in choices):
         raise UserError(
             "This repository has no standalone GGUF chat candidate for the standard runtime. Projectors, patches and specialized forks need their own setup."
@@ -160,7 +170,9 @@ def check_file(path):
     found = metadata(path)
     family = found.get("general.architecture")
     if family == "whisper":
-        raise UserError("This model listens to speech, it cannot chat. The microphone button gets one by itself.")
+        raise UserError(
+            "This model listens to speech, it cannot chat. The microphone button gets one by itself."
+        )
     if not isinstance(family, str) or family in {"clip", "whisper"} or found.get("general.type") == "adapter":
         raise UserError("This file is only a part of a model. It cannot chat on its own.")
     if not found.get("tokenizer.chat_template"):

@@ -18,6 +18,7 @@ const { Preferences } = require("./preferences.cjs");
 const { Updates } = require("./updates.cjs");
 const { QuickCapture } = require("./quick-capture.cjs");
 const { Localization } = require("./localization.cjs");
+const { recoverWindow } = require("./recovery.cjs");
 const localization = new Localization(
   app.isPackaged
     ? path.join(app.getAppPath(), "locales")
@@ -354,6 +355,7 @@ if (ownInstance) {
           if (safe) void shell.openExternal(safe);
         }
       });
+      recoverWindow(window.webContents);
       for (const target of [window, splash])
         target.on("close", (event) => {
           if (!allowQuit) {

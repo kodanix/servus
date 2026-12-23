@@ -164,19 +164,24 @@ function StatusCard({
   const answering = jobs.some((job) =>
     ["text", "assistant"].includes(job.kind),
   );
+  const painting = jobs.some((job) =>
+    ["generate", "create-image"].includes(job.kind),
+  );
   const name =
     typeof runtime?.model_name === "string" && runtime.model_name
       ? friendlyModelName(runtime.model_name)
       : t("Servus");
   const [state, text] = !connected
     ? ["offline", t("Disconnected")]
-    : answering
-      ? ["busy", t("Answering")]
-      : loading
-        ? ["busy", t("Waking up")]
-        : !modelCount
-          ? ["empty", t("No model yet")]
-          : ["ready", t("Ready")];
+    : painting
+      ? ["busy", t("Painting")]
+      : answering
+        ? ["busy", t("Answering")]
+        : loading
+          ? ["busy", t("Waking up")]
+          : !modelCount
+            ? ["empty", t("No model yet")]
+            : ["ready", t("Ready")];
   return (
     <button
       className="status-card"

@@ -143,7 +143,9 @@ class ImageEngine:
                     )
                     context.update(
                         progress,
-                        f"Image {image_index + 1} of {request.count} · step {step + 1}/{settings['num_inference_steps']}",
+                        "Painting your picture"
+                        if request.count == 1
+                        else f"Painting picture {image_index + 1} of {request.count}",
                     )
                     return callback_kwargs
 

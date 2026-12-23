@@ -116,7 +116,7 @@ class GgufEngine:
                     if total and processed > prompt_done:
                         prompt_done = processed
                         context.update(
-                            5, f"Reading context · {processed:,} / {total:,} tokens", inference_activity=True
+                            5, "Thinking", inference_activity=True
                         )
                     tokens = event.get("usage") or {}
                     count = tokens.get("completion_tokens", count)

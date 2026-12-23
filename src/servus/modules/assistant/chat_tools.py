@@ -17,6 +17,7 @@ from servus.modules.assistant.help import help_for
 from servus.modules.assistant.image_setup import IMAGE_STARTERS, choose_starter, starter_source
 from servus.modules.assistant.schemas import Args, ModelSearch
 from servus.modules.assistant.session import MAX_JOB_WAIT, wait_job
+from servus.modules.assistant.tools import search_words
 from servus.modules.chat.schemas import HubModel
 from servus.modules.files.calculator import calculate
 from servus.modules.images.schemas import GenerateRequest
@@ -30,6 +31,15 @@ PLAIN_IMAGE_WORDS = re.compile(
     r"generation|generator|image|images|picture|pictures|photo|photos|text|anime|art|stable|diffusion|"
     r"of|characters?|drawing|from|hugging|face|huggingface|download)\b"
 )
+SPEECH = re.compile(r"whisper|speech[- ]to[- ]text|speech recognition|transcri|dictat|voice typing", re.I)
+
+
+def fits_request(what, repo):
+    """Whether a search result has anything to do with the request. Search also returns distant relatives."""
+    words = [
+        word for word in search_words(what) if word not in {"abliterated", "unfiltered", "without", "filter"}
+    ]
+    return not words or any(word in repo.lower() for word in words)
 
 
 class DownloadModel(Args):
@@ -92,7 +102,9 @@ class Slide(BaseModel):
 class CreatePresentation(Args):
     name: str = Field(max_length=160, description="File name")
     slides: list[Slide] = Field(
-        min_length=1, max_length=60, description="One entry per slide, each with its own title and 3 to 5 points"
+        min_length=1,
+        max_length=60,
+        description="One entry per slide, each with its own title and 3 to 5 points",
     )
     single_slide: bool = Field(default=False, description="Only when exactly one slide is wanted")
 
@@ -157,12 +169,21 @@ def register_chat_tools(tools, files, memories):
                     raise
                 what = re.sub(r"[/_.-]+", " ", source)
         # The project offers models without a content filter first, and any other as second best.
+        others = []
         for query in (f"{what} abliterated", what):
             for row in tools.search(ModelSearch(query=query[:120], type="text"), None)["results"]:
+                if not fits_request(what, row["id"]):
+                    others.append(row["id"])
+                    continue
                 try:
                     return row["id"], tools.gguf_choice(row["id"])
                 except UserError:
                     continue
+        if others:
+            raise UserError(
+                f"Nothing on Hugging Face is named like “{what}”. "
+                f"The closest are: {', '.join(dict.fromkeys(others[:4]))}"
+            )
         raise UserError(f"No model for “{what}” that runs on this computer was found on Hugging Face.")
 
     def tested_image_model(style):
@@ -187,7 +208,23 @@ def register_chat_tools(tools, files, memories):
                 return HubImport(source=row["id"])
         return tested_image_model("general")[1]
 
+    def download_speech():
+        def work(context):
+            if not tools.dictation.ready():
+                tools.dictation.install(context)
+            return {
+                "name": "Whisper Small",
+                "message": "Downloaded and ready. The user can now talk instead of typing: "
+                "the microphone is in the message field.",
+            }
+
+        job = tools.jobs.submit("dictation-setup", "Downloading Whisper", work, lane="download")
+        tools.dictation.setup_job_id = job["id"]
+        return job
+
     def download_model(request, actor):
+        if SPEECH.search(request.what):
+            return download_speech()
         if request.kind == "chat":
             source, filename = find_chat_model(request.what)
             wanted, service, job = (
@@ -238,9 +275,7 @@ def register_chat_tools(tools, files, memories):
             model = ready_image_model(request.style)
             if not model:
                 item, wanted = tested_image_model(request.style)
-                context.update(
-                    1, f"Getting {item['title']} ({item['size_bytes'] / 1e9:.1f} GB), only this once"
-                )
+                context.update(1, f"Downloading {item['title']}")
                 model = tools.library.import_hub(wanted, context)
             with tools.jobs.lock:
                 project = next(
@@ -310,7 +345,10 @@ def register_chat_tools(tools, files, memories):
             )
         if len(slides) > 1 and not any(slide["points"] or slide["notes"] for slide in slides):
             raise UserError("The slides are empty. Give every slide 3 to 5 points.")
-        return {**made(files.presentation(request.name, slides, chat_id=chat_of(actor))), "slides": len(slides)}
+        return {
+            **made(files.presentation(request.name, slides, chat_id=chat_of(actor))),
+            "slides": len(slides),
+        }
 
     def read_file(request, actor):
         return files.describe(files.find(request.name, chat_of(actor))["id"], part=request.part)
