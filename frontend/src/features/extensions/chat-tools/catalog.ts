@@ -72,6 +72,7 @@ export function toolGroups() {
       id: "projects",
       title: t("Projects & images"),
       tools: [
+        "make_project",
         "create_image",
         "list_projects",
         "setup_image_project",

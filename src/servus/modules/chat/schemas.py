@@ -77,6 +77,8 @@ class CopyChat(Strict):
 
 class DeleteChat(Strict):
     confirmation: str = Field(min_length=1, max_length=100)
+    # Also the files and pictures that were made or added in this chat.
+    files: bool = False
 
 
 class Revise(Strict):

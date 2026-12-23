@@ -17,6 +17,8 @@ export type FileRecord = {
   origin: "made" | "added";
   updated_at: string;
   available: boolean;
+  /** Its chat was deleted. */
+  leftover?: boolean;
 };
 export type FileContents = FileRecord & {
   tables: { name: string; rows: string[][]; row_count: number }[];

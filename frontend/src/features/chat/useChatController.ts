@@ -241,14 +241,14 @@ export function useChatController({
     if (!id) setLoading(false);
   }
 
-  async function deleteChat(confirmation: string) {
+  async function deleteChat(request: { confirmation: string; files: boolean }) {
     if (!chat) return;
     const deletedId = chat.id;
     const result = await api<{
       deleted: boolean;
       cleanup_pending: boolean;
       message?: string;
-    }>(`/text/chats/${deletedId}`, { confirmation }, "DELETE");
+    }>(`/text/chats/${deletedId}`, request, "DELETE");
     setDrafts((current) => {
       const next = { ...current };
       delete next[deletedId];

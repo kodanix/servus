@@ -16,6 +16,7 @@ CHAT_TOOLS = (
     "web_read",
     "weather",
     "download_model",
+    "make_project",
     "create_image",
     "create_spreadsheet",
     "edit_spreadsheet",
@@ -32,7 +33,7 @@ NATIVE_LIMIT = 16
 
 MORE = {
     "name": "more_tools",
-    "description": "Find other Servus tools: projects, automations, scheduled tasks, LoRA training, "
+    "description": "Find other Servus tools: existing projects, automations, scheduled tasks, LoRA training, "
     "browsing websites, code workspaces, connected services, deleting a project.",
     "arguments": {
         "type": "object",

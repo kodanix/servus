@@ -131,9 +131,9 @@
       ${If} $R7 != "yes"
         ; Versions up to 0.25.0 do not prepare. Say what is happening, because it takes a while.
         ${If} $LANGUAGE == 1038
-          Banner::show /NOUNLOAD "A Servus frissül. Pár perc, és magától megnyílik."
+          Banner::show /NOUNLOAD /set 76 "A Servus frissül" "Pár perc, és megnyílik."
         ${Else}
-          Banner::show /NOUNLOAD "Updating Servus. It opens by itself in a few minutes."
+          Banner::show /NOUNLOAD /set 76 "Updating Servus" "It opens by itself soon."
         ${EndIf}
         !insertmacro prepareNext
         StrCpy $R2 $R7

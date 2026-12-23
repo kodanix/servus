@@ -43,6 +43,11 @@ on a receipt. It cannot describe what a photo shows.
 **Files** in the menu keeps everything Servus made and everything you added.
 Filter by tables, documents and pictures, or search by name.
 
+When you delete a chat, its files and pictures are deleted with it. Untick the box
+in the question to keep them. A file that another chat also shows always stays. If
+files are left from chats you deleted earlier, the page offers to delete them in
+one step.
+
 ## Files elsewhere on your computer
 
 Ask, for example, _"zip my holiday photos"_. Servus asks for permission for that

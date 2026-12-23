@@ -14,23 +14,31 @@ from pydantic import BaseModel, Field, WithJsonSchema, field_validator
 
 from servus.core.config import UserError
 from servus.modules.assistant.help import help_for
-from servus.modules.assistant.image_setup import IMAGE_STARTERS, choose_starter, starter_source
+from servus.modules.assistant.image_setup import (
+    IMAGE_STARTERS,
+    SetupImageProject,
+    choose_starter,
+    find_image_model,
+    graphics_memory,
+    repository_in,
+)
 from servus.modules.assistant.schemas import Args, ModelSearch
 from servus.modules.assistant.session import MAX_JOB_WAIT, wait_job
 from servus.modules.assistant.tools import search_words
 from servus.modules.chat.schemas import HubModel
 from servus.modules.files.calculator import calculate
 from servus.modules.images.schemas import GenerateRequest
-from servus.modules.models.schemas import HubImport
 from servus.modules.projects.schemas import ProjectCreate
 from servus.runtime.recovery import import_payload
 
-# Words that say nothing about which picture model is wanted, so the tested one is right.
-PLAIN_IMAGE_WORDS = re.compile(
-    r"\b(?:a|an|the|good|best|small|new|model|models|ai|for|to|make|making|create|generate|generating|"
-    r"generation|generator|image|images|picture|pictures|photo|photos|text|anime|art|stable|diffusion|"
-    r"of|characters?|drawing|from|hugging|face|huggingface|download)\b"
+# Small models name a project rightly more often than they choose its kind, so the name decides too.
+PICTURES = re.compile(
+    r"image|picture|photo|\bart\b|artwork|paint|draw|anime|manga|character|portrait|illustration|txt2img|"
+    r"wallpaper|kép|rajz|fotó|imagen|imagem|bild|картин|изображ|图|画",
+    re.I,
 )
+# What small models write in an argument they should have left out.
+NOTHING = re.compile(r"(?i)(?:none|null|no|n/?a|default|any|auto)?")
 SPEECH = re.compile(r"whisper|speech[- ]to[- ]text|speech recognition|transcri|dictat|voice typing", re.I)
 
 
@@ -49,6 +57,23 @@ class DownloadModel(Args):
         description="What kind of model, e.g. 'small coding model', or an exact owner/name or link the user gave",
     )
     kind: Literal["chat", "image"] = Field(default="chat", description="image for picture models")
+
+
+class MakeProject(Args):
+    kind: Literal["general", "image_generator"] = Field(
+        description="image_generator only if it should make images, pictures, art or characters; "
+        "general for notes, school, work, code and everything else"
+    )
+    name: str = Field(min_length=1, max_length=80, description="A short name")
+    style: Literal["general", "anime"] = "general"
+    model: str = Field(
+        default="",
+        max_length=300,
+        description="Only when the user named a model, its link or a special look such as 'pixel art'",
+    )
+    lora: str = Field(
+        default="", max_length=120, description="Only when the user asked for a LoRA: its style or link"
+    )
 
 
 class CreateImage(Args):
@@ -152,15 +177,8 @@ def register_chat_tools(tools, files, memories):
 
     # Models
 
-    def exact(what):
-        """A repository the person named, when it really exists. Small models also invent names."""
-        match = re.search(
-            r"(?:https://huggingface\.co/)?([\w.-]+/[\w.-]+)(?:/(?:blob|resolve|tree)/\S+)?", what
-        )
-        return match.group(0) if match else None
-
     def find_chat_model(what):
-        source = exact(what)
+        source = repository_in(what)
         if source:
             try:
                 return source, tools.gguf_choice(source)
@@ -185,28 +203,6 @@ def register_chat_tools(tools, files, memories):
                 f"The closest are: {', '.join(dict.fromkeys(others[:4]))}"
             )
         raise UserError(f"No model for “{what}” that runs on this computer was found on Hugging Face.")
-
-    def tested_image_model(style):
-        gpu = (tools.insights.hardware.profile().get("gpu") or {}).get("total_bytes")
-        item = choose_starter(style, gpu)
-        return item, HubImport(
-            source=starter_source(item), filename=item["filename"], kind="model", family=item["family"]
-        )
-
-    def find_image_model(what):
-        source = exact(what)
-        if source:
-            return HubImport(source=source)
-        if not PLAIN_IMAGE_WORDS.sub("", what.lower()).strip(" ,.-"):
-            return tested_image_model("anime" if "anime" in what.lower() else "general")[1]
-        for row in tools.search(ModelSearch(query=what[:120], type="image"), None)["results"][:5]:
-            try:
-                details = tools.library.inspect(row["id"])
-            except UserError:
-                continue
-            if details["supported"] and not details["gated"]:
-                return HubImport(source=row["id"])
-        return tested_image_model("general")[1]
 
     def download_speech():
         def work(context):
@@ -233,7 +229,7 @@ def register_chat_tools(tools, files, memories):
                 "text-download",
             )
         else:
-            wanted, service, job = find_image_model(request.what), tools.library, "download"
+            wanted, service, job = find_image_model(tools, request.what)[0], tools.library, "download"
         name = "/".join(wanted.source.removeprefix("https://huggingface.co/").split("/")[:2])
 
         def work(context):
@@ -262,8 +258,7 @@ def register_chat_tools(tools, files, memories):
             for row in tools.store.list("model")
             if row.get("kind") == "model" and Path(row.get("path") or "").exists()
         ]
-        gpu = (tools.insights.hardware.profile().get("gpu") or {}).get("total_bytes")
-        wanted = choose_starter(style, gpu)["repo"]
+        wanted = choose_starter(style, graphics_memory(tools))["repo"]
         anime = {item["repo"] for (_, look), item in IMAGE_STARTERS.items() if look == "anime"}
         exact_match = next((row for row in installed if row.get("repo") == wanted), None)
         if exact_match or (style == "anime" and wanted in anime):
@@ -274,8 +269,8 @@ def register_chat_tools(tools, files, memories):
         def work(context):
             model = ready_image_model(request.style)
             if not model:
-                item, wanted = tested_image_model(request.style)
-                context.update(1, f"Downloading {item['title']}")
+                wanted, title = find_image_model(tools, "", request.style)
+                context.update(1, f"Downloading {title}")
                 model = tools.library.import_hub(wanted, context)
             with tools.jobs.lock:
                 project = next(
@@ -305,6 +300,42 @@ def register_chat_tools(tools, files, memories):
             }
 
         return tools.jobs.submit("create-image", "Making a picture", work, lane="preparation")
+
+    # Projects
+
+    def make_project(request, actor):
+        # "text_to_image_generator" is how small models write names; people read "Text to image generator".
+        name = re.sub(r"[_\s]+", " ", request.name).strip() or "My project"
+        name = name[0].upper() + name[1:]
+        model, lora = (
+            "" if NOTHING.fullmatch(text.strip()) else text for text in (request.model, request.lora)
+        )
+        if not lora and re.search(r"\blora\b", model, re.I):
+            model, lora = "", model
+        moving = re.search(r"video|film|music|audio", name, re.I)
+        if not moving and (PICTURES.search(name) or model or lora):
+            kind = "image_generator"
+        else:
+            kind = "general" if moving else request.kind
+        if kind == "general":
+            project = tools.projects.create(ProjectCreate(name=name, template_id="custom"))
+            return {
+                "project": {"id": project["id"], "name": project["name"]},
+                "message": f"The project '{project['name']}' is made. It is empty: a place for files, notes and "
+                "automations. The user already sees a button that opens it. Do not write a link."
+                + (" Say honestly that Servus cannot make videos or music yet." if moving else ""),
+            }
+        link = repository_in(lora)
+        return tools.tools["setup_image_project"].handler(
+            SetupImageProject(
+                name=name,
+                style=request.style,
+                model=model,
+                lora="" if link else lora,
+                lora_source=link,
+            ),
+            actor,
+        )
 
     # Files
 
@@ -405,8 +436,17 @@ def register_chat_tools(tools, files, memories):
             {"mutates": True, "network": True},
         ),
         (
+            "make_project",
+            "Make a project or an image generator. Use when the user asks for a project, or for something "
+            "that generates images. For images it also finds the AI model on the internet and downloads it, so "
+            "the user only has to write prompts.",
+            MakeProject,
+            make_project,
+            {"mutates": True},
+        ),
+        (
             "create_image",
-            "Make a picture from a description. Gets an image model first if there is none.",
+            "Paint one picture of something the user described. Not for projects or generators.",
             CreateImage,
             create_image,
             {"mutates": True},

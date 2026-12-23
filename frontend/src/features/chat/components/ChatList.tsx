@@ -11,13 +11,13 @@ import {
 import { useMemo, useState } from "react";
 import { api } from "../../../shared/api/client";
 import { t } from "../../../shared/i18n";
-import { ConfirmDialog } from "../../../shared/ui/ConfirmDialog";
 import { Menu } from "../../../shared/ui/Menu";
 import { SearchField } from "../../../shared/ui/SearchField";
 import { chatApi } from "../api";
 import { selectChat, useSelectedChat } from "../selectedChat";
 import type { ChatSummary } from "../types";
 import type { ChatListState } from "../useChatList";
+import { DeleteChatDialog } from "./DeleteChatDialog";
 import { RenameChatDialog } from "./RenameChatDialog";
 import "./chat-list.css";
 
@@ -216,27 +216,15 @@ export function ChatList({
         />
       )}
       {deleting && (
-        <ConfirmDialog
-          title={t("Delete this chat?")}
-          action={t("Delete chat")}
+        <DeleteChatDialog
+          chat={deleting}
           onClose={() => setDeleting(null)}
-          onConfirm={async () => {
-            await api(
-              `/text/chats/${deleting.id}`,
-              { confirmation: deleting.title },
-              "DELETE",
-            );
+          onDelete={async (request) => {
+            await api(`/text/chats/${deleting.id}`, request, "DELETE");
             if (deleting.id === selected) selectChat(null);
             await list.refresh();
           }}
-        >
-          <p>
-            {t(
-              "“{name}” and its messages will be gone for good. Files, pictures and models you made stay.",
-              { name: deleting.title },
-            )}
-          </p>
-        </ConfirmDialog>
+        />
       )}
     </section>
   );

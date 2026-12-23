@@ -1,30 +1,25 @@
-import { t } from "../../../shared/i18n";
-import { LoaderCircle, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api } from "../../../shared/api/client";
-import { Modal } from "../../../shared/ui/Modal";
-import type { Chat } from "../types";
+import { t } from "../../../shared/i18n";
+import { ConfirmDialog } from "../../../shared/ui/ConfirmDialog";
 
-type Preview = {
-  messages: number;
-  attachments: number;
-  tasks: number;
-  referencing_chats: number;
-};
+type Preview = { files: number; pictures: number };
 
+/** Asks once. What was made in the chat goes with it unless the person keeps it. */
 export function DeleteChatDialog({
   chat,
   onClose,
   onDelete,
 }: {
-  chat: Chat;
+  chat: { id: string; title: string };
   onClose: () => void;
-  onDelete: (confirmation: string) => Promise<void>;
+  onDelete: (request: {
+    confirmation: string;
+    files: boolean;
+  }) => Promise<unknown>;
 }) {
-  const [preview, setPreview] = useState<Preview | null>(null);
-  const [confirmation, setConfirmation] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [count, setCount] = useState<number | null>(null);
+  const [files, setFiles] = useState(true);
   useEffect(() => {
     const controller = new AbortController();
     void api<Preview>(
@@ -33,99 +28,38 @@ export function DeleteChatDialog({
       undefined,
       controller.signal,
     )
-      .then(setPreview)
-      .catch((e) => {
-        if (!controller.signal.aborted) setError(e.message);
+      .then((preview) => setCount(preview.files + preview.pictures))
+      // Deleting reports the same problem, at the moment it matters.
+      .catch(() => {
+        if (!controller.signal.aborted) setCount(0);
       });
     return () => controller.abort();
   }, [chat.id]);
   return (
-    <Modal
-      title={t("Delete chat permanently?")}
-      onClose={busy ? () => {} : onClose}
+    <ConfirmDialog
+      title={t("Delete this chat?")}
+      action={t("Delete chat")}
+      ready={count !== null}
+      onClose={onClose}
+      onConfirm={() =>
+        onDelete({ confirmation: chat.title, files: files && !!count })
+      }
     >
-      <form
-        className="bulk-delete"
-        onSubmit={async (event) => {
-          event.preventDefault();
-          if (!preview || busy || confirmation !== chat.title) return;
-          setBusy(true);
-          setError("");
-          try {
-            await onDelete(confirmation);
-          } catch (e) {
-            setError(
-              e instanceof Error ? e.message : t("Could not delete the chat."),
-            );
-          } finally {
-            setBusy(false);
-          }
-        }}
-      >
-        <p>
-          {t(
-            "Permanently delete “{name}”, its messages, attached screenshots and saved task history? This cannot be undone.",
-            { name: chat.title },
-          )}
-        </p>
-        <p className="field-hint">
-          {t(
-            "Models, project files, independent copies and exported backups are kept. Other chats will no longer be able to use this chat as a reference. Information already copied into another conversation stays there.",
-          )}
-        </p>
-        {preview ? (
-          <p>
-            {t(
-              "Messages: {messages} · Screenshots: {screenshots} · Tasks: {tasks}",
-              {
-                messages: preview.messages,
-                screenshots: preview.attachments,
-                tasks: preview.tasks,
-              },
-            )}
-          </p>
-        ) : (
-          !error && <p role="status">{t("Checking this chat…")}</p>
-        )}
-        {error && (
-          <p className="error-inline" role="alert">
-            {error}
-          </p>
-        )}
-        <label>
-          {t("Type ")}
-          <strong>{chat.title}</strong>
-          {t(" to confirm")}
+      <p>
+        {t("“{name}” and its messages will be gone for good.", {
+          name: chat.title,
+        })}
+      </p>
+      {!!count && (
+        <label className="confirm-choice">
           <input
-            aria-label={t("Chat deletion confirmation")}
-            autoComplete="off"
-            value={confirmation}
-            disabled={busy || !preview}
-            onChange={(event) => setConfirmation(event.target.value)}
+            type="checkbox"
+            checked={files}
+            onChange={(event) => setFiles(event.target.checked)}
           />
+          {t("Also delete its files and pictures ({count})", { count })}
         </label>
-        <div className="modal-actions">
-          <button
-            type="button"
-            className="button secondary"
-            disabled={busy}
-            onClick={onClose}
-          >
-            {t("Keep chat")}
-          </button>
-          <button
-            className="button danger"
-            disabled={busy || !preview || confirmation !== chat.title}
-          >
-            {busy ? (
-              <LoaderCircle size={16} className="spin" />
-            ) : (
-              <Trash2 size={16} />
-            )}
-            {t("Delete permanently")}
-          </button>
-        </div>
-      </form>
-    </Modal>
+      )}
+    </ConfirmDialog>
   );
 }

@@ -27,18 +27,20 @@ and nothing is deleted without your confirmation.
 
 ## One request, ready to prompt
 
-Ask for what you want in your own words, for example _"I want a text to image
-project for anime characters where I just type a prompt"_. The assistant runs
-**Set up image project**, which in one step:
+Ask for what you want in your own words, for example _"make a project that is a
+text to image generator"_ or _"a project for anime characters where I just type
+a prompt"_. The assistant uses **Set up a project**, which in one step:
 
-1. picks a tested image model for this computer: Stable Diffusion XL (or
-   Animagine XL 4.0 for anime) with a graphics card of 8 GB or more, otherwise
-   Stable Diffusion 1.5;
+1. picks an image model. Without a special wish this is a tested one for this
+   computer: Stable Diffusion XL (or Animagine XL 4.0 for anime) with a graphics
+   card of 8 GB or more, otherwise Stable Diffusion 1.5. If you name a model or
+   a look, such as "realistic photos", it searches Hugging Face for it;
 2. downloads it (4 to 7 GB, once; the chat shows the progress and waits);
 3. creates the project and selects the model;
-4. adds a LoRA when you named one by its Hugging Face link or repository.
+4. adds a LoRA when you asked for one. A style is enough, for example "with a
+   watercolor LoRA"; a Hugging Face link works too.
 
-Then open **Create**, choose the project, type a prompt and press
+Then press **Open project** in the chat, type a prompt and press
 **Make picture**. Downloading does not count against the run's time limit.
 
 A chat that can only talk says **Chat only** under its title. The internal capability instructions follow

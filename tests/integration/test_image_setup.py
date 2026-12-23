@@ -1,8 +1,10 @@
 import time
+from pathlib import Path
 
 import pytest
 
 from servus.core.config import UserError
+from servus.modules.assistant import image_setup
 from servus.modules.assistant.image_setup import GIB, IMAGE_STARTERS, choose_starter, starter_source
 from servus.modules.assistant.schemas import ModelImport, ProjectID
 from servus.modules.assistant.tools import renamed_arguments
@@ -43,6 +45,8 @@ def test_one_request_sets_up_a_project_that_only_needs_a_prompt(client, app, mon
 
     monkeypatch.setattr(app.state.app_tools.library, "import_hub", import_hub)
     chat = client.post("/api/text/chats", json={}).json()
+    chat["messages"] = [{"role": "user", "status": "completed", "content": "make an anime picture project"}]
+    app.state.chats.persist(chat)
     actor = {"source": "assistant", "chat_id": chat["id"]}
 
     def run(arguments, key):
@@ -59,7 +63,7 @@ def test_one_request_sets_up_a_project_that_only_needs_a_prompt(client, app, mon
     assert "none was named" in result["note"] and len(asked) == 1
     # A LoRA the person named is tried; when it cannot be fetched, the rest of the setup still stands.
     chat["messages"] = [
-        {"role": "user", "status": "completed", "content": "use the lora someone/pretty-lora"}
+        {"role": "user", "status": "completed", "content": "anime, use the lora someone/pretty-lora"}
     ]
     app.state.chats.persist(chat)
     named = run({"style": "anime", "lora_source": "https://huggingface.co/someone/pretty-lora"}, "two")
@@ -95,3 +99,68 @@ def test_names_work_where_ids_are_expected_and_a_failed_call_can_be_repeated(cli
     project = tools.invoke("create_project", {"name": "My Pictures"}, actor)
     saved = tools.invoke("configure_project", dict(call), actor)
     assert saved["id"] == project["id"] and saved["draft"]["model_id"] == "m1"
+
+
+def test_make_project_understands_a_generator_a_general_project_and_small_mistakes(client, app, monkeypatch):
+    asked = []
+    tools = app.state.app_tools
+    monkeypatch.setattr(
+        tools.tools["setup_image_project"], "handler", lambda request, actor: asked.append(request) or {}
+    )
+    chat = client.post("/api/text/chats", json={}).json()
+
+    def make(key, **arguments):
+        actor = {"source": "assistant", "chat_id": chat["id"]}
+        return tools.invoke("make_project", {**arguments, "request_id": key}, actor)
+
+    # The name says what it is, even where the chosen kind does not.
+    make("1", kind="general", name="text_to_image_generator", model="none", lora="null")
+    assert (asked[-1].name, asked[-1].model, asked[-1].lora) == ("Text to image generator", "", "")
+    make("2", kind="image_generator", name="Pixel", model="pixel art", lora="someone/pretty-lora")
+    assert (asked[-1].model, asked[-1].lora, asked[-1].lora_source) == (
+        "pixel art",
+        "",
+        "someone/pretty-lora",
+    )
+    result = make("3", kind="general", name="homework_notes")
+    assert result["project"]["name"] == "Homework notes" and len(asked) == 2
+    assert "cannot make videos" in make("4", kind="image_generator", name="Video generator")["message"]
+    assert len(asked) == 2
+
+
+def test_an_unasked_style_or_lora_is_ignored_and_a_wished_lora_is_searched(client, app, monkeypatch):
+    tools, found = app.state.app_tools, []
+    model = {"id": "base", "name": "Starter", "kind": "model", "family": "sd", "path": "unused"}
+    monkeypatch.setattr(
+        tools.library, "import_hub", lambda request, context: app.state.store.put("model", model)
+    )
+    monkeypatch.setattr(image_setup, "find_lora", lambda tools, wish, family: found.append((wish, family)))
+    chat = client.post("/api/text/chats", json={}).json()
+
+    def run(key, said, **arguments):
+        chat["messages"] = [{"role": "user", "status": "completed", "content": said}]
+        app.state.chats.persist(chat)
+        actor = {"source": "assistant", "chat_id": chat["id"]}
+        job = tools.invoke("setup_image_project", {**arguments, "request_id": key}, actor)
+        deadline = time.monotonic() + 8
+        while app.state.jobs.outcome(job["id"])["status"] in {"queued", "running"}:
+            assert time.monotonic() < deadline
+            time.sleep(0.05)
+        return app.state.jobs.outcome(job["id"])["result"]
+
+    plain = run("a", "Készíts egy képgenerátor projektet", style="anime", lora="watercolor")
+    assert plain["project"]["name"] == "My images" and plain["note"] is None and not found
+    run("b", "make a picture project with a watercolor lora", name="Paint", lora="watercolor")
+    assert found == [("watercolor", "sd")]
+    # A look that has no model of its own comes from a LoRA, but only one the person asked for.
+    monkeypatch.setattr(tools, "search", lambda request, actor: {"results": []})
+    run("c", "make a pixel art generator project", name="Pixel", model="pixel art")
+    assert found[-1] == ("pixel art", "sd") and len(found) == 2
+    run("d", "make a picture project", name="Plain", model="oil painting")
+    assert len(found) == 2
+    # The model that was downloaded a moment ago is used, not searched for again.
+    here = Path(app.state.store.settings.data_dir) / "mine.safetensors"
+    here.write_bytes(b"weights")
+    mine = {"id": "mine", "name": "mine-v2", "repo": "maker/Mine", "kind": "model", "family": "sd"}
+    app.state.store.put("model", {**mine, "path": str(here)})
+    assert run("e", "make a project with it", name="With it", model="maker/mine")["model"] == "mine-v2"

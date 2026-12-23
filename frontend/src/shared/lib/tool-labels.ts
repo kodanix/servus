@@ -4,6 +4,7 @@ export function toolLabel(name: string): string {
   const labels: Record<string, string> = {
     weather: t("Check the weather"),
     download_model: t("Download a model"),
+    make_project: t("Set up a project"),
     create_image: t("Make a picture"),
     create_spreadsheet: t("Make an Excel table"),
     edit_spreadsheet: t("Change an Excel table"),
