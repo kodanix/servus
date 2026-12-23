@@ -1,5 +1,4 @@
 export type WorkspacePage =
-  | "activity"
   | "projects"
   | "studio"
   | "models"

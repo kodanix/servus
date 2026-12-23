@@ -28,23 +28,6 @@
   }
 }
 @media (max-width: 650px) {
-  .project-toolbar {
-    align-items: stretch;
-  }
-  .project-toolbar .search-field {
-    width: 100%;
-  }
-  .filter-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
-  .filter-row .servus-select {
-    width: 100%;
-    min-width: 0;
-  }
-  .filter-row .text-button {
-    margin-left: 0;
-  }
   .model-label {
     font-size: 12px;
   }
@@ -111,10 +94,6 @@
   .gallery-empty > p {
     font-size: 12px;
   }
-  .prompt-starters {
-    width: 100%;
-    max-width: 210px;
-  }
   .page-heading h1 {
     font-size: 26px;
   }
@@ -145,31 +124,8 @@
   .page-heading .muted {
     font-size: 13px;
   }
-  .new-project-card {
-    min-height: 150px;
-  }
-  .welcome-empty {
-    min-height: 420px;
-    padding-top: 10px;
-  }
-  .welcome-empty h2 {
-    font-size: 21px;
-  }
-  .welcome-empty > p {
-    font-size: 13px;
-  }
   .studio-page {
     padding: 23px 17px;
-  }
-  .studio-heading h1 {
-    font-size: 22px;
-  }
-  .studio-heading {
-    margin-bottom: 23px;
-  }
-  .studio-heading .button {
-    font-size: 12px;
-    padding: 8px;
   }
   .studio-layout {
     display: flex;
@@ -180,9 +136,6 @@
     width: 100%;
     position: static;
     padding: 20px;
-  }
-  .composer-heading {
-    margin-bottom: 22px;
   }
   .prompt-input {
     min-height: 125px;
@@ -216,9 +169,6 @@
   .gallery-empty > p {
     font-size: 13px;
   }
-  .prompt-starters {
-    max-width: 240px;
-  }
   .image-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 11px;
@@ -226,9 +176,6 @@
   .image-card-caption {
     padding: 10px;
     font-size: 12px;
-  }
-  .gallery-folder {
-    margin-bottom: 15px;
   }
   .modal-inner {
     padding: 20px;
@@ -271,12 +218,6 @@
   }
   .model-row .tag {
     margin-left: 55px;
-  }
-  .model-library-note {
-    padding: 17px;
-  }
-  .model-library-note p {
-    font-size: 12px;
   }
   .connection-banner {
     padding: 12px 17px;

@@ -1,18 +1,3 @@
-.app-settings-section .dictation-preference {
-  display: flex;
-  flex-direction: row;
-  justify-content: flex-start;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  font-size: 14px;
-  cursor: pointer;
-}
-.dictation-preference input {
-  width: 17px;
-  height: 17px;
-  accent-color: var(--accent);
-}
 .speech-setup {
   border: 1px solid var(--line);
   border-radius: 10px;

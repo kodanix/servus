@@ -125,46 +125,6 @@
 .bulk-feedback.error-inline {
   color: var(--accent);
 }
-.collection-tools {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 16px;
-}
-.collection-tools > .search-field {
-  flex: 1 1 180px;
-}
-.collection-tools > .servus-select {
-  flex: 0 1 175px;
-}
-.collection-tools > .button {
-  white-space: nowrap;
-}
-.project-toolbar {
-  flex-wrap: wrap;
-}
-.project-toolbar > .search-field {
-  flex: 1 1 200px;
-}
-.project-toolbar > .servus-select {
-  width: 165px;
-}
-.archived-page-banner {
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 16px;
-  margin: 0 0 20px;
-  display: flex;
-  gap: 15px;
-  align-items: center;
-  flex-wrap: wrap;
-  color: var(--muted);
-  font-size: 14px;
-}
-.workspace-tools {
-  margin-top: 24px;
-}
 @media (max-width: 650px) {
   .selection-bar {
     padding: 12px;
@@ -177,12 +137,5 @@
   }
   .selection-actions .button {
     flex: 1 1 auto;
-  }
-  .project-toolbar > .servus-select {
-    flex: 1;
-    min-width: 140px;
-  }
-  .collection-tools > .search-field {
-    flex-basis: 100%;
   }
 }

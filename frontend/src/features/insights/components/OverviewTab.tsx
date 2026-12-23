@@ -1,110 +1,117 @@
-import { getLocale, t } from "../../../shared/i18n";
-
-import { formatBytes as bytes } from "../../../shared/lib/format";
-import { Bars, Ring, Timeline, OutcomeDistribution } from "../Charts";
-
+import { api } from "../../../shared/api/client";
+import { number, t } from "../../../shared/i18n";
+import { formatBytes } from "../../../shared/lib/format";
+import { SwitchRow } from "../../../shared/ui/SettingRow";
+import { Bars, Timeline } from "../Charts";
 import type { InsightsPageController } from "../useInsightsController";
+import { ComputerNow } from "./ComputerNow";
+
 type Props = Pick<
   InsightsPageController,
-  "tab" | "usage" | "history" | "snapshot"
+  | "usage"
+  | "hardware"
+  | "setHardware"
+  | "busy"
+  | "savingPreferences"
+  | "refresh"
+  | "run"
 >;
-export function OverviewTab({ tab, usage, history, snapshot }: Props) {
+
+export function OverviewTab({
+  usage,
+  hardware,
+  setHardware,
+  busy,
+  savingPreferences,
+  refresh,
+  run,
+}: Props) {
+  const made = [
+    [t("Answers"), usage?.replies],
+    [t("Pictures"), usage?.images],
+    [t("Chats"), usage?.chats],
+  ] as const;
+  const facts = hardware
+    ? [
+        [t("Processor"), hardware.cpu_name],
+        [t("Memory"), formatBytes(hardware.ram_total)],
+        [t("Graphics card"), hardware.gpu.name],
+        ...(hardware.gpu.total_bytes
+          ? [[t("Graphics memory"), formatBytes(hardware.gpu.total_bytes)]]
+          : []),
+      ]
+    : [];
+  function warn(enabled: boolean) {
+    if (!hardware) return;
+    savingPreferences.current = true;
+    setHardware({ ...hardware, warnings_enabled: enabled });
+    void run(async () => {
+      try {
+        await api(
+          "/insights/preferences",
+          { warnings_enabled: enabled },
+          "PUT",
+        );
+      } catch (error) {
+        setHardware(hardware);
+        throw error;
+      } finally {
+        savingPreferences.current = false;
+      }
+      await refresh();
+    });
+  }
   return (
     <>
-      {tab === "overview" && (
-        <>
-          <div className="insight-grid">
-            <section className="insight-panel">
-              <h2>{t("Activity over 30 days")}</h2>
-              <p className="muted">
-                {t("Completed images and replies · UTC dates")}
-              </p>
-              <Timeline
-                label={t("creations")}
-                allowColumns
-                data={(usage?.daily || []).map((d) => ({
-                  date: d.date,
-                  value: d.images + d.replies,
-                }))}
-              />
-              <div className="metric-pills">
-                <span>
-                  {usage?.images || 0}
-                  {t(" images")}
-                </span>
-                <span>
-                  {usage?.input_tokens.toLocaleString(getLocale()) || 0}
-                  {t(" input tokens")}
-                </span>
-                <span>
-                  {usage?.measured_replies || 0}
-                  {t(" replies with token counts")}
-                </span>
+      <ComputerNow />
+      <div className="insight-grid">
+        <section className="insight-panel">
+          <h2>{t("What you made")}</h2>
+          <dl className="made-counts">
+            {made.map(([name, count]) => (
+              <div key={name}>
+                <dt>{name}</dt>
+                <dd>{number(count || 0)}</dd>
               </div>
-            </section>
-            <section className="insight-panel">
-              <h2>{t("Where the space goes")}</h2>
-              <p className="muted">
-                {t("Largest categories. Open Storage for every file and path.")}
-              </p>
-              {snapshot ? (
-                <Ring
-                  items={snapshot.categories
-                    .filter((c) => c.size_bytes)
-                    .map((c) => ({ name: t(c.name), value: c.size_bytes }))}
-                />
-              ) : (
-                <p className="muted">{t("Measuring files on your machine…")}</p>
-              )}
-            </section>
-            <section className="insight-panel">
-              <h2>{t("Model activity")}</h2>
-              <Bars
-                data={(usage?.models || []).map((m) => ({
-                  name: m.name,
-                  value: m.images + m.replies,
-                }))}
-              />
-              <p className="field-hint">
-                {t("Completed images + replies, grouped by model.")}
-              </p>
-            </section>
-            <section className="insight-panel">
-              <h2>{t("Generated image dimensions")}</h2>
-              <Bars
-                data={(usage?.dimensions || []).map((d) => ({
-                  name: d.name,
-                  value: d.count,
-                }))}
-              />
-            </section>
-            <section className="insight-panel">
-              <h2>{t("Job outcomes")}</h2>
-              <OutcomeDistribution data={usage?.jobs || {}} />
-            </section>
-            <section className="insight-panel">
-              <h2>{t("Storage over time")}</h2>
-              <Timeline
-                label={t("storage")}
-                format={bytes}
-                data={[...history]
-                  .filter((s) => s.include_app === !!snapshot?.include_app)
-                  .reverse()
-                  .map((s) => ({
-                    date: new Date(s.scanned_at).toLocaleString(getLocale()),
-                    value: s.size_bytes,
-                  }))}
-              />
-              <p className="field-hint">
-                {t(
-                  "Snapshots are recorded after scans. Only matching scan scopes are compared.",
-                )}
-              </p>
-            </section>
-          </div>
-          <p className="insight-footnote">{t(usage?.note || "")}</p>
-        </>
-      )}
+            ))}
+          </dl>
+          <Timeline
+            label={t("Answers and pictures per day")}
+            data={(usage?.daily || []).map((day) => ({
+              date: day.date,
+              value: day.images + day.replies,
+            }))}
+          />
+        </section>
+        <section className="insight-panel">
+          <h2>{t("Models you use")}</h2>
+          <Bars
+            data={(usage?.models || []).slice(0, 6).map((model) => ({
+              name: model.name,
+              value: model.images + model.replies,
+            }))}
+          />
+        </section>
+        <section className="insight-panel insight-wide">
+          <h2>{t("This computer")}</h2>
+          <dl className="computer-facts">
+            {facts.map(([name, value]) => (
+              <div key={name}>
+                <dt>{name}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+          {hardware && (
+            <SwitchRow
+              title={t("Warn me when a model may be too big")}
+              checked={hardware.warnings_enabled}
+              disabled={busy}
+              onChange={warn}
+            />
+          )}
+        </section>
+      </div>
     </>
   );
 }

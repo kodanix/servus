@@ -741,66 +741,6 @@
   color: var(--muted);
   font-size: 13px;
 }
-.smart-collections {
-  background: var(--surface);
-  border-radius: 12px;
-  padding: 20px;
-  margin-bottom: 24px;
-}
-.smart-collections header {
-  display: flex;
-  gap: 15px;
-  align-items: center;
-  justify-content: space-between;
-}
-.smart-collections h2 {
-  font-size: 16px;
-}
-.smart-collections p {
-  font-size: 13px;
-  color: var(--muted);
-  margin-top: 7px;
-  line-height: 1.6;
-}
-.collection-dimensions {
-  display: flex;
-  gap: 6px;
-  margin: 20px 0 12px;
-  flex-wrap: wrap;
-}
-.collection-dimensions button {
-  padding: 6px 9px;
-  color: var(--muted);
-  border-radius: 5px;
-  font-size: 13px;
-}
-.collection-dimensions button.active {
-  color: var(--accent);
-  background: var(--accent-soft);
-}
-.collection-chips {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.collection-chips button {
-  border-radius: 7px;
-  padding: 9px 12px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 14px;
-  background: var(--raised);
-}
-.collection-chips button.active {
-  border-color: var(--accent);
-  color: var(--accent);
-  background: var(--accent-soft);
-}
-.collection-chips button > span {
-  color: var(--muted);
-  font-size: 12px;
-}
 .model-label.custom {
   color: var(--text);
   border-color: var(--line);
@@ -932,22 +872,6 @@
   }
   .flow-canvas {
     height: 350px;
-  }
-  .smart-collections {
-    padding: 16px;
-  }
-  .smart-collections header {
-    align-items: flex-start;
-  }
-  .smart-collections .text-button {
-    font-size: 13px;
-  }
-  .collection-dimensions {
-    gap: 2px;
-  }
-  .collection-dimensions button {
-    padding: 6px 7px;
-    font-size: 12px;
   }
 }
 .flow-step-picker {

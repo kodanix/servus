@@ -135,10 +135,9 @@ export function SharedFolderList({ disabled }: { disabled?: boolean }) {
       className="shared-folders"
       aria-label={t("Folders on this computer")}
     >
-      <h3>{t("Folders on this computer")}</h3>
-      <p className="field-hint">
+      <p className="settings-intro">
         {t(
-          "With Assistant mode on, the assistant can look at, read, copy, move and zip files in the folders you share here. It cannot delete or overwrite anything, and cannot reach any other folder.",
+          "Servus can read, copy, move and zip files in the folders you share here. It asks you before it deletes anything, and it cannot open any other folder.",
         )}
       </p>
       {folders.length > 0 && (

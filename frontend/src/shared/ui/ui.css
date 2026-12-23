@@ -206,11 +206,6 @@
 .confirm-text p + p {
   margin-block-start: 10px;
 }
-.about-content > p {
-  margin: 16px 0;
-  line-height: 1.7;
-}
-
 dialog.modal:focus-visible {
   outline: 0;
 }
@@ -244,6 +239,11 @@ dialog.modal:focus-visible {
 .chip[aria-pressed="true"] > svg {
   fill: currentColor;
 }
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 /* Motion that several pages share. */
 @keyframes message-in {
   from {
@@ -261,4 +261,94 @@ dialog.modal:focus-visible {
   50% {
     opacity: 0.45;
   }
+}
+
+/* One setting: its name, a short explanation, and its control at the end. */
+.setting-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 64px;
+  padding-block: 12px;
+}
+.setting-row + .setting-row {
+  border-block-start: 1px solid var(--line);
+}
+label.setting-row {
+  cursor: pointer;
+}
+.setting-row > :first-child {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+}
+.setting-row strong {
+  font-weight: 550;
+}
+.setting-row p,
+.setting-row small {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+.setting-row > .servus-select,
+.setting-row > .theme-control {
+  width: min(230px, 50%);
+  margin: 0;
+}
+.setting-row > .button {
+  flex: none;
+}
+.switch {
+  position: relative;
+  flex: none;
+  appearance: none;
+  width: 44px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 99px;
+  background: var(--control-line);
+  cursor: pointer;
+  transition: background 180ms;
+}
+.switch::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-start: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  transition:
+    inset-inline-start 220ms var(--ease-spring),
+    width 120ms;
+}
+.switch:active::after {
+  width: 24px;
+}
+.switch:checked {
+  background: var(--accent);
+}
+.switch:checked::after {
+  inset-inline-start: 21px;
+}
+.switch:checked:active::after {
+  inset-inline-start: 17px;
+}
+.switch:disabled {
+  opacity: 0.5;
+}
+.inline-form {
+  display: flex;
+  gap: 8px;
+}
+.inline-form > input {
+  flex: 1;
+  min-width: 0;
 }

@@ -3,7 +3,6 @@ import { AlertCircle, LoaderCircle, Menu as MenuIcon, X } from "lucide-react";
 import { lazy, Suspense, useState, useEffect } from "react";
 import { api, errorMessage } from "../shared/api/client";
 import { DesktopWelcome } from "../features/desktop/DesktopWelcome";
-import { DesktopUpdates } from "../features/desktop/DesktopUpdates";
 import { useDesktopQuickCapture } from "../features/desktop/DesktopQuickCapture";
 import { CommandPalette, type SearchTarget } from "./components/CommandPalette";
 import { saveDocumentDraft } from "../features/chat/documentDraft";
@@ -21,8 +20,7 @@ import { ProjectsPage } from "../features/projects/ProjectsPage";
 import { ProjectShell } from "../features/projects/ProjectShell";
 import { TrainPage } from "../features/training/TrainPage";
 
-import { Modal } from "../shared/ui/Modal";
-import { AppSettings } from "./components/AppSettings";
+import { AppSettings, type SettingsSection } from "./components/AppSettings";
 import { TaskStatus } from "./components/TaskStatus";
 import { Sidebar } from "./components/Sidebar";
 import { TitleBar } from "./components/TitleBar";
@@ -34,7 +32,6 @@ import { FilesPage } from "../features/files/FilesPage";
 import "../features/automation/automation.css";
 import "../features/chat/text.css";
 import { InsightsPage } from "../features/insights/InsightsPage";
-import { ActivityPage } from "../features/workspace/ActivityPage";
 
 import { useWorkspaceController } from "./useWorkspaceController";
 import "../styles/integrations.css";
@@ -63,7 +60,8 @@ export default function App() {
   const [modelTask, setModelTask] = useState("");
   const [projectSectionVersion, setProjectSectionVersion] = useState(0);
   const [taskSession, setTaskSession] = useState(0);
-  const [settingsSection, setSettingsSection] = useState("");
+  const [settingsSection, setSettingsSection] =
+    useState<SettingsSection>("general");
   const [menuOpen, setMenuOpen] = useState(false);
   const {
     projects,
@@ -108,7 +106,6 @@ export default function App() {
     activeJobs,
     failure,
     currentJob,
-    activeModelCount,
   } = useWorkspaceController();
   useDesktopQuickCapture(() => {
     setModal(null);
@@ -192,7 +189,7 @@ export default function App() {
   }
   function openSearch(target: SearchTarget) {
     if (target.page === "settings") {
-      setSettingsSection(target.id);
+      setSettingsSection(target.id as SettingsSection);
       setModal("settings");
     } else if (target.kind === "chat") {
       selectChat(target.id);
@@ -240,7 +237,11 @@ export default function App() {
     document.documentElement.dataset.section = page;
   }, [page]);
   useEffect(
-    () => window.servusDesktop?.onOpenUpdates?.(() => setModal("about")),
+    () =>
+      window.servusDesktop?.onOpenUpdates?.(() => {
+        setSettingsSection("about");
+        setModal("settings");
+      }),
     [setModal],
   );
   return (
@@ -280,7 +281,7 @@ export default function App() {
           setMenuOpen(false);
         }}
         onSettings={() => {
-          setSettingsSection("");
+          setSettingsSection("general");
           setModal("settings");
         }}
         taskStatus={<TaskStatus jobs={activeJobs} refresh={refresh} />}
@@ -341,19 +342,8 @@ export default function App() {
               onUpdated={() => void refresh()}
               onChat={() => setPage("text")}
             />
-          ) : page === "activity" ? (
-            <ActivityPage
-              onOpen={openActivityResult}
-              onReturn={() => {
-                localStorage.setItem("servus.insights.tab", "tools");
-                setPage("insights");
-              }}
-            />
           ) : page === "insights" ? (
-            <InsightsPage
-              onText={() => setPage("text")}
-              onActivity={() => setPage("activity")}
-            />
+            <InsightsPage onOpen={openActivityResult} />
           ) : page === "extensions" ? (
             <Suspense
               fallback={
@@ -509,56 +499,7 @@ export default function App() {
           version={system?.version}
           initialSection={settingsSection}
           onClose={() => setModal(null)}
-          onAbout={() => setModal("about")}
         />
-      )}
-      {modal === "about" && (
-        <Modal
-          title={t("Small app. Open possibilities.")}
-          onClose={() => setModal(null)}
-        >
-          <div className="about-content">
-            <DesktopUpdates />
-            <img src="/mascot.png" alt={t("Servus")} />
-            <p>
-              {t(
-                "Servus — Latin for “servant” — is an open-source, local model workspace. Create projects, bring your models, write and chat, and keep what you make.",
-              )}
-            </p>
-            <dl>
-              <div>
-                <dt>{t("Application license")}</dt>
-                <dd>{t("MIT")}</dd>
-              </div>
-              <div>
-                <dt>{t("Interface")}</dt>
-                <dd>{t("React + TypeScript")}</dd>
-              </div>
-              <div>
-                <dt>{t("Image engine")}</dt>
-                <dd>{t("Diffusers + PyTorch")}</dd>
-              </div>
-              <div>
-                <dt>{t("Text engine")}</dt>
-                <dd>{t("Transformers + PyTorch")}</dd>
-              </div>
-              <div>
-                <dt>{t("Installed base models")}</dt>
-                <dd>{activeModelCount}</dd>
-              </div>
-            </dl>
-            <p className="muted">
-              {t(
-                "All application source is included. Model weights retain their own licenses. NVIDIA acceleration uses the NVIDIA runtime; CPU operation is also available.",
-              )}
-            </p>
-            <p className="field-hint">
-              {t(
-                "No analytics or Servus subscription. Local models run on this computer. Optional API connections send selected chat content to the provider you choose. Model searches, downloads and workspace preparation use their declared sources.",
-              )}
-            </p>
-          </div>
-        </Modal>
       )}
       {preview && (
         <OutputPreview

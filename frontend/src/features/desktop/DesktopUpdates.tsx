@@ -2,6 +2,7 @@ import { serverText } from "../../shared/i18n/messages";
 import { t } from "../../shared/i18n";
 import { useEffect, useState } from "react";
 import { errorMessage } from "../../shared/api/client";
+import { SettingRow, SwitchRow } from "../../shared/ui/SettingRow";
 import type { DesktopStatus } from "./bridge";
 import "./desktop.css";
 
@@ -33,30 +34,11 @@ export function DesktopUpdates() {
   }
   return (
     <section className="desktop-updates" aria-label={t("Application updates")}>
-      <h3>
-        {t("Servus ")}
-        {status.version}
-      </h3>
-      <p role="status">{serverText(update.message)}</p>
-      {update.phase === "downloading" && (
-        <progress
-          aria-label={t("Update download")}
-          max={100}
-          value={update.progress}
-        />
-      )}
-      <label className="desktop-toggle">
-        <input
-          type="checkbox"
-          checked={update.automatic}
-          disabled={busy}
-          onChange={(e) =>
-            void run(() => bridge.automaticUpdates(e.target.checked))
-          }
-        />
-        {t("Download updates automatically and install when I close Servus")}
-      </label>
-      <div className="desktop-actions">
+      <div className="setting-row">
+        <div>
+          <strong>{t("Servus {version}", { version: status.version })}</strong>
+          <p role="status">{serverText(update.message)}</p>
+        </div>
         <button
           className="button primary"
           disabled={
@@ -79,13 +61,29 @@ export function DesktopUpdates() {
               ? t("Download update")
               : t("Check for updates")}
         </button>
+      </div>
+      {update.phase === "downloading" && (
+        <progress
+          aria-label={t("Update download")}
+          max={100}
+          value={update.progress}
+        />
+      )}
+      <SwitchRow
+        title={t("Update by itself")}
+        text={t("Downloads quietly and installs when you close Servus.")}
+        checked={update.automatic}
+        disabled={busy}
+        onChange={(on) => void run(() => bridge.automaticUpdates(on))}
+      />
+      <SettingRow title={t("Where Servus keeps your things")}>
         <button
           className="button secondary"
           onClick={() => void run(bridge.openData)}
         >
-          {t("Open data folder")}
+          {t("Open folder")}
         </button>
-      </div>
+      </SettingRow>
       {error && (
         <p role="alert" className="error-inline">
           {error}

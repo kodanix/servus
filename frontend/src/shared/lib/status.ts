@@ -1,14 +1,14 @@
-import { getLocale, t } from "../i18n";
+import { t } from "../i18n";
 
 export function statusLabel(status: string) {
   const labels: Record<string, string> = {
-    queued: t("Queued"),
-    running: t("Running"),
-    completed: t("Completed"),
-    failed: t("Failed"),
-    cancelled: t("Cancelled"),
+    queued: t("Waiting"),
+    running: t("Working"),
+    completed: t("Done"),
+    failed: t("Did not work"),
+    cancelled: t("Stopped"),
     interrupted: t("Interrupted"),
-    outcome_unknown: t("Check outcome"),
+    outcome_unknown: t("Please check"),
     pending: t("Pending"),
     ready: t("Ready"),
     stopped: t("Stopped"),
@@ -25,5 +25,5 @@ export function statusLabel(status: string) {
     available: t("Available"),
     unavailable: t("Unavailable"),
   };
-  return getLocale() === "en" ? status : labels[status] || status;
+  return labels[status] || status;
 }

@@ -1,71 +1,67 @@
-.operations-page {
-  padding: 30px 36px 60px;
-  overflow: auto;
-  min-width: 0;
-  flex: 1;
+/* What Servus did, one line each. */
+.history-list {
+  display: grid;
+  gap: 4px;
+  margin-block: 16px;
+  padding: 0;
+  list-style: none;
 }
-.ops-header {
-  margin-bottom: 24px;
-}
-.ops-header h1 {
-  display: flex;
+.history-list > li {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto auto;
   align-items: center;
-  gap: 12px;
-  font-size: 30px;
-  margin: 8px 0;
+  gap: 14px;
+  min-height: 60px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  transition: background var(--motion-fast);
 }
-.ops-header p,
-.ops-card > p {
-  color: var(--muted, var(--text-secondary));
-  line-height: 1.65;
-}
-.runtime-panel,
-.ops-card {
+.history-list > li:hover {
   background: var(--surface);
-  border-radius: 16px;
-  padding: 22px;
 }
-.runtime-panel {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  align-items: center;
-  margin-bottom: 22px;
-  border-top: 2px solid var(--accent-border);
+.history-icon {
+  display: grid;
+  color: var(--muted);
 }
-.runtime-panel > svg,
-.ops-card > svg,
-.ops-section-heading > svg {
+[data-status="completed"] > .history-icon {
+  color: var(--green);
+}
+[data-status="failed"] > .history-icon {
+  color: var(--danger);
+}
+[data-status="running"] > .history-icon {
   color: var(--accent);
 }
-.runtime-title {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  flex: 1;
-  min-width: 180px;
+.history-list strong {
+  display: block;
+  overflow: hidden;
+  font-weight: 550;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.runtime-title span {
-  font-size: 14px;
-  color: var(--text-secondary);
-}
-.runtime-panel .field-hint {
-  flex-basis: 100%;
-  margin: 0;
-}
-.runtime-panel.compact {
-  border-radius: 0;
-  border-width: 0 0 1px;
-  padding: 9px 24px;
-  margin: 0;
-  gap: 8px;
-  background: var(--inset);
-}
-.runtime-panel.compact .button {
-  padding: 6px 9px;
+.history-list p,
+.history-list time {
+  color: var(--muted);
   font-size: 13px;
 }
-.runtime-panel label,
+.history-list progress {
+  width: 100%;
+  height: 5px;
+  accent-color: var(--accent);
+}
+.history-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+@media (max-width: 700px) {
+  .history-list > li {
+    grid-template-columns: 24px minmax(0, 1fr) auto;
+  }
+  .history-list time {
+    display: none;
+  }
+}
 .ops-card label,
 .profile-editor label {
   display: flex;
@@ -84,26 +80,6 @@
   padding: 10px 12px;
   width: 100%;
   min-width: 0;
-}
-.runtime-panel .servus-select {
-  width: auto;
-}
-.ops-tabs {
-  display: flex;
-  gap: 6px;
-  margin: 24px 0 20px;
-  border-bottom: 1px solid var(--line);
-}
-.ops-tabs button {
-  padding: 13px 18px;
-  color: var(--text-secondary);
-  background: none;
-  border: 0;
-  border-bottom: 2px solid transparent;
-}
-.ops-tabs button[aria-selected="true"] {
-  color: var(--accent);
-  border-color: var(--accent-border);
 }
 .ops-section-heading {
   display: flex;
@@ -138,10 +114,26 @@
   flex: 2;
   min-width: 200px;
 }
-.ops-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
+.settings-content .ops-card {
+  padding: 0 0 22px;
+  background: none;
+  border-radius: 0;
+}
+.settings-content .ops-card + .ops-card {
+  padding-block-start: 22px;
+  border-block-start: 1px solid var(--line);
+}
+.ops-card > h4 {
+  font-size: 16px;
+}
+.ops-card {
+  padding: 22px;
+  border-radius: var(--radius-large);
+  background: var(--surface);
+}
+.ops-card > p {
+  color: var(--text-secondary);
+  line-height: 1.6;
 }
 .storage-tools {
   display: flex;
@@ -211,66 +203,11 @@
   padding: 13px 16px;
   border-radius: 10px;
 }
-.activity-task {
-  padding: 20px 0;
-  border-top: 1px solid var(--line);
-}
-.activity-task-heading {
-  display: flex;
-  align-items: start;
-  justify-content: space-between;
-  gap: 14px;
-}
-.activity-task small {
-  display: block;
-  font-size: 13px;
-  margin-top: 7px;
-  color: var(--text-secondary);
-}
-.activity-task p {
-  color: var(--text-secondary);
-  font-size: 14px;
-}
 .task-status {
   font-size: 13px;
   padding: 5px 9px;
   border-radius: 20px;
   background: var(--raised);
-}
-.activity-task.failed .task-status {
-  color: var(--accent);
-  background: var(--raised);
-}
-.activity-task.running .task-status {
-  color: var(--accent);
-  background: var(--accent-soft);
-}
-.activity-task.completed .task-status {
-  color: var(--green);
-}
-.activity-task progress {
-  width: 100%;
-  height: 5px;
-  accent-color: var(--accent);
-  margin: 2px 0 16px;
-}
-.activity-task details {
-  margin-top: 12px;
-  font-size: 14px;
-  color: var(--text-secondary);
-}
-.activity-task pre {
-  max-height: 220px;
-  white-space: pre-wrap;
-  overflow: auto;
-  background: var(--inset);
-  padding: 14px;
-  overflow-wrap: anywhere;
-}
-.ops-empty {
-  text-align: center;
-  color: var(--muted);
-  padding: 50px;
 }
 .ops-table-wrap {
   overflow: auto;
@@ -325,25 +262,13 @@
   width: auto;
 }
 @media (max-width: 1000px) {
-  .operations-page {
-    padding: 24px 18px;
-  }
-  .ops-grid {
-    grid-template-columns: 1fr;
-  }
   .runtime-panel {
     gap: 12px;
-  }
-  .runtime-title {
-    min-width: 160px;
   }
 }
 @media (max-width: 600px) {
   .ops-card {
     padding: 16px;
-  }
-  .ops-header h1 {
-    font-size: 25px;
   }
   .ops-history {
     flex-direction: column;
@@ -361,10 +286,63 @@
   .runtime-panel.compact {
     padding: 8px 12px;
   }
-  .runtime-panel.compact .runtime-title span {
-    font-size: 12px;
-  }
   .profile-grid {
     grid-template-columns: 1fr;
   }
+}
+
+.speed-test h2 {
+  margin: 0 0 6px;
+}
+.speed-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-block-start: 18px;
+}
+.speed-form .servus-select {
+  width: min(360px, 100%);
+}
+.speed-progress {
+  display: grid;
+  gap: 8px;
+  margin-block-start: 16px;
+  color: var(--text-secondary);
+}
+.speed-progress progress {
+  width: 100%;
+  height: 6px;
+  accent-color: var(--accent);
+}
+.speed-results {
+  display: grid;
+  gap: 8px;
+  margin-block: 20px 0;
+  padding: 0;
+  list-style: none;
+}
+.speed-results li {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  padding: 14px 18px;
+  border-radius: var(--radius);
+  background: var(--inset);
+  animation: message-in var(--motion-enter) var(--ease-out);
+}
+.speed-results li > span {
+  display: grid;
+  gap: 3px;
+}
+.speed-results small,
+.speed-results time,
+.speed-number {
+  color: var(--muted);
+  font-size: 13px;
+}
+.speed-number strong {
+  color: var(--text);
+  font-size: 28px;
+  font-variant-numeric: tabular-nums;
 }

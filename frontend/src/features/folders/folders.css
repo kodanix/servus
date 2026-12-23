@@ -40,11 +40,6 @@
 .shared-folders {
   display: grid;
   gap: 8px;
-  padding: 12px 0;
-}
-.shared-folders h3 {
-  margin: 0;
-  font-size: 15px;
 }
 .shared-folders ul {
   display: grid;

@@ -63,9 +63,7 @@ export function Sidebar({
     { id: "insights", label: t("Performance"), icon: Gauge },
   ];
   const current = (id: WorkspacePage) =>
-    page === id ||
-    (id === "projects" && page === "studio") ||
-    (id === "insights" && page === "activity");
+    page === id || (id === "projects" && page === "studio");
   const inMore = more.some((item) => current(item.id));
   const [opened, setOpened] = useState(inMore);
   const open = opened || inMore;

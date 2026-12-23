@@ -252,17 +252,6 @@ legend {
   font-size: 12px;
   white-space: nowrap;
 }
-.dot-divider {
-  margin: 0 7px;
-  color: var(--muted);
-}
-.mini-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--accent);
-  display: inline-block;
-}
 .eyebrow {
   color: var(--accent);
   font-size: 12px;
@@ -338,31 +327,6 @@ legend {
 .section-heading > .muted {
   font-size: 12px;
 }
-.empty-canvas-icon {
-  color: var(--muted);
-  margin-bottom: 21px;
-  border-radius: 16px;
-  width: 77px;
-  height: 77px;
-  display: grid;
-  place-items: center;
-  background: var(--raised);
-}
-.select-icon {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-.select-icon > svg {
-  position: absolute;
-  left: 12px;
-  color: var(--text-secondary);
-  pointer-events: none;
-}
-.select-icon .servus-select {
-  padding-left: 37px;
-  font-size: 13px;
-}
 .segments {
   display: grid;
   grid-auto-flow: column;
@@ -420,19 +384,6 @@ legend {
 .more-options > .form-stack {
   padding: 3px 0 17px;
 }
-.save-note {
-  text-align: center;
-  font-size: 12px;
-  color: var(--muted);
-  margin-top: 12px;
-  letter-spacing: 0.1px;
-}
-.helper-note {
-  font-size: 12px;
-  color: var(--text-secondary);
-  margin: -4px 0 15px;
-  line-height: 1.6;
-}
 .ready-label {
   display: flex;
   align-items: center;
@@ -440,16 +391,6 @@ legend {
   font-size: 12px;
   color: var(--green);
   margin-left: 15px;
-}
-.empty-model-icon {
-  height: 82px;
-  width: 82px;
-  display: grid;
-  place-items: center;
-  background: var(--raised);
-  border-radius: 20px;
-  color: var(--text-secondary);
-  margin-bottom: 25px;
 }
 .form-stack {
   display: flex;
@@ -620,11 +561,6 @@ dd {
   font-size: 13px;
   color: inherit;
 }
-.library-toolbar {
-  margin-bottom: 26px;
-  display: grid;
-  gap: 12px;
-}
 .search-field {
   position: relative;
 }
@@ -638,22 +574,6 @@ dd {
 .search-field input {
   padding-left: 39px;
 }
-.filter-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 9px;
-}
-.filter-row .servus-select {
-  width: auto;
-  max-width: 100%;
-  min-width: 140px;
-  font-size: 13px;
-}
-.filter-row .text-button {
-  margin-left: auto;
-  padding: 8px;
-}
 .publisher-dot {
   width: 5px;
   height: 5px;
@@ -661,45 +581,6 @@ dd {
   border-radius: 50%;
   background: var(--hover);
   flex-shrink: 0;
-}
-.label-legend {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 7px;
-  color: var(--muted);
-  font-size: 12px;
-  margin: 17px 0 7px;
-}
-.label-legend > .publisher-dot {
-  margin-left: 12px;
-}
-.legend-swatch {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-  border: 1px solid var(--accent);
-}
-.filter-empty {
-  min-height: 245px;
-  padding: 38px 22px;
-  border-radius: 10px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  gap: 14px;
-  color: var(--muted);
-  background: var(--surface);
-}
-.filter-empty > svg {
-  color: var(--accent);
-}
-.filter-empty h2 {
-  color: var(--text);
-  font-size: 17px;
 }
 .favorite-button {
   position: absolute;
@@ -737,12 +618,6 @@ dd {
   display: block;
   font-size: 14px;
   margin-bottom: 7px;
-}
-.archive-explainer {
-  margin: -6px 0 22px;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.7;
 }
 .button.danger-outline {
   color: var(--accent);

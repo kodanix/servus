@@ -15,7 +15,6 @@ import { useId, useState } from "react";
 import { AssistantRunSettings } from "./AssistantRunSettings";
 import { Modal } from "../../../shared/ui/Modal";
 import { HardwareHints } from "../../insights/HardwareHints";
-import { RuntimePanel } from "../../workspace/RuntimePanel";
 import { Plug } from "lucide-react";
 import { SettingsForm } from "../ChatDialogs";
 import { chatApi } from "../api";
@@ -229,6 +228,7 @@ export function ConversationSettings({
             onProject={(web_project_id) => saveChat({ web_project_id })}
           />
         )}
+        <h3>{t("Folders on this computer")}</h3>
         <SharedFolderList disabled={locked || loading} />
         {chat && (
           <AssistantRunSettings
@@ -331,11 +331,10 @@ export function ConversationSettings({
             {!model?.execution && (
               <HardwareHints modelId={modelId} kind="text" />
             )}
-            <RuntimePanel />
           </>
         )}
         <button className="text-button" onClick={() => navigate("insights")}>
-          {t("Hardware & storage ")}
+          {t("Computer performance ")}
           <ExternalLink size={14} />
         </button>
       </section>

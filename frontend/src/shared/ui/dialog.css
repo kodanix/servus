@@ -1,5 +1,6 @@
 .modal {
   padding: 0;
+  border: 0;
   border-radius: 13px;
   width: min(550px, calc(100vw - 32px));
   max-height: 90vh;
