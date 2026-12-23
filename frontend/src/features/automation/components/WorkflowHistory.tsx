@@ -19,7 +19,7 @@ type Props = Pick<
   | "busy"
   | "refresh"
   | "load"
-  | "canReplace"
+  | "replace"
   | "perform"
   | "projects"
   | "onOpenProject"
@@ -30,7 +30,7 @@ export function WorkflowHistory({
   busy,
   refresh,
   load,
-  canReplace,
+  replace,
   perform,
   projects,
   onOpenProject,
@@ -147,7 +147,7 @@ export function WorkflowHistory({
                   <button
                     className="button secondary"
                     onClick={() => {
-                      if (canReplace()) load(r.workflow, true);
+                      replace(() => load(r.workflow, true));
                     }}
                   >
                     <Copy size={15} />

@@ -240,3 +240,44 @@ test("copy is allowed only for Servus; clipboard reading and external permission
     false,
   );
 });
+
+test("the update window speaks every language of the app", () => {
+  const { words } = require("../build/update-window.cjs");
+  const lines = words()
+    .split("\n")
+    .map((line) => line.split("\t"));
+  assert.equal(lines.length, 11);
+  assert.ok(lines.every((line) => line.length === 3));
+  // A text that was never translated would show up as the English one.
+  assert.equal(new Set(lines.map((line) => line[1])).size, 11);
+});
+
+test("only folders of an earlier update are removed", async () => {
+  const { removeUpdateLeftovers } = require("../src/update-leftovers.cjs");
+  const home = await fs.mkdtemp(path.join(os.tmpdir(), "servus-left-"));
+  const installed = path.join(home, "Desktop", "Servus");
+  const local = path.join(home, "Local");
+  const make = async (folder, ...names) => {
+    await fs.mkdir(folder, { recursive: true });
+    for (const name of names) await fs.writeFile(path.join(folder, name), "x");
+  };
+  await make(installed, "Servus.exe", "resources");
+  await make(installed + ".old", "Servus.exe", "resources", "gone.dll");
+  await make(installed + ".next", "Servus.exe", "my letter.docx");
+  await make(path.join(local, "Programs", ".servus", "old12"), "resources");
+  await make(path.join(local, "Programs", ".servus", "next"), "Servus.exe");
+  const options = { platform: "win32", local };
+  assert.deepEqual(
+    await removeUpdateLeftovers(installed, { ...options, platform: "linux" }),
+    [],
+  );
+  assert.equal((await removeUpdateLeftovers(installed, options)).length, 2);
+  assert.deepEqual((await fs.readdir(path.join(home, "Desktop"))).sort(), [
+    "Servus",
+    "Servus.next",
+  ]);
+  assert.deepEqual(await fs.readdir(path.join(local, "Programs", ".servus")), [
+    "next",
+  ]);
+  await fs.rm(home, { recursive: true });
+});

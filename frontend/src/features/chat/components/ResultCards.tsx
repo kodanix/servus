@@ -115,17 +115,10 @@ export function ResultCards({
               text={t("Saved automation")}
               action={t("Open automation")}
               onAction={() => {
-                // Changes to another automation that were never saved.
-                if (
-                  localStorage.getItem("servus.automation.draft") &&
-                  !window.confirm(t("Leave without saving your changes?"))
-                )
-                  return;
                 localStorage.setItem(
-                  "servus.automation.draft",
+                  "servus.automation.edit",
                   JSON.stringify(workflow),
                 );
-                localStorage.setItem("servus.automation.edit", "1");
                 onNavigate("automation");
               }}
             />

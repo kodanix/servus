@@ -10,6 +10,8 @@ on:
       - desktop/build/installer.nsh
       - desktop/build/config.cjs
       - desktop/src/prepare-update.cjs
+      - desktop/build/update-window.cs
+      - desktop/build/update-window.cjs
       - .github/workflows/windows-update.yml
 permissions:
   contents: read
@@ -24,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [first, prepared, interrupted]
+        mode: [first, prepared, interrupted, desktop]
     runs-on: windows-latest
     timeout-minutes: 35
     steps:
@@ -40,7 +42,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name servus-Windows-unsigned --dir new
-          curl -sSfL -o old.exe "https://github.com/$GITHUB_REPOSITORY/releases/download/v0.25.0/Servus-0.25.0-win-x64.exe"
+          curl -sSfL -o old.exe "https://github.com/$GITHUB_REPOSITORY/releases/download/v0.25.1/Servus-0.25.1-win-x64.exe"
           mv new/Servus-*.exe new.exe
       - name: Update
         shell: bash

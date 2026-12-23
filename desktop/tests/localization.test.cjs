@@ -14,7 +14,7 @@ test("desktop uses the same catalogs for startup and native dialogs", () => {
   language.setLocale("hu-HU");
   assert.equal(language.locale, "hu");
   assert.equal(language.t("Choose a folder"), "Válassz mappát");
-  assert.equal(language.startup()["Try again"], "Újrapróbálkozás");
+  assert.equal(language.startup()["Try again"], "Újra");
   language.setLocale("ar");
   assert.equal(language.t("Quit"), "خروج");
   language.setLocale("../../outside");

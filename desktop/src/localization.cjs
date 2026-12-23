@@ -44,6 +44,10 @@ class Localization {
   t(source) {
     return this.messages[source] || source;
   }
+  /** The window that build/update-window.cs shows while a new version is put in place. */
+  updating() {
+    return [this.t("Updating Servus"), this.t("It opens by itself soon.")];
+  }
   startup() {
     return {
       "Opening…": this.t("Opening…"),

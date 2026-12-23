@@ -12,6 +12,7 @@ import {
   Trash2,
   Upload,
   Workflow as WorkflowIcon,
+  X,
   type LucideIcon,
 } from "lucide-react";
 import { useState } from "react";
@@ -42,6 +43,7 @@ export function AutomationHome({
   runs,
   draft,
   onDraft,
+  onDiscard,
   imports,
   onContinue,
   onTemplate,
@@ -57,6 +59,7 @@ export function AutomationHome({
   /** Name of the automation that was changed and not saved. */
   draft: string | null;
   onDraft: () => void;
+  onDiscard: () => void;
   imports: UnfinishedImport[] | null;
   onContinue: (id: string) => void;
   onTemplate: (type: Template) => void;
@@ -108,6 +111,16 @@ export function AutomationHome({
                     <small>{t("Continue where you stopped")}</small>
                   </span>
                 </button>
+                <button
+                  className="icon-button"
+                  aria-label={t("Throw away “{name}”", {
+                    name: draft || t("Untitled"),
+                  })}
+                  title={t("Throw away")}
+                  onClick={onDiscard}
+                >
+                  <X size={18} />
+                </button>
               </li>
             )}
             {imports?.map((item) => (
@@ -129,27 +142,32 @@ export function AutomationHome({
           </ul>
         </section>
       )}
-      <section className="tile-grid" aria-label={t("New automation")}>
-        {offered.map((type) => {
-          const [Icon, tone] = looks[type];
-          return (
-            <Tile
-              key={type}
-              icon={<Icon />}
-              tone={tone}
-              title={templates[type].name}
-              text={templates[type].description}
-              onClick={() => onTemplate(type)}
-            />
-          );
-        })}
-        <Tile
-          icon={<Plus />}
-          tone="cyan"
-          title={t("Start empty")}
-          text={t("Add your own steps one by one.")}
-          onClick={onBlank}
-        />
+      <section className="flow-library" aria-label={t("New automation")}>
+        {(draft !== null || !!imports?.length || !!workflows.length) && (
+          <h2>{t("Start a new one")}</h2>
+        )}
+        <div className="tile-grid">
+          {offered.map((type) => {
+            const [Icon, tone] = looks[type];
+            return (
+              <Tile
+                key={type}
+                icon={<Icon />}
+                tone={tone}
+                title={templates[type].name}
+                text={templates[type].description}
+                onClick={() => onTemplate(type)}
+              />
+            );
+          })}
+          <Tile
+            icon={<Plus />}
+            tone="cyan"
+            title={t("Start empty")}
+            text={t("Add your own steps one by one.")}
+            onClick={onBlank}
+          />
+        </div>
       </section>
       {!!workflows.length && (
         <section className="flow-library">

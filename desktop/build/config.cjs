@@ -1,5 +1,6 @@
 const fs = require("node:fs");
 const path = require("node:path");
+const { buildUpdateWindow } = require("./update-window.cjs");
 const version = require("../package.json").version;
 const beforeInstall = path.resolve(
   __dirname,
@@ -34,6 +35,7 @@ function measure(folder) {
 module.exports = {
   afterPack: ({ electronPlatformName, appOutDir }) => {
     if (electronPlatformName !== "win32") return;
+    buildUpdateWindow();
     const { files, bytes } = measure(appOutDir);
     // One per cent less than the real size: the installer adds up whole kilobytes.
     fs.writeFileSync(

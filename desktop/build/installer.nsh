@@ -1,17 +1,55 @@
 ; App identity and uninstall registration are owned by electron-builder.
 ; Keep model weights and conversations outside $INSTDIR.
 ;
-; Updates swap two folders. The new version is unpacked beside the installed one while Servus is
-; still open (--prepare), and the restart only renames folders, which takes seconds. Until that
-; moment the installed version stays complete, so an interrupted update cannot break it.
+; Updates swap two folders. The new version is unpacked to a hidden place while Servus is still
+; open (--prepare), and the restart only renames folders, which takes seconds. Until that moment
+; the installed version stays complete, so an interrupted update cannot break it.
+; Nothing is ever put beside the program: people also install it on the desktop.
 !include "WordFunc.nsh"
 !insertmacro VersionCompare
 ; Written by config.cjs: how many files and kilobytes a complete copy has.
 !include "payload.nsh"
 
-!define NEXT_DIR "$INSTDIR.next"
-!define OLD_DIR "$INSTDIR.old"
+!ifndef BUILD_UNINSTALLER
+  Var stageDir
+  Var oldDir
+!endif
+!define STAGE_HOME "$LOCALAPPDATA\Programs\.servus"
+!define NEXT_DIR "$stageDir\next"
 !define NEXT_MARK "${NEXT_DIR}\update-complete.txt"
+
+; Folders can only be renamed within one disk. A small test folder shows whether the hidden place
+; is on the disk of the installed version; otherwise a hidden folder beside it has to do.
+!macro findStage
+  StrCpy $stageDir "${STAGE_HOME}"
+  CreateDirectory "$stageDir\test"
+  RMDir "$INSTDIR\update-test"
+  ClearErrors
+  Rename "$stageDir\test" "$INSTDIR\update-test"
+  ${If} ${Errors}
+    RMDir "$stageDir\test"
+    RMDir "$stageDir"
+    StrCpy $stageDir "$INSTDIR.update"
+    CreateDirectory "$stageDir"
+  ${EndIf}
+  RMDir "$INSTDIR\update-test"
+  SetFileAttributes "$stageDir" HIDDEN
+!macroend
+
+; The window of update-window.cs. It closes when Servus is open again, or when this installer ends.
+!macro showWindow
+  StrCpy $R8 "close"
+  ${If} ${isForceRun}
+    StrCpy $R8 "reopen"
+  ${EndIf}
+  SetOutPath $TEMP
+  ClearErrors
+  File "/oname=$TEMP\servus-update.exe" "${BUILD_RESOURCES_DIR}\update-window.exe"
+  ${IfNot} ${Errors}
+    System::Call "kernel32::GetCurrentProcessId() i .R6"
+    Exec '"$TEMP\servus-update.exe" $R6 $R8'
+  ${EndIf}
+!macroend
 
 ; Is a complete copy of this version waiting? $R7 becomes "yes" or "no".
 !macro findPrepared
@@ -27,8 +65,8 @@
   ${EndIf}
 !macroend
 
-; Unpack this version beside the installed one. $R7: "yes", "no" (incomplete, for example a full
-; disk) or "blocked" (this place does not allow a second folder).
+; Unpack this version to the hidden place. $R7: "yes", "no" (incomplete, for example a full
+; disk) or "blocked" (no second folder is allowed anywhere).
 !macro prepareNext
   StrCpy $R7 "no"
   RMDir /r "${NEXT_DIR}"
@@ -75,15 +113,21 @@
 !macro swapFolders
   StrCpy $R7 "no"
   SetOutPath $TEMP
-  RMDir /r "${OLD_DIR}"
+  ; What an earlier update left there may still be in use, so this one gets a name of its own.
+  StrCpy $oldDir "$stageDir\old"
+  RMDir /r "$oldDir"
+  ${If} ${FileExists} "$oldDir\*.*"
+    System::Call "kernel32::GetTickCount() i .R6"
+    StrCpy $oldDir "$stageDir\old$R6"
+  ${EndIf}
   ${For} $R5 1 60
     ClearErrors
-    Rename "$INSTDIR" "${OLD_DIR}"
+    Rename "$INSTDIR" "$oldDir"
     ${IfNot} ${Errors}
       ClearErrors
       Rename "${NEXT_DIR}" "$INSTDIR"
       ${If} ${Errors}
-        Rename "${OLD_DIR}" "$INSTDIR"
+        Rename "$oldDir" "$INSTDIR"
       ${Else}
         StrCpy $R7 "yes"
       ${EndIf}
@@ -114,6 +158,7 @@
   ${If} ${Silent}
   ${AndIf} ${FileExists} "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
     ${If} $R3 == "true"
+      !insertmacro findStage
       !insertmacro findPrepared
       ${If} $R7 != "yes"
         !insertmacro prepareNext
@@ -127,18 +172,12 @@
     ${EndIf}
 
     ${If} ${isUpdated}
+      !insertmacro showWindow
+      !insertmacro findStage
       !insertmacro findPrepared
       ${If} $R7 != "yes"
-        ; Versions up to 0.25.0 do not prepare. Say what is happening, because it takes a while.
-        ${If} $LANGUAGE == 1038
-          Banner::show /NOUNLOAD /set 76 "A Servus frissül" "Pár perc, és megnyílik."
-        ${Else}
-          Banner::show /NOUNLOAD /set 76 "Updating Servus" "It opens by itself soon."
-        ${EndIf}
+        ; Versions up to 0.25.0 do not prepare, and the download may have ended just now.
         !insertmacro prepareNext
-        StrCpy $R2 $R7
-        Banner::destroy
-        StrCpy $R7 $R2
       ${EndIf}
       ${If} $R7 != "blocked"
         ${If} $R7 == "yes"
@@ -154,7 +193,8 @@
           ${StdUtils.ExecShellAsUser} $R1 "$INSTDIR\${APP_EXECUTABLE_FILENAME}" "open" "--updated"
         ${EndIf}
         ${If} $R2 == "yes"
-          RMDir /r "${OLD_DIR}"
+          RMDir /r "$oldDir"
+          RMDir "$stageDir"
           SetErrorLevel 0
         ${Else}
           SetErrorLevel 3
@@ -169,6 +209,8 @@
 !macro customUnInstall
   ; Intentionally preserve local models, projects, backups and conversations.
   ; Users can inspect/remove their data explicitly from Servus before uninstalling.
-  RMDir /r "${NEXT_DIR}"
-  RMDir /r "${OLD_DIR}"
+  RMDir /r "${STAGE_HOME}"
+  RMDir /r "$INSTDIR.update"
+  RMDir /r "$INSTDIR.next"
+  RMDir /r "$INSTDIR.old"
 !macroend
