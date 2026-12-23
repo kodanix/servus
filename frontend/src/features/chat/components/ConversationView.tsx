@@ -118,7 +118,11 @@ export function ConversationView({
                   message={m}
                   chatId={chat.id}
                   animate={newMessages.has(m.id)}
-                  jobMessage={jobs.find((j) => j.id === m.job_id)?.message}
+                  job={
+                    ["queued", "running"].includes(m.status)
+                      ? jobs.find((j) => j.id === m.job_id)
+                      : undefined
+                  }
                   actionsDisabled={!!reply || busy || !!chat.archived}
                   onUseModel={(id) => void perform(() => chooseModel(id))}
                   onBranch={() =>

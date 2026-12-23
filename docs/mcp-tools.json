@@ -4541,6 +4541,7 @@
           "type": "string"
         },
         "slides": {
+          "description": "One entry per slide, each with its own title and 3 to 5 points",
           "items": {
             "$ref": "#/$defs/Slide"
           },
@@ -4548,6 +4549,12 @@
           "minItems": 1,
           "title": "Slides",
           "type": "array"
+        },
+        "single_slide": {
+          "default": false,
+          "description": "Only when exactly one slide is wanted",
+          "title": "Single Slide",
+          "type": "boolean"
         }
       },
       "required": [

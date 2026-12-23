@@ -10,6 +10,7 @@ import type { WorkspaceTarget } from "./AssistantTools";
 import { FileIcon } from "../files/FileIcon";
 import { ResultCards } from "./components/ResultCards";
 import { ToolSteps } from "./components/ToolSteps";
+import type { Job } from "../../shared/api/types";
 import type { Message } from "./types";
 import { ChatImages } from "./components/ChatImages";
 import { SaveTaskButton } from "./components/SaveTaskButton";
@@ -32,7 +33,7 @@ function MessageContent({
   chatId,
   message,
   animate = false,
-  jobMessage,
+  job,
   onNavigate,
   actionsDisabled,
   onBranch,
@@ -42,7 +43,8 @@ function MessageContent({
   chatId?: string;
   message: Message;
   animate?: boolean;
-  jobMessage?: string;
+  /** The work behind an unfinished reply, for its progress. */
+  job?: Job;
   onNavigate: (target: WorkspaceTarget) => void;
   actionsDisabled?: boolean;
   onBranch?: () => void;
@@ -92,7 +94,7 @@ function MessageContent({
         <ChatImages attachments={message.attachments} />
       )}
       {!!message.actions?.length && (
-        <ToolSteps actions={message.actions} pending={pending} />
+        <ToolSteps actions={message.actions} pending={pending} job={job} />
       )}
       {message.content ? (
         <div className="chat-message-content">
@@ -104,7 +106,7 @@ function MessageContent({
           <span />
           <span />
           <p>
-            {(jobMessage ? serverText(jobMessage) : "") ||
+            {(job?.message ? serverText(job.message) : "") ||
               (message.status === "queued"
                 ? t("Waiting for its turn…")
                 : t("Thinking…"))}

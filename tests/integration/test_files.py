@@ -219,3 +219,13 @@ def test_remembered_facts_reach_every_chat_and_can_be_removed(client, app):
     for row in client.get("/api/memories").json():
         assert client.delete(f"/api/memories/{row['id']}").status_code == 200
     assert client.get("/api/memories").json() == []
+
+
+def test_a_presentation_needs_real_slides(app):
+    tools = app.state.app_tools
+    one = {"name": "Breakfast", "slides": [{"title": "Breakfast", "points": ["Eggs", "Oats", "Fruit"]}]}
+    with pytest.raises(UserError, match="only 1 slide"):
+        tools.invoke("create_presentation", one, ACTOR)
+    with pytest.raises(UserError, match="empty"):
+        tools.invoke("create_presentation", {"name": "B", "slides": [{"title": "A"}, {"title": "B"}]}, ACTOR)
+    assert tools.invoke("create_presentation", {**one, "single_slide": True}, ACTOR)["slides"] == 1

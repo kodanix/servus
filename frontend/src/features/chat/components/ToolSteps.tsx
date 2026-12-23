@@ -4,15 +4,18 @@ import { t } from "../../../shared/i18n";
 import { serverText } from "../../../shared/i18n/messages";
 import { useAdvancedFeatures } from "../../../shared/lib/advancedFeatures";
 import { toolStep } from "../../../shared/lib/tool-steps";
+import type { Job } from "../../../shared/api/types";
 import type { ToolAction } from "../types";
 
 /** The steps behind an answer. The current one is always visible; finished ones fold away. */
 export function ToolSteps({
   actions,
   pending,
+  job,
 }: {
   actions: ToolAction[];
   pending: boolean;
+  job?: Job;
 }) {
   const [open, setOpen] = useState(false);
   const advanced = useAdvancedFeatures();
@@ -32,6 +35,7 @@ export function ToolSteps({
             action={action}
             details={open && advanced}
             running={pending && action.status === "running"}
+            job={job}
           />
         ))}
       </ol>
@@ -57,10 +61,12 @@ function Step({
   action,
   running,
   details,
+  job,
 }: {
   action: ToolAction;
   running: boolean;
   details: boolean;
+  job?: Job;
 }) {
   const {
     icon: Icon,
@@ -88,6 +94,23 @@ function Step({
         ) : (
           <Check size={15} aria-label={t("Done")} />
         ))}
+      {running && !!job && job.progress > 0 && job.progress < 100 && (
+        <span className="tool-step-progress">
+          <span
+            className="progress-track"
+            role="progressbar"
+            aria-label={doing}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(job.progress)}
+          >
+            <span style={{ width: `${job.progress}%` }} />
+          </span>
+          <small>
+            {serverText(job.message)} <b>{Math.round(job.progress)}%</b>
+          </small>
+        </span>
+      )}
       {details && (
         <pre>
           {JSON.stringify(

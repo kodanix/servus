@@ -91,7 +91,10 @@ class Slide(BaseModel):
 
 class CreatePresentation(Args):
     name: str = Field(max_length=160, description="File name")
-    slides: list[Slide] = Field(min_length=1, max_length=60)
+    slides: list[Slide] = Field(
+        min_length=1, max_length=60, description="One entry per slide, each with its own title and 3 to 5 points"
+    )
+    single_slide: bool = Field(default=False, description="Only when exactly one slide is wanted")
 
 
 class ReadFile(Args):
@@ -298,7 +301,16 @@ def register_chat_tools(tools, files, memories):
 
     def create_presentation(request, actor):
         slides = [slide.model_dump() for slide in request.slides]
-        return made(files.presentation(request.name, slides, chat_id=chat_of(actor)))
+        # Small models put a whole presentation on one slide, or send only the titles.
+        if len(slides) == 1 and not request.single_slide:
+            # Naming the slides it should write is what gets a small model out of this.
+            topics = "; ".join(slides[0]["points"][:12]) or "the parts of the topic"
+            raise UserError(
+                f"This has only 1 slide. Make each of these its own slide, with 3 to 5 points that explain it: {topics}"
+            )
+        if len(slides) > 1 and not any(slide["points"] or slide["notes"] for slide in slides):
+            raise UserError("The slides are empty. Give every slide 3 to 5 points.")
+        return {**made(files.presentation(request.name, slides, chat_id=chat_of(actor))), "slides": len(slides)}
 
     def read_file(request, actor):
         return files.describe(files.find(request.name, chat_of(actor))["id"], part=request.part)

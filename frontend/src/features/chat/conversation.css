@@ -317,6 +317,26 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+.tool-step-progress {
+  display: grid;
+  flex-basis: 100%;
+  gap: 6px;
+  max-width: 420px;
+  padding-block: 2px 6px;
+  padding-inline-start: 35px;
+}
+.tool-step-progress .progress-track {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+}
+.tool-step-progress .progress-track > span {
+  border-radius: inherit;
+}
+.tool-step-progress b {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
 .tool-steps-toggle {
   display: inline-flex;
   align-items: center;
