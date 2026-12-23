@@ -215,6 +215,7 @@
   "Choose this workspace in Chat or in the agent settings before using its tools.",
   "Choose tools from the available agent tool list.",
   "Choose up to four different chats, excluding this chat.",
+  "Choosing an image model",
   "Code and agent steps must use this automation's private workspace.",
   "Collection names must contain 1–60 characters.",
   "Command arguments must be under 1,000 characters each.",

@@ -29,6 +29,8 @@ from servus.modules.documents.service import Documents
 from servus.modules.extensions.service import Extensions
 from servus.modules.files.service import Files
 from servus.modules.folders.service import SharedFolders
+from servus.modules.images.outputs import OutputActions
+from servus.modules.images.schemas import Delete as DeleteOutputs
 from servus.modules.images.service import Generation
 from servus.modules.insights.benchmark import HardwareBenchmarks
 from servus.modules.insights.hardware import Hardware
@@ -169,6 +171,14 @@ def build_services(settings, engine_factory=ImageEngine):
     register_image_setup(app_tools)
     files, memories = Files(store), Memories(store)
     chats.files = files
+    outputs = OutputActions(store, jobs)
+
+    def delete_pictures(project_id, ids):
+        for start in range(0, len(ids), 500):
+            part = ids[start : start + 500]
+            outputs.delete(project_id, DeleteOutputs(ids=part, confirmation=f"DELETE {len(part)}"))
+
+    chats.deletion.pictures = delete_pictures
     register_chat_tools(app_tools, files, memories)
     agents = Agents(store, jobs, text_engine, app_tools, extensions, sandboxes)
     app_tools.agents = agents

@@ -42,6 +42,7 @@ export function FilesPage({ onChat }: { onChat: () => void }) {
   const [picture, setPicture] = useState<Output | null>(null);
   const [renaming, setRenaming] = useState<FileRecord | null>(null);
   const [deleting, setDeleting] = useState<FileRecord | null>(null);
+  const [clearing, setClearing] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
@@ -106,6 +107,7 @@ export function FilesPage({ onChat }: { onChat: () => void }) {
           .includes(query.trim().toLocaleLowerCase()),
       )
     : [];
+  const leftovers = (files || []).filter((file) => file.leftover);
   const empty = files && !files.length && !pictures.length;
   return (
     <main
@@ -213,6 +215,20 @@ export function FilesPage({ onChat }: { onChat: () => void }) {
                 value={query}
                 onChange={setQuery}
               />
+              {view === "all" && !query && !!leftovers.length && (
+                <p className="files-leftover">
+                  {t("Files left from deleted chats: {count}", {
+                    count: leftovers.length,
+                  })}
+                  <button
+                    className="button secondary"
+                    onClick={() => setClearing(true)}
+                  >
+                    <Trash2 size={16} />
+                    {t("Delete them")}
+                  </button>
+                </p>
+              )}
               {!!visible.length && (
                 <ul className="file-list">
                   {visible.map((file) => (
@@ -347,6 +363,27 @@ export function FilesPage({ onChat }: { onChat: () => void }) {
           onClose={() => setRenaming(null)}
           onSaved={load}
         />
+      )}
+      {clearing && (
+        <ConfirmDialog
+          title={t("Delete the files left from deleted chats?")}
+          action={t("Delete them")}
+          onClose={() => setClearing(false)}
+          onConfirm={async () => {
+            try {
+              for (const file of leftovers) await filesApi.remove(file.id);
+            } finally {
+              await load();
+            }
+          }}
+        >
+          <p>{t("These will be gone from this computer:")}</p>
+          <ul className="files-leftover-names">
+            {leftovers.map((file) => (
+              <li key={file.id}>{file.name}</li>
+            ))}
+          </ul>
+        </ConfirmDialog>
       )}
       {deleting && (
         <ConfirmDialog

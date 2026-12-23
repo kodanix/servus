@@ -1,0 +1,53 @@
+name: Windows update check
+# Builds the installers and updates an installed Servus on a real Windows computer.
+# Run it before a release that touches the installer or the updater.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths:
+      - desktop/build/update_check.cjs
+      - desktop/build/installer.nsh
+      - desktop/build/config.cjs
+      - desktop/src/prepare-update.cjs
+      - .github/workflows/windows-update.yml
+permissions:
+  contents: read
+concurrency:
+  group: windows-update-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    uses: ./.github/workflows/desktop.yml
+  update:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [first, prepared, interrupted]
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.11.1'
+      - name: Get the new version and the one before it
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name servus-Windows-unsigned --dir new
+          curl -sSfL -o old.exe "https://github.com/$GITHUB_REPOSITORY/releases/download/v0.25.0/Servus-0.25.0-win-x64.exe"
+          mv new/Servus-*.exe new.exe
+      - name: Update
+        shell: bash
+        run: node desktop/build/update_check.cjs old.exe new.exe "$(node -p "require('./desktop/package.json').version")" ${{ matrix.mode }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: screen-${{ matrix.mode }}
+          path: '*.png'
+          if-no-files-found: ignore

@@ -7,6 +7,7 @@ class Updates {
     publish,
     installedVersion,
     onInstall,
+    prepare = async () => {},
   }) {
     this.updater = updater;
     this.preferences = preferences;
@@ -14,6 +15,7 @@ class Updates {
     this.enabled = enabled;
     this.publish = publish;
     this.onInstall = onInstall;
+    this.prepare = prepare;
     this.state = {
       phase: enabled ? "idle" : "development",
       version: installedVersion,
@@ -52,15 +54,25 @@ class Updates {
         message: "Downloading the update. You can keep working.",
       }),
     );
-    updater.on("update-downloaded", (info) =>
+    updater.on("update-downloaded", async (info) => {
+      this.set({
+        phase: "downloading",
+        progress: 100,
+        message: "Preparing the update. You can keep working.",
+      });
+      try {
+        await this.prepare(info.downloadedFile);
+      } catch {
+        // Not prepared is only slower: the installer then does this part itself.
+      }
       this.set({
         phase: "ready",
         availableVersion: info.version,
         progress: 100,
         message:
           "Update ready. Restart when your work is finished, or it will apply when you close Servus.",
-      }),
-    );
+      });
+    });
     updater.on("error", (error) => this.fail(error));
   }
   set(patch) {

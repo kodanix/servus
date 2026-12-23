@@ -206,6 +206,15 @@
 .confirm-text p + p {
   margin-block-start: 10px;
 }
+.confirm-text .confirm-choice {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 10px;
+  margin-block-start: 16px;
+  color: var(--text);
+}
 dialog.modal:focus-visible {
   outline: 0;
 }

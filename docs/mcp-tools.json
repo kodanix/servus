@@ -4139,6 +4139,20 @@
           "title": "Style",
           "type": "string"
         },
+        "model": {
+          "default": "",
+          "description": "Only when the person named a model, its link or a special look such as 'pixel art'. Leave out otherwise; a tested model is chosen.",
+          "maxLength": 300,
+          "title": "Model",
+          "type": "string"
+        },
+        "lora": {
+          "default": "",
+          "description": "Only when the person asked for a LoRA: its style in one or two words, e.g. 'watercolor'.",
+          "maxLength": 120,
+          "title": "Lora",
+          "type": "string"
+        },
         "lora_source": {
           "anyOf": [
             {
@@ -4221,8 +4235,78 @@
     "network": true
   },
   {
+    "name": "make_project",
+    "description": "Make a project or an image generator. Use when the user asks for a project, or for something that generates images. For images it also finds the AI model on the internet and downloads it, so the user only has to write prompts.",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional retry key for mutations.",
+          "title": "Request Id"
+        },
+        "kind": {
+          "description": "image_generator only if it should make images, pictures, art or characters; general for notes, school, work, code and everything else",
+          "enum": [
+            "general",
+            "image_generator"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "description": "A short name",
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "style": {
+          "default": "general",
+          "enum": [
+            "general",
+            "anime"
+          ],
+          "title": "Style",
+          "type": "string"
+        },
+        "model": {
+          "default": "",
+          "description": "Only when the user named a model, its link or a special look such as 'pixel art'",
+          "maxLength": 300,
+          "title": "Model",
+          "type": "string"
+        },
+        "lora": {
+          "default": "",
+          "description": "Only when the user asked for a LoRA: its style or link",
+          "maxLength": 120,
+          "title": "Lora",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "name"
+      ],
+      "title": "MakeProject",
+      "type": "object"
+    },
+    "mutates": true,
+    "network": false
+  },
+  {
     "name": "create_image",
-    "description": "Make a picture from a description. Gets an image model first if there is none.",
+    "description": "Paint one picture of something the user described. Not for projects or generators.",
     "input_schema": {
       "additionalProperties": false,
       "properties": {

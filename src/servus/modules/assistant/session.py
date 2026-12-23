@@ -96,21 +96,68 @@ NEEDS_TOOL = (
     ("create_spreadsheet", r"\b(make|create|build|készíts|csinálj|crea|haz|crée|crie|сделай|создай)\b.*\bexcel\b"),
     ("create_document", r"\b(make|create|write|készíts|írj|crea|escribe|crée|écris|crie|escreva|напиши|создай)\b.*\b(word|docx|pdf)\b"),
     ("create_presentation", r"\b(make|create|készíts|crea|crée|crie|создай)\b.*\b(powerpoint|pptx|presentation|slides)\b"),
+    (
+        "make_project",
+        r"\b(make|create|build|set up|készíts|csinálj|hozz létre|crea|crée|crie|сделай|создай)\b.*"
+        r"(proje[ck]t|proyecto|projet|projeto|проект)",
+    ),
 )  # fmt: skip
+
+
+# Steps on the way to a result, never the result itself.
+PREPARING = {"web_search", "web_read", "download_model", "list_library", "read_file", "more_tools"}
 
 
 def forgotten_step(request, actions, known):
     """What to tell a model that answered before the work was done, or None."""
-    if actions:
-        if actions[-1]["status"] != "failed":
-            return None
+    if actions and actions[-1]["status"] == "failed":
         return (
             f"{actions[-1]['tool']} did not work and nothing was done after it. Call a tool now to get it done. "
             "If that is impossible, say plainly that it did not work and why."
         )
+    if not {action["tool"] for action in actions} <= PREPARING:
+        return None
     for name, pattern in NEEDS_TOOL:
         if name in known and re.search(pattern, request.strip(), re.IGNORECASE | re.DOTALL):
             return f"You have not done it yet. Call the {name} tool now."
+    return None
+
+
+PROJECT = re.compile(
+    r"proje[ck]t|proyecto|projeto|projet|проект|项目|प्रोजेक्ट|مشروع|প্রকল্প|প্রজেক্ট|پروجیکٹ|"
+    r"generator|generátor|generador|générateur|gerador|генератор|生成器",
+    re.I,
+)
+DOWNLOAD = re.compile(
+    r"download|install|letölt|tölts|descarg|instal|télécharg|baix|transfer|скача|загруз|установ|下载|安装|"
+    r"डाउनलोड|تنزيل|تحميل|نزّل|حمّل|ডাউনলোড|ڈاؤن لوڈ",
+    re.I,
+)
+OFFICE = re.compile(
+    r"powerpoint|pptx|presentation|prezent|présentation|presenta|apresenta|slide|dia|презентац|слайд|演示|幻灯|"
+    r"word|docx|pdf|docum|dokument|документ|letter|levél|文档",
+    re.I,
+)
+
+
+def better_tool(request, name, arguments, known):
+    """A hint for a model that reached for the wrong tool. Given once; it may still decide otherwise."""
+    if "make_project" not in known:
+        return None
+    if name == "web_search" and (PROJECT.search(request) or DOWNLOAD.search(request)):
+        if re.search(r"\b(?:models?|loras?|checkpoints?|hugging ?face)\b", str(arguments), re.I):
+            return (
+                "web_search finds web pages, not AI models. make_project finds and downloads an image model and "
+                "sets up a project with it; download_model finds and downloads any model. Call one of them now."
+            )
+    wrong = name == "create_image" or (
+        name in {"create_presentation", "create_document"} and not OFFICE.search(request)
+    )
+    if wrong and PROJECT.search(request):
+        return (
+            "If the user wants a project or an image generator, call make_project instead. "
+            f"If they really want only this, call {name} again."
+        )
     return None
 
 
@@ -275,6 +322,8 @@ class ToolSession:
         )
 
     def finished(self, content, **extra):
+        # Small models invent placeholder links. The words stay, the dead link goes.
+        content = re.sub(r"\[([^\]]+)\]\(https?://(?:www\.)?example\.(?:com|org)[^)]*\)", r"\1", content)
         return {"content": content, "actions": self.actions, **extra}
 
     def summary(self):
@@ -292,7 +341,7 @@ class ToolSession:
         return self.finished(content or self.summary(), **extra)
 
     def run(self):
-        failures, reminded = 0, False
+        failures, reminded, hinted = 0, False, False
         request = next((m["content"] for m in reversed(self.messages) if m["role"] == "user"), "")
         tools = self.toolset.definitions()
         names = {tool["function"]["name"] for tool in tools}
@@ -337,6 +386,11 @@ class ToolSession:
                     self.remember_result(
                         call, {"error": "The arguments were not valid JSON. Send them again."}
                     )
+                    continue
+                hint = None if hinted else better_tool(str(request), call["name"], arguments, names)
+                if hint:
+                    hinted = True
+                    self.remember_result(call, {"error": hint})
                     continue
                 action, result = self.act(call["name"], arguments)
                 failures = failures + 1 if action["status"] == "failed" else 0

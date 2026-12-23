@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from servus.core.config import UserError
-from servus.modules.assistant.session import spoken_call
+from servus.modules.assistant.session import better_tool, forgotten_step, spoken_call
 from servus.modules.assistant.tools import size_display
 from servus.modules.images.repository import ImageRepository
 
@@ -102,6 +102,54 @@ def test_last_decision_summarizes_without_dispatching_an_extra_mutation(client, 
         ]
         == "step_limit"
     )
+
+
+@pytest.mark.parametrize(
+    ("request_text", "wrong"),
+    [
+        ("Készíts egy projektet, ami egy text to image generátor", "create_presentation"),
+        ("make a project that is a text to image generator", "create_image"),
+        ("find a picture model on the internet, download it and make a project", "web_search"),
+    ],
+)
+def test_a_wrong_first_tool_for_a_project_is_corrected_without_running_it(client, app, request_text, wrong):
+    arguments = {
+        "create_presentation": {"name": "x", "slides": [{"title": "a", "points": ["b"]}]},
+        "create_image": {"prompt": "a text to image generator"},
+        "web_search": {"query": "picture model"},
+    }[wrong]
+    engine = Decisions(
+        {"tool": wrong, "arguments": arguments},
+        {"tool": "make_project", "arguments": {"kind": "general", "name": "Notes"}},
+        {"answer": "Done: [Open project](https://example.com/x)."},
+    )
+    chat = create_chat(client, app, True)
+    app.state.chats.assistant.engine = engine
+    client.post(f"/api/text/chats/{chat['id']}/messages", json={"content": request_text})
+    result = finish(client, chat["id"])["messages"][-1]
+    assert [action["tool"] for action in result["actions"]] == ["make_project"]
+    assert result["content"] == "Done: Open project."
+    assert "make_project" in engine.messages[1][-1]["content"] and not app.state.store.list("file")
+
+
+def test_a_promise_after_the_first_half_is_not_the_end():
+    known = {"make_project", "create_presentation", "create_spreadsheet", "download_model"}
+    download = [{"tool": "download_model", "status": "completed"}]
+    wish = "find a picture model, download it and make a project with it"
+    assert "make_project" in forgotten_step(wish, download, known)
+    assert not forgotten_step(wish, [*download, {"tool": "make_project", "status": "completed"}], known)
+    # A finished file ends the work, also when the request happens to mention a project.
+    slides = [{"tool": "create_presentation", "status": "completed"}]
+    assert not forgotten_step("Make a presentation about our project", slides, known)
+    assert "create_presentation" in forgotten_step("Make a presentation about our project", [], known)
+    assert not forgotten_step("Download a small model", download, known)
+
+
+def test_ordinary_requests_keep_the_tool_the_model_chose():
+    known = {"make_project", "create_presentation", "web_search", "create_image"}
+    assert not better_tool("Make a presentation about our project", "create_presentation", {}, known)
+    assert not better_tool("What is the best AI model?", "web_search", {"query": "best AI model"}, known)
+    assert not better_tool("Paint a red fox", "create_image", {"prompt": "fox"}, known)
 
 
 def test_assistant_limits_are_user_owned_validated_and_copied(client, app):

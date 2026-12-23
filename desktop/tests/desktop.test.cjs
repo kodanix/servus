@@ -136,6 +136,35 @@ test("active tasks prevent update installation without losing the download", asy
   assert.equal(h.updater.allowDowngrade, false);
   assert.equal(h.updater.autoInstallOnAppQuit, false);
 });
+test("an update is unpacked before it is offered, and a failure there only makes it slower", async () => {
+  for (const failing of [false, true]) {
+    const h = harness();
+    let finish;
+    const files = [];
+    h.updates.prepare = (file) => {
+      files.push(file);
+      return new Promise((resolve, reject) => {
+        finish = failing ? () => reject(new Error("disk full")) : resolve;
+      });
+    };
+    h.updater.emit("update-downloaded", {
+      version: "0.20.0",
+      downloadedFile: "C:/new.exe",
+    });
+    assert.deepEqual(files, ["C:/new.exe"]);
+    assert.equal(h.updates.state.phase, "downloading");
+    assert.equal(await h.updates.install(), false);
+    finish();
+    await new Promise(setImmediate);
+    assert.equal(h.updates.state.phase, "ready");
+    assert.equal(await h.updates.install(), true);
+  }
+});
+test("only Windows unpacks an update in advance", async () => {
+  const { prepareUpdate } = require("../src/prepare-update.cjs");
+  await prepareUpdate("/tmp/does-not-exist", "linux");
+  await assert.rejects(prepareUpdate("/tmp/does-not-exist", "win32"));
+});
 test("automatic download is optional and ready updates require explicit idle close", async () => {
   const h = harness(false);
   h.updater.emit("update-available", { version: "0.20.0" });

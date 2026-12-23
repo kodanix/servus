@@ -21,6 +21,7 @@ const { Updates } = require("./updates.cjs");
 const { QuickCapture } = require("./quick-capture.cjs");
 const { Localization } = require("./localization.cjs");
 const { recoverWindow } = require("./recovery.cjs");
+const { prepareUpdate } = require("./prepare-update.cjs");
 const localization = new Localization(
   app.isPackaged
     ? path.join(app.getAppPath(), "locales")
@@ -396,6 +397,7 @@ if (ownInstance) {
         enabled: updateEnabled,
         publish,
         installedVersion: app.getVersion(),
+        prepare: prepareUpdate,
         onInstall: () => {
           allowQuit = true;
         },

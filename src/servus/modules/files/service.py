@@ -1,7 +1,7 @@
 """The person's files: what they attach to a chat and what Servus makes for them.
 
 Everything is an ordinary file in one folder, so it opens in Excel, Word or any other program
-and stays when a chat is deleted.
+and can be kept when a chat is deleted.
 """
 
 import re
@@ -54,8 +54,10 @@ class Files:
 
     def list(self, query="", kind=None):
         needle = query.strip().casefold()
+        chats = {row["id"] for row in self.store.list("chat")}
         rows = [
-            self.public(row)
+            # Left behind by a chat that is gone; the Files page offers to clear these up.
+            {**self.public(row), "leftover": bool(row.get("chat_id")) and row["chat_id"] not in chats}
             for row in self.store.list("file")
             if (not needle or needle in row["name"].casefold()) and (not kind or row["kind"] == kind)
         ]
@@ -173,7 +175,12 @@ class Files:
             record = self.store.get("file", identity)
             path = Path(record["path"])
             if path.parent == self.root:
-                path.unlink(missing_ok=True)
+                try:
+                    path.unlink(missing_ok=True)
+                except PermissionError:
+                    raise UserError(
+                        f"“{record['name']}” is open in another program. Close it and try again."
+                    ) from None
             self.store.remove_records([("file", identity)])
             self.extracted.pop(identity, None)
             return {"deleted": True}

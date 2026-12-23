@@ -178,3 +178,69 @@ def test_catalogue_failure_rolls_back_reference_updates_and_keeps_folder(client,
     finally:
         store.db.execute("DROP TRIGGER reject_chat_delete")
         store.db.commit()
+
+
+def picture(app, project, identity):
+    path = Path(project["folder"]) / "outputs" / f"{identity}.png"
+    path.write_bytes(b"png")
+    record = {"id": identity, "project_id": project["id"], "filename": path.name, "created_at": "2026-01-01"}
+    app.state.store.put("output", record)
+    return path
+
+
+def test_the_files_and_pictures_of_a_chat_can_go_with_it(client, app):
+    store, files = app.state.store, app.state.chats.files
+    project = client.post("/api/projects", json={"name": "Chat pictures"}).json()
+    chat, other = create(client), create(client, "Other")
+    mine = files.save("mine.txt", b"mine", origin="made", chat_id=chat["id"])
+    shared = files.save("shared.txt", b"shared", origin="added", chat_id=chat["id"])
+    theirs = files.save("theirs.txt", b"theirs", origin="made", chat_id=other["id"])
+    gone, stays = picture(app, project, "gone"), picture(app, project, "stays")
+    action = {"tool": "create_image", "arguments": {}, "status": "completed", "result": {"images": ["gone"]}}
+    chat["messages"] = [
+        {"id": "a", "role": "assistant", "content": "", "status": "completed", "actions": [action]}
+    ]
+    other["messages"] = [
+        {"id": "u", "role": "user", "content": "", "status": "completed", "files": [{"id": shared["id"]}]}
+    ]
+    app.state.chats.persist(chat)
+    app.state.chats.persist(other)
+    preview = client.get(f"/api/text/chats/{chat['id']}/deletion").json()
+    assert (preview["files"], preview["pictures"]) == (1, 1)
+    response = client.request(
+        "DELETE", f"/api/text/chats/{chat['id']}", json={"confirmation": chat["title"], "files": True}
+    )
+    assert response.status_code == 200, response.text
+    assert not (files.root / "mine.txt").exists() and not gone.exists() and stays.exists()
+    assert {row["id"] for row in files.list()} == {shared["id"], theirs["id"]}
+    # The shared file now belongs to the chat that still shows it.
+    assert store.get("file", shared["id"])["chat_id"] == other["id"]
+    assert mine["id"] not in json.dumps(files.list())
+
+
+def test_kept_files_are_not_called_leftovers_but_older_ones_are(client, app):
+    files = app.state.chats.files
+    chat = create(client)
+    files.save("kept.txt", b"kept", origin="made", chat_id=chat["id"])
+    files.save("old.txt", b"old", origin="made", chat_id="deleted-long-ago")
+    assert delete(client, chat).status_code == 200
+    listed = {row["name"]: row["leftover"] for row in client.get("/api/files").json()}
+    assert listed == {"kept.txt": False, "old.txt": True}
+
+
+def test_a_file_open_in_another_program_stops_the_deletion_with_a_reason(client, app, monkeypatch):
+    chat = create(client)
+    app.state.chats.files.save("open.xlsx.txt", b"open", origin="made", chat_id=chat["id"])
+    unlink = Path.unlink
+
+    def locked(path, *args, **options):
+        if path.name.startswith("open"):
+            raise PermissionError("in use")
+        return unlink(path, *args, **options)
+
+    monkeypatch.setattr(Path, "unlink", locked)
+    response = client.request(
+        "DELETE", f"/api/text/chats/{chat['id']}", json={"confirmation": chat["title"], "files": True}
+    )
+    assert response.status_code == 400 and "open in another program" in response.text
+    assert app.state.store.get("chat", chat["id"])

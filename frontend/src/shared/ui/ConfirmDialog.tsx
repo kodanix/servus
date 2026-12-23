@@ -9,6 +9,7 @@ export function ConfirmDialog({
   title,
   children,
   action,
+  ready = true,
   onConfirm,
   onClose,
 }: {
@@ -16,6 +17,8 @@ export function ConfirmDialog({
   children: ReactNode;
   /** The words on the button, such as "Delete chat". */
   action: string;
+  /** False while what will happen is still being looked up. */
+  ready?: boolean;
   onConfirm: () => Promise<unknown>;
   onClose: () => void;
 }) {
@@ -41,7 +44,7 @@ export function ConfirmDialog({
         <button
           type="button"
           className="button danger"
-          disabled={busy}
+          disabled={busy || !ready}
           onClick={async () => {
             setBusy(true);
             setError("");

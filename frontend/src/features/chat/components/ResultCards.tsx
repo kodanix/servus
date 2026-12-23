@@ -84,14 +84,22 @@ export function ResultCards({
               }
             />
           );
-        if (["create_project", "setup_image_project"].includes(action.tool)) {
+        if (
+          ["make_project", "create_project", "setup_image_project"].includes(
+            action.tool,
+          )
+        ) {
           const project = record(result.project ?? result);
           return text(project.id) && text(project.name) ? (
             <ActionCard
               key={action.id}
               icon={<Palette size={24} />}
               title={text(project.name)}
-              text={t("New project")}
+              text={
+                result.ready
+                  ? t("Ready. Just write what you want to see.")
+                  : t("New project")
+              }
               action={t("Open project")}
               onAction={() => onNavigate(`project:${text(project.id)}`)}
             />

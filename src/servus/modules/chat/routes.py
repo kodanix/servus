@@ -145,7 +145,7 @@ def text_router(chats, models, imports):
 
     @router.delete("/chats/{chat_id}")
     def delete(chat_id: str, request: DeleteChat):
-        return chats.deletion.delete(chat_id, request.confirmation)
+        return chats.deletion.delete(chat_id, request.confirmation, request.files)
 
     @router.patch("/chats/{chat_id}", response_model=ChatResponse, response_model_exclude_unset=True)
     def update(chat_id: str, request: ChatUpdate):

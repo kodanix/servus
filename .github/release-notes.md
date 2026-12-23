@@ -23,44 +23,30 @@ Not on Windows or Linux? Servus currently supports only these two systems.
 
 ## What is new in @VERSION
 
-**Servus makes things now.**
+**Updates no longer take Servus away.**
 
-- **Excel, Word, PDF and PowerPoint.** Ask "make an Excel table of my budget" and the finished
-  file appears in the chat, with real totals and charts. Drop your own files into the chat to ask
-  about them or change them. The new **Files** page keeps everything.
-- **Weather, exact calculation, pictures and memory** are built in: "what is the weather in
-  Vienna", "17.5% of 2340", "draw a cat in space", "remember that I like short answers".
-- **It really does it.** You see each step while Servus works. If a model only says that it did
-  something, Servus sends it back to work.
+- An update is now prepared while you keep working. The restart only takes a few seconds.
+- Until the last moment your installed version stays complete. If the computer turns off in the
+  middle of an update, Servus still opens.
+- **This one time** the update is still the older kind: Servus closes, a small window says that it
+  is updating, and it opens by itself after one to three minutes.
 
-**A new look on every page.**
+**Ask for a project, get a project.**
 
-- One clear menu with names instead of icons, tiles for what you want to make, and far less text.
-- A small animated opening screen, and one bar at the top instead of three: the Windows title and
-  the menu line are gone.
-- Two rings in the menu always show how much Servus uses and how busy the whole computer is.
-- Rarely needed options are folded away. Everything works in the dark and the light theme and in
-  small windows.
+- "Make a project that is a text to image generator" now really makes one, in any language: it
+  finds an image model, downloads it, creates the project and shows **Open project**. All that is
+  left is to write what you want to see. Before, this could end in a PowerPoint file.
+- Name a look or a model, such as "realistic photos", and Servus searches Hugging Face for it. Ask
+  for "a watercolor LoRA" and it finds and adds one.
 
-**Your own AI account, if you want.** Open **Models → Cloud AI**, choose OpenAI, Anthropic,
-Google, OpenRouter, Groq, Mistral or DeepSeek, and paste your key. Ollama and LM Studio on your
-computer work without one.
+**Deleting a chat cleans up.**
+
+- The files and pictures made in a chat are deleted with it. Untick the box to keep them.
+- **Files** offers to delete what earlier deleted chats left behind.
 
 **Fixed.**
 
-- Picture models could never be set up on a fresh install. "Draw a cat in space" now downloads what
-  it needs and paints, with nothing else to do.
-- Model downloads survive a lost or very slow connection: they continue where they stopped and show
-  how much is done. If the disk is too full, Servus says how much to free.
-- Asking for a model downloads that model, or says that there is none. It no longer picks an
-  unrelated one. Asking for Whisper sets up voice typing.
-- On Linux the chat engine could stay behind after Servus was closed by force and keep several
-  gigabytes of memory.
-- Web search, page reading, weather and downloads failed on computers where an antivirus program
-  or an office network checks secure connections. Servus now trusts what your computer trusts.
-- Small models took several gigabytes of memory more than they needed.
-- Training could not be started in the installed app.
-- The window flashed white while Servus opened.
+- When Servus was closed by force, parts of it could stay behind and keep memory busy.
 
 Good to know:
 

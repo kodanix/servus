@@ -118,14 +118,16 @@ more memory and can slow processing; it never raises the model-declared limit.
 
 ### Permanently delete a conversation
 
-Select a chat (or choose it under **Archived chats**), open **Chat settings >
-Conversation > Delete chat**, review its counts and type its exact name.
+Choose **Delete** in the menu of a chat in the list, or **Chat settings >
+Conversation > Delete chat**, and confirm. Files and pictures that were made or
+added in the chat are deleted with it unless you untick that; a file another
+chat also shows stays.
 Deletion removes its folder, messages, attached screenshots, owned task history
 and tool/approval records. Running work that uses the chat must finish or stop
 first. Other chats' reference settings are updated so they no longer select the
 deleted chat.
 
-Models, project downloads/outputs, exported backups and independent
+Models, projects and their other downloads/outputs, exported backups and independent
 copied/branched conversations stay. Previously copied information in another
 conversation is not erased. This is ordinary permanent file deletion, not secure
 disk erasure. Catalogue changes and cleanup intent commit together; if files are
@@ -135,8 +137,8 @@ cannot bypass the human confirmation; deletion is exposed through the UI/HTTP
 application service, not an agent tool.
 
 API: `GET /api/text/chats/{id}/deletion` previews counts;
-`DELETE /api/text/chats/{id}` accepts `{"confirmation":"Exact chat title"}` and
-returns `deleted`, `cleanup_pending` and an optional cleanup message. Existing
+`DELETE /api/text/chats/{id}` accepts `{"confirmation":"Exact chat title","files":true}`
+(`files` is false when left out) and returns `deleted`, `cleanup_pending` and an optional cleanup message. Existing
 archive/restore remains `PATCH /api/text/chats/{id}` with `archived`.
 
 Message actions share one compact row: copy, edit/retry or regenerate, and

@@ -96,6 +96,13 @@ checking/downloading is on by default and can be disabled. A downloaded update
 installs silently, without an installer window: choose **Restart and update**
 and Servus reopens on the new version, or simply close Servus while idle and the
 next start is already updated.
+
+On Windows the update is unpacked next to the installed version while you keep
+working (`Servus.next` beside the program folder). The restart then only swaps the
+two folders, which takes seconds, and removes the old one. The installed version
+stays complete until that moment, so an interrupted update cannot break it. It
+needs about 2 GB of free space for that time.
+
 Active downloads, model runs, and automations prevent the update restart. Linux
 package updates may ask for the OS administrator password.
 

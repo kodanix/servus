@@ -180,27 +180,30 @@ for (const archived of [false, true]) {
     await page
       .getByRole("button", { name: "Delete chat", exact: true })
       .click();
-    const dialog = page.getByRole("dialog", {
-      name: "Delete chat permanently?",
-    });
-    await expect(
-      dialog.getByText("Messages: 0 · Screenshots: 0 · Tasks: 0"),
-    ).toBeVisible();
-    await expect(
-      dialog.getByRole("button", { name: "Delete permanently" }),
-    ).toBeDisabled();
-    await dialog.getByLabel("Chat deletion confirmation").fill("incorrect");
-    await expect(
-      dialog.getByRole("button", { name: "Delete permanently" }),
-    ).toBeDisabled();
-    await dialog.getByRole("button", { name: "Keep chat" }).click();
+    const dialog = page.getByRole("dialog", { name: "Delete this chat?" });
+    await expect(dialog).toContainText(chat.title);
+    await expect(dialog.getByRole("checkbox")).toHaveCount(0);
+    await dialog.getByRole("button", { name: "Cancel" }).click();
     expect(
       (await page.request.get(`/api/text/chats/${chat.id}`)).ok(),
     ).toBeTruthy();
+    // What was added or made in the chat goes with it, unless the person keeps it.
+    for (const name of ["one", "two"])
+      await page.request.post(`/api/files?chat_id=${chat.id}`, {
+        headers: {
+          "X-Servus-Client": "1",
+          "X-File-Name": `${name}-${archived}.txt`,
+        },
+        data: Buffer.from("text"),
+      });
     await page
       .getByRole("button", { name: "Delete chat", exact: true })
       .click();
-    await dialog.getByLabel("Chat deletion confirmation").fill(chat.title);
+    const alsoFiles = dialog.getByRole("checkbox", {
+      name: "Also delete its files and pictures (2)",
+    });
+    await expect(alsoFiles).toBeChecked();
+    if (archived) await alsoFiles.uncheck();
     await page.setViewportSize({ width: 360, height: 800 });
     expect(
       await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
@@ -208,8 +211,15 @@ for (const archived of [false, true]) {
     await page.screenshot({
       path: `../artifacts/chat-delete-${archived ? "archived" : "active"}.png`,
     });
-    await dialog.getByRole("button", { name: "Delete permanently" }).click();
+    await dialog.getByRole("button", { name: "Delete chat" }).click();
     await expect(dialog).not.toBeVisible();
+    const left = (await (await page.request.get("/api/files")).json()).filter(
+      (file: { name: string }) => file.name.endsWith(`-${archived}.txt`),
+    );
+    expect(left).toHaveLength(archived ? 2 : 0);
+    expect(left.some((file: { leftover: boolean }) => file.leftover)).toBe(
+      false,
+    );
     await expect
       .poll(async () =>
         (await (await page.request.get("/api/text/chats")).json()).some(
