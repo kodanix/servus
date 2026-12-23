@@ -13,7 +13,34 @@ fs.writeFileSync(
     .replace("@VERSION@", version)
     .replace(/\r\n/g, "\n"),
 );
+// The Windows installer checks an unpacked update against these before it replaces anything.
+const payload = path.resolve(__dirname, "../resources/payload.nsh");
+function measure(folder) {
+  let files = 0,
+    bytes = 0;
+  for (const item of fs.readdirSync(folder, { withFileTypes: true })) {
+    const file = path.join(folder, item.name);
+    if (item.isDirectory()) {
+      const inside = measure(file);
+      files += inside.files;
+      bytes += inside.bytes;
+    } else {
+      files++;
+      bytes += fs.statSync(file).size;
+    }
+  }
+  return { files, bytes };
+}
 module.exports = {
+  afterPack: ({ electronPlatformName, appOutDir }) => {
+    if (electronPlatformName !== "win32") return;
+    const { files, bytes } = measure(appOutDir);
+    // One per cent less than the real size: the installer adds up whole kilobytes.
+    fs.writeFileSync(
+      payload,
+      `!define PAYLOAD_FILES ${files}\n!define PAYLOAD_KB ${Math.floor((bytes / 1024) * 0.99)}\n`,
+    );
+  },
   appId: "io.github.kodanix.servus",
   productName: "Servus",
   copyright: "Copyright © Servus contributors",

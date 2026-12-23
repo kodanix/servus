@@ -1,11 +1,12 @@
-// Windows only: update an installed Servus the way a person does and time every step.
-// node update_check.cjs <old installer> <new installer> <app|killed>
-//   app     the installed app downloads and installs the newest release itself
-//   killed  the window was ended by force before the new installer runs
+// Windows only: update an installed Servus the way the app does it and time every step.
+// node update_check.cjs <old installer> <new installer> <new version> <first|prepared|interrupted>
+//   first        a version that does not prepare updates installs the new one
+//   prepared     the new version is unpacked while Servus is open, then it restarts
+//   interrupted  the computer goes off in the middle; the old version must still open
 const { spawn, execFileSync } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
-const [, , oldInstaller, newInstaller, mode] = process.argv;
+const [, , oldInstaller, newInstaller, newVersion, mode] = process.argv;
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const started = Date.now();
 const log = (...parts) =>
@@ -45,26 +46,6 @@ async function page() {
   const list = await (await fetch("http://127.0.0.1:9444/json")).json();
   return list.find((item) => item.url.startsWith("servus://app"));
 }
-async function evaluate(expression) {
-  const socket = new WebSocket((await page()).webSocketDebuggerUrl);
-  await new Promise((resolve, reject) => {
-    socket.onopen = resolve;
-    socket.onerror = reject;
-  });
-  socket.send(
-    JSON.stringify({
-      id: 1,
-      method: "Runtime.evaluate",
-      params: { expression, awaitPromise: true, returnByValue: true },
-    }),
-  );
-  const answer = await new Promise((resolve) => {
-    socket.onmessage = (event) => resolve(JSON.parse(event.data));
-    socket.onclose = () => resolve(null);
-  });
-  socket.close();
-  return answer?.result?.result?.value;
-}
 async function until(check, seconds, what) {
   for (let index = 0; index < seconds; index++) {
     try {
@@ -76,66 +57,91 @@ async function until(check, seconds, what) {
   log("GAVE UP waiting for", what);
   return null;
 }
-(async () => {
-  log("installing the old version, exit code", await run(oldInstaller, ["/S"]));
-  const app = findApp();
-  log("installed", app, version(app));
+const fail = (message) => {
+  log("FAILED:", message);
+  process.exitCode = 1;
+};
+const alive = () => /Servus\.exe/i.test(processes());
+const open = async (app) => {
   spawn(app, ["--remote-debugging-port=9444"], {
     detached: true,
     stdio: "ignore",
   }).unref();
-  log("app opened:", !!(await until(page, 150, "the app")));
-  if (mode === "app") {
-    let last;
-    await until(
-      async () => {
-        const update = JSON.parse(
-          await evaluate(
-            "servusDesktop.status().then(s=>JSON.stringify(s.update))",
-          ),
-        );
-        if (update.phase !== last)
-          log("update", (last = update.phase), update.message);
-        return update.phase === "ready";
-      },
-      400,
-      "the download",
-    );
-    void evaluate("servusDesktop.installUpdate().then(()=>1)").catch(() => {});
-  } else {
-    execFileSync("taskkill", ["/F", "/IM", "Servus.exe"]);
-    await wait(1500);
-    log("after ending the window:\n" + processes());
-    void run(newInstaller, ["--updated", "/S", "--force-run"]).then((code) =>
-      log("installer exit code", code),
-    );
+  return !!(await until(page, 150, "the app"));
+};
+const update = ["--updated", "/S", "--force-run"];
+const picture = (name) =>
+  powershell(
+    `Add-Type -AssemblyName System.Windows.Forms,System.Drawing; $b=[Windows.Forms.Screen]::PrimaryScreen.Bounds; $i=New-Object Drawing.Bitmap $b.Width,$b.Height; [Drawing.Graphics]::FromImage($i).CopyFromScreen(0,0,0,0,$i.Size); $i.Save('${path.resolve(name)}')`,
+  );
+(async () => {
+  log("installed, exit code", await run(oldInstaller, ["/S"]));
+  const app = findApp();
+  const folder = path.dirname(app);
+  log(app, version(app));
+  if (!(await open(app))) return fail("the old version does not open");
+  if (mode === "prepared") {
+    const code = await run(newInstaller, ["--prepare", "/S"]);
+    log("prepared, exit code", code);
+    if (code !== 0) fail("not prepared");
+    if (!(await page())) fail("Servus closed while the update was prepared");
   }
-  log("update started");
-  let state;
-  const finish = Date.now() + 480000;
-  while (Date.now() < finish) {
-    const now = [
-      fs.existsSync(app) ? "program there" : "PROGRAM MISSING",
-      /Servus-?.*win|installer/i.test(processes())
-        ? "installer running"
-        : "no installer",
-    ].join(", ");
-    if (now !== state) log((state = now));
-    if (
-      fs.existsSync(app) &&
-      version(app).startsWith("0.25") &&
-      /Servus\.exe/.test(processes())
-    )
-      break;
-    await wait(1000);
+  // Without /F this is the X of the window.
+  execFileSync("taskkill", ["/IM", "Servus.exe"]);
+  await until(() => !alive(), 60, "Servus to close");
+  log("closed");
+  const begin = Date.now();
+  let missing = 0,
+    code = null,
+    shown = false;
+  const installer = spawn(newInstaller, update, { stdio: "ignore" });
+  installer.once("exit", (value) => (code = value));
+  while (code === null && Date.now() - begin < 480000) {
+    if (!fs.existsSync(app)) missing += 50;
+    await wait(50);
+    if (!shown && Date.now() - begin > 12000) {
+      shown = true;
+      picture(`${mode}.png`);
+      if (mode === "interrupted") {
+        execFileSync("taskkill", ["/F", "/PID", String(installer.pid)]);
+        await wait(1000);
+        log("installer ended by force");
+        break;
+      }
+    }
   }
-  await wait(15000);
-  log("end:", fs.existsSync(app) ? version(app) : "PROGRAM MISSING");
-  log(processes());
   log(
+    `update took ${((Date.now() - begin) / 1000).toFixed(0)}s, exit code ${code}, program missing for about ${missing} ms`,
+  );
+  if (missing > 5000) fail("the program was gone for too long");
+  if (mode === "interrupted") {
+    if (!(await open(app))) return fail("the old version no longer opens");
+    log("the old version still opens:", version(app));
+    execFileSync("taskkill", ["/IM", "Servus.exe"]);
+    await until(() => !alive(), 60, "Servus to close");
+    log("second try, exit code", await run(newInstaller, update));
+  } else if (code !== 0) fail("exit code " + code);
+  if (!version(app).startsWith(newVersion)) fail("still " + version(app));
+  if (!(await until(alive, 30, "Servus to open again")))
+    fail("Servus did not open again");
+  // Its private part answers only when every file is in place.
+  if (
+    !(await until(() => /python\.exe/i.test(processes()), 30, "the workspace"))
+  )
+    fail("no workspace");
+  log(processes());
+  const beside = fs
+    .readdirSync(path.dirname(folder))
+    .filter((name) => /^servus/i.test(name));
+  log("folders:", beside.join(", "));
+  if (beside.length !== 1) fail("something was left behind");
+  if (!fs.existsSync(path.join(folder, "Uninstall Servus.exe")))
+    fail("no uninstaller");
+  log(
+    "registered:",
     powershell(
-      `Get-ChildItem '${path.dirname(app)}' | select -First 40 | % { $_.Name }`,
+      "Get-ChildItem HKCU:/Software/Microsoft/Windows/CurrentVersion/Uninstall | Get-ItemProperty | ? DisplayName -eq 'Servus' | % DisplayVersion",
     ),
   );
-  process.exit(fs.existsSync(app) ? 0 : 1);
+  process.exit();
 })();
