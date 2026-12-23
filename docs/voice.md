@@ -6,6 +6,8 @@ Servus can read any text to you and turn recordings into text. Both happen on
 your computer. No account, no key, and nothing you listen to or record is sent
 anywhere.
 
+![The Voice page with ten voices, a speed slider and a text field.](assets/voice.png)
+
 ## Listen to an answer
 
 Press the **speaker** under an answer in a chat. The first time, Servus offers

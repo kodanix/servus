@@ -175,6 +175,12 @@ Yes. Set it up in **Settings → Voice**, then use the microphone button in
 the message box. Speech is processed on your computer. See
 [Voice dictation](dictation.md).
 
+### Can it read to me, or write down a recording?
+
+Yes. Press the speaker under an answer, or open **Models → Voice** to turn any
+text into an MP3 file. Add a recording to a chat to get its text. See
+[Voice](voice.md).
+
 ### Which languages does the app speak?
 
 The app's menus are available in English, Hungarian, Spanish, French,
