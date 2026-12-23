@@ -176,9 +176,7 @@ for (const language of codes)
       await page.reload();
       await expect(page.locator("main").first()).toBeVisible();
       await expect(page.locator("html")).toHaveAttribute("lang", language);
-      await expect(page).toHaveTitle(
-        translations["Servus — your local model workspace"],
-      );
+      await expect(page).toHaveTitle("Servus");
       await page.waitForTimeout(180);
       const leaks = await untranslated(page, translations);
       if (leaks.length) failures[section] = leaks;

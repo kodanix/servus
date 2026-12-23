@@ -15,9 +15,13 @@ function render(state) {
     state.startupError ||
     t(slow ? "The first start takes a little longer." : "Opening…");
   document.getElementById("actions").hidden = !state.startupError;
-  document
-    .getElementById("progress")
-    .toggleAttribute("hidden", !!state.startupError);
+  document.getElementById("scene").dataset.state = state.startupError
+    ? "error"
+    : state.ready
+      ? "ready"
+      : state.splashVisible
+        ? "opening"
+        : "waiting";
 }
 desktop.status().then(render);
 desktop.onStatus(render);

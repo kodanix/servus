@@ -600,44 +600,12 @@
   gap: 14px;
 }
 .meter {
-  --meter: var(--green);
   display: flex;
   align-items: center;
   gap: 16px;
   padding: 18px;
   border-radius: var(--radius-large);
   background: var(--surface);
-}
-.meter[data-tone="busy"] {
-  --meter: var(--amber);
-}
-.meter[data-tone="full"] {
-  --meter: var(--danger);
-}
-.meter svg {
-  width: 84px;
-  height: 84px;
-  flex: none;
-}
-.meter circle {
-  fill: none;
-  stroke: var(--raised);
-  stroke-width: 5;
-}
-.meter .meter-value {
-  stroke: var(--meter);
-  stroke-linecap: round;
-  transform: rotate(-90deg);
-  transform-origin: center;
-  transition: stroke-dashoffset 700ms var(--ease-out);
-}
-.meter[data-tone="off"] .meter-value {
-  stroke: none;
-}
-.meter text {
-  fill: var(--text);
-  font-size: 11px;
-  font-weight: 600;
 }
 .meter span {
   display: grid;
@@ -661,6 +629,7 @@
   padding: 0;
   border: 0;
 }
+.made-counts dd,
 .computer-facts dd {
   text-align: start;
 }

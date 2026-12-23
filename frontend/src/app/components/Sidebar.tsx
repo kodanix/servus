@@ -22,6 +22,7 @@ import type { Job, System } from "../../shared/api/types";
 import { t } from "../../shared/i18n";
 import { friendlyModelName } from "../../shared/lib/modelNames";
 import type { WorkspacePage } from "../../shared/navigation";
+import { UsageRings } from "./UsageRings";
 
 type Place = { id: WorkspacePage; label: string; icon: LucideIcon };
 
@@ -123,6 +124,7 @@ export function Sidebar({
         active={page === "text"}
         onOpen={() => setPage("text")}
       />
+      <UsageRings connected={connected} onOpen={() => setPage("insights")} />
       <footer className="sidebar-footer">
         <StatusCard
           connected={connected}

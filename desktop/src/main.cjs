@@ -13,6 +13,8 @@ const {
 const fs = require("node:fs");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
+const { once } = require("node:events");
+const { setTimeout: delay } = require("node:timers/promises");
 const { Backend } = require("./backend.cjs");
 const { Preferences } = require("./preferences.cjs");
 const { Updates } = require("./updates.cjs");
@@ -80,6 +82,7 @@ const state = () => ({
   dataDirectory: root,
   startupError: startupError ? t(startupError) : null,
   ready,
+  splashVisible: !!splash?.isVisible(),
   language: localization.locale,
   startupLabels: localization.startup(),
   quickCapture: quickCapture?.status(),
@@ -97,6 +100,12 @@ function handle(name, callback) {
     return callback(value);
   });
 }
+/** Load a hidden window and wait for its first picture. Shown earlier, it would be blank white. */
+async function loadHidden(target, url) {
+  const painted = once(target, "ready-to-show");
+  await target.loadURL(url);
+  await Promise.race([painted, delay(5000)]);
+}
 async function startBackend() {
   if (starting || ready) return state();
   starting = true;
@@ -105,7 +114,9 @@ async function startBackend() {
   try {
     await backend.start();
     ready = true;
-    await window.loadURL(origin + "/");
+    // The opening screen finishes its last movement while the app loads.
+    publish();
+    await Promise.all([loadHidden(window, origin + "/"), delay(650)]);
     window.show();
     window.focus();
     splash?.destroy();
@@ -491,7 +502,7 @@ if (ownInstance) {
         );
       }
       installMenu();
-      await splash.loadURL(startupURL);
+      await loadHidden(splash, startupURL);
       splash.show();
       await startBackend();
       if (preferences.value.automaticUpdates) {

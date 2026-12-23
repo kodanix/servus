@@ -2,6 +2,7 @@
   color: #f1f4fa;
   background: #0a1220;
   color-scheme: dark;
+  --spring: cubic-bezier(0.3, 1.5, 0.5, 1);
   font:
     15px/1.5 Inter,
     "Segoe UI",
@@ -25,38 +26,154 @@ main {
   text-align: center;
 }
 .stage {
-  animation: arrive 620ms cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  position: relative;
+  width: 200px;
+  height: 200px;
+  margin-block-start: 14px;
+}
+.disc {
+  position: absolute;
+  inset: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 30%, #35578f, #1b2c4a 72%);
+  animation: open 480ms var(--spring) both;
+}
+.orbit {
+  position: absolute;
+  inset: 0;
+  fill: none;
+  stroke-width: 5;
+  stroke-linecap: round;
+  animation: turn 1.5s linear infinite;
+}
+.track {
+  stroke: #17243a;
+}
+.arc {
+  stroke: #ff9f4d;
+  stroke-dasharray: 24 100;
+  animation: stretch 1.9s ease-in-out infinite;
+  transition: stroke-dasharray 380ms ease-out;
+}
+.window {
+  position: absolute;
+  inset: -20px 22px 22px;
+  overflow: hidden;
+  border-radius: 0 0 78px 78px;
 }
 .mark {
-  display: block;
-  width: 136px;
-  height: 136px;
+  position: absolute;
+  inset-block-end: -4px;
+  inset-inline-start: 50%;
+  width: 164px;
+  height: 164px;
+  margin-inline-start: -82px;
   object-fit: contain;
-  animation: bob 2.6s 620ms ease-in-out infinite;
+  transform-origin: 50% 100%;
+  animation:
+    rise 760ms 260ms var(--spring) both,
+    look 3.4s 1.2s ease-in-out infinite;
+}
+.sparks i {
+  --turn: calc(var(--n) * 45deg);
+  position: absolute;
+  inset: calc(50% - 4px);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--colour);
+  opacity: 0;
+  transform: rotate(var(--turn)) translateY(-60px);
+  animation: burst 700ms 520ms ease-out;
+}
+.sparks i:nth-child(1) {
+  --n: 0.5;
+  --colour: #ff9f4d;
+}
+.sparks i:nth-child(2) {
+  --n: 1.4;
+  --colour: #8ab4ff;
+}
+.sparks i:nth-child(3) {
+  --n: 2.3;
+  --colour: #ffc48f;
+}
+.sparks i:nth-child(4) {
+  --n: 3.4;
+  --colour: #6ee7b7;
+}
+.sparks i:nth-child(5) {
+  --n: 4.6;
+  --colour: #ff9f4d;
+}
+.sparks i:nth-child(6) {
+  --n: 5.7;
+  --colour: #8ab4ff;
+}
+.sparks i:nth-child(7) {
+  --n: 6.6;
+  --colour: #6ee7b7;
+}
+.sparks i:nth-child(8) {
+  --n: 7.5;
+  --colour: #ffc48f;
 }
 h1 {
-  margin: 14px 0 0;
-  font-size: 24px;
-  font-weight: 650;
-  letter-spacing: -0.4px;
+  display: flex;
+  margin: 18px 0 6px;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  line-height: 1.2;
 }
-.tie {
-  width: 46px;
-  margin-block: 18px 12px;
-  fill: #ff9f4d;
+h1 span {
+  animation: hop 520ms var(--spring) both;
 }
-.knot {
-  fill: #ffc48f;
+h1 span:nth-child(1) {
+  animation-delay: 560ms;
 }
-.wing {
-  transform-box: fill-box;
-  animation: flutter 1.1s ease-in-out infinite;
+h1 span:nth-child(2) {
+  animation-delay: 610ms;
 }
-.left {
-  transform-origin: right center;
+h1 span:nth-child(3) {
+  animation-delay: 660ms;
 }
-.right {
-  transform-origin: left center;
+h1 span:nth-child(4) {
+  animation-delay: 710ms;
+}
+h1 span:nth-child(5) {
+  animation-delay: 760ms;
+}
+h1 span:nth-child(6) {
+  animation-delay: 810ms;
+}
+
+/* The window is not on the screen yet: hold the first frame, or nobody sees him arrive. */
+[data-state="waiting"] * {
+  animation-play-state: paused !important;
+}
+/* Ready: the ring closes and he hops once, while the app opens behind. */
+[data-state="ready"] .arc {
+  stroke-dasharray: 100 100;
+  animation: none;
+}
+[data-state="ready"] .mark {
+  animation: cheer 520ms ease-out both;
+}
+[data-state="ready"] .sparks i {
+  animation: again 620ms 80ms ease-out;
+}
+/* Something went wrong: everything stands still and the text explains it. */
+[data-state="error"] .orbit,
+[data-state="error"] .sparks {
+  display: none;
+}
+[data-state="error"] .mark {
+  animation: none;
+}
+[data-state="error"] .stage {
+  margin-block: 0 -20px;
+  zoom: 0.62;
 }
 #message {
   margin: 0;
@@ -71,7 +188,6 @@ h1 {
   gap: 8px;
   margin-block-start: 18px;
 }
-#progress[hidden],
 #actions[hidden] {
   display: none;
 }
@@ -97,28 +213,91 @@ button:focus-visible {
   outline: 3px solid #8ab4ff;
   outline-offset: 3px;
 }
-@keyframes arrive {
+@keyframes open {
   from {
     opacity: 0;
-    transform: translateY(26px) scale(0.8);
+    transform: scale(0.3);
   }
 }
-@keyframes bob {
-  50% {
-    transform: translateY(-6px);
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
   }
 }
-@keyframes flutter {
+@keyframes stretch {
   50% {
-    transform: scaleX(0.62);
+    stroke-dasharray: 62 100;
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(105%);
+  }
+}
+@keyframes look {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: rotate(-4deg);
+  }
+  40% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes cheer {
+  35% {
+    transform: translateY(-16px) scale(1.04);
+  }
+  70% {
+    transform: translateY(0) scale(1.03, 0.96);
+  }
+}
+@keyframes burst {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--turn)) translateY(-60px) scale(0.4);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--turn)) translateY(-122px) scale(1);
+  }
+}
+@keyframes again {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--turn)) translateY(-70px) scale(0.4);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--turn)) translateY(-122px) scale(1.2);
+  }
+}
+@keyframes hop {
+  from {
+    opacity: 0;
+    transform: translateY(22px) rotate(8deg);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .stage,
-  .mark {
+  .disc,
+  .mark,
+  .sparks i,
+  .orbit,
+  h1 span,
+  [data-state="ready"] .mark,
+  [data-state="ready"] .sparks i {
     animation: none;
   }
-  .wing {
+  .arc {
     animation: breathe 2s ease-in-out infinite;
   }
   @keyframes breathe {

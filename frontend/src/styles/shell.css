@@ -11,19 +11,7 @@ body {
   inset: 0 0 auto;
   height: var(--titlebar);
   z-index: 40;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding-inline: 14px;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 600;
-  user-select: none;
   -webkit-app-region: drag;
-}
-.titlebar img {
-  width: 18px;
-  height: 18px;
 }
 .app-shell {
   height: 100dvh;
@@ -186,6 +174,42 @@ body {
   min-height: 32px;
   padding-inline-start: 18px;
   font-size: 14px;
+}
+
+.usage-rings {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 8px 8px 0;
+  background: var(--inset);
+}
+.usage-rings button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 5px 6px;
+  border-radius: var(--radius-small);
+  text-align: start;
+}
+.usage-rings button:hover {
+  background: var(--raised);
+}
+.usage-rings button:hover circle:first-child {
+  stroke: color-mix(in srgb, var(--control-line) 50%, var(--raised));
+}
+.usage-rings .ring {
+  width: 38px;
+  height: 38px;
+}
+.usage-rings .ring text {
+  font-size: 13px;
+}
+.usage-rings span {
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
 }
 
 .sidebar-footer {

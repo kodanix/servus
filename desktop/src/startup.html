@@ -11,17 +11,25 @@
     <link rel="stylesheet" href="startup.css" />
   </head>
   <body>
-    <main>
-      <div class="stage">
-        <img class="mark" src="icon.png" alt="Servus" />
+    <main id="scene" data-state="waiting">
+      <div class="stage" id="progress">
+        <svg class="orbit" viewBox="0 0 200 200" aria-hidden="true">
+          <circle class="track" cx="100" cy="100" r="90" />
+          <circle class="arc" cx="100" cy="100" r="90" pathLength="100" />
+        </svg>
+        <div class="disc"></div>
+        <div class="sparks" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <!-- He rises from behind the edge of the disc, which hides him until then. -->
+        <div class="window">
+          <img class="mark" src="icon.png" alt="" />
+        </div>
       </div>
-      <h1>Servus</h1>
-      <!-- The bow tie flutters for as long as something is happening. -->
-      <svg id="progress" class="tie" viewBox="0 0 64 28" aria-hidden="true">
-        <path class="wing left" d="M28 14 L5 3 Q1 14 5 25 Z" />
-        <path class="wing right" d="M36 14 L59 3 Q63 14 59 25 Z" />
-        <rect class="knot" x="26" y="8" width="12" height="12" rx="4" />
-      </svg>
+      <h1 dir="ltr" aria-label="Servus">
+        <span>S</span><span>e</span><span>r</span><span>v</span><span>u</span
+        ><span>s</span>
+      </h1>
       <p id="message" role="status">Opening…</p>
       <div id="actions" hidden>
         <button id="retry">Try again</button>

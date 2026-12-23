@@ -60,7 +60,7 @@ test("startup retry errors keep the selected language and direction", async () =
   language.setLocale("ar");
   const elements = new Map();
   const element = (key) => {
-    if (!elements.has(key)) elements.set(key, { toggleAttribute: () => {} });
+    if (!elements.has(key)) elements.set(key, { dataset: {} });
     return elements.get(key);
   };
   const document = {
@@ -86,4 +86,5 @@ test("startup retry errors keep the selected language and direction", async () =
   assert.equal(document.documentElement.dir, "rtl");
   assert.equal(element("retry").textContent, language.t("Try again"));
   assert.equal(element("message").textContent, "Dependency diagnostic");
+  assert.equal(element("scene").dataset.state, "error");
 });

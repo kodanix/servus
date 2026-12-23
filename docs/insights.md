@@ -7,6 +7,11 @@ shows how busy the computer is and what you made, **Storage** what fills your
 disk, **Speed test** how fast a model answers here, and **History** what Servus
 did.
 
+The two rings at the bottom of the menu are always there. **Servus** is what the app
+itself uses, **This computer** is everything together. Each ring shows the part that
+is fullest (processor, working memory or graphics card); point at it to see which.
+It turns yellow from 75% and red from 90%. Press a ring to open this page.
+
 ## Now
 
 The page shows stored image/chat counts, recorded input/output tokens, jobs

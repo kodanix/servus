@@ -77,21 +77,27 @@ test("computer meters follow each reading, its thresholds and missing readings",
   ] as const) {
     state.load(value);
     await expect(memory).toContainText(`${value}%`);
-    await expect(memory).toHaveAttribute("data-tone", tone);
+    await expect(memory.locator(".ring")).toHaveAttribute("data-tone", tone);
     await expect(
       memory.getByRole("meter", { name: "Working memory", exact: true }),
     ).toHaveAttribute("aria-valuenow", String(value));
   }
   await expect(tile(page, "Processor")).toContainText("12%");
-  await expect(tile(page, "Processor")).toHaveAttribute("data-tone", "fine");
+  await expect(tile(page, "Processor").locator(".ring")).toHaveAttribute(
+    "data-tone",
+    "fine",
+  );
   await expect(tile(page, "Disk space")).toContainText("80%");
-  await expect(tile(page, "Disk space")).toHaveAttribute("data-tone", "busy");
+  await expect(tile(page, "Disk space").locator(".ring")).toHaveAttribute(
+    "data-tone",
+    "busy",
+  );
   // A computer without graphics memory has no meter for it.
   await expect(tile(page, "Graphics memory")).toHaveCount(0);
   state.graphics(8000000000);
   await expect(tile(page, "Graphics memory")).toContainText("25%");
   state.fail();
-  await expect(memory).toHaveAttribute("data-tone", "off");
+  await expect(memory.locator(".ring")).toHaveAttribute("data-tone", "off");
   await expect(memory).toContainText("No reading right now");
   await expect(memory).not.toContainText("90%");
   await expect(computer(page).getByRole("meter")).toHaveCount(0);
@@ -103,13 +109,19 @@ test("computer meters are readable in both themes, narrow layouts and reduced mo
   const state = await fixture(page);
   state.load(98);
   const memory = tile(page, "Working memory");
-  await expect(memory).toHaveAttribute("data-tone", "full");
-  await expect(tile(page, "Processor")).toHaveAttribute("data-tone", "fine");
-  await expect(tile(page, "Disk space")).toHaveAttribute("data-tone", "busy");
+  await expect(memory.locator(".ring")).toHaveAttribute("data-tone", "full");
+  await expect(tile(page, "Processor").locator(".ring")).toHaveAttribute(
+    "data-tone",
+    "fine",
+  );
+  await expect(tile(page, "Disk space").locator(".ring")).toHaveAttribute(
+    "data-tone",
+    "busy",
+  );
   await page.emulateMedia({ reducedMotion: "reduce" });
   expect(
     await memory
-      .locator(".meter-value")
+      .locator(".ring-value")
       .evaluate((el) => parseFloat(getComputedStyle(el).transitionDuration)),
   ).toBeLessThan(0.01);
   for (const theme of ["dark", "light"]) {
@@ -180,4 +192,46 @@ test("computer meters are readable in both themes, narrow layouts and reduced mo
     ).toBeLessThanOrEqual(width);
   }
   await page.screenshot({ path: "../artifacts/computer-load-mobile.png" });
+});
+
+test("the menu always shows what Servus and the whole computer use", async ({
+  page,
+}) => {
+  const state = await fixture(page);
+  const servus = page.getByRole("button", {
+    name: /^How much of your computer Servus uses/,
+  });
+  const whole = page.getByRole("button", {
+    name: /^How busy your whole computer is/,
+  });
+  // The fullest part counts: half of 20% processor and 1 of 10 GB are both 10%.
+  await expect(servus).toContainText("10%");
+  await expect(whole).toContainText("20%");
+  await expect(whole).toHaveAccessibleName(/20%, Working memory$/);
+  // Servus uses 45% of the processor here while the slightly older reading for the whole
+  // computer says 12%: the computer is never shown as less busy than Servus alone.
+  state.load(90);
+  await expect(whole).toHaveAccessibleName(/90%, Working memory$/);
+  await expect(whole.locator(".ring")).toHaveAttribute("data-tone", "full");
+  await expect(servus).toHaveAccessibleName(/45%, Processor$/);
+
+  await page.getByRole("button", { name: "Chat", exact: true }).click();
+  await whole.click();
+  await expect(computer(page)).toBeVisible();
+
+  state.fail();
+  await expect(whole).toHaveAccessibleName(/No reading right now$/);
+  await expect(whole).not.toContainText("90%");
+
+  // Both stay complete in a short window and in the phone menu.
+  for (const [width, height] of [
+    [1440, 600],
+    [320, 640],
+  ]) {
+    await page.setViewportSize({ width, height });
+    const menu = page.getByRole("button", { name: "Open menu", exact: true });
+    if (await menu.isVisible()) await menu.click();
+    await expect(servus).toBeInViewport({ ratio: 1 });
+    await expect(whole).toBeInViewport({ ratio: 1 });
+  }
 });

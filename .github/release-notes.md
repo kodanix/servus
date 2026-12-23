@@ -36,7 +36,9 @@ Not on Windows or Linux? Servus currently supports only these two systems.
 **A new look on every page.**
 
 - One clear menu with names instead of icons, tiles for what you want to make, and far less text.
-- A small animated opening screen, and a window that matches the app.
+- A small animated opening screen, and one bar at the top instead of three: the Windows title and
+  the menu line are gone.
+- Two rings in the menu always show how much Servus uses and how busy the whole computer is.
 - Rarely needed options are folded away. Everything works in the dark and the light theme and in
   small windows.
 
@@ -58,6 +60,7 @@ computer work without one.
   or an office network checks secure connections. Servus now trusts what your computer trusts.
 - Small models took several gigabytes of memory more than they needed.
 - Training could not be started in the installed app.
+- The window flashed white while Servus opened.
 
 Good to know:
 

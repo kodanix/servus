@@ -41,13 +41,17 @@ library. The original Servus butler mascot is documented in
 ## Layout and controls
 
 - **Menu.** Chat, Create, Files and Models, then **More** with Tasks,
-  Automations, Train, Add-ons and Performance. The chats are listed below it. The
-  strip at the bottom shows which model is awake and opens Settings. Below 760 px
+  Automations, Train, Add-ons and Performance. The chats are listed below it. Two
+  rings at the bottom show what Servus uses and how busy the whole computer is. The
+  strip below them shows which model is awake and opens Settings. Below 760 px
   the menu is a drawer behind the button in the corner.
 - **Window.** The desktop app draws its own title bar; the system's window buttons
-  sit on top of it and follow the theme.
+  sit on top of it and follow the theme. There is no system title or menu line.
+- **Opening screen** in `desktop/src/startup.*`: Servus rises out of a disc, a ring
+  runs around him while the app loads, and it closes when the app is ready. Windows
+  are shown only after their first picture is painted, so nothing flashes white.
 - **Shared parts** in `frontend/src/shared/ui`: `PageHeader`, `Tabs`, `Tile`,
-  `Menu`, `Modal`, `ConfirmDialog`, `EmptyState`, `SearchField`, `SettingRow` and
+  `Menu`, `Modal`, `ConfirmDialog`, `EmptyState`, `Ring`, `SearchField`, `SettingRow` and
   `SwitchRow`. Use them before adding a new style. `.row-list` is the one list
   style for saved things; rarely used actions go into the **…** menu of a row.
 - **Settings** is one dialog with sections. It saves immediately.
