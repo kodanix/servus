@@ -6,8 +6,62 @@ import json
 from servus.core.config import UserError
 from servus.modules.chat.attachments import attachment_context
 
+# How much of earlier work a follow-up needs: enough to say "make it a PDF" or "now in blue".
+PAST_ACTIONS, PAST_ARGUMENT, PAST_RESULT = 4, 1200, 400
 
-def completed_turns(messages):
+
+def files_note(files):
+    return "".join(f"\n\n[Attached file: {item['name']}. Use read_file to read it.]" for item in files or [])
+
+
+def past_actions(message):
+    """Earlier tool calls in the model's own format, so it goes on using tools the same way."""
+
+    def shorter(value):
+        if isinstance(value, str):
+            return value if len(value) <= PAST_ARGUMENT else value[:PAST_ARGUMENT] + "…"
+        if isinstance(value, list):
+            return [shorter(item) for item in value[:40]]
+        if isinstance(value, dict):
+            return {key: shorter(item) for key, item in value.items()}
+        return value
+
+    done = [action for action in message.get("actions") or [] if action["status"] == "completed"]
+    result = []
+    for index, action in enumerate(done[-PAST_ACTIONS:]):
+        identity = f"past_{message['id'][:8]}_{index}"
+        outcome = action.get("result")
+        if isinstance(outcome, dict) and set(outcome) == {"job"}:
+            outcome = outcome["job"].get("result")
+        if isinstance(outcome, dict) and isinstance(outcome.get("file"), dict):
+            outcome = {"saved_as": outcome["file"].get("name")}
+        text = json.dumps(outcome, ensure_ascii=False)
+        result += [
+            {
+                "role": "assistant",
+                "content": "",
+                "tool_calls": [
+                    {
+                        "id": identity,
+                        "type": "function",
+                        "function": {
+                            "name": action["tool"],
+                            "arguments": json.dumps(shorter(action.get("arguments") or {}), ensure_ascii=False),
+                        },
+                    }
+                ],
+            },
+            {
+                "role": "tool",
+                "tool_call_id": identity,
+                "name": action["tool"],
+                "content": text if len(text) <= PAST_RESULT else text[:PAST_RESULT] + "…",
+            },
+        ]
+    return result
+
+
+def completed_turns(messages, *, actions=False):
     turns = []
     for index in range(len(messages) - 1):
         user, assistant = messages[index : index + 2]
@@ -21,8 +75,10 @@ def completed_turns(messages):
                 [
                     {
                         "role": "user",
-                        "content": attachment_context(user["content"], user.get("attachments", [])),
+                        "content": attachment_context(user["content"], user.get("attachments", []))
+                        + files_note(user.get("files")),
                     },
+                    *(past_actions(assistant) if actions else []),
                     {"role": "assistant", "content": assistant["content"]},
                 ]
             )

@@ -3,7 +3,9 @@
 import ipaddress
 import json
 import socket
+import threading
 import time
+from contextlib import contextmanager
 
 import httpx
 
@@ -12,6 +14,64 @@ from servus.infrastructure.providers.endpoint import validate_endpoint
 
 MAX_EVENT = 512 * 1024
 MAX_OUTPUT = 2 * 1024 * 1024
+REPLY_SECONDS = 600
+# Reasoning models can stay silent for a while before their first word.
+SILENCE_SECONDS = 180
+STOPPED = "Stopped. The text so far is kept. The service may still charge for this reply."
+
+
+def response_items(messages):
+    """Chat messages in the item format of the OpenAI Responses API."""
+    items = []
+    for message in messages:
+        if message["role"] == "tool":
+            items.append(
+                {
+                    "type": "function_call_output",
+                    "call_id": message["tool_call_id"],
+                    "output": message["content"],
+                }
+            )
+            continue
+        if message.get("content"):
+            items.append({"role": message["role"], "content": message["content"]})
+        for call in message.get("tool_calls") or []:
+            items.append({"type": "function_call", "call_id": call["id"], **call["function"]})
+    return items
+
+
+def rejection_detail(response, key):
+    """The service's own short explanation of a refused request, without the key."""
+    try:
+        body = b"".join(response.iter_bytes())[:20000]
+        error = json.loads(body)
+        error = error[0] if isinstance(error, list) and error else error
+        detail = error.get("error", error)
+        text = detail.get("message") if isinstance(detail, dict) else detail
+        text = " ".join(str(text or "").replace(key, "[key]").split())
+        return text[:300]
+    except Exception:
+        return ""
+
+
+@contextmanager
+def closes_when_cancelled(context, response):
+    """A silent connection must not make Stop wait for the next byte."""
+    done = threading.Event()
+
+    def watch():
+        cancel = getattr(context, "cancel", None)
+        while cancel is not None and not done.wait(0.2):
+            if cancel.is_set():
+                response.close()
+                return
+
+    watcher = threading.Thread(target=watch, daemon=True)
+    watcher.start()
+    try:
+        yield
+    finally:
+        done.set()
 
 
 def stream_events(response, context, started):
@@ -22,9 +82,9 @@ def stream_events(response, context, started):
     for chunk in response.iter_bytes():
         for offset in range(0, len(chunk), 8192):
             context.check()
-            if time.monotonic() - started > 180:
+            if time.monotonic() - started > REPLY_SECONDS:
                 raise OutcomeUnknown(
-                    "The provider exceeded the three-minute reply limit. Partial text is kept; provider billing may continue."
+                    "The provider exceeded the ten-minute reply limit. Partial text is kept; provider billing may continue."
                 )
             pending.extend(chunk[offset : offset + 8192])
             while (end := pending.find(b"\n")) >= 0:
@@ -93,7 +153,7 @@ class ProviderHTTP:
     def client(self):
         return httpx.Client(
             transport=self.transport,
-            timeout=httpx.Timeout(30, connect=10, read=5),
+            timeout=httpx.Timeout(30, connect=15, read=SILENCE_SECONDS),
             follow_redirects=False,
             trust_env=False,
         )
@@ -128,16 +188,18 @@ class ProviderHTTP:
             ) from None
 
     @staticmethod
-    def check_status(status, *, generation):
+    def check_status(status, *, generation, detail=""):
         if 200 <= status < 300:
             return
+        detail = f" The service says: {detail}" if detail else ""
         if status in {401, 403}:
             raise UserError(
-                "The provider rejected this key or model access. Reconnect it in Models > Providers."
+                "This API key was not accepted. Check the key in Models > Cloud AI." + detail
             )
         if status == 429:
             raise UserError(
-                "The provider's rate or credit limit was reached. Check its account and try again later."
+                "The service's rate or credit limit was reached. Check your account there, or try again later."
+                + detail
             )
         if 300 <= status < 400:
             raise UserError(
@@ -148,43 +210,24 @@ class ProviderHTTP:
                 "The provider failed after receiving the request. Its billing outcome is unknown; check provider usage before retrying."
             )
         raise UserError(
-            f"The provider rejected the request (HTTP {status}). Check the model ID and supported parameters."
+            f"The service did not accept the request (HTTP {status}). Try another of its models." + detail
         )
 
     def stream(self, connection, model, key, messages, settings, context, on_text, tools=()):
         native = connection["kind"] == "openai"
         body = {"model": model["remote_model_id"], "stream": True}
         if native:
-            body.update(input=messages, max_output_tokens=settings["max_tokens"], store=False)
+            body.update(
+                input=response_items(messages), max_output_tokens=settings["max_tokens"], store=False
+            )
             if tools:
-                body["tools"] = [
-                    {
-                        "type": "function",
-                        "name": t["name"],
-                        "description": t["description"],
-                        "parameters": t["arguments"],
-                        "strict": False,
-                    }
-                    for t in tools
-                ]
-                body["parallel_tool_calls"] = False
+                body["tools"] = [{"type": "function", **t["function"], "strict": False} for t in tools]
         else:
             body.update(
                 messages=messages, max_tokens=settings["max_tokens"], stream_options={"include_usage": True}
             )
             if tools:
-                body["tools"] = [
-                    {
-                        "type": "function",
-                        "function": {
-                            "name": t["name"],
-                            "description": t["description"],
-                            "parameters": t["arguments"],
-                        },
-                    }
-                    for t in tools
-                ]
-                body["parallel_tool_calls"] = False
+                body["tools"] = list(tools)
         if model.get("temperature_supported"):
             body["temperature"] = settings.get("temperature", 0.7)
         url, headers, extensions = self.request_target(
@@ -203,8 +246,11 @@ class ProviderHTTP:
                 dispatched = True
                 with client.stream(
                     "POST", url, headers=headers, extensions=extensions, json=body
-                ) as response:
-                    self.check_status(response.status_code, generation=True)
+                ) as response, closes_when_cancelled(context, response):
+                    detail = (
+                        rejection_detail(response, key) if 400 <= response.status_code < 500 else ""
+                    )
+                    self.check_status(response.status_code, generation=True, detail=detail)
                     request_id = response.headers.get("x-request-id", "")[:200] or None
                     for payload in stream_events(response, context, started):
                         if payload == "[DONE]":
@@ -220,7 +266,9 @@ class ProviderHTTP:
                                 usage = usage_fields(result.get("usage"))
                                 for output in result.get("output", []):
                                     if output.get("type") == "function_call":
-                                        calls[output.get("call_id", "0")] = {
+                                        identity = output.get("call_id") or f"call_{len(calls)}"
+                                        calls[identity] = {
+                                            "id": identity,
                                             "name": output.get("name"),
                                             "arguments": output.get("arguments", ""),
                                         }
@@ -238,16 +286,17 @@ class ProviderHTTP:
                         else:
                             usage.update(usage_fields(event.get("usage")))
                             for choice in event.get("choices", []):
-                                delta = choice.get("delta", {})
+                                delta = choice.get("delta") or {}
                                 text += delta.get("content") or ""
-                                for item in delta.get("tool_calls", []):
+                                for item in delta.get("tool_calls") or []:
                                     call = calls.setdefault(
-                                        str(item.get("index", 0)), {"name": "", "arguments": ""}
+                                        str(item.get("index", 0)), {"id": "", "name": "", "arguments": ""}
                                     )
-                                    fn = item.get("function", {})
+                                    call["id"] = item.get("id") or call["id"]
+                                    fn = item.get("function") or {}
                                     call["name"] += fn.get("name") or ""
                                     call["arguments"] += fn.get("arguments") or ""
-                        if len(text.encode("utf-8")) + len(json.dumps(calls)) > MAX_OUTPUT or len(calls) > 1:
+                        if len(text.encode("utf-8")) + len(json.dumps(calls)) > MAX_OUTPUT or len(calls) > 16:
                             raise OutcomeUnknown(
                                 "The provider exceeded the reply or tool-call limit. No tool was executed."
                             )
@@ -258,33 +307,27 @@ class ProviderHTTP:
                 raise OutcomeUnknown(
                     "The provider stream ended before completion. Partial text is kept; check usage before retrying."
                 )
-            tool = None
-            if calls:
-                call = next(iter(calls.values()))
-                arguments = json.loads(call["arguments"])
-                if not isinstance(arguments, dict) or call["name"] not in {t["name"] for t in tools}:
-                    raise OutcomeUnknown(
-                        "The provider returned an invalid tool call. No tool was executed; check its usage before retrying."
-                    )
-                tool = {"tool": call["name"], "arguments": arguments}
+            for index, call in enumerate(calls.values()):
+                call["id"] = call["id"] or f"call_{index}"
             return {
                 "content": text,
-                "tool": tool,
+                "tool_calls": list(calls.values()),
                 "usage": usage,
                 "request_id": request_id,
                 "seconds": round(time.monotonic() - started, 3),
             }
         except Cancelled:
             if dispatched:
-                raise OutcomeUnknown(
-                    "Stopped after the provider received the request. Partial text is kept; its billing outcome is unknown. Check provider usage before retrying."
-                ) from None
+                raise OutcomeUnknown(STOPPED) from None
             raise
         except UserError:
             raise
         except Exception:
             if dispatched:
+                stopped = getattr(getattr(context, "cancel", None), "is_set", lambda: False)()
                 raise OutcomeUnknown(
-                    "The provider connection was interrupted. Partial text is kept and the billing outcome is unknown; do not retry blindly."
+                    STOPPED
+                    if stopped
+                    else "The connection to the service broke off. The text so far is kept. The service may still charge for this reply."
                 ) from None
             raise UserError("The provider could not be reached. Check its connection settings.") from None

@@ -376,7 +376,12 @@ class AppTools:
         if r.type == "text":
             # About 0.62 GB per billion parameters at the usual Q4 quality.
             largest = self.model_room() / 1.2 / 0.62 / 1024**3 or None
-            sizes = [size for size in (14, 8, 7, 4, 3, 1.5) if not largest or size <= largest][:3]
+            asked = set(re.findall(r"[a-z]+", r.query.lower()))
+            if asked & {"tiny", "smallest", "lightweight", "mini"}:
+                largest = min(largest or 2, 2)
+            elif asked & {"small", "smaller", "little", "light", "fast"}:
+                largest = min(largest or 4, 4)
+            sizes = [size for size in (14, 8, 7, 4, 3, 1.5, 1) if not largest or size <= largest][:3]
             queries = [f"{queries[0]} {size:g}b" for size in sizes] + queries
         found = {}
         try:

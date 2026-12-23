@@ -136,6 +136,17 @@ class LlamaServer:
             "--chat-template-kwargs",
             '{"enable_thinking":false}',
             "--no-slots",
+            # Keeps a few recent conversations ready without taking gigabytes of memory.
+            "--cache-ram",
+            "1024",
+            # Repeated text, such as the cells of a table being changed, is predicted from the
+            # conversation itself and only verified. Results are the same, up to three times faster.
+            "--spec-type",
+            "ngram-simple",
+            "--spec-ngram-simple-size-n",
+            "6",
+            "--spec-ngram-simple-size-m",
+            "16",
         ]
         if config["threads"]:
             args += ["--threads", str(config["threads"]), "--threads-batch", str(config["threads"])]

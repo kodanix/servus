@@ -3,33 +3,28 @@ import json
 import pytest
 
 from servus.core.config import UserError
-from servus.modules.assistant.discovery import CORE, ToolDiscovery
-from servus.modules.assistant.runner import compact_schema
+from servus.modules.assistant.toolset import CHAT_TOOLS, Toolset, catalog_of
 
 
-def test_tool_discovery_reduces_schema_overhead_and_cannot_expand_permissions(app):
-    catalog = [
-        {
-            "name": tool.name,
-            "description": tool.description,
-            "arguments": compact_schema(tool.schema.model_json_schema()),
-            "mutates": tool.mutates,
-        }
-        for tool in app.state.chats.assistant.tools.tools.values()
-    ]
-    discovery = ToolDiscovery(catalog, "Hello")
-    # Discovery itself plus the few tools people ask for first, in any language.
-    assert [item["name"] for item in discovery.catalog()] == ["discover_tools", *CORE]
-    assert len(discovery.instructions()) < len(json.dumps(catalog)) * 0.4
-    result = discovery.discover({"names": ["list_projects"]})
-    assert result["tools"][0]["name"] == "list_projects"
-    assert any(item["name"] == "list_projects" for item in discovery.catalog())
-    restricted = ToolDiscovery([catalog[0]])
-    with pytest.raises(UserError):
-        restricted.discover({"names": ["definitely_unavailable"]})
-    for tool in catalog:
-        discovery.discover({"names": [tool["name"]]})
-        assert len(discovery.catalog()) <= 9
+def test_the_shown_tools_are_few_and_the_rest_stay_reachable_but_not_wider(app):
+    catalog = catalog_of(app.state.app_tools.tools.values())
+    toolset = Toolset(catalog, CHAT_TOOLS)
+    definitions = toolset.definitions()
+    names = [item["function"]["name"] for item in definitions]
+    assert names == [*CHAT_TOOLS, "more_tools", "use_tool"]
+    text = json.dumps(definitions)
+    assert len(text) < 9000 and len(text) < len(json.dumps(catalog)) * 0.3
+    assert "request_id" not in text and "maxLength" not in text
+    found = toolset.find({"need": "delete a project"})
+    assert "request_project_deletion" in [tool["name"] for tool in found["tools"]]
+    call = {"name": "request_project_deletion", "arguments": {"project_id": "p"}}
+    assert toolset.resolve("use_tool", call) == ("request_project_deletion", {"project_id": "p"})
+    # Forwarding grants nothing: a tool outside the given catalogue does not exist.
+    restricted = Toolset(catalog[:1])
+    assert "more_tools" not in [item["function"]["name"] for item in restricted.definitions()]
+    for name, arguments in (("create_project", {}), ("use_tool", call)):
+        with pytest.raises(UserError, match="no tool called"):
+            restricted.resolve(name, arguments)
 
 
 def test_summary_index_search_pagination_and_atomic_rollback(client, app, monkeypatch):

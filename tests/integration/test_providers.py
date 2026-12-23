@@ -24,6 +24,9 @@ class Context:
         if self.cancelled:
             raise Cancelled()
 
+    def update(self, *_, **__):
+        pass
+
 
 @pytest.fixture
 def provider_store(settings):
@@ -215,13 +218,18 @@ def test_native_tool_call_normalizes_to_existing_executor(provider_store):
     service, _, model = setup_provider(provider_store, lambda request: httpx.Response(200, text=sse(event)))
     tools = [
         {
-            "name": "list_models",
-            "description": "List",
-            "arguments": {"type": "object", "properties": {"type": {"type": "string"}}},
+            "type": "function",
+            "function": {
+                "name": "list_models",
+                "description": "List",
+                "parameters": {"type": "object", "properties": {"type": {"type": "string"}}},
+            },
         }
     ]
-    decision = service.decide(model, [{"role": "user", "content": "List models"}], Context(), tools)
-    assert json.loads(decision) == {"tool": "list_models", "arguments": {"type": "text"}}
+    reply = service.converse(
+        model, [{"role": "user", "content": "List models"}], tools, Context(), lambda *_: None
+    )
+    assert reply["tool_calls"] == [{"id": "c1", "name": "list_models", "arguments": '{"type":"text"}'}]
 
 
 def test_compatible_stream_uses_chat_completion_endpoint(provider_store):
@@ -287,7 +295,7 @@ def test_stop_preserves_uncertain_usage(provider_store):
     def stop(*_):
         context.cancelled = True
 
-    with pytest.raises(OutcomeUnknown, match="Stopped after"):
+    with pytest.raises(OutcomeUnknown, match="may still charge"):
         service.reply(model, snapshot(), SETTINGS, context, stop)
     assert service.usage()[0]["status"] == "outcome_unknown"
     assert len(calls) == 1
@@ -375,7 +383,7 @@ def test_router_never_falls_back_to_local_engine(provider_store):
     local = SimpleNamespace(reply=lambda *_: pytest.fail("No paid-to-local fallback"))
     router = ModelRouter(provider_store, local, service)
     assert router.lane(router.resolve(model["id"])) == "provider"
-    with pytest.raises(UserError, match="rejected"):
+    with pytest.raises(UserError, match="key was not accepted"):
         router.reply(model, snapshot(), SETTINGS, Context(), lambda *_: None)
 
 
@@ -428,9 +436,12 @@ def test_oversized_unterminated_event_is_stopped(provider_store):
 def test_native_tool_schemas_count_towards_admission(provider_store):
     called = []
     service, _, model = setup_provider(provider_store, lambda r: called.append(r) or httpx.Response(200))
-    tools = [{"name": "large", "description": "x" * 40000, "arguments": {"type": "object"}}]
+    large = {"name": "large", "description": "x" * 40000, "parameters": {"type": "object"}}
+    tools = [{"type": "function", "function": large}]
     with pytest.raises(UserError, match="context"):
-        service.decide(model, [{"role": "user", "content": "hello"}], Context(), tools)
+        service.converse(
+            model, [{"role": "user", "content": "hello"}], tools, Context(), lambda *_: None
+        )
     assert not called
 
 
@@ -472,17 +483,17 @@ def test_unavailable_vault_cannot_claim_key_was_deleted():
         vault.delete("fake-reference", "system")
 
 
-def test_queued_decision_rechecks_tool_support(provider_store):
+def test_a_model_without_tool_support_simply_answers(provider_store):
+    seen = []
     service, public, model = setup_provider(
-        provider_store, lambda r: pytest.fail("No dispatch after capability revocation")
+        provider_store,
+        lambda r: seen.append(json.loads(r.content)) or httpx.Response(200, text=success_events()),
     )
     request = Connection.model_validate({key: public[key] for key in Connection.model_fields})
     request.models[0].tools = False
     service.update(public["id"], request)
-    with pytest.raises(UserError, match="disabled"):
-        service.decide(
-            model,
-            [{"role": "user", "content": "hi"}],
-            Context(),
-            [{"name": "test", "description": "Test", "arguments": {"type": "object"}}],
-        )
+    tool = {"type": "function", "function": {"name": "test", "parameters": {"type": "object"}}}
+    reply = service.converse(
+        model, [{"role": "user", "content": "hi"}], [tool], Context(), lambda *_: None
+    )
+    assert reply["content"] == "hello" and not seen[0].get("tools")

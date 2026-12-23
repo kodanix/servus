@@ -87,6 +87,7 @@ def test_startup_reconciles_before_retry_or_dispatch(settings):
 
 def test_tool_deadline_stops_waiting_and_cancels_descendants(settings):
     from servus.modules.assistant.session import run_tool_session
+    from servus.modules.assistant.toolset import Toolset
 
     settings.prepare()
     store = Store(settings)
@@ -94,20 +95,21 @@ def test_tool_deadline_stops_waiting_and_cancels_descendants(settings):
     release, entered = threading.Event(), threading.Event()
 
     class Engine:
-        def decide_tools(self, *args):
-            return {"tool": "slow", "arguments": {}}
+        def converse(self, *args):
+            return {"tool_calls": [{"id": "1", "name": "slow", "arguments": "{}"}]}
 
     def invoke(*args):
         entered.set()
         release.wait(5)
         return {"completed": True}
 
+    slow = {"name": "slow", "description": "Slow", "arguments": {"type": "object"}, "mutates": True}
     try:
         parent = jobs.submit(
             "agent",
             "Bounded tool wait",
             lambda c: run_tool_session(
-                Engine(), {}, [], c, [{"name": "slow", "mutates": True}], invoke, max_seconds=0.5
+                Engine(), {}, [], c, Toolset([slow]), invoke, max_seconds=0.5
             ),
             lane="assistant",
         )

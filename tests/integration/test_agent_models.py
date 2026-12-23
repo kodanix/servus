@@ -47,7 +47,7 @@ def test_search_uses_keywords_and_prefers_models_this_computer_can_run(app, monk
     )
     computer(app, monkeypatch, ram=16)
     tools = app.state.app_tools
-    result = tools.search(ModelSearch(query="Find a good small coding model on Hugging Face"), ACTOR)
+    result = tools.search(ModelSearch(query="Find a good coding model on Hugging Face"), ACTOR)
     # The sentence became keywords, the type was worked out, and the giant model is left out.
     assert all("coder" in query and "good" not in query for query in asked)
     assert [row["id"] for row in result["results"]] == [
@@ -55,6 +55,9 @@ def test_search_uses_keywords_and_prefers_models_this_computer_can_run(app, monk
         "maker/Coder-1.5B-GGUF",
     ]
     assert result["results"][0]["size"] == "7B" and 'type "text"' in result["next"]
+    # "Small" is a wish, not a word to look for.
+    small = tools.search(ModelSearch(query="small coding model"), ACTOR)
+    assert [row["id"] for row in small["results"]] == ["maker/Coder-1.5B-GGUF"]
     # A strong graphics card may take the big one too.
     computer(app, monkeypatch, ram=32, vram=24)
     strong = tools.search(ModelSearch(query="coding model"), ACTOR)

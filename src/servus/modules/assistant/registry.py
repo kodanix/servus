@@ -96,7 +96,7 @@ def register_models(tools):
     )
     tools.add(
         "import_model",
-        "Download a model from Hugging Face into Servus and wait until it is ready. Only \"source\" is needed; the right file is chosen automatically.",
+        'Download a model from Hugging Face into Servus and wait until it is ready. Only "source" is needed; the right file is chosen automatically.',
         s.ModelImport,
         tools.import_hub,
         mutates=True,

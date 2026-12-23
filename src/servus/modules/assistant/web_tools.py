@@ -1,9 +1,18 @@
 """Web capabilities shared by Chat and explicitly granted workflow agents."""
 
-from servus.modules.assistant.schemas import Empty
+from pydantic import Field
+
+from servus.infrastructure.web.weather import weather
+from servus.modules.assistant.schemas import Args, Empty
 from servus.modules.web_access.schemas import URL, BrowserAction, Download, ImageID, Search
 
+
+class Weather(Args):
+    place: str = Field(min_length=2, max_length=100, description="Town, e.g. Budapest")
+
+
 WEB_TOOL_NAMES = {
+    "weather",
     "web_search",
     "web_read",
     "download_file",
@@ -28,16 +37,23 @@ def register_web_tools(tools, web):
     definitions = (
         (
             "web_search",
-            "Find websites by topic keywords. Not for a URL already supplied by the user: use web_read for that. Returns titles/URLs/snippets; does not read the actual source page.",
+            "Search the internet by keywords. Use for news, prices, recent or unknown facts. Then web_read the best result.",
             Search,
             lambda r, a: web.client.search(r.query, r.limit),
             False,
         ),
         (
             "web_read",
-            "Fetch readable text from a public webpage. Returns source URL; use browser_open for dynamic sites.",
+            "Read one web page by its full address.",
             URL,
             lambda r, a: web.client.read(r.url),
+            False,
+        ),
+        (
+            "weather",
+            "Weather now and for the next days in a town.",
+            Weather,
+            lambda r, a: weather(web.client, r.place),
             False,
         ),
         (

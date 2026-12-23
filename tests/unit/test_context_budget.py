@@ -6,7 +6,6 @@ import pytest
 from servus.core.config import UserError
 from servus.core.context_budget import largest_fit, within_budgets
 from servus.infrastructure.llama_cpp.estimator import MIB, parse_estimate
-from servus.modules.assistant.context import prepare_assistant_context, tool_result_content
 from servus.modules.chat.context import prepare_context
 from servus.modules.chat.memory import plan_context
 from servus.modules.providers.context import ProviderTokenizer
@@ -76,14 +75,6 @@ def test_compaction_off_preserves_input_and_stops_before_shortening():
     fitted, usage = prepare_context(ProviderTokenizer(), snapshot, 4096, 512)
     assert usage["omitted_turns"] == 1
     assert fitted["messages"][-1]["content"] == "Current request"
-
-
-def test_assistant_compaction_off_keeps_complete_tool_payload():
-    value = {"text": "x" * 40000}
-    message = {"role": "user", "content": tool_result_content(value, compact=False)}
-    assert "x" * 40000 in message["content"]
-    with pytest.raises(UserError, match="Nothing was trimmed"):
-        prepare_assistant_context([message], ProviderTokenizer().apply_chat_template, 4096, compact=False)
 
 
 def test_provider_capacity_ignores_local_hardware():

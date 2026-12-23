@@ -35,13 +35,10 @@ class ModelRouter:
             return {"provider": True}
         return self.local.preload(model, settings, context)
 
-    def decide(self, model, messages, context):
-        return self.decide_tools(model, messages, context, [])
-
-    def decide_tools(self, model, messages, context, tools):
-        if self.lane(model) == "provider":
-            return self.providers.decide(model, messages, context, tools)
-        return self.local.decide(model, messages, context)
+    def converse(self, model, messages, tools, context, on_update):
+        """One assistant turn with native tool calls, on this computer or at a connected service."""
+        engine = self.providers if self.lane(model) == "provider" else self.local
+        return engine.converse(model, messages, tools, context, on_update)
 
     def unload(self):
         self.local.unload()

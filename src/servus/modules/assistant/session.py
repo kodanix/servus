@@ -1,4 +1,8 @@
-"""One bounded tool loop for interactive assistants and saved workflow agents."""
+"""One bounded tool loop for chats and saved workflow agents.
+
+The model speaks its own native tool-call format. Text it writes appears while it is written;
+a tool that fails is explained to the model, which may correct itself or answer honestly.
+"""
 
 import copy
 import hashlib
@@ -9,37 +13,17 @@ import time
 from servus.core.assistant_limits import DEFAULT_ASSISTANT_STEPS
 from servus.core.config import Cancelled, OutcomeUnknown, UserError
 from servus.core.identity import now, uid
-from servus.modules.assistant.context import tool_result_content
+from servus.modules.assistant.context import RESULT_CHARACTERS, tool_result_content
+from servus.modules.assistant.toolset import MORE
 
 # Small local models often need a second and third try at a tool's arguments.
-MAX_FAILURES = 4
+MAX_FAILURES = 5
 # Longest wait for one started job, such as a model download on a slow connection.
 MAX_JOB_WAIT = 6 * 3600
-
-
-def parse_decision(raw):
-    if isinstance(raw, dict):
-        value = raw
-    else:
-        raw = re.sub(r"^\s*<think>.*?</think>\s*", "", str(raw), flags=re.S).strip()
-        if raw.startswith("```json") and raw.endswith("```"):
-            raw = raw[7:-3].strip()
-        elif raw.startswith("```") and raw.endswith("```"):
-            raw = raw[3:-3].strip()
-        try:
-            value = json.loads(raw)
-        except (ValueError, TypeError) as exc:
-            raise UserError("The model did not return a valid tool decision. Try another model.") from exc
-    if isinstance(value, dict):
-        if set(value) == {"answer"} and isinstance(value["answer"], str) and value["answer"].strip():
-            return value
-        if (
-            set(value) == {"tool", "arguments"}
-            and isinstance(value["tool"], str)
-            and isinstance(value["arguments"], dict)
-        ):
-            return value
-    raise UserError("Return exactly tool/arguments or answer, without extra fields.")
+SEARCH_UNAVAILABLE = (
+    "Web search did not return anything useful, so I could not look this up. "
+    "Give me the address of a page and I will read it, or try again in a few minutes."
+)
 
 
 def wait_job(job_id, context, deadline):
@@ -74,211 +58,269 @@ def wait_job(job_id, context, deadline):
     raise UserError("The task reached its time limit and was stopped.")
 
 
-def run_tool_session(
-    engine,
-    model,
-    messages,
-    context,
-    catalog,
-    invoke,
-    on_step=None,
-    *,
-    max_steps=DEFAULT_ASSISTANT_STEPS,
-    max_seconds=300,
-    request_prefix=None,
-    check=None,
-    on_context=None,
-    discovery=None,
-):
-    """Invoke receives (name, arguments, request_id); on_step receives action snapshots."""
-    actions, cached = [], {}
-    known = {item["name"]: item for item in catalog}
-    failures = 0
-    deadline = time.monotonic() + max_seconds
-    prefix = request_prefix or context.record["id"]
+def started_job(result):
+    """The job a tool started, when its result is one."""
+    if not isinstance(result, dict):
+        return None
+    if result.get("job_id"):
+        return result["job_id"]
+    return result.get("id") if result.get("status") in {"queued", "running"} and result.get("kind") else None
 
-    def notify():
-        if on_step:
-            on_step(copy.deepcopy(actions))
 
-    def limited(content=None):
-        completed = sum(a["status"] == "completed" for a in actions)
-        return {
-            "content": content
-            or (
-                f"Reached this run's {max_steps}-step budget. {completed} tool actions completed; "
-                "their results are saved in the action details. Review those results before continuing."
-            ),
-            "actions": actions,
-            "finish_reason": "step_limit",
-            "step_limit": max_steps,
-        }
+def spoken_call(text, known):
+    """A tool call written as plain text. Small models sometimes forget the markers around it."""
+    text = re.sub(r"^```(?:json)?\s*|\s*```$|</?tool_call>", "", text.strip()).strip()
+    if not text.startswith("{"):
+        return None
+    try:
+        value, _ = json.JSONDecoder().raw_decode(text)
+    except ValueError:
+        return None
+    arguments = value.get("arguments", value.get("parameters"))
+    if value.get("name") not in known or not isinstance(arguments, dict):
+        return None
+    return {"id": "", "name": value["name"], "arguments": json.dumps(arguments, ensure_ascii=False)}
 
-    # A final, answer-only decision is reserved outside the action budget.
-    # It cannot dispatch another tool, even if the model ignores the instruction.
-    for step in range(max_steps + 1):
-        context.check()
-        if check:
-            check()
-        if time.monotonic() >= deadline:
-            raise UserError("The agent reached its time limit. Completed results are kept.")
-        final = step == max_steps
-        decision_messages = copy.deepcopy(messages)
-        catalog = discovery.catalog() if discovery else catalog
-        if discovery:
-            known = {**discovery.allowed, **{item["name"]: item for item in catalog}}
-            decision_messages[0]["content"] += discovery.instructions()
-        remaining = max_steps - step
-        instruction = (
-            "RUN BUDGET: No tool calls remain. Return only an answer summarizing verified results "
-            "and any unfinished work. Do not claim unfinished tasks succeeded."
-            if final
-            else f"RUN BUDGET: {remaining} decisions remain. Answer as soon as the requested work is done."
-        )
-        if decision_messages and decision_messages[0]["role"] == "system":
-            decision_messages[0]["content"] += "\n\n" + instruction
-        else:
-            decision_messages.insert(0, {"role": "system", "content": instruction})
-        with context.manager.child_scope(context.record["id"]):
-            lane = engine.lane(model) if hasattr(engine, "lane") else "compute"
 
-            def decide(child, decision_messages=decision_messages, final=final, catalog=catalog):
-                if hasattr(engine, "decide_tools"):
-                    return engine.decide_tools(model, decision_messages, child, [] if final else catalog)
-                return engine.decide(model, decision_messages, child)
+class ToolSession:
+    def __init__(
+        self,
+        engine,
+        model,
+        messages,
+        context,
+        toolset,
+        invoke,
+        *,
+        on_step=None,
+        on_text=None,
+        on_context=None,
+        check=None,
+        max_steps=DEFAULT_ASSISTANT_STEPS,
+        max_seconds=300,
+        request_prefix=None,
+        result_characters=RESULT_CHARACTERS,
+    ):
+        self.engine, self.model, self.context, self.toolset = engine, model, context, toolset
+        self.messages = copy.deepcopy(messages)
+        self.invoke = invoke
+        self.on_step, self.on_text, self.on_context, self.check = on_step, on_text, on_context, check
+        self.max_steps = max_steps
+        self.deadline = time.monotonic() + max_seconds
+        self.prefix = request_prefix or context.record["id"]
+        self.result_characters = result_characters
+        self.actions, self.cached = [], {}
 
-            thinking = context.manager.submit("text", "Choosing the next action", decide, lane=lane)
-        decision_job = wait_job(thinking["id"], context, deadline)
-        if on_context and decision_job.get("assistant_context"):
-            on_context(decision_job["assistant_context"])
-        raw = decision_job["result"]
-        try:
-            choice = parse_decision(raw)
-        except UserError as exc:
-            if final:
-                return limited()
-            failures += 1
-            if failures >= 3:
-                raise
-            messages.extend(
-                [
-                    {"role": "assistant", "content": str(raw)[:8000]},
-                    {"role": "user", "content": str(exc)},
-                ]
+    def guard(self):
+        self.context.check()
+        if self.check:
+            self.check()
+
+    def notify(self):
+        if self.on_step:
+            self.on_step(copy.deepcopy(self.actions))
+
+    def show(self, content):
+        # A tool call written as text is for Servus, not for the person.
+        if self.on_text and content and not content.lstrip().startswith(("{", "```json", "<tool")):
+            self.on_text(content)
+
+    def think(self, tools, note=None):
+        """One model turn as its own job on the lane the model needs."""
+        # The note goes last, so everything before it stays in the engine's memory.
+        messages = [*self.messages, {"role": "user", "content": note}] if note else list(self.messages)
+
+        def turn(child):
+            return self.engine.converse(
+                self.model,
+                messages,
+                tools,
+                child,
+                lambda content, _usage: self.show(content),
             )
-            continue
-        if "answer" in choice:
-            if final:
-                return limited(choice["answer"])
-            return {"content": choice["answer"], "actions": actions}
-        if final:
-            return limited()
+
+        lane = self.engine.lane(self.model) if hasattr(self.engine, "lane") else "compute"
+        with self.context.manager.child_scope(self.context.record["id"]):
+            job = self.context.manager.submit("text", "Thinking", turn, lane=lane)
+        done = wait_job(job["id"], self.context, self.deadline)
+        if self.on_context and done.get("assistant_context"):
+            self.on_context(done["assistant_context"])
+        return done["result"]
+
+    def act(self, name, arguments):
+        """Run one tool as a cancellable job and wait for whatever it started."""
         action = {
             "id": uid(),
-            "tool": choice["tool"],
-            "arguments": choice["arguments"],
+            "tool": name,
+            "arguments": arguments,
             "status": "running",
             "created_at": now(),
         }
-        actions.append(action)
-        notify()
-        fingerprint = hashlib.sha256(json.dumps(choice, sort_keys=True).encode()).hexdigest()
+        self.actions.append(action)
+        self.notify()
         try:
-            if choice["tool"] not in known:
-                raise UserError("This tool is not available to this agent.")
-            context.check()
-            if check:
-                check()
-            if discovery:
-                discovery.used(choice["tool"])
-            if discovery and choice["tool"] == "discover_tools":
-                result = discovery.discover(choice["arguments"])
-            elif (
-                known[choice["tool"]].get("mutates") or choice["tool"] == "web_search"
-            ) and fingerprint in cached:
-                result = cached[fingerprint]
-                action["reused"] = True
+            name, arguments = self.toolset.resolve(name, arguments)
+            action.update(tool=name, arguments=arguments)
+            self.guard()
+            if name == MORE["name"]:
+                result = self.toolset.find(arguments)
             else:
-                tool_name, arguments = choice["tool"], copy.deepcopy(choice["arguments"])
-                request_id = prefix + ":" + fingerprint[:20]
-
-                def call(child, name=tool_name, values=arguments, identity=request_id):
-                    child.check()
-                    if check:
-                        check()
-                    with child.manager.child_scope(child.record["id"]):
-                        return invoke(name, values, identity)
-
-                with context.manager.child_scope(context.record["id"]):
-                    dispatched = context.manager.submit(
-                        "tool-call", "Running " + tool_name, call, lane="tool"
-                    )
-                action["dispatch_job_id"] = dispatched["id"]
-                notify()
-                result = wait_job(dispatched["id"], context, deadline)["result"]
-                child_id = (
-                    (
-                        result.get("job_id")
-                        or (
-                            result.get("id")
-                            if result.get("status") in {"queued", "running"} and result.get("kind")
-                            else None
-                        )
-                    )
-                    if isinstance(result, dict)
-                    else None
-                )
-                if child_id:
-                    action["job_id"] = child_id
-                    notify()
-                    # A download or a generation takes as long as it takes. Its waiting time is
-                    # not the model's working time, so it must not use up the run's time limit.
-                    waited = time.monotonic()
-                    result = {"job": wait_job(child_id, context, waited + MAX_JOB_WAIT)}
-                    deadline += time.monotonic() - waited
-                if known[choice["tool"]].get("mutates") or choice["tool"] == "web_search":
-                    cached[fingerprint] = result
+                result = self.dispatch(action, name, arguments)
             action.update(status="completed", result=result, finished_at=now())
-            failures = 0
         except OutcomeUnknown:
             action.update(status="outcome_unknown", finished_at=now())
-            notify()
+            self.notify()
             raise
         except UserError as exc:
             action.update(status="failed", error=str(exc), finished_at=now())
-            result = {"error": str(exc)}
-            failures += 1
-        notify()
-        if (
-            action.get("reused")
-            and choice["tool"] == "web_search"
-            and isinstance(result, dict)
-            and result.get("status") == "unavailable"
-        ):
-            return {
-                "content": "Web search is temporarily unavailable or returned no relevant results. I could not verify this topic. Give me a direct website URL to read, or try a different query later.",
-                "actions": actions,
+            result = {"error": str(exc), "next": "Correct this and call a tool again."}
+        self.notify()
+        return action, result
+
+    def dispatch(self, action, name, arguments):
+        fingerprint = hashlib.sha256(json.dumps([name, arguments], sort_keys=True).encode()).hexdigest()
+        # Repeating the very same change or search would only repeat its effect or its failure.
+        reusable = self.toolset.allowed[name].get("mutates") or name == "web_search"
+        if reusable and fingerprint in self.cached:
+            action["reused"] = True
+            return self.cached[fingerprint]
+        request_id = f"{self.prefix}:{fingerprint[:20]}"
+
+        def call(child):
+            child.check()
+            if self.check:
+                self.check()
+            with child.manager.child_scope(child.record["id"]):
+                return self.invoke(name, copy.deepcopy(arguments), request_id)
+
+        with self.context.manager.child_scope(self.context.record["id"]):
+            dispatched = self.context.manager.submit("tool-call", "Running " + name, call, lane="tool")
+        action["dispatch_job_id"] = dispatched["id"]
+        self.notify()
+        result = wait_job(dispatched["id"], self.context, self.deadline)["result"]
+        child_id = started_job(result)
+        if child_id:
+            action["job_id"] = child_id
+            self.notify()
+            # A download or a generation takes as long as it takes. Its waiting time is
+            # not the model's working time, so it must not use up the run's time limit.
+            waited = time.monotonic()
+            result = {"job": wait_job(child_id, self.context, waited + MAX_JOB_WAIT)}
+            self.deadline += time.monotonic() - waited
+        if reusable:
+            self.cached[fingerprint] = result
+        return result
+
+    def remember_calls(self, reply, calls):
+        self.messages.append(
+            {
+                "role": "assistant",
+                "content": reply.get("content") or "",
+                "tool_calls": [
+                    {
+                        "id": call["id"],
+                        "type": "function",
+                        "function": {"name": call["name"], "arguments": call["arguments"]},
+                    }
+                    for call in calls
+                ],
             }
-        if isinstance(result, dict) and result.get("confirmation_required"):
-            return {
-                "content": result.get("message", "Waiting for confirmation in Servus."),
-                "actions": actions,
-                "approval_id": result.get("approval_id"),
-                "awaiting_confirmation": True,
-            }
-        if failures >= MAX_FAILURES:
-            raise UserError(
-                "Several actions in a row did not work. Check the action details before trying again."
-            )
-        messages.extend(
-            [
-                {"role": "assistant", "content": json.dumps(choice, ensure_ascii=False)},
-                {
-                    "role": "user",
-                    "content": tool_result_content(
-                        result, model.get("context_options", {}).get("auto_compact", True)
-                    ),
-                },
-            ]
         )
-    raise AssertionError("The answer-only decision must finish the session.")
+
+    def remember_result(self, call, result):
+        if isinstance(result, dict) and set(result) == {"job"}:
+            result = result["job"].get("result")
+        self.messages.append(
+            {
+                "role": "tool",
+                "tool_call_id": call["id"],
+                "name": call["name"],
+                "content": tool_result_content(result, self.result_characters),
+            }
+        )
+
+    def finished(self, content, **extra):
+        return {"content": content, "actions": self.actions, **extra}
+
+    def summary(self):
+        done = sum(action["status"] == "completed" for action in self.actions)
+        return f"I stopped here. {done} of {len(self.actions)} steps worked; open the steps above to see each result."
+
+    def closing(self, note, **extra):
+        """A last answer without tools, so a run always ends with words and never with an error."""
+        try:
+            content = (self.think([], note).get("content") or "").strip()
+        except (Cancelled, OutcomeUnknown):
+            raise
+        except UserError:
+            content = ""
+        return self.finished(content or self.summary(), **extra)
+
+    def run(self):
+        failures = 0
+        tools = self.toolset.definitions()
+        names = {tool["function"]["name"] for tool in tools}
+        for step in range(self.max_steps):
+            self.guard()
+            if time.monotonic() >= self.deadline:
+                return self.finished(self.summary(), finish_reason="time_limit")
+            reply = self.think(tools)
+            calls = reply.get("tool_calls") or []
+            if not calls:
+                spoken = spoken_call(reply.get("content") or "", names)
+                if spoken:
+                    calls, reply = [spoken], {"content": ""}
+            if not calls:
+                content = (reply.get("content") or "").strip()
+                if content:
+                    return self.finished(content)
+                if step and self.actions:
+                    return self.closing("Tell me in one or two sentences what you did and what came out.")
+                failures += 1
+                if failures >= 2:
+                    raise UserError("The model gave an empty answer. Try again, or choose another model.")
+                continue
+            for index, call in enumerate(calls):
+                call["id"] = call.get("id") or f"call_{step}_{index}"
+            self.remember_calls(reply, calls)
+            for call in calls:
+                try:
+                    arguments = json.loads(call["arguments"] or "{}")
+                    if not isinstance(arguments, dict):
+                        raise ValueError
+                except ValueError:
+                    failures += 1
+                    self.remember_result(
+                        call, {"error": "The arguments were not valid JSON. Send them again."}
+                    )
+                    continue
+                action, result = self.act(call["name"], arguments)
+                failures = failures + 1 if action["status"] == "failed" else 0
+                if isinstance(result, dict) and result.get("confirmation_required"):
+                    return self.finished(
+                        result.get("message", "Waiting for confirmation in Servus."),
+                        approval_id=result.get("approval_id"),
+                        awaiting_confirmation=True,
+                    )
+                if (
+                    action.get("reused")
+                    and action["tool"] == "web_search"
+                    and isinstance(result, dict)
+                    and result.get("status") == "unavailable"
+                ):
+                    return self.finished(SEARCH_UNAVAILABLE)
+                self.remember_result(call, result)
+            if failures >= MAX_FAILURES:
+                return self.closing(
+                    "Stop here. Tell me briefly and honestly what did not work, why, and what I could try."
+                )
+        return self.closing(
+            "Stop here, the step limit is reached. Tell me what is done and what is still missing. "
+            "Do not say that unfinished work succeeded.",
+            finish_reason="step_limit",
+            step_limit=self.max_steps,
+        )
+
+
+def run_tool_session(*args, **options):
+    return ToolSession(*args, **options).run()

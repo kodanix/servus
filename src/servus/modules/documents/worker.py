@@ -25,6 +25,13 @@ def _extract_child(connection, data, suffix):
         connection.close()
 
 
+class NoCancel:
+    """For short reads that no job controls."""
+
+    def check(self):
+        pass
+
+
 def extract_bounded(data, suffix, context, timeout=90, memory_limit=1536 * 1024**2):
     spawn = multiprocessing.get_context("spawn")
     parent, child = spawn.Pipe(duplex=False)

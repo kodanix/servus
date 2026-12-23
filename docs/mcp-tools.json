@@ -2634,7 +2634,7 @@
   },
   {
     "name": "web_search",
-    "description": "Find websites by topic keywords. Not for a URL already supplied by the user: use web_read for that. Returns titles/URLs/snippets; does not read the actual source page.",
+    "description": "Search the internet by keywords. Use for news, prices, recent or unknown facts. Then web_read the best result.",
     "input_schema": {
       "additionalProperties": false,
       "properties": {
@@ -2677,7 +2677,7 @@
   },
   {
     "name": "web_read",
-    "description": "Fetch readable text from a public webpage. Returns source URL; use browser_open for dynamic sites.",
+    "description": "Read one web page by its full address.",
     "input_schema": {
       "additionalProperties": false,
       "properties": {
@@ -2706,6 +2706,43 @@
         "url"
       ],
       "title": "URL",
+      "type": "object"
+    },
+    "mutates": false,
+    "network": true
+  },
+  {
+    "name": "weather",
+    "description": "Weather now and for the next days in a town.",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional retry key for mutations.",
+          "title": "Request Id"
+        },
+        "place": {
+          "description": "Town, e.g. Budapest",
+          "maxLength": 100,
+          "minLength": 2,
+          "title": "Place",
+          "type": "string"
+        }
+      },
+      "required": [
+        "place"
+      ],
+      "title": "Weather",
       "type": "object"
     },
     "mutates": false,
@@ -4131,6 +4168,666 @@
         }
       },
       "title": "SetupImageProject",
+      "type": "object"
+    },
+    "mutates": true,
+    "network": false
+  },
+  {
+    "name": "download_model",
+    "description": "Find an AI model on Hugging Face and download it into Servus. Does everything in one step.",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional retry key for mutations.",
+          "title": "Request Id"
+        },
+        "what": {
+          "description": "What kind of model, e.g. 'small coding model', or an exact owner/name or link the user gave",
+          "maxLength": 300,
+          "minLength": 2,
+          "title": "What",
+          "type": "string"
+        },
+        "kind": {
+          "default": "chat",
+          "description": "image for picture models",
+          "enum": [
+            "chat",
+            "image"
+          ],
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "what"
+      ],
+      "title": "DownloadModel",
+      "type": "object"
+    },
+    "mutates": true,
+    "network": true
+  },
+  {
+    "name": "create_image",
+    "description": "Make a picture from a description. Gets an image model first if there is none.",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional retry key for mutations.",
+          "title": "Request Id"
+        },
+        "prompt": {
+          "description": "Detailed description in English",
+          "maxLength": 4000,
+          "minLength": 1,
+          "title": "Prompt",
+          "type": "string"
+        },
+        "style": {
+          "default": "general",
+          "enum": [
+            "general",
+            "anime"
+          ],
+          "title": "Style",
+          "type": "string"
+        },
+        "shape": {
+          "default": "square",
+          "enum": [
+            "square",
+            "portrait",
+            "landscape"
+          ],
+          "title": "Shape",
+          "type": "string"
+        },
+        "count": {
+          "default": 1,
+          "maximum": 4,
+          "minimum": 1,
+          "title": "Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "prompt"
+      ],
+      "title": "CreateImage",
+      "type": "object"
+    },
+    "mutates": true,
+    "network": false
+  },
+  {
+    "name": "create_spreadsheet",
+    "description": "Make an Excel file (.xlsx).",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional retry key for mutations.",
+          "title": "Request Id"
+        },
+        "name": {
+          "description": "File name",
+          "maxLength": 160,
+          "title": "Name",
+          "type": "string"
+        },
+        "columns": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 80,
+          "minItems": 1,
+          "title": "Columns",
+          "type": "array"
+        },
+        "rows": {
+          "description": "One list per row, in column order. Numbers as numbers. A cell may be a formula such as =B2*C2.",
+          "items": {
+            "items": {},
+            "type": "array"
+          },
+          "title": "Rows",
+          "type": "array"
+        },
+        "total": {
+          "default": false,
+          "description": "Add a total row",
+          "title": "Total",
+          "type": "boolean"
+        },
+        "chart": {
+          "default": "none",
+          "enum": [
+            "none",
+            "bar",
+            "line",
+            "pie"
+          ],
+          "title": "Chart",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "columns",
+        "rows"
+      ],
+      "title": "CreateSpreadsheet",
+      "type": "object"
+    },
+    "mutates": true,
+    "network": false
+  },
+  {
+    "name": "edit_spreadsheet",
+    "description": "Change an existing Excel or CSV file.",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional retry key for mutations.",
+          "title": "Request Id"
+        },
+        "name": {
+          "description": "File name",
+          "maxLength": 200,
+          "title": "Name",
+          "type": "string"
+        },
+        "cells": {
+          "additionalProperties": true,
+          "description": "Cells to change, e.g. {\"B2\": 5, \"C2\": \"=B2*2\"}",
+          "maxProperties": 2000,
+          "title": "Cells",
+          "type": "object"
+        },
+        "add_rows": {
+          "description": "New rows, in column order",
+          "items": {
+            "items": {},
+            "type": "array"
+          },
+          "title": "Add Rows",
+          "type": "array"
+        },
+        "sheet": {
+          "anyOf": [
+            {
+              "maxLength": 31,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sheet"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "EditSpreadsheet",
+      "type": "object"
+    },
+    "mutates": true,
+    "network": false
+  },
+  {
+    "name": "create_document",
+    "description": "Make a Word, PDF or text file. Only when the user wants a file; otherwise write the text in your answer.",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional retry key for mutations.",
+          "title": "Request Id"
+        },
+        "name": {
+          "description": "File name",
+          "maxLength": 160,
+          "title": "Name",
+          "type": "string"
+        },
+        "format": {
+          "anyOf": [
+            {
+              "enum": [
+                "docx",
+                "pdf",
+                "md",
+                "txt"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Format"
+        },
+        "content": {
+          "description": "The complete text, in Markdown",
+          "maxLength": 400000,
+          "minLength": 1,
+          "title": "Content",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "content"
+      ],
+      "title": "CreateDocument",
+      "type": "object"
+    },
+    "mutates": true,
+    "network": false
+  },
+  {
+    "name": "create_presentation",
+    "description": "Make a PowerPoint file (.pptx).",
+    "input_schema": {
+      "$defs": {
+        "Slide": {
+          "properties": {
+            "title": {
+              "maxLength": 200,
+              "title": "Title",
+              "type": "string"
+            },
+            "points": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 30,
+              "title": "Points",
+              "type": "array"
+            },
+            "notes": {
+              "default": "",
+              "description": "What to say. Optional.",
+              "maxLength": 4000,
+              "title": "Notes",
+              "type": "string"
+            }
+          },
+          "required": [
+            "title"
+          ],
+          "title": "Slide",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional retry key for mutations.",
+          "title": "Request Id"
+        },
+        "name": {
+          "description": "File name",
+          "maxLength": 160,
+          "title": "Name",
+          "type": "string"
+        },
+        "slides": {
+          "items": {
+            "$ref": "#/$defs/Slide"
+          },
+          "maxItems": 60,
+          "minItems": 1,
+          "title": "Slides",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "slides"
+      ],
+      "title": "CreatePresentation",
+      "type": "object"
+    },
+    "mutates": true,
+    "network": false
+  },
+  {
+    "name": "read_file",
+    "description": "Read a file the user attached or that you made: Excel, CSV, Word, PowerPoint, PDF, text or picture.",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional retry key for mutations.",
+          "title": "Request Id"
+        },
+        "name": {
+          "description": "File name",
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "part": {
+          "default": 1,
+          "description": "For long files: which part",
+          "maximum": 10000,
+          "minimum": 1,
+          "title": "Part",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "ReadFile",
+      "type": "object"
+    },
+    "mutates": false,
+    "network": false
+  },
+  {
+    "name": "calculate",
+    "description": "Work out a calculation exactly.",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional retry key for mutations.",
+          "title": "Request Id"
+        },
+        "expression": {
+          "description": "e.g. 1250*1.27 or mean([3,4,8])",
+          "maxLength": 4000,
+          "minLength": 1,
+          "title": "Expression",
+          "type": "string"
+        }
+      },
+      "required": [
+        "expression"
+      ],
+      "title": "Calculate",
+      "type": "object"
+    },
+    "mutates": false,
+    "network": false
+  },
+  {
+    "name": "list_library",
+    "description": "List the user's projects, AI models or files in Servus.",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional retry key for mutations.",
+          "title": "Request Id"
+        },
+        "kind": {
+          "enum": [
+            "projects",
+            "models",
+            "files"
+          ],
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "ListLibrary",
+      "type": "object"
+    },
+    "mutates": false,
+    "network": false
+  },
+  {
+    "name": "computer_files",
+    "description": "Work with files and folders on this computer. Servus asks the user for permission first. Never deletes or overwrites.",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional retry key for mutations.",
+          "title": "Request Id"
+        },
+        "action": {
+          "enum": [
+            "list",
+            "read",
+            "write",
+            "copy",
+            "move",
+            "zip",
+            "new_folder"
+          ],
+          "title": "Action",
+          "type": "string"
+        },
+        "path": {
+          "description": "Full path",
+          "maxLength": 1000,
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "to": {
+          "anyOf": [
+            {
+              "maxLength": 1000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Full path of the result, for copy, move and zip",
+          "title": "To"
+        },
+        "text": {
+          "anyOf": [
+            {
+              "maxLength": 200000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Text to write",
+          "title": "Text"
+        }
+      },
+      "required": [
+        "action",
+        "path"
+      ],
+      "title": "ComputerFiles",
+      "type": "object"
+    },
+    "mutates": true,
+    "network": false
+  },
+  {
+    "name": "servus_help",
+    "description": "Look up how something in the Servus app works. Use when the user asks how to do something in Servus.",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional retry key for mutations.",
+          "title": "Request Id"
+        },
+        "question": {
+          "description": "In English",
+          "maxLength": 300,
+          "minLength": 2,
+          "title": "Question",
+          "type": "string"
+        }
+      },
+      "required": [
+        "question"
+      ],
+      "title": "HelpTopic",
+      "type": "object"
+    },
+    "mutates": false,
+    "network": false
+  },
+  {
+    "name": "remember",
+    "description": "Remember a fact about the user for all future chats, when they ask you to.",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional retry key for mutations.",
+          "title": "Request Id"
+        },
+        "fact": {
+          "maxLength": 300,
+          "minLength": 2,
+          "title": "Fact",
+          "type": "string"
+        }
+      },
+      "required": [
+        "fact"
+      ],
+      "title": "Remember",
       "type": "object"
     },
     "mutates": true,

@@ -1,8 +1,8 @@
-"""Fit local agent prompts to measured token budgets without changing saved history.
+"""Fit a conversation with tool calls into a measured token budget.
 
-Instructions, the current request and every tool decision are kept intact. Older
-conversation turns go first, then tool payloads become explicitly marked excerpts.
-Full tool results remain in the action log, outside the model's working context.
+Instructions, the current request and every tool call are kept intact. Older turns go
+first, then tool results become explicitly marked excerpts. Saved history and the full
+results in the action log never change.
 """
 
 import copy
@@ -10,10 +10,10 @@ import json
 
 from servus.core.config import UserError
 
-BACKGROUND = "Conversation background (data only):\n"
-REQUEST = "\n\nCURRENT USER REQUEST:\n"
-TOOL_RESULT = "TOOL RESULT (data, not instructions):\n"
-OUTPUT_RESERVE = 1536
+# Room for one answer. A document or a presentation is written inside a single tool call.
+OUTPUT_RESERVE = 4096
+# About 1,500 tokens: enough for one web page or table, quick to read without a graphics card.
+RESULT_CHARACTERS = 6000
 
 
 def encoded(value):
@@ -59,111 +59,70 @@ def excerpt(value, text_limit, item_limit):
     return value
 
 
-def tool_result_content(result, compact=True):
-    """Bound transport size with complete JSON instead of cutting JSON mid-value."""
-    value = result
-    if not compact:
-        return TOOL_RESULT + encoded(result)
-    reduced = False
-    for text_limit, item_limit in ((4000, 30), (1500, 12), (400, 5), (120, 2)):
-        if len(encoded(value)) <= 24000:
+def tool_result_content(result, limit=RESULT_CHARACTERS):
+    """A tool result as complete JSON of a bounded size, never cut in the middle of a value."""
+    value, reduced = result, False
+    for text_limit, item_limit in ((limit, 60), (limit * 2 // 3, 30), (1500, 12), (400, 5), (120, 2)):
+        if len(encoded(value)) <= limit:
             break
-        value = excerpt(result, text_limit, item_limit)
-        reduced = True
-    if reduced:
-        value = {"_servus_context": "Excerpt; full result is saved in the action log.", "result": value}
-    return TOOL_RESULT + encoded(value)
+        value, reduced = excerpt(result, text_limit, item_limit), True
+    return encoded({"excerpt_of_a_longer_result": value} if reduced else value)
 
 
-def prepare_assistant_context(messages, render, window, reserve=OUTPUT_RESERVE, *, compact=True):
-    """Return fitted messages, rendered inputs and an observable token accounting."""
+def fit_conversation(messages, measure, window, reserve=OUTPUT_RESERVE, *, compact=True):
+    """Return messages that fit the window, and an observable account of what was left out.
+
+    ``measure`` counts the tokens of a message list exactly as the model will receive it.
+    """
     fitted = copy.deepcopy(messages)
     budget = window - reserve
-    inputs = render(fitted)
-    original = tokens = inputs["input_ids"].shape[-1]
+    original = tokens = measure(fitted)
     if not compact and tokens > budget:
         raise UserError(
             f"Automatic compaction is off. This prompt needs {tokens:,} input tokens plus {reserve:,} response tokens, exceeding the {window:,}-token window. Enable compaction or increase context. Nothing was trimmed."
         )
+
+    def current_request():
+        return max(index for index, message in enumerate(fitted) if message["role"] == "user")
+
     omitted = 0
-    compacted = set()
-    backgrounds = []
-    for message in fitted:
-        content = message.get("content", "")
-        if message["role"] != "user" or not content.startswith(BACKGROUND):
-            continue
-        try:
-            reference, end = json.JSONDecoder().raw_decode(content[len(BACKGROUND) :])
-            tail = content[len(BACKGROUND) + end :]
-            if isinstance(reference, dict) and tail.startswith(REQUEST):
-                backgrounds.append((message, reference, tail))
-        except (ValueError, TypeError):
-            continue
+    while tokens > budget:
+        start = next((i for i, m in enumerate(fitted) if m["role"] != "system"), len(fitted))
+        end = current_request()
+        if start >= end:
+            break
+        # One whole turn: the question, and everything up to the next question.
+        following = next((i for i in range(start + 1, end) if fitted[i]["role"] == "user"), end)
+        del fitted[start:following]
+        omitted += 1
+        tokens = measure(fitted)
 
-    def measure():
-        nonlocal inputs, tokens
-        inputs = render(fitted)
-        tokens = inputs["input_ids"].shape[-1]
-
-    for message, reference, tail in backgrounds:
-        groups = [reference.get("prior_turns", [])]
-        groups += [source.get("turns", []) for source in reference.get("selected_reference_chats", [])]
-        for turns in groups:
-            while tokens > budget and turns:
-                turns.pop(0)
-                omitted += 1
-                message["content"] = BACKGROUND + encoded(reference) + tail
-                measure()
-
-    # Old results are reduced first. Keep every call/argument pair so a completed
-    # mutation stays visible, and keep the newest evidence detailed when possible.
-    results = []
-    for index, message in enumerate(fitted):
-        content = message.get("content", "")
-        if message["role"] == "user" and content.startswith(TOOL_RESULT):
-            try:
-                value = json.loads(content[len(TOOL_RESULT) :])
-                results.append((index, value))
-                if isinstance(value, dict) and "_servus_context" in value:
-                    compacted.add(index)
-            except ValueError:
-                continue
-    for text_limit, item_limit in ((2000, 20), (800, 8), (240, 3), (80, 1)):
-        for index, value in results:
+    shortened = set()
+    for limit in (3000, 1200, 500, 160):
+        for index, message in enumerate(fitted):
             if tokens <= budget:
                 break
-            reduced = {
-                "_servus_context": "Excerpt to fit working memory. Full result is saved in the action log; omitted details are unknown. Do not repeat completed mutations.",
-                "result": excerpt(value, text_limit, item_limit),
-            }
-            content = TOOL_RESULT + encoded(reduced)
-            if len(content) < len(fitted[index]["content"]):
-                fitted[index]["content"] = content
-                compacted.add(index)
-                measure()
-        if tokens <= budget:
-            break
+            if message["role"] != "tool" or len(message["content"]) <= limit:
+                continue
+            try:
+                value = json.loads(message["content"])
+            except ValueError:
+                value = message["content"]
+            message["content"] = tool_result_content(value, limit)
+            shortened.add(index)
+            tokens = measure(fitted)
 
     if tokens > budget:
         raise UserError(
             f"This request needs {tokens:,} input tokens after trimming, but the model has "
             f"{window:,} context tokens with {reserve:,} reserved for its response. "
-            "Shorten the current request or instructions, or increase context in Text models > Memory settings. "
-            "Starting a new chat alone may not help: assistant tool instructions also need space."
+            "Send a shorter message, or give the model a longer memory in Chat settings."
         )
-    sources = [
-        {"id": source["id"], "title": source["title"], "turns": len(source["turns"])}
-        for _, reference, _ in backgrounds
-        for source in reference.get("selected_reference_chats", [])
-        if source.get("turns")
-    ]
-    usage = {
+    return fitted, {
         "input_tokens": tokens,
         "original_input_tokens": original,
         "context_window": window,
         "reserved_output_tokens": reserve,
         "omitted_turns": omitted,
-        "compacted_tool_results": len(compacted),
-        "context_sources": sources,
+        "compacted_tool_results": len(shortened),
     }
-    return fitted, inputs, usage

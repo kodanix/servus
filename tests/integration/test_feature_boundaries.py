@@ -164,18 +164,20 @@ def test_saved_agent_runs_through_shared_authorized_tool_loop(client, app, step_
         def resolve(self, *args):
             return model
 
-        def decide_tools(self, model, messages, context, catalog):
+        def converse(self, model, messages, tools, context, on_update):
             if len(messages) == 2:
-                return {
-                    "tool": "workspace_write_file",
-                    "arguments": {
-                        "workspace_id": sandbox["id"],
-                        "path": "answer.txt",
-                        "content": "Written by authorized agent",
-                    },
+                arguments = {
+                    "workspace_id": sandbox["id"],
+                    "path": "answer.txt",
+                    "content": "Written by authorized agent",
                 }
-            assert bool(catalog) == (step_limit > 1)
-            return {"answer": "Saved answer.txt"}
+                return {
+                    "tool_calls": [
+                        {"id": "1", "name": "workspace_write_file", "arguments": json.dumps(arguments)}
+                    ]
+                }
+            assert bool(tools) == (step_limit > 1)
+            return {"content": "Saved answer.txt"}
 
     app.state.agents.engine = Engine()
     agent = app.state.agents.save(

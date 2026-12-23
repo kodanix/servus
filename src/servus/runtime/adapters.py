@@ -13,8 +13,8 @@ class LocalProcessTextBackend:
     def preload(self, model, settings, context):
         return self.runtime.call("load", (model, settings), context)
 
-    def decide(self, model, messages, context):
-        return self.runtime.call("decide", (model, messages), context)
+    def converse(self, model, messages, tools, context, on_update):
+        return self.runtime.call("converse", (model, messages, tools), context, on_update)
 
     def unload(self):
         self.runtime.unload()

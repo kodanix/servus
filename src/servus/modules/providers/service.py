@@ -11,7 +11,7 @@ from servus.core.model_execution import model_reference, provider_model_id
 from servus.infrastructure.providers.endpoint import validate_endpoint
 from servus.infrastructure.providers.http import ProviderHTTP
 from servus.infrastructure.secrets.vault import CredentialVault
-from servus.modules.assistant.context import prepare_assistant_context
+from servus.modules.assistant.context import OUTPUT_RESERVE, fit_conversation
 from servus.modules.chat.context import prepare_context
 from servus.modules.chat.memory import plan_context
 from servus.modules.providers.context import ProviderTokenizer, estimated_tokens
@@ -290,10 +290,6 @@ class Providers:
     def _reserve_record(self, model, messages, settings, context, tools):
         with self.store.transaction():
             current = self.model(model["model_ref"])
-            if tools and not current.get("tools_supported"):
-                raise UserError(
-                    "Tool-call support was disabled for this API model. Enable it before using Assistant mode."
-                )
             record = self._record(current["connection_id"])
             if record.get("credential_namespace") != self.namespace:
                 raise UserError("Reconnect this restored provider with your own API key.")
@@ -464,42 +460,37 @@ class Providers:
             "finish_reason": "completed",
         }
 
-    def decide(self, model, messages, context, tools):
-        if not model.get("tools_supported"):
-            raise UserError(
-                "Enable verified tool-call support for this API model before using Assistant mode."
-            )
+    def converse(self, model, messages, tools, context, on_update):
+        """One assistant turn. A model without tool support simply answers."""
+        # Read again: the person may have changed this connection while the reply was waiting.
+        tools = tools if self.model(model["model_ref"]).get("tools_supported") else []
+        options = model.get("context_options") or {}
+        limit = min(max(4096, options.get("max_tokens", 0)), model["max_output_tokens"])
         settings = {
-            "max_tokens": min(2048, model["max_output_tokens"]),
+            "max_tokens": limit,
             "context_window": model["context_window"],
-            "temperature": 0.2,
+            "temperature": options.get("temperature", 0.3),
         }
-        options = model.get("context_options")
+        plan = None
         if options:
             plan = plan_context(model, options, self.store.settings.data_dir)
             settings["context_window"] = plan["context_window"]
-            tokenizer = ProviderTokenizer(tools)
-            messages, _, usage = prepare_assistant_context(
-                messages,
-                tokenizer.apply_chat_template,
-                plan["context_window"],
-                settings["max_tokens"],
-                compact=options.get("auto_compact", True),
-            )
-            usage.update(context_plan=plan, token_count_method="utf8-byte-estimate")
-            context.update(5, "Choosing the next action", assistant_context=usage)
-        result = self._call(model, messages, settings, context, lambda *_: None, tools)
-        if result["tool"]:
-            return json.dumps(result["tool"])
-        content = result["content"].strip()
-        # Existing local agents may request JSON; native API models may answer plain text.
-        try:
-            value = json.loads(content)
-            if isinstance(value, dict) and (set(value) == {"answer"} or set(value) == {"tool", "arguments"}):
-                return content
-        except ValueError:
-            pass
-        return json.dumps({"answer": content})
+        settings["max_tokens"] = min(limit, max(OUTPUT_RESERVE, settings["context_window"] // 4))
+        messages, usage = fit_conversation(
+            messages,
+            lambda turns: estimated_tokens(turns, tools),
+            settings["context_window"],
+            settings["max_tokens"],
+            compact=options.get("auto_compact", True),
+        )
+        usage.update(context_plan=plan, token_count_method="utf8-byte-estimate")
+        context.update(5, "Thinking", assistant_context=usage)
+        result = self._call(model, messages, settings, context, on_update, tools)
+        return {
+            "content": result["content"],
+            **({"tool_calls": result["tool_calls"]} if result["tool_calls"] else {}),
+            **result["usage"],
+        }
 
     def close(self):
         self.vault.close()

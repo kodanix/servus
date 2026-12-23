@@ -25,9 +25,15 @@ class Settings:
     )
     web_dir: Path = field(default_factory=lambda: PACKAGE_ROOT / "web")
 
+    @property
+    def files_dir(self):
+        """Documents, spreadsheets and pictures a person attached or Servus made."""
+        return self.projects_dir / "Files"
+
     def prepare(self):
         self.data_dir.mkdir(parents=True, exist_ok=True)
         self.projects_dir.mkdir(parents=True, exist_ok=True)
+        self.files_dir.mkdir(exist_ok=True)
         (self.data_dir / "models").mkdir(exist_ok=True)
         os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
         os.environ.setdefault("DO_NOT_TRACK", "1")
