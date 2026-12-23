@@ -31,8 +31,9 @@ import { template } from "./catalog";
 import type { Plan, Workflow } from "./types";
 import { useAutomationController } from "./useAutomationController";
 import { WorkflowSharing } from "./packages/WorkflowSharing";
+import { useUnfinishedImports } from "./packages/useUnfinishedImports";
 import { AgentsPanel } from "./agents/AgentsPanel";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export function AutomationPage({
   models,
@@ -79,6 +80,7 @@ export function AutomationPage({
     canvasKey,
     workflow,
     dirty,
+    edited,
     run,
     refresh,
     load,
@@ -106,15 +108,21 @@ export function AutomationPage({
     onNewProject,
     onOpenProject,
   });
+  const [packageId, setPackageId] = useState<string | null>(null);
   const [agentsOpen, setAgentsOpen] = useState(false);
   const [environmentOpen, setEnvironmentOpen] = useState(false);
   const advanced = useAdvancedFeatures();
   // A result opened from elsewhere goes straight to it; otherwise the page starts at the list.
-  const [editing, setEditing] = useState(tab === "history");
+  const [editing, setEditing] = useState(
+    () => tab === "history" || !!localStorage.getItem("servus.automation.edit"),
+  );
+  useEffect(() => localStorage.removeItem("servus.automation.edit"), []);
+  const imports = useUnfinishedImports(!editing && !sharing);
   const openImport = () => {
     if (canReplace()) fileInput.current?.click();
   };
   function edit(next: Workflow, copy = false) {
+    if (!canReplace()) return;
     load(next, copy);
     setEditing(true);
   }
@@ -139,7 +147,10 @@ export function AutomationPage({
         aria-label={t("Automation file")}
         onChange={(e) => {
           const f = e.target.files?.[0];
-          if (f) void importFile(f).then(() => setEditing(true));
+          if (f)
+            void importFile(f).then((opened) => {
+              if (opened) setEditing(true);
+            });
           e.target.value = "";
         }}
       />
@@ -149,9 +160,7 @@ export function AutomationPage({
             className="icon-button"
             aria-label={t("All automations")}
             title={t("All automations")}
-            onClick={() => {
-              if (canReplace()) setEditing(false);
-            }}
+            onClick={() => setEditing(false)}
           >
             <ArrowLeft size={18} />
           </button>
@@ -227,6 +236,16 @@ export function AutomationPage({
         <AutomationHome
           workflows={workflows}
           runs={runs}
+          draft={edited ? name : null}
+          onDraft={() => {
+            setTab("editor");
+            setEditing(true);
+          }}
+          imports={sharing ? null : imports}
+          onContinue={(id) => {
+            setPackageId(id);
+            setSharing("import");
+          }}
           onAgents={() => setAgentsOpen(true)}
           onImport={openImport}
           onOpen={(item) => edit(item)}
@@ -375,14 +394,17 @@ export function AutomationPage({
         <WorkflowSharing
           mode={sharing}
           file={packageFile}
+          resume={packageId}
           workflow={workflow}
           workflowId={workflowId}
           onClose={() => {
             setSharing(null);
             setPackageFile(undefined);
+            setPackageId(null);
           }}
           onImported={async (saved) => {
             load(saved);
+            setEditing(true);
             await refresh();
             setNotice(t("Automation imported and saved locally."));
             onChanged();

@@ -15,6 +15,7 @@ import { t } from "../../shared/i18n";
 import { useAdvancedFeatures } from "../../shared/lib/advancedFeatures";
 import { formatBytes } from "../../shared/lib/format";
 import { Menu } from "../../shared/ui/Menu";
+import { Select } from "../../shared/ui/Select";
 import { SearchField } from "../../shared/ui/SearchField";
 import { ModelLabels } from "./components/ModelLabels";
 import { OrganizeModel } from "./components/OrganizeModel";
@@ -33,22 +34,36 @@ export function PictureModelsSection({
 }) {
   const advanced = useAdvancedFeatures();
   const [query, setQuery] = useState("");
+  const [groupId, setGroupId] = useState("");
   const [editing, setEditing] = useState<Model | null>(null);
   const [removing, setRemoving] = useState<Model | null>(null);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const words = query.trim().toLowerCase();
-  const shown = models.filter((model) =>
-    [
-      model.name,
-      model.repo,
-      model.license,
-      ...(model.labels || []).map((label) => label.name),
-      ...(model.collections || []),
-    ]
-      .join(" ")
-      .toLowerCase()
-      .includes(words),
+  // Labels and automations sort picture models into groups; this is where they show.
+  const groups = advanced
+    ? [
+        ...new Map(
+          models
+            .flatMap((model) => model.auto_groups || [])
+            .map((item) => [item.id, item]),
+        ).values(),
+      ]
+    : [];
+  const group = groups.find((item) => item.id === groupId);
+  const shown = models.filter(
+    (model) =>
+      (!group || model.auto_groups?.some((item) => item.id === group.id)) &&
+      [
+        model.name,
+        model.repo,
+        model.license,
+        ...(model.labels || []).map((label) => label.name),
+        ...(model.collections || []),
+      ]
+        .join(" ")
+        .toLowerCase()
+        .includes(words),
   );
   return (
     <>
@@ -59,7 +74,21 @@ export function PictureModelsSection({
         >
           <div className="section-heading">
             <h2>{t("On this computer")}</h2>
-            {models.length > 5 && (
+            {models.length > 1 && groups.length > 1 && (
+              <Select
+                aria-label={t("Show a collection")}
+                value={group?.id || ""}
+                onValueChange={setGroupId}
+              >
+                <option value="">{t("All models")}</option>
+                {groups.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.dimension === "custom" ? item.name : t(item.name)}
+                  </option>
+                ))}
+              </Select>
+            )}
+            {(models.length > 5 || query) && (
               <SearchField
                 label={t("Search models")}
                 placeholder={t("Find a model…")}

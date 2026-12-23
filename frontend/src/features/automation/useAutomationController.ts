@@ -77,6 +77,10 @@ export function useAutomationController({
   const [notice, setNotice] = useState("");
   const [canvasKey, setCanvasKey] = useState(0);
   const [savedHash, setSavedHash] = useState("");
+  // What was opened. Null until the canvas has taken it over. A kept draft has no such state.
+  const [opened, setOpened] = useState<string | null>(() =>
+    readDraft() ? "" : null,
+  );
   const fileInput = useRef<HTMLInputElement>(null);
   const [sharing, setSharing] = useState<"import" | "export" | null>(null);
   const [packageFile, setPackageFile] = useState<File | undefined>();
@@ -111,6 +115,11 @@ export function useAutomationController({
   };
   const hash = JSON.stringify(cleanWorkflow(workflow));
   const dirty = hash !== savedHash;
+  /** Work that would be lost, unlike a ready-made automation nobody touched. */
+  const edited = dirty && opened !== null && hash !== opened;
+  useEffect(() => {
+    if (opened === null) setOpened(hash);
+  }, [opened, hash]);
   const run =
     runs.find((r) => r.id === runId) ||
     runs.find((r) => r.workflow_id === workflowId);
@@ -139,10 +148,12 @@ export function useAutomationController({
   }, [refresh]);
   useEffect(() => {
     try {
-      localStorage.setItem(
-        draftKey,
-        JSON.stringify({ ...JSON.parse(hash), id: workflowId }),
-      );
+      if (edited)
+        localStorage.setItem(
+          draftKey,
+          JSON.stringify({ ...JSON.parse(hash), id: workflowId }),
+        );
+      else localStorage.removeItem(draftKey);
     } catch {
       setNotice(
         t(
@@ -150,13 +161,14 @@ export function useAutomationController({
         ),
       );
     }
-  }, [hash, workflowId]);
+  }, [hash, workflowId, edited]);
   useEffect(() => {
     const saved = workflows.find((w) => w.id === workflowId);
     setSavedHash(saved ? JSON.stringify(cleanWorkflow(saved)) : "");
   }, [workflows, workflowId]);
   function load(w: Workflow, copy = false) {
     initial.current = w;
+    setOpened(null);
     setWorkflowId(copy ? undefined : w.id);
     setName(copy ? `${w.name.slice(0, 73)} (copy)` : w.name);
     setDedicatedEnvironment(w.dedicated_environment ?? false);
@@ -169,7 +181,7 @@ export function useAutomationController({
     setRunId(null);
   }
   function canReplace() {
-    return !dirty || window.confirm(t("Leave without saving your changes?"));
+    return !edited || window.confirm(t("Leave without saving your changes?"));
   }
   const canConnect = (source: string, target: string) =>
     canConnectNodes(graph, source, target);
@@ -270,6 +282,7 @@ export function useAutomationController({
     setGraph(graphOf(saved));
     setDedicatedEnvironment(saved.dedicated_environment ?? false);
     setSavedHash(JSON.stringify(cleanWorkflow(saved)));
+    setOpened(null);
     onChanged();
     await refresh();
     return saved;
@@ -278,12 +291,13 @@ export function useAutomationController({
   function exportDraft() {
     setSharing("export");
   }
+  /** Whether the file is now open. A shared package first asks what it needs. */
   async function importFile(file: File) {
-    if (!canReplace()) return;
+    let imported = false;
     if (file.name.endsWith(".servusflow")) {
       setPackageFile(file);
       setSharing("import");
-      return;
+      return imported;
     }
     await perform(async () => {
       if (file.size > 2 * 1024 * 1024)
@@ -309,9 +323,11 @@ export function useAutomationController({
         edges: value.edges,
       });
       load(saved);
+      imported = true;
       await refresh();
       setNotice(t("Automation imported and saved locally."));
     });
+    return imported;
   }
   const selectedNode = graph.nodes.find((n) => n.id === selected);
   const running = run && active(run.status);
@@ -359,6 +375,7 @@ export function useAutomationController({
     setPackageFile,
     workflow,
     dirty,
+    edited,
     run,
     refresh,
     load,

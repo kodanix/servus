@@ -64,6 +64,7 @@ function asBase64(file: File): Promise<string> {
 export function WorkflowSharing({
   mode,
   file,
+  resume,
   workflow,
   workflowId,
   onClose,
@@ -71,13 +72,14 @@ export function WorkflowSharing({
 }: {
   mode: "import" | "export";
   file?: File;
+  /** An earlier import to continue with. */
+  resume?: string | null;
   workflow: Workflow;
   workflowId?: string;
   onClose: () => void;
   onImported: (workflow: Workflow) => Promise<void>;
 }) {
   const [preview, setPreview] = useState<Preview | null>(null);
-  const [pending, setPending] = useState<Preview[]>([]);
   const [bindings, setBindings] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -128,10 +130,10 @@ export function WorkflowSharing({
   useEffect(() => {
     if (mode !== "import") return;
     if (file) void read(file);
-    else
-      void api<Preview[]>("/automation-packages")
-        .then((values) => {
-          if (alive.current) setPending(values);
+    else if (resume)
+      void api<Preview>(`/automation-packages/${resume}`)
+        .then((value) => {
+          if (alive.current) choose(value);
         })
         .catch((e) => {
           if (alive.current) setError(errorMessage(e));
@@ -297,24 +299,6 @@ export function WorkflowSharing({
                 <strong>{t("Choose automation file")}</strong>
                 <span>{t("JSON or .servusflow · up to 16 MiB")}</span>
               </button>
-              {pending.length > 0 && (
-                <section className="package-pending">
-                  <h3>{t("Recent imports")}</h3>
-                  {pending.map((p) => (
-                    <button
-                      className="package-pending-item"
-                      key={p.id}
-                      onClick={() => choose(p)}
-                    >
-                      <span>{p.name}</span>
-                      <span>
-                        {p.status === "ready" ? t("Open") : t("Continue setup")}{" "}
-                        →
-                      </span>
-                    </button>
-                  ))}
-                </section>
-              )}
             </>
           ) : (
             <>

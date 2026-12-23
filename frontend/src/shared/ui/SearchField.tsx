@@ -1,5 +1,6 @@
 import { LoaderCircle, Search, X } from "lucide-react";
 import {
+  useEffect,
   useRef,
   type KeyboardEventHandler,
   type ReactNode,
@@ -18,6 +19,7 @@ export function SearchField({
   children,
   containerRef,
   onKeyDown,
+  autoFocus = false,
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -28,8 +30,16 @@ export function SearchField({
   children?: ReactNode;
   containerRef?: RefObject<HTMLDivElement | null>;
   onKeyDown?: KeyboardEventHandler<HTMLInputElement>;
+  /** For a field that appears because someone asked to search. */
+  autoFocus?: boolean;
 }) {
   const input = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (!autoFocus) return;
+    // The menu that opened the field first gives the focus back to its button.
+    const timer = window.setTimeout(() => input.current?.focus(), 120);
+    return () => clearTimeout(timer);
+  }, [autoFocus]);
   return (
     <div
       className={`servus-search-field ${className}`}

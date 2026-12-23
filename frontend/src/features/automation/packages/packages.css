@@ -92,25 +92,6 @@
 .package-requirement .servus-select {
   max-width: 240px;
 }
-.package-pending {
-  margin-top: 22px;
-}
-.package-pending-item {
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px 0;
-  background: none;
-  color: inherit;
-  border: 0;
-  border-bottom: 1px solid var(--border, var(--line));
-  text-align: left;
-}
-.package-pending-item span:last-child {
-  color: var(--accent);
-  font-size: 14px;
-}
 @media (max-width: 640px) {
   .package-export-options {
     grid-template-columns: 1fr;

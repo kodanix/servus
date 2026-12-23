@@ -121,7 +121,12 @@ export function WorkflowCanvas({
             fitViewOptions={{ padding: 0.16 }}
             minZoom={0.2}
             maxZoom={1.5}
-            onNodesChange={(changes) =>
+            onNodesChange={(changes) => {
+              // The keyboard selects a step without a click.
+              const picked = changes.find(
+                (change) => change.type === "select" && change.selected,
+              );
+              if (picked && "id" in picked) setSelected(picked.id);
               setGraph((g) => {
                 const nodes = applyNodeChanges(changes, g.nodes);
                 return {
@@ -132,8 +137,8 @@ export function WorkflowCanvas({
                       nodes.some((n) => n.id === e.target),
                   ),
                 };
-              })
-            }
+              });
+            }}
             onEdgesChange={(changes) =>
               setGraph((g) => ({
                 ...g,

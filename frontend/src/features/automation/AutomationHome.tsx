@@ -5,6 +5,7 @@ import {
   FileText,
   Folders,
   Image,
+  Pencil,
   Plus,
   Sparkles,
   Terminal,
@@ -22,6 +23,7 @@ import { Menu } from "../../shared/ui/Menu";
 import { PageHeader } from "../../shared/ui/PageHeader";
 import { Tile } from "../../shared/ui/Tile";
 import { templates } from "./catalog";
+import type { UnfinishedImport } from "./packages/useUnfinishedImports";
 import type { Run, Workflow } from "./types";
 
 type Template = keyof typeof templates;
@@ -38,6 +40,10 @@ const looks: Record<Template, [LucideIcon, string]> = {
 export function AutomationHome({
   workflows,
   runs,
+  draft,
+  onDraft,
+  imports,
+  onContinue,
   onTemplate,
   onBlank,
   onOpen,
@@ -48,6 +54,11 @@ export function AutomationHome({
 }: {
   workflows: Workflow[];
   runs: Run[];
+  /** Name of the automation that was changed and not saved. */
+  draft: string | null;
+  onDraft: () => void;
+  imports: UnfinishedImport[] | null;
+  onContinue: (id: string) => void;
   onTemplate: (type: Template) => void;
   onBlank: () => void;
   onOpen: (workflow: Workflow) => void;
@@ -82,6 +93,42 @@ export function AutomationHome({
           </button>
         </div>
       </PageHeader>
+      {(draft !== null || !!imports?.length) && (
+        <section className="flow-library">
+          <h2>{t("Not finished yet")}</h2>
+          <ul className="row-list">
+            {draft !== null && (
+              <li>
+                <button className="row-open" onClick={onDraft}>
+                  <span data-tone="orange">
+                    <Pencil size={22} aria-hidden="true" />
+                  </span>
+                  <span>
+                    <strong>{draft || t("Untitled")}</strong>
+                    <small>{t("Continue where you stopped")}</small>
+                  </span>
+                </button>
+              </li>
+            )}
+            {imports?.map((item) => (
+              <li key={item.id}>
+                <button
+                  className="row-open"
+                  onClick={() => onContinue(item.id)}
+                >
+                  <span data-tone="violet">
+                    <Upload size={22} aria-hidden="true" />
+                  </span>
+                  <span>
+                    <strong>{item.name}</strong>
+                    <small>{t("Continue setup")}</small>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <section className="tile-grid" aria-label={t("New automation")}>
         {offered.map((type) => {
           const [Icon, tone] = looks[type];

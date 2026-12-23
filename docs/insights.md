@@ -30,7 +30,7 @@ rows with their dimensions and project. Datasets, training outputs, chats,
 workflows, extensions, remaining project files and app data are included.
 
 Search by name/path/project, filter a category, sort by size or name, **Copy
-path**, **Open folder**, or export the report as JSON. Reports contain local
+path**, or press **Open folder**. The page contains local
 paths and should be reviewed before sharing.
 
 The default scope is registered models/projects plus the Servus data folder.

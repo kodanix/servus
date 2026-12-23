@@ -226,7 +226,7 @@ export function ExtensionDetails({
             ) : (
               <p className="muted">
                 {t(
-                  "No tools discovered yet. Use Configure → Discover tools to read this server's capabilities.",
+                  "Servus does not know yet what this can do. Press Configure, then “Look what it can do”.",
                 )}
               </p>
             )}
@@ -327,9 +327,11 @@ export function DeleteExtension({
   const [name, setName] = useState("");
   return (
     <Modal
-      title={t("Delete {value0}", {
-        value0: preview.kind === "skills" ? "skill" : "MCP connection",
-      })}
+      title={
+        preview.kind === "skills"
+          ? t("Delete this skill?")
+          : t("Delete this connection?")
+      }
       onClose={onClose}
     >
       <form

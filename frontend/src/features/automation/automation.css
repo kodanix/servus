@@ -601,6 +601,8 @@
   }
   .flow-bar {
     flex-wrap: wrap;
+    /* The menu button lies over this corner. */
+    padding-inline-start: 56px;
   }
   .flow-title {
     flex-basis: 60%;

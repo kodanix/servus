@@ -5,6 +5,7 @@ import {
   Ellipsis,
   Pencil,
   Plus,
+  Search,
   Trash2,
 } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -87,6 +88,7 @@ export function ChatList({
           items={[
             {
               label: t("Search chats"),
+              icon: <Search />,
               onSelect: () => setSearchOpen(true),
             },
             {
@@ -116,9 +118,10 @@ export function ChatList({
           label={t("Search chats")}
           placeholder={t("Search conversations")}
           value={query}
-          onChange={(value) => {
-            list.setQuery(value);
-            if (!value) setSearchOpen(false);
+          onChange={list.setQuery}
+          autoFocus={searchOpen}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") setSearchOpen(false);
           }}
           busy={list.searching}
         />

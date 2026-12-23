@@ -676,7 +676,7 @@ export function TaskPage({
             <section className="task-library">
               <header className="task-inline-heading">
                 <h2>{t("Your tasks")}</h2>
-                {tasks.length > 5 && (
+                {(tasks.length > 5 || query) && (
                   <SearchField
                     label={t("Search tasks")}
                     value={query}

@@ -160,7 +160,7 @@ export function ProjectsPage({
       </div>
       <div className="projects-heading">
         <h2>{archived ? t("Archived projects") : t("Your projects")}</h2>
-        {inView.length > 5 && (
+        {(inView.length > 5 || query) && (
           <SearchField
             label={t("Search projects")}
             placeholder={t("Find a project…")}
