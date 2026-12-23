@@ -360,7 +360,7 @@ def register_chat_tools(tools, files, memories):
                 "project_id": project["id"],
                 "model": model["name"],
                 "message": "The picture is ready and already visible to the user in this chat. Do not write a "
-                "link to it." + note,
+                "link to it, and leave out all IDs." + note,
             }
 
         return tools.jobs.submit("create-image", "Making a picture", work, lane="preparation")
