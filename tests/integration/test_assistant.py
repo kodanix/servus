@@ -380,6 +380,7 @@ def test_invalid_decisions_retry_without_executing_and_private_chats_stay_out(cl
         "",
         {"tool": "create_project", "arguments": {"name": "Valid", "unknown": True}},
         {"answer": "Could not create it."},
+        {"answer": "It did not work: the name was refused."},
     )
     app.state.chats.assistant.engine = engine
     client.post(f"/api/text/chats/{chat['id']}/messages", json={"content": "Try an action"})
@@ -533,3 +534,30 @@ def test_mcp_real_wire_auth_discovery_tools_resources_prompts_and_rotation(clien
     assert mcp(client, token, "tools/list").status_code == 401
     client.put("/api/assistant/mcp", json={"enabled": False})
     assert mcp(client, token, "tools/list").status_code == 403
+
+
+def test_a_model_that_only_claims_the_work_is_reminded_once(client, app):
+    chat = create_chat(client, app, True)
+    engine = Decisions(
+        {"answer": "I will remember that."},
+        {"tool": "remember", "arguments": {"fact": "The user is called Sam"}},
+        {"answer": "Noted, Sam."},
+    )
+    app.state.chats.assistant.engine = engine
+    client.post(f"/api/text/chats/{chat['id']}/messages", json={"content": "Remember that my name is Sam"})
+    result = finish(client, chat["id"])["messages"][-1]
+    assert result["content"] == "Noted, Sam." and result["actions"][0]["status"] == "completed"
+    assert "remember tool" in engine.messages[1][-1]["content"]
+
+
+def test_a_model_that_gives_up_after_a_failure_is_reminded_once(client, app):
+    chat = create_chat(client, app, True)
+    engine = Decisions(
+        {"tool": "calculate", "arguments": {"expression": "import os"}},
+        {"answer": "I will try again, please wait."},
+        {"answer": "I could not calculate that."},
+    )
+    app.state.chats.assistant.engine = engine
+    client.post(f"/api/text/chats/{chat['id']}/messages", json={"content": "Work this out"})
+    result = finish(client, chat["id"])["messages"][-1]
+    assert result["content"] == "I could not calculate that." and not engine.choices

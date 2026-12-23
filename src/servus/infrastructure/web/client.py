@@ -8,6 +8,7 @@ import httpx
 
 from servus.core.config import UserError
 from servus.infrastructure.web.documents import page_text
+from servus.infrastructure.web.trust import secure_context
 
 
 class WebClient:
@@ -20,6 +21,7 @@ class WebClient:
         with httpx.Client(
             proxy=self.proxy.url,
             trust_env=False,
+            verify=secure_context(),
             timeout=httpx.Timeout(20, read=10),
             headers={"User-Agent": "Servus/0.15 (local assistant)", "Accept-Encoding": "identity"},
         ) as client:

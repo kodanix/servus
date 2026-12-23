@@ -18,6 +18,9 @@ from servus.modules.models.gguf import metadata
 from servus.modules.models.tensor_memory import attention_policy, transformer_estimate
 
 MAX_CONTEXT = MAX_MODEL_CONTEXT
+# The whole window is reserved up front. Without these limits a small model would take every
+# free gigabyte for text that is never written, and slow down everything else on the computer.
+COMFORTABLE_CONTEXT = {"processor": 16384, "graphics": 32768}
 
 
 def model_limits(model):
@@ -143,6 +146,8 @@ def plan_context(model, options, data_dir, *, budget_sample=None, projector=None
             )
     elif not is_gguf and gpu_layers and not fits(1024, gpu_layers):
         gpu_layers = 0
+    if is_gguf and not options.get("context_limit"):
+        ceiling = min(ceiling, COMFORTABLE_CONTEXT["graphics" if gpu_layers else "processor"])
     chosen = largest_fit(ceiling, lambda c: fits(c, gpu_layers))
     if chosen < 1024 or not fits(chosen, gpu_layers):
         raise UserError(

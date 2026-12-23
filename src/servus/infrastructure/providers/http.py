@@ -11,6 +11,7 @@ import httpx
 
 from servus.core.config import Cancelled, OutcomeUnknown, UserError
 from servus.infrastructure.providers.endpoint import validate_endpoint
+from servus.infrastructure.web.trust import secure_context
 
 MAX_EVENT = 512 * 1024
 MAX_OUTPUT = 2 * 1024 * 1024
@@ -153,6 +154,7 @@ class ProviderHTTP:
     def client(self):
         return httpx.Client(
             transport=self.transport,
+            verify=secure_context(),
             timeout=httpx.Timeout(30, connect=15, read=SILENCE_SECONDS),
             follow_redirects=False,
             trust_env=False,

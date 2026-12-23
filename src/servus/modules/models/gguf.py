@@ -159,8 +159,10 @@ def check_file(path):
         raise UserError(reason)
     found = metadata(path)
     family = found.get("general.architecture")
+    if family == "whisper":
+        raise UserError("This model listens to speech, it cannot chat. The microphone button gets one by itself.")
     if not isinstance(family, str) or family in {"clip", "whisper"} or found.get("general.type") == "adapter":
-        raise UserError("This GGUF is not a standalone text-generation model.")
+        raise UserError("This file is only a part of a model. It cannot chat on its own.")
     if not found.get("tokenizer.chat_template"):
         raise UserError(
             "This GGUF has no chat template. Choose an Instruct/Chat GGUF with its template embedded."

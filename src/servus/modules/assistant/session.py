@@ -82,6 +82,34 @@ def spoken_call(text, known):
     return {"id": "", "name": value["name"], "arguments": json.dumps(arguments, ensure_ascii=False)}
 
 
+# Requests that only a tool can fulfil. Small models sometimes just say that they did it.
+NEEDS_TOOL = (
+    (
+        "remember",
+        r"^\W*(please\s+)?(remember|don.t forget|keep in mind|jegyezd meg|recuerda|souviens|retiens|lembre|"
+        r"记住|याद रख|تذكر|মনে রাখ|запомни|یاد رکھ)",
+    ),
+    ("create_spreadsheet", r"\b(make|create|build|készíts|csinálj|crea|haz|crée|crie|сделай|создай)\b.*\bexcel\b"),
+    ("create_document", r"\b(make|create|write|készíts|írj|crea|escribe|crée|écris|crie|escreva|напиши|создай)\b.*\b(word|docx|pdf)\b"),
+    ("create_presentation", r"\b(make|create|készíts|crea|crée|crie|создай)\b.*\b(powerpoint|pptx|presentation|slides)\b"),
+)  # fmt: skip
+
+
+def forgotten_step(request, actions, known):
+    """What to tell a model that answered before the work was done, or None."""
+    if actions:
+        if actions[-1]["status"] != "failed":
+            return None
+        return (
+            f"{actions[-1]['tool']} did not work and nothing was done after it. Call a tool now to get it done. "
+            "If that is impossible, say plainly that it did not work and why."
+        )
+    for name, pattern in NEEDS_TOOL:
+        if name in known and re.search(pattern, request.strip(), re.IGNORECASE | re.DOTALL):
+            return f"You have not done it yet. Call the {name} tool now."
+    return None
+
+
 class ToolSession:
     def __init__(
         self,
@@ -173,7 +201,10 @@ class ToolSession:
             raise
         except UserError as exc:
             action.update(status="failed", error=str(exc), finished_at=now())
-            result = {"error": str(exc), "next": "Correct this and call a tool again."}
+            result = {
+                "error": str(exc),
+                "next": "Call the tool again with other arguments, or tell the user plainly that it did not work.",
+            }
         self.notify()
         return action, result
 
@@ -257,7 +288,8 @@ class ToolSession:
         return self.finished(content or self.summary(), **extra)
 
     def run(self):
-        failures = 0
+        failures, reminded = 0, False
+        request = next((m["content"] for m in reversed(self.messages) if m["role"] == "user"), "")
         tools = self.toolset.definitions()
         names = {tool["function"]["name"] for tool in tools}
         for step in range(self.max_steps):
@@ -272,6 +304,14 @@ class ToolSession:
                     calls, reply = [spoken], {"content": ""}
             if not calls:
                 content = (reply.get("content") or "").strip()
+                missing = not reminded and forgotten_step(str(request), self.actions, names)
+                if content and missing:
+                    reminded = True
+                    self.messages += [
+                        {"role": "assistant", "content": content},
+                        {"role": "user", "content": missing},
+                    ]
+                    continue
                 if content:
                     return self.finished(content)
                 if step and self.actions:
