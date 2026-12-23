@@ -81,23 +81,9 @@
   width: 100%;
   min-width: 0;
 }
-.ops-section-heading {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  justify-content: space-between;
-  margin-bottom: 14px;
-}
-.ops-section-heading h2,
 .ops-card h2 {
   font-size: 19px;
   margin: 8px 0 12px;
-}
-.ops-section-heading .servus-select {
-  max-width: 210px;
-}
-.ops-section-heading .eyebrow {
-  margin: 0;
 }
 .ops-form {
   display: flex;
@@ -179,8 +165,7 @@
   border-top: 1px solid var(--line);
   padding: 18px 0;
 }
-.ops-history small,
-.ops-table small {
+.ops-history small {
   display: block;
   color: var(--text-secondary);
   font-size: 13px;
@@ -208,31 +193,6 @@
   padding: 5px 9px;
   border-radius: 20px;
   background: var(--raised);
-}
-.ops-table-wrap {
-  overflow: auto;
-}
-.ops-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 14px;
-}
-.ops-table th {
-  color: var(--muted);
-  font-size: 13px;
-  text-align: left;
-  padding: 12px;
-}
-.ops-table td {
-  border-top: 1px solid var(--line);
-  padding: 14px 12px;
-  vertical-align: top;
-}
-.benchmark-panel {
-  margin-top: 20px;
-}
-.benchmark-panel .ops-section-heading {
-  justify-content: flex-start;
 }
 .ops-paths dd {
   text-align: left;
@@ -279,9 +239,6 @@
   }
   .ops-paths dd {
     margin-bottom: 8px;
-  }
-  .ops-section-heading {
-    flex-wrap: wrap;
   }
   .runtime-panel.compact {
     padding: 8px 12px;

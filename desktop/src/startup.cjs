@@ -1,5 +1,6 @@
 const desktop = window.servusDesktop;
 let currentState = {};
+let slow = false;
 function render(state) {
   currentState = { ...currentState, ...state };
   state = currentState;
@@ -8,24 +9,26 @@ function render(state) {
   document.documentElement.dir = ["ar", "ur"].includes(state.language)
     ? "rtl"
     : "ltr";
-  document.querySelector(".eyebrow").textContent = t(
-    "Your models. Your workspace.",
-  );
-  document.querySelector("h1").textContent = t("Welcome to Servus");
-  document.querySelector(".hint").textContent = t(
-    "Your conversations and models stay on this computer.",
-  );
   document.getElementById("retry").textContent = t("Try again");
-  document.getElementById("logs").textContent = t("Open diagnostics");
+  document.getElementById("logs").textContent = t("Show the log files");
   document.getElementById("message").textContent =
-    state.startupError || t("Opening your workspace…");
+    state.startupError ||
+    t(slow ? "The first start takes a little longer." : "Opening…");
   document.getElementById("actions").hidden = !state.startupError;
-  document.getElementById("progress").hidden = !!state.startupError;
+  document
+    .getElementById("progress")
+    .toggleAttribute("hidden", !!state.startupError);
 }
 desktop.status().then(render);
 desktop.onStatus(render);
-document.getElementById("retry").onclick = () =>
-  desktop
+setTimeout(() => {
+  slow = true;
+  render({});
+}, 6000);
+document.getElementById("retry").onclick = () => {
+  render({ startupError: null });
+  return desktop
     .retryStartup()
     .catch((error) => render({ startupError: error.message }));
+};
 document.getElementById("logs").onclick = () => desktop.openLogs();

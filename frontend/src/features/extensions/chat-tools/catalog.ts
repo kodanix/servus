@@ -11,13 +11,23 @@ export type ChatTool = {
 export function toolGroups() {
   return [
     {
+      id: "files",
+      title: t("Documents and numbers"),
+      tools: [
+        "read_file",
+        "create_spreadsheet",
+        "edit_spreadsheet",
+        "create_document",
+        "create_presentation",
+        "calculate",
+      ],
+    },
+    {
       id: "web",
       title: t("Web & browsing"),
-      description: t(
-        "Search public websites, browse pages, download files to a project and read screenshot text.",
-      ),
       tools: [
         "web_search",
+        "weather",
         "web_read",
         "download_file",
         "browser_open",
@@ -31,10 +41,8 @@ export function toolGroups() {
     {
       id: "folders",
       title: t("Folders on this computer"),
-      description: t(
-        "Look at, read, copy, move and zip files in folders you have shared. Nothing is deleted or overwritten.",
-      ),
       tools: [
+        "computer_files",
         "list_shared_folders",
         "request_folder_access",
         "folder_list",
@@ -49,12 +57,10 @@ export function toolGroups() {
     {
       id: "models",
       title: t("Models"),
-      description: t(
-        "Find compatible models, import them and organize your local library.",
-      ),
       tools: [
         "list_models",
         "search_models",
+        "download_model",
         "inspect_model",
         "import_model",
         "import_local_model",
@@ -65,10 +71,8 @@ export function toolGroups() {
     {
       id: "projects",
       title: t("Projects & images"),
-      description: t(
-        "Set up projects, configure image generation and organize saved images. Deletion asks for confirmation.",
-      ),
       tools: [
+        "create_image",
         "list_projects",
         "setup_image_project",
         "create_project",
@@ -83,9 +87,6 @@ export function toolGroups() {
     {
       id: "workflows",
       title: t("Automation"),
-      description: t(
-        "Build reusable workflows, inspect their environments, preview them and run them.",
-      ),
       tools: [
         "automation_blocks",
         "workflow_environment",
@@ -101,9 +102,6 @@ export function toolGroups() {
     {
       id: "code",
       title: t("Code workspace"),
-      description: t(
-        "Read and write files in an authorized workspace, run isolated code and propose edits for review.",
-      ),
       tools: [
         "workspace_configure",
         "workspace_prepare",
@@ -119,9 +117,6 @@ export function toolGroups() {
     {
       id: "tasks",
       title: t("Tasks & documents"),
-      description: t(
-        "Search attached documents and save or run reusable tasks with their approved inputs.",
-      ),
       tools: [
         "search_project_documents",
         "list_saved_tasks",
@@ -133,9 +128,6 @@ export function toolGroups() {
     {
       id: "training",
       title: t("Training"),
-      description: t(
-        "Prepare image datasets, edit captions and train supported LoRA models.",
-      ),
       tools: [
         "list_datasets",
         "import_dataset",
@@ -147,11 +139,11 @@ export function toolGroups() {
     },
     {
       id: "app",
-      title: t("App & chat"),
-      description: t(
-        "Check hardware and storage, adjust this chat and follow or cancel running tasks.",
-      ),
+      title: t("Servus itself"),
       tools: [
+        "servus_help",
+        "remember",
+        "list_library",
         "workspace_info",
         "workspace_insights",
         "configure_this_chat",
@@ -162,13 +154,10 @@ export function toolGroups() {
     },
     {
       id: "mcp",
-      title: t("MCP connections"),
-      description: t(
-        "Discover and use external tools allowed for the current model. Manage access in MCP connections.",
-      ),
+      title: t("Connected programs"),
       tools: ["list_extension_tools", "call_extension_tool"],
     },
-    { id: "other", title: t("Other tools"), description: "", tools: [] },
+    { id: "other", title: t("Other tools"), tools: [] },
   ];
 }
 

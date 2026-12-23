@@ -12,16 +12,21 @@
   </head>
   <body>
     <main>
-      <img class="mark" src="icon.png" alt="Servus" width="88" height="88" />
-      <p class="eyebrow">YOUR MODELS. YOUR WORKSPACE.</p>
-      <h1>Welcome to Servus.</h1>
-      <p id="message" role="status">Opening your workspace…</p>
-      <div class="progress" id="progress"></div>
+      <div class="stage">
+        <img class="mark" src="icon.png" alt="Servus" />
+      </div>
+      <h1>Servus</h1>
+      <!-- The bow tie flutters for as long as something is happening. -->
+      <svg id="progress" class="tie" viewBox="0 0 64 28" aria-hidden="true">
+        <path class="wing left" d="M28 14 L5 3 Q1 14 5 25 Z" />
+        <path class="wing right" d="M36 14 L59 3 Q63 14 59 25 Z" />
+        <rect class="knot" x="26" y="8" width="12" height="12" rx="4" />
+      </svg>
+      <p id="message" role="status">Opening…</p>
       <div id="actions" hidden>
         <button id="retry">Try again</button>
-        <button id="logs" class="secondary">Open diagnostics</button>
+        <button id="logs" class="secondary">Show the log files</button>
       </div>
-      <p class="hint">Your conversations and models stay on this computer.</p>
     </main>
     <script src="startup.cjs"></script>
   </body>

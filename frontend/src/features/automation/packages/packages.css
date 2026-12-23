@@ -125,9 +125,6 @@
   .package-option {
     padding: 16px;
   }
-  .flow-file-actions {
-    flex-wrap: wrap;
-  }
 }
 
 .package-definition {

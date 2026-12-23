@@ -49,7 +49,6 @@ export function useAutomationController({
   const [selected, setSelected] = useState<string | null>(null);
   const [workflows, setWorkflows] = useState<Workflow[]>([]);
   const [textModels, setTextModels] = useState<TextChoice[]>([]);
-  const [focused, setFocused] = useState(false);
   const flow = useRef<ReactFlowInstance<FlowNode> | null>(null);
   const [runs, setRuns] = useState<Run[]>([]);
   const [runId, setRunId] = useState<string | null>(() =>
@@ -70,7 +69,6 @@ export function useAutomationController({
     localStorage.removeItem("servus.open.automation");
   }, []);
   const [palette, setPalette] = useState(false);
-  const [templates, setTemplates] = useState(false);
   const [review, setReview] = useState<{
     plan: Plan;
     workflow: Workflow;
@@ -148,7 +146,7 @@ export function useAutomationController({
     } catch {
       setNotice(
         t(
-          "Browser draft storage is full. Use Save to keep this workflow on disk.",
+          "Browser draft storage is full. Use Save to keep this automation on disk.",
         ),
       );
     }
@@ -171,12 +169,7 @@ export function useAutomationController({
     setRunId(null);
   }
   function canReplace() {
-    return (
-      !dirty ||
-      window.confirm(
-        t("Replace this draft? Save it first if you want to keep it."),
-      )
-    );
+    return !dirty || window.confirm(t("Leave without saving your changes?"));
   }
   const canConnect = (source: string, target: string) =>
     canConnectNodes(graph, source, target);
@@ -192,7 +185,7 @@ export function useAutomationController({
   }
   function addStep(kind: Kind) {
     if (graph.nodes.length >= 20) {
-      setError(t("A beta workflow can contain up to 20 steps."));
+      setError(t("An automation can contain up to 20 steps."));
       return;
     }
     const id = crypto.randomUUID();
@@ -294,7 +287,7 @@ export function useAutomationController({
     }
     await perform(async () => {
       if (file.size > 2 * 1024 * 1024)
-        throw new Error(t("Workflow JSON must be smaller than 2 MiB."));
+        throw new Error(t("Automation JSON must be smaller than 2 MiB."));
       const value = JSON.parse(await file.text());
       if (value?.format === "servus-workflow") {
         setPackageFile(file);
@@ -307,7 +300,7 @@ export function useAutomationController({
         !Array.isArray(value.nodes) ||
         !Array.isArray(value.edges)
       )
-        throw new Error(t("Choose a Servus workflow JSON file."));
+        throw new Error(t("Choose a Servus automation JSON file."));
       const saved = await api<Workflow>("/automations", {
         name: value.name,
         schema_version: value.schema_version,
@@ -317,7 +310,7 @@ export function useAutomationController({
       });
       load(saved);
       await refresh();
-      setNotice(t("Workflow imported and saved locally."));
+      setNotice(t("Automation imported and saved locally."));
     });
   }
   const selectedNode = graph.nodes.find((n) => n.id === selected);
@@ -344,8 +337,6 @@ export function useAutomationController({
     setSelected,
     workflows,
     textModels,
-    focused,
-    setFocused,
     flow,
     runs,
     runId,
@@ -354,8 +345,6 @@ export function useAutomationController({
     setTab,
     palette,
     setPalette,
-    templates,
-    setTemplates,
     review,
     setReview,
     busy,

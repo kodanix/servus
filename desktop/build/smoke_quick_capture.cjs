@@ -33,13 +33,13 @@ const env = Object.fromEntries(
   try {
     const page = await app.firstWindow();
     await page.waitForURL("servus://app/", { timeout: 90000 });
-    const welcome = page.getByRole("dialog", { name: "Welcome to Servus" });
+    const welcome = page.getByRole("dialog", { name: "Hello! I’m Servus." });
     if (
       (await page.evaluate(async () => (await fetch("/api/onboarding")).json()))
         .needs_setup
     ) {
       await welcome
-        .getByRole("button", { name: "I’ll bring my own model" })
+        .getByRole("button", { name: "Skip, I have my own model or key" })
         .click();
       await expect(welcome).toBeHidden();
     }

@@ -252,12 +252,6 @@ legend {
   font-size: 12px;
   white-space: nowrap;
 }
-.eyebrow {
-  color: var(--accent);
-  font-size: 12px;
-  font-weight: 600;
-  margin-bottom: 12px;
-}
 .spin {
   animation: spin 1.2s linear infinite;
 }
@@ -341,19 +335,19 @@ legend {
   align-items: center;
   justify-content: center;
   gap: 7px;
-  min-height: 36px;
-  padding: 6px 8px;
+  min-height: 34px;
+  padding: 6px 12px;
   border-radius: var(--radius-small);
   color: var(--muted);
   font-size: 13px;
   font-weight: 500;
   transition: background var(--motion-fast);
 }
-.segments > button.selected {
+.segments > button:is(.selected, [aria-pressed="true"]) {
   background: var(--raised);
   color: var(--text);
 }
-.segments > button.selected > svg {
+.segments > button:is(.selected, [aria-pressed="true"]) > svg {
   color: var(--accent);
 }
 .segments > button:hover:not(.selected) {

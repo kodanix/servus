@@ -24,7 +24,7 @@ export function StepNode({ data, selected }: NodeProps<FlowNode>) {
           <Icon size={19} />
         </span>
         <span className="flow-port-type">
-          {info.input ? t("ACTION") : t("START")}
+          {info.input ? t("Then") : t("First")}
         </span>
         {data.status === "completed" && <Check size={15} />}
         {data.status === "running" && (
@@ -33,16 +33,9 @@ export function StepNode({ data, selected }: NodeProps<FlowNode>) {
       </div>
       <strong>{info.title}</strong>
       <p>{summary(data.kind, data.config)}</p>
-      <div className="flow-step-foot">
-        <span>
-          {info.output === "models"
-            ? t("Models")
-            : info.output === "images"
-              ? t("Images")
-              : t("Prompts")}
-        </span>
-        <span>{data.status ? statusLabel(data.status) : ""}</span>
-      </div>
+      {data.status && (
+        <div className="flow-step-foot">{statusLabel(data.status)}</div>
+      )}
       <Handle
         type="source"
         position={Position.Right}

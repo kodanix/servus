@@ -116,7 +116,9 @@ export function AgentsPanel({ onClose }: { onClose: () => void }) {
       );
       setDraft(saved);
       await refresh();
-      setNotice(t("Agent saved. Add an Agent step in a workflow to use it."));
+      setNotice(
+        t("Agent saved. Add an Agent step in an automation to use it."),
+      );
     } catch (e) {
       setError(errorMessage(e));
     } finally {
@@ -124,7 +126,11 @@ export function AgentsPanel({ onClose }: { onClose: () => void }) {
     }
   }
   return (
-    <Modal title={t("Workflow agents")} onClose={() => !busy && onClose()} wide>
+    <Modal
+      title={t("Automation agents")}
+      onClose={() => !busy && onClose()}
+      wide
+    >
       <p className="field-hint">
         {t(
           "Give a model a task, choose its tools, then use it in an Agent step. Each run has a step and time limit. Agents start off until you enable them.",
@@ -169,7 +175,7 @@ export function AgentsPanel({ onClose }: { onClose: () => void }) {
         {!draft ? (
           <div className="agent-empty">
             <Bot size={32} />
-            <h3>{t("A reusable assistant for a workflow")}</h3>
+            <h3>{t("A reusable assistant for an automation")}</h3>
             <p>
               {t(
                 "Create one for writing, reviewing, or working with code in a project workspace.",
@@ -381,7 +387,7 @@ export function AgentsPanel({ onClose }: { onClose: () => void }) {
                 checked={draft.enabled}
                 onChange={(e) => change({ enabled: e.target.checked })}
               />
-              {t("Enable this agent for workflow runs")}
+              {t("Enable this agent for automation runs")}
             </label>
             <div className="agent-actions">
               <button className="button primary" disabled={busy}>

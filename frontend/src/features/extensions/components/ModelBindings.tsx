@@ -2,8 +2,6 @@ import { t } from "../../../shared/i18n";
 import { Copy } from "lucide-react";
 import { useState } from "react";
 
-import "../../insights/insights.css";
-import "../extensions.css";
 import type { Model } from "../types";
 import { toggle } from "../types";
 
@@ -18,7 +16,7 @@ export function ModelBindings({
 }) {
   return (
     <fieldset className="binding-models">
-      <legend>{t("Assigned models")}</legend>
+      <legend>{t("Models that use it")}</legend>
       {models.length ? (
         models.map((m) => (
           <label key={m.id}>
@@ -31,16 +29,16 @@ export function ModelBindings({
               {m.name}
               <small>
                 {m.type === "provider"
-                  ? t("API chat model")
+                  ? t("Cloud AI")
                   : m.type === "text_model"
-                    ? t("Local chat model")
-                    : t("Image model · planning guidance")}
+                    ? t("On this computer")
+                    : t("Picture model")}
               </small>
             </span>
           </label>
         ))
       ) : (
-        <p className="muted">{t("Import a model to assign this extension.")}</p>
+        <p className="muted">{t("Add a model first.")}</p>
       )}
     </fieldset>
   );

@@ -59,13 +59,6 @@ export function RunDetails({
     <section className="run-details" aria-label={t("Training run details")}>
       <div className="run-detail-heading">
         <div>
-          <p className="eyebrow">
-            {run.status === "completed"
-              ? t("READY TO CREATE")
-              : active
-                ? t("YOUR LOCAL TRAINING RUN")
-                : t("RUN DETAILS")}
-          </p>
           <h2>{run.name}</h2>
         </div>
         <span className={`run-status ${run.status}`}>
@@ -94,100 +87,20 @@ export function RunDetails({
       </div>
       <div className="run-metrics">
         <div>
-          <span>{t("STEPS")}</span>
-          <strong>
-            {run.step}
-            <small> / {run.config.steps}</small>
-          </strong>
+          <span>{t("Practised")}</span>
+          <strong>{Math.round((run.step / run.config.steps) * 100)}%</strong>
         </div>
         <div>
-          <span>{t("LATEST LOSS")}</span>
-          <strong>{run.loss == null ? "—" : run.loss.toFixed(4)}</strong>
-        </div>
-        <div>
-          <span>{t("TRAINING TIME")}</span>
+          <span>{t("Time so far")}</span>
           <strong>{duration(run.elapsed_seconds)}</strong>
         </div>
-        <div>
-          <span>{t("EST. REMAINING")}</span>
-          <strong>{active ? duration(run.eta_seconds) : "—"}</strong>
-        </div>
-      </div>
-      <div className="loss-heading">
-        <h3>{t("Training loss")}</h3>
-        <span>
-          {t("Last ")}
-          {values.length}
-          {t(" updates")}
-        </span>
-      </div>
-      {values.length > 1 ? (
-        <svg
-          className="loss-chart"
-          viewBox="0 0 600 162"
-          role="img"
-          aria-label={t("Training loss from {value0} to {value1}", {
-            value0: values[0].loss.toFixed(4),
-            value1: values[values.length - 1].loss.toFixed(4),
-          })}
-        >
-          <path d="M12 22H588M12 81H588M12 140H588" className="chart-grid" />
-          <polyline
-            points={points}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.5"
-            strokeLinejoin="round"
-          />
-        </svg>
-      ) : (
-        <div className="loss-empty">
-          {active
-            ? t("The loss curve appears after the first two steps.")
-            : t("Not enough steps to display a loss curve.")}
-        </div>
-      )}
-      <p className="field-hint">
-        {t(
-          "Loss measures training error. Judge the learned style or subject by generating test images.",
-        )}
-      </p>
-      <dl className="run-settings">
-        <div>
-          <dt>{t("Base model")}</dt>
-          <dd>{run.model_name}</dd>
-        </div>
-        <div>
-          <dt>{t("Dataset")}</dt>
-          <dd>
-            {run.dataset_name} · {run.image_count}
-            {t(" images")}
-          </dd>
-        </div>
-        <div>
-          <dt>{t("Resolution / rank")}</dt>
-          <dd>
-            {run.config.resolution}
-            {t(" px / ")}
-            {run.config.rank}
-          </dd>
-        </div>
-        <div>
-          <dt>{t("Learning rate / seed")}</dt>
-          <dd>
-            {run.config.learning_rate} / {run.config.seed}
-          </dd>
-        </div>
-        {run.checkpoint_path && (
+        {active && (
           <div>
-            <dt>{t("Saved weights")}</dt>
-            <dd>
-              {t("Step ")}
-              {run.checkpoint_step}
-            </dd>
+            <span>{t("Time left")}</span>
+            <strong>{duration(run.eta_seconds)}</strong>
           </div>
         )}
-      </dl>
+      </div>
       <div className="run-actions">
         {active ? (
           <button
@@ -196,18 +109,18 @@ export function RunDetails({
             onClick={() => void cancel()}
           >
             <Square size={14} />
-            {stopping ? t("Stopping…") : t("Stop training")}
+            {stopping ? t("Stopping…") : t("Stop")}
           </button>
         ) : (
           <button className="button secondary" onClick={() => onRepeat(run)}>
             <RotateCcw size={15} />
-            {t("Repeat setup")}
+            {t("Do it again")}
           </button>
         )}
         {run.status === "completed" && run.trained_model_id && (
           <button className="button primary" onClick={() => onUse(run)}>
             <Sparkles size={16} />
-            {t("Use LoRA")}
+            {t("Make pictures with it")}
           </button>
         )}
         {run.checkpoint_path && (
@@ -217,7 +130,7 @@ export function RunDetails({
             download
           >
             <Download size={15} />
-            {t("Save weights")}
+            {t("Save as a file")}
           </a>
         )}
         <button
@@ -229,9 +142,82 @@ export function RunDetails({
           }
         >
           <FolderOpen size={15} />
-          {t("Open run folder")}
+          {t("Open folder")}
         </button>
       </div>
+      <details className="run-more">
+        <summary>{t("Technical details")}</summary>
+        <div className="loss-heading">
+          <h3>{t("Mistakes while learning")}</h3>
+        </div>
+        {values.length > 1 ? (
+          <svg
+            className="loss-chart"
+            viewBox="0 0 600 162"
+            role="img"
+            aria-label={t("Training loss from {value0} to {value1}", {
+              value0: values[0].loss.toFixed(4),
+              value1: values[values.length - 1].loss.toFixed(4),
+            })}
+          >
+            <path d="M12 22H588M12 81H588M12 140H588" className="chart-grid" />
+            <polyline
+              points={points}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinejoin="round"
+            />
+          </svg>
+        ) : (
+          <div className="loss-empty">
+            {active
+              ? t("The line appears after the first two steps.")
+              : t("Too short to draw a line.")}
+          </div>
+        )}
+        <p className="field-hint">
+          {t(
+            "Lower is better, but the best test is to make a picture with it.",
+          )}
+        </p>
+        <dl className="run-settings">
+          <div>
+            <dt>{t("Base model")}</dt>
+            <dd>{run.model_name}</dd>
+          </div>
+          <div>
+            <dt>{t("Dataset")}</dt>
+            <dd>
+              {run.dataset_name} · {run.image_count}
+              {t(" images")}
+            </dd>
+          </div>
+          <div>
+            <dt>{t("Resolution / rank")}</dt>
+            <dd>
+              {run.config.resolution}
+              {t(" px / ")}
+              {run.config.rank}
+            </dd>
+          </div>
+          <div>
+            <dt>{t("Learning rate / seed")}</dt>
+            <dd>
+              {run.config.learning_rate} / {run.config.seed}
+            </dd>
+          </div>
+          {run.checkpoint_path && (
+            <div>
+              <dt>{t("Saved weights")}</dt>
+              <dd>
+                {t("Step ")}
+                {run.checkpoint_step}
+              </dd>
+            </div>
+          )}
+        </dl>
+      </details>
       {error && (
         <p className="error-inline" role="alert">
           {error}

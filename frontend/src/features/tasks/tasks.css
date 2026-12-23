@@ -1,8 +1,4 @@
 .tasks-page {
-  max-width: 1640px;
-  width: 100%;
-  margin: 0 auto;
-  min-width: 0;
   overflow-wrap: anywhere;
 }
 .tasks-page h2 {
@@ -204,9 +200,7 @@
 }
 .task-recents > button {
   width: 100%;
-  background: transparent;
-  border: none;
-  border-top: 1px solid var(--line);
+  border-radius: var(--radius);
   display: grid;
   grid-template-columns: 90px minmax(100px, 1fr) minmax(120px, 2fr) auto;
   align-items: center;
@@ -263,19 +257,16 @@
   display: grid;
   gap: 20px;
 }
-.task-form label,
-.tasks-page .modal label {
+.task-form label:not(.setting-row, .button, .task-check) {
   display: grid;
   gap: 8px;
-  color: var(--text-secondary);
-  font-size: 14px;
 }
 .task-form textarea {
   resize: vertical;
   min-height: 88px;
   line-height: 1.65;
 }
-.task-form input:not([type="checkbox"]),
+.task-form input:not([type="checkbox"], [type="file"]),
 .task-form textarea,
 .task-form .servus-select {
   width: 100%;
@@ -585,4 +576,36 @@
   .task-template:hover {
     transform: none;
   }
+}
+
+.task-library {
+  margin-block-start: 34px;
+}
+.task-next {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-block-end: 16px;
+  color: var(--text-secondary);
+}
+.task-sources {
+  display: grid;
+  gap: 12px;
+}
+.task-source-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.task-schedule {
+  border-block: 1px solid var(--line);
+}
+.task-schedule > .task-fields {
+  padding-block: 4px 18px;
+  animation: message-in var(--motion-enter) var(--ease-out);
+}
+.task-more {
+  display: grid;
+  gap: 16px;
+  padding-block-start: 16px;
 }

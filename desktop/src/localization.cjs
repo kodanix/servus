@@ -47,12 +47,10 @@ class Localization {
   startup() {
     return Object.fromEntries(
       [
-        "Your models. Your workspace.",
-        "Welcome to Servus",
-        "Opening your workspace…",
+        "Opening…",
+        "The first start takes a little longer.",
         "Try again",
-        "Open diagnostics",
-        "Your conversations and models stay on this computer.",
+        "Show the log files",
       ].map((source) => [source, this.t(source)]),
     );
   }

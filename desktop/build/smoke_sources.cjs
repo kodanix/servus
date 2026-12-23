@@ -36,7 +36,7 @@ const env = Object.fromEntries(
     );
     if (setup.needs_setup)
       await page
-        .getByRole("button", { name: "I’ll bring my own model" })
+        .getByRole("button", { name: "Skip, I have my own model or key" })
         .click();
     const identity = await page.evaluate(async () => {
       const call = async (url, body) => {

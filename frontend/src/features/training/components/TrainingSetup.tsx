@@ -1,13 +1,13 @@
+import { Box, LoaderCircle, Play, SlidersHorizontal } from "lucide-react";
 import { t } from "../../../shared/i18n";
-import { Box, Plus } from "lucide-react";
+import { serverText } from "../../../shared/i18n/messages";
 import { Select } from "../../../shared/ui/Select";
+import { familyLabel } from "../../../shared/api/types";
+import { presets } from "../presets";
+import type { TrainPageController } from "../useTrainingController";
 import { DatasetStep } from "./DatasetStep";
 import { TrainingParameters } from "./TrainingParameters";
-import { TrainingSummary } from "./TrainingSummary";
 
-import { familyLabel } from "../../../shared/api/types";
-
-import type { TrainPageController } from "../useTrainingController";
 type Props = Pick<
   TrainPageController,
   | "form"
@@ -20,14 +20,14 @@ type Props = Pick<
   | "bases"
   | "model"
   | "dataset"
-  | "project"
   | "captionsReady"
   | "canStart"
   | "set"
   | "start"
   | "onAddModel"
-  | "onNewProject"
->;
+> & { onImport: () => void };
+
+/** Three questions from top to bottom, then one button. */
 export function TrainingSetup({
   form,
   datasets,
@@ -39,134 +39,141 @@ export function TrainingSetup({
   bases,
   model,
   dataset,
-  project,
   captionsReady,
   canStart,
   set,
   start,
   onAddModel,
-  onNewProject,
+  onImport,
 }: Props) {
+  const missing = !dataset
+    ? t("Add some pictures first.")
+    : !captionsReady
+      ? t("Say what each picture shows.")
+      : !form.name.trim()
+        ? t("Give it a name.")
+        : !model
+          ? t("Choose a picture model.")
+          : "";
   return (
-    <>
-      <div className="training-layout">
-        <form
-          className="training-form"
-          onSubmit={(event) => {
-            event.preventDefault();
-            void start();
-          }}
-        >
-          <section className="training-step">
-            <div className="training-step-title">
-              <span>01</span>
-              <div>
-                <h2>{t("Pick a starting point")}</h2>
-                <p>
-                  {t("Your LoRA will learn from an installed image model.")}
-                </p>
-              </div>
-            </div>
-            <div className="training-fields">
-              <label>
-                {t("Project")}
-                <Select
-                  value={form.project_id}
-                  onValueChange={(nextValue) =>
-                    set({ project_id: nextValue, dataset_id: "" })
-                  }
-                >
-                  <option value="" disabled>
-                    {t("Choose a project")}
-                  </option>
-                  {activeProjects.map((project) => (
-                    <option key={project.id} value={project.id}>
-                      {project.name}
-                    </option>
-                  ))}
-                </Select>
-              </label>
-              <label>
-                {t("Base model")}
-                <Select
-                  value={form.model_id}
-                  onValueChange={(nextValue) => set({ model_id: nextValue })}
-                >
-                  <option value="" disabled>
-                    {t("Choose a base model")}
-                  </option>
-                  {bases.map((model) => (
-                    <option key={model.id} value={model.id}>
-                      {model.name} · {familyLabel(model.family)}
-                    </option>
-                  ))}
-                </Select>
-              </label>
-            </div>
-            {(!activeProjects.length || !bases.length) && (
-              <div className="training-prerequisites">
-                {!activeProjects.length && (
-                  <button
-                    className="button secondary"
-                    type="button"
-                    onClick={onNewProject}
-                  >
-                    <Plus size={15} />
-                    {t("Create project")}
-                  </button>
-                )}
-                {!bases.length && (
-                  <button
-                    className="button secondary"
-                    type="button"
-                    onClick={onAddModel}
-                  >
-                    <Box size={15} />
-                    {t("Add SD or SDXL model")}
-                  </button>
-                )}
-              </div>
-            )}
-            <label>
-              {t("LoRA name")}
-              <input
-                value={form.name}
-                maxLength={80}
-                placeholder={t("e.g. Amber illustrations")}
-                onChange={(event) => set({ name: event.target.value })}
-                required
-              />
-            </label>
-            <p className="field-hint">
-              {t(
-                "LoRA learns a small set of extra weights. Your base model stays unchanged. SD 1.x and SDXL are supported; FLUX training is not available yet.",
-              )}
-            </p>
-          </section>
-          <DatasetStep
-            form={form}
-            datasets={datasets}
-            setDialog={setDialog}
-            loadingDataset={loadingDataset}
-            dataset={dataset}
-            project={project}
-            captionsReady={captionsReady}
-            set={set}
-          />
-          <TrainingParameters form={form} set={set} />
-        </form>
-        <TrainingSummary
-          form={form}
-          capabilities={capabilities}
-          busy={busy}
-          model={model}
-          dataset={dataset}
-          project={project}
-          captionsReady={captionsReady}
-          canStart={canStart}
-          start={start}
+    <form
+      className="training-form"
+      onSubmit={(event) => {
+        event.preventDefault();
+        void start();
+      }}
+    >
+      {capabilities && !capabilities.ready && (
+        <p className="training-note" role="status">
+          {serverText(capabilities.reason || "") ||
+            t("Training is not possible on this computer.")}
+        </p>
+      )}
+      {!bases.length && (
+        <div className="training-note">
+          <p>{t("Training starts from a picture model. Add one first.")}</p>
+          <button className="button primary" type="button" onClick={onAddModel}>
+            <Box size={16} />
+            {t("Add a picture model")}
+          </button>
+        </div>
+      )}
+      <DatasetStep
+        form={form}
+        datasets={datasets}
+        setDialog={setDialog}
+        loadingDataset={loadingDataset}
+        dataset={dataset}
+        captionsReady={captionsReady}
+        set={set}
+        onImport={onImport}
+      />
+      <section className="training-step">
+        <h2>{t("2. Give it a name")}</h2>
+        <input
+          aria-label={t("Name of what it learns")}
+          value={form.name}
+          maxLength={80}
+          placeholder={t("For example: My cat Milo")}
+          onChange={(event) => set({ name: event.target.value })}
+          required
         />
+      </section>
+      <section className="training-step">
+        <h2>{t("3. How long should it practise?")}</h2>
+        <div
+          className="training-presets"
+          role="group"
+          aria-label={t("How long should it practise?")}
+        >
+          {presets.map((preset) => (
+            <button
+              key={preset.name}
+              type="button"
+              aria-pressed={
+                form.steps === preset.steps && form.rank === preset.rank
+              }
+              onClick={() => set({ steps: preset.steps, rank: preset.rank })}
+            >
+              <strong>{preset.name}</strong>
+              <small>{preset.detail}</small>
+            </button>
+          ))}
+        </div>
+      </section>
+      <details className="training-advanced">
+        <summary>
+          <SlidersHorizontal size={16} />
+          {t("More options")}
+        </summary>
+        <div className="training-fields">
+          <label>
+            {t("Learn on top of")}
+            <Select
+              value={form.model_id}
+              onValueChange={(nextValue) => set({ model_id: nextValue })}
+            >
+              <option value="" disabled>
+                {t("Choose a model")}
+              </option>
+              {bases.map((base) => (
+                <option key={base.id} value={base.id}>
+                  {base.name} ({familyLabel(base.family)})
+                </option>
+              ))}
+            </Select>
+          </label>
+          {activeProjects.length > 0 && (
+            <label>
+              {t("Save results in")}
+              <Select
+                value={form.project_id}
+                onValueChange={(nextValue) =>
+                  set({ project_id: nextValue, dataset_id: "" })
+                }
+              >
+                {activeProjects.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.name}
+                  </option>
+                ))}
+              </Select>
+            </label>
+          )}
+        </div>
+        <TrainingParameters form={form} set={set} />
+      </details>
+      <div className="training-go">
+        <button className="button primary" disabled={!canStart}>
+          {busy ? (
+            <LoaderCircle className="spin" size={17} />
+          ) : (
+            <Play size={16} />
+          )}
+          {t("Start teaching")}
+        </button>
+        {missing && <span className="muted">{missing}</span>}
       </div>
-    </>
+    </form>
   );
 }

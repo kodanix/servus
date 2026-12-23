@@ -73,7 +73,7 @@ export const emptySkill: Skill = {
   group: "",
   tags: [],
   description: "",
-  content: "# Instructions\n\nDescribe how this model should help.",
+  content: "",
   enabled: false,
   model_ids: [],
 };
@@ -155,65 +155,31 @@ export const groupName = (item: Skill | Connection) =>
     ? t("Getting started")
     : item.group?.trim() || t("Ungrouped");
 
+export const isChatModel = (model: Model) =>
+  ["text_model", "provider"].includes(model.type);
+
 export const chatModelsFor = (skill: Skill, models: Model[]) =>
   models.filter(
-    (model) =>
-      skill.model_ids.includes(model.id) &&
-      ["text_model", "provider"].includes(model.type),
+    (model) => skill.model_ids.includes(model.id) && isChatModel(model),
   );
 
+/** Whether it works right now and, if not, the one thing that is missing. */
 export function extensionReadiness(
   item: Skill | Connection,
   kind: ExtensionKind,
   models: Model[],
 ) {
-  if (!item.enabled)
-    return {
-      ready: false,
-      label: t("Switched off"),
-      detail: t("Enable when you want to use it."),
-    };
-  const assigned = models.filter((model) => item.model_ids.includes(model.id));
-  if (!assigned.length)
-    return {
-      ready: false,
-      label: t("Needs a model"),
-      detail: t("Assign an installed model to use this extension."),
-    };
-  if (kind === "connections" && !(item as Connection).allowed_tools.length)
-    return {
-      ready: false,
-      label: t("Needs tools"),
-      detail: t("Discover tools and choose which ones the model can use."),
-    };
-  if (kind === "skills" && !chatModelsFor(item as Skill, models).length)
-    return {
-      ready: false,
-      label: t("Planning guidance"),
-      detail: t(
-        "Assigned to image models. Add a chat model to try these instructions in Chat.",
-      ),
-    };
+  const missing = (detail: string) => ({ ready: false, detail });
+  if (!item.enabled) return missing(t("Switched off."));
   if (
-    kind === "connections" &&
-    !assigned.some((model) => ["text_model", "provider"].includes(model.type))
+    !models.some(
+      (model) => isChatModel(model) && item.model_ids.includes(model.id),
+    )
   )
-    return {
-      ready: false,
-      label: t("Needs a chat model"),
-      detail: t(
-        "Assign a local or API chat model to use these tools in Assistant mode.",
-      ),
-    };
-  return {
-    ready: true,
-    label:
-      kind === "skills" ? t("Ready for Chat") : t("Ready for Assistant mode"),
-    detail:
-      kind === "skills"
-        ? t("Included in new replies from the assigned chat models.")
-        : t("Available to assigned models when Assistant mode is on."),
-  };
+    return missing(t("Choose a chat model that uses it."));
+  if (kind === "connections" && !(item as Connection).allowed_tools.length)
+    return missing(t("Choose what Servus may do with it."));
+  return { ready: true, detail: t("Used in new answers.") };
 }
 
 export const confirmationRequired = (tool: Tool, connection: Connection) =>

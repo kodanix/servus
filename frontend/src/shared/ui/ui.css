@@ -244,6 +244,53 @@ dialog.modal:focus-visible {
   flex-wrap: wrap;
   gap: 8px;
 }
+/* Saved things: one row each, opened by pressing it. */
+.row-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.row-list > li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px 8px 8px;
+  border-radius: var(--radius-large);
+  background: var(--surface);
+  animation: message-in var(--motion-enter) var(--ease-out);
+}
+.row-open {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 10px;
+  border-radius: var(--radius);
+  text-align: start;
+}
+.row-open:hover {
+  background: var(--raised);
+}
+.row-open > span:first-child {
+  display: grid;
+  color: var(--tone);
+}
+.row-open > span:nth-child(2) {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+}
+.row-open small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.row-open > svg {
+  color: var(--accent);
+}
 /* Motion that several pages share. */
 @keyframes message-in {
   from {

@@ -63,16 +63,16 @@ const env = Object.fromEntries(
       (await fetch("/api/onboarding")).json(),
     );
     if (setup.needs_setup) {
-      await page.getByRole("dialog", { name: "Welcome to Servus" }).waitFor();
+      await page.getByRole("dialog", { name: "Hello! I’m Servus." }).waitFor();
       await page.screenshot({ path: path.join(root, "welcome.png") });
       console.log(
         "Welcome visible; download button:",
         await page
-          .getByRole("button", { name: "Download and set up" })
+          .getByRole("button", { name: "Download and start" })
           .isVisible(),
       );
       await page
-        .getByRole("button", { name: "I’ll bring my own model" })
+        .getByRole("button", { name: "Skip, I have my own model or key" })
         .click();
       await page.getByRole("dialog").waitFor({ state: "hidden" });
     } else console.log("Existing profile reopened without repeating setup.");

@@ -15,7 +15,6 @@ import type {
 } from "./types";
 import {
   confirmationRequired,
-  groupName,
   extensionName,
   extensionDescription,
 } from "./types";
@@ -98,22 +97,17 @@ export function ExtensionDetails({
       <div className="extension-details">
         <div className="extension-detail-status">
           <span className="category-chip">
-            {connection ? t("MCP connection") : t("Model skill")} ·{" "}
-            {groupName(item)}
+            {connection ? t("Connection") : t("Skill")}
           </span>
-          <button
+          <input
+            type="checkbox"
             role="switch"
-            aria-label={t("Enable {value0}", { value0: item.name })}
-            aria-checked={item.enabled}
-            className={"extension-switch " + (item.enabled ? "is-on" : "")}
+            className="switch"
+            aria-label={t("Use {name}", { name: extensionName(item) })}
+            checked={item.enabled}
             disabled={busy}
-            onClick={onToggle}
-          >
-            <span className="switch-track">
-              <span />
-            </span>
-            {item.enabled ? t("Enabled") : t("Disabled")}
-          </button>
+            onChange={onToggle}
+          />
         </div>
         <p>
           {extensionDescription(item) ||
@@ -122,26 +116,14 @@ export function ExtensionDetails({
               : t("Instructions applied to assigned models."))}
         </p>
         <dl className="extension-facts">
-          <dt>{t("Applies to")}</dt>
+          <dt>{t("Used by")}</dt>
           <dd>
             {item.model_ids
               .map(
                 (id) =>
                   models.find((m) => m.id === id)?.name || t("Missing model"),
               )
-              .join(", ") || t("No models assigned")}
-          </dd>
-          <dt>{t("When it runs")}</dt>
-          <dd>
-            {!item.enabled
-              ? t("Switched off. It will not be used for new requests.")
-              : connection
-                ? t(
-                    "Only in Assistant mode, for assigned models and allowed tools.",
-                  )
-                : t(
-                    "On new replies with an assigned text model; image assignments guide assistant planning.",
-                  )}
+              .join(", ") || t("No model yet")}
           </dd>
           {!!item.tags?.length && (
             <>

@@ -41,7 +41,7 @@ export function ImportExtension({
     <>
       {importing && (
         <Modal
-          title={t("Import an extension")}
+          title={t("Get from a link or file")}
           onClose={() => !busy && setImporting(false)}
         >
           <form
@@ -62,28 +62,24 @@ export function ImportExtension({
                   setConnection(result as Connection);
                   setTab("mcp");
                 }
-                setNotice(
-                  t(
-                    "Imported disabled. Review the file and choose its models.",
-                  ),
-                );
+                setNotice(t("Here it is. Read it, then switch it on."));
               });
             }}
           >
             <label>
-              {t("Extension type")}
+              {t("What is it?")}
               <Select
                 value={importKind}
                 onValueChange={(nextValue) =>
                   setImportKind(nextValue as "skill" | "mcp")
                 }
               >
-                <option value="skill">{t("Skill · SKILL.md")}</option>
-                <option value="mcp">{t("MCP configuration · mcp.json")}</option>
+                <option value="skill">{t("A skill (SKILL.md)")}</option>
+                <option value="mcp">{t("A connection (mcp.json)")}</option>
               </Select>
             </label>
             <label>
-              {t("Local path or GitHub link")}
+              {t("GitHub link or file on this computer")}
               <input
                 aria-label={t("Extension source")}
                 required
@@ -94,7 +90,7 @@ export function ImportExtension({
             </label>
             <p className="field-hint">
               {t(
-                "Use a local file/folder, a public repository with the file at its root, or its GitHub blob link. Only that text file is fetched, pinned to its commit. No Git installation is needed.",
+                "Servus only gets this one text file. It stays off until you switch it on.",
               )}
             </p>
             {error && (
@@ -112,7 +108,7 @@ export function ImportExtension({
                 {t("Cancel")}
               </button>
               <button className="button primary" disabled={busy}>
-                {t("Import & review")}
+                {t("Get it")}
               </button>
             </div>
           </form>

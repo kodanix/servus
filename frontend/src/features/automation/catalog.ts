@@ -81,19 +81,19 @@ export const catalog = {
     description: t("Gather incoming models into a named collection."),
   },
   prompts: {
-    title: t("Prompt list"),
+    title: t("List of ideas"),
     icon: Text,
     input: "",
     output: "prompts",
-    description: t("Start with a list of ideas, one prompt per line."),
+    description: t("One idea on each line."),
   },
   template: {
-    title: t("Prompt template"),
+    title: t("Add instructions"),
     icon: Braces,
     input: "prompts",
     output: "prompts",
     description: t(
-      "Wrap each incoming prompt in reusable instructions. Use {input} for the original text.",
+      "Puts your instructions around every idea. {input} is the idea.",
     ),
   },
   text: {
@@ -101,32 +101,28 @@ export const catalog = {
     icon: MessageSquare,
     input: "prompts",
     output: "prompts",
-    description: t(
-      "Ask a local text model to write, summarize, or improve each prompt. Replies are isolated from chats and assistant tools.",
-    ),
+    description: t("A chat model writes something for every idea."),
   },
   save_text: {
-    title: t("Save text to project"),
+    title: t("Save the text"),
     icon: FileText,
     input: "prompts",
     output: "prompts",
-    description: t(
-      "Save each incoming text as a readable Markdown file in your project's run folder.",
-    ),
+    description: t("Saves every text as a file in your project."),
   },
   generate: {
-    title: t("Generate images"),
+    title: t("Make pictures"),
     icon: Sparkles,
     input: "prompts",
     output: "images",
-    description: t("Generate each prompt and save the images in a project."),
+    description: t("Makes a picture for every idea."),
   },
   favorites: {
-    title: t("Favorite images"),
+    title: t("Mark as favorite"),
     icon: Heart,
     input: "images",
     output: "images",
-    description: t("Mark the incoming images as favorites in their project."),
+    description: t("Marks the new pictures as favorites."),
   },
 };
 
@@ -178,55 +174,41 @@ export const defaults = (
 export const templates = {
   code: {
     name: t("Run a small program"),
-    description: t(
-      "Prepare source code, run it in an isolated workspace, and save its output to your project.",
-    ),
-    path: t("Code → Workspace → Text file"),
+    description: t("Runs code in a safe place and saves what it prints."),
     kinds: ["prompts", "workspace", "save_text"],
   },
   agent: {
     name: t("Work with an agent"),
-    description: t(
-      "Give an enabled agent a task and save its answer. Its existing permissions stay in control.",
-    ),
-    path: t("Task → Agent → Text file"),
+    description: t("Gives an agent a task and saves its answer."),
     kinds: ["prompts", "agent", "save_text"],
   },
   organize: {
     name: t("Organize my models"),
-    description: t(
-      "Read metadata, label every image model, and build smart collections.",
-    ),
-    path: t("Library → Labels → Groups"),
+    description: t("Labels your picture models and sorts them into groups."),
     kinds: ["models", "labels", "groups"],
   },
   generate: {
-    name: t("Generate a batch"),
-    description: t(
-      "Turn a list of prompts into images and favorite the results.",
-    ),
-    path: t("Prompts → Images → Favorites"),
+    name: t("Many pictures at once"),
+    description: t("Turns a list of ideas into pictures."),
     kinds: ["prompts", "generate", "favorites"],
   },
   write: {
     name: t("Write and save"),
     description: t(
-      "Apply reusable instructions to a list of ideas, write with a local model, and save Markdown files.",
+      "Writes a text for every idea in your list and saves each one.",
     ),
-    path: t("Prompts → Template → Text → Files"),
     kinds: ["prompts", "template", "text", "save_text"],
   },
   improve: {
-    name: t("Improve image prompts"),
+    name: t("Better pictures from short ideas"),
     description: t(
-      "Have a text model expand each idea before image generation. Every reply is kept with the run.",
+      "A chat model describes your idea in detail before the picture is made.",
     ),
-    path: t("Prompts → Text → Images"),
     kinds: ["prompts", "text", "generate"],
   },
 } satisfies Record<
   string,
-  { name: string; description: string; path: string; kinds: Kind[] }
+  { name: string; description: string; kinds: Kind[] }
 >;
 
 export function template(
@@ -263,29 +245,20 @@ export function template(
 
 export function summary(kind: Kind, c: Config) {
   if (kind === "agent")
-    return c.agent_id
-      ? t("Configured agent · bounded task")
-      : t("Choose an enabled agent");
+    return c.agent_id ? t("Agent chosen") : t("Choose an enabled agent");
   if (kind === "workspace")
     return c.workspace_id
-      ? t("{value0} · isolated execution", {
+      ? t("Runs {value0}", {
           value0: String(c.filename || "task.py"),
         })
       : t("Choose a project workspace");
   if (kind === "template")
     return String(c.template || t("Add reusable instructions"));
   if (kind === "text")
-    return c.model_id
-      ? t("Local model · up to {value0} tokens", {
-          value0:
-            typeof c.max_tokens === "number"
-              ? c.max_tokens
-              : String(c.max_tokens ?? ""),
-        })
-      : t("Choose a text model");
+    return c.model_id ? t("Model chosen") : t("Choose a text model");
   if (kind === "save_text")
     return c.project_id
-      ? t("{value0} · Markdown files", {
+      ? t("Saved as {value0}", {
           value0: String(c.filename || "result"),
         })
       : t("Choose a project");
@@ -294,7 +267,7 @@ export function summary(kind: Kind, c: Config) {
       ? t("{value0} selected models", { value0: c.ids.length })
       : t("All installed models");
   if (kind === "prompts")
-    return t("{value0} prompts · one per line", {
+    return t("{value0} ideas", {
       value0: Array.isArray(c.prompts) ? c.prompts.filter(Boolean).length : 0,
     });
   if (kind === "groups")
@@ -312,7 +285,7 @@ export function summary(kind: Kind, c: Config) {
       t("All models pass through")
     );
   if (kind === "generate")
-    return t("{value0} per prompt · {value1}", {
+    return t("{value0} for every idea, {value1}", {
       value0: typeof c.count === "number" ? c.count : String(c.count || 1),
       value1: String(c.quality || "quick"),
     });

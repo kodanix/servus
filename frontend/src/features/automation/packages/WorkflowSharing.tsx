@@ -55,7 +55,7 @@ function asBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = () =>
-      reject(new Error(t("This workflow file could not be read.")));
+      reject(new Error(t("This automation file could not be read.")));
     reader.onload = () => resolve(String(reader.result).split(",")[1]);
     reader.readAsDataURL(file);
   });
@@ -106,7 +106,7 @@ export function WorkflowSharing({
       if (value.size > 16 * 1024 * 1024)
         throw new Error(
           t(
-            "Choose a workflow smaller than 16 MiB. Share model download references instead of weight files.",
+            "Choose an automation smaller than 16 MiB. Share model download references instead of weight files.",
           ),
         );
       const result = await api<Preview | { legacy: true; workflow: Workflow }>(
@@ -194,7 +194,9 @@ export function WorkflowSharing({
   return (
     <Modal
       title={
-        mode === "export" ? t("Share this workflow") : t("Import a workflow")
+        mode === "export"
+          ? t("Share this automation")
+          : t("Import an automation")
       }
       onClose={onClose}
       wide
@@ -218,7 +220,7 @@ export function WorkflowSharing({
               onClick={() => void exporting(false)}
             >
               <FileJson size={25} />
-              <strong>{t("Workflow JSON")}</strong>
+              <strong>{t("Automation JSON")}</strong>
               <span>
                 {t(
                   "A small, readable file with pinned model references. Best for sharing.",
@@ -235,10 +237,10 @@ export function WorkflowSharing({
               onClick={() => void exporting(true)}
             >
               <FolderArchive size={25} />
-              <strong>{t("Workflow bundle")}</strong>
+              <strong>{t("Automation bundle")}</strong>
               <span>
                 {t(
-                  "The same locked workflow in an inspectable .servusflow archive.",
+                  "The same locked automation in an inspectable .servusflow archive.",
                 )}
               </span>
               <span className="text-button">
@@ -292,7 +294,7 @@ export function WorkflowSharing({
                 onClick={() => picker.current?.click()}
               >
                 {busy ? <LoaderCircle className="spin" /> : <Upload />}
-                <strong>{t("Choose workflow file")}</strong>
+                <strong>{t("Choose automation file")}</strong>
                 <span>{t("JSON or .servusflow · up to 16 MiB")}</span>
               </button>
               {pending.length > 0 && (
@@ -317,7 +319,6 @@ export function WorkflowSharing({
           ) : (
             <>
               <div className="package-summary">
-                <span className="eyebrow">{t("WORKFLOW SETUP")}</span>
                 <h3>{preview.name}</h3>
                 <p>{preview.message}</p>
                 <span className="local-pill">
@@ -374,7 +375,7 @@ export function WorkflowSharing({
                 <label key={item.id}>
                   {item.name || t("Choose {value0}", { value0: item.type })}
                   <Select
-                    aria-label={t("Workflow {value0} binding", {
+                    aria-label={t("Automation {value0} binding", {
                       value0: item.type,
                     })}
                     disabled={!!running}
@@ -441,7 +442,7 @@ export function WorkflowSharing({
                   <progress
                     max={100}
                     value={preview.progress}
-                    aria-label={t("Workflow preparation progress")}
+                    aria-label={t("Automation preparation progress")}
                   />
                   <p>
                     <LoaderCircle size={16} className="spin" />
@@ -465,7 +466,7 @@ export function WorkflowSharing({
                       .catch((e) => setError(errorMessage(e)))
                   }
                 >
-                  {t("Open imported workflow")}
+                  {t("Open imported automation")}
                 </button>
               ) : (
                 <>
@@ -478,7 +479,7 @@ export function WorkflowSharing({
                         })
                       : ""}
                     {t(
-                      ". Shared model files stay in your library. Importing never starts the workflow.",
+                      ". Shared model files stay in your library. Importing never starts the automation.",
                     )}
                   </p>
                   <div className="modal-actions">
@@ -537,7 +538,7 @@ export function WorkflowSharing({
             ref={picker}
             type="file"
             accept=".json,.servusflow,application/json,application/zip"
-            aria-label={t("Shared workflow file")}
+            aria-label={t("Shared automation file")}
             onChange={(e) => {
               const selected = e.target.files?.[0];
               if (selected) void read(selected);

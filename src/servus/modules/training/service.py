@@ -1,12 +1,14 @@
 import gc
 import importlib.util
 import logging
+import os
 from functools import lru_cache
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
 from servus.core.config import Cancelled, UserError
 from servus.core.identity import now, uid
+from servus.infrastructure.desktop.hardware import device_info
 from servus.modules.models.labels import annotate
 from servus.modules.training.datasets import Datasets
 from servus.runtime.engines.training import LoraRunner
@@ -14,22 +16,41 @@ from servus.runtime.engines.training import LoraRunner
 logger = logging.getLogger(__name__)
 
 
-@lru_cache(maxsize=1)
+NEEDS_GPU = "Training needs a computer with an NVIDIA graphics card."
+
+
 def capabilities():
-    ready = all(importlib.util.find_spec(module) for module in ("torch", "diffusers", "peft", "numpy"))
-    if not ready:
+    result = {"families": ["sd", "sdxl"]}
+    installed = importlib.util.find_spec("torch") is not None
+    if not all(importlib.util.find_spec(module) for module in ("diffusers", "peft", "numpy")) or (
+        not installed and os.environ.get("SERVUS_MANAGED_RUNTIME") != "1"
+    ):
         return {
+            **result,
             "ready": False,
-            "reason": "Run Setup-Servus.cmd to install the training libraries.",
-            "families": ["sd", "sdxl"],
+            "reason": "The training libraries are missing. Use the desktop app, which has them.",
         }
+    if installed:
+        return {**result, **installed_device()}
+    # The desktop app downloads PyTorch when the first training starts, so look at the hardware only.
+    name, memory = device_info()
+    return {
+        **result,
+        "ready": memory is not None,
+        "reason": None if memory is not None else NEEDS_GPU,
+        "device": name,
+        "vram_gb": memory,
+    }
+
+
+@lru_cache(maxsize=1)
+def installed_device():
     import torch
 
     gpu = torch.cuda.is_available()
     return {
         "ready": gpu,
-        "reason": None if gpu else "Local training currently needs a CUDA-capable NVIDIA GPU.",
-        "families": ["sd", "sdxl"],
+        "reason": None if gpu else NEEDS_GPU,
         "device": torch.cuda.get_device_name(0) if gpu else "CPU",
         "vram_gb": round(torch.cuda.get_device_properties(0).total_memory / 1024**3, 1) if gpu else None,
     }

@@ -42,7 +42,7 @@ export function ExecutionSettings({
       <label>
         {kind === "agent" ? t("Enabled agent") : t("Project workspace")}
         <Select
-          aria-label={t("Workflow {value0}", { value0: kind })}
+          aria-label={t("Automation {value0}", { value0: kind })}
           value={String(config[key] || "")}
           onValueChange={(id) => {
             const item = choices.find((c) => c.id === id);
@@ -80,7 +80,7 @@ export function ExecutionSettings({
           <label>
             {t("Source filename")}
             <input
-              aria-label={t("Workflow source filename")}
+              aria-label={t("Automation source filename")}
               value={String(config.filename || "task.py")}
               maxLength={84}
               onChange={(e) =>
@@ -91,7 +91,7 @@ export function ExecutionSettings({
           <label>
             {t("Command arguments")}
             <textarea
-              aria-label={t("Workflow command arguments")}
+              aria-label={t("Automation command arguments")}
               rows={3}
               value={Array.isArray(config.argv) ? config.argv.join("\n") : ""}
               onChange={(e) =>

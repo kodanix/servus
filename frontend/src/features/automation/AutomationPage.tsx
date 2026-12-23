@@ -3,30 +3,32 @@ import { t } from "../../shared/i18n";
 import { WorkflowCanvas } from "./components/WorkflowCanvas";
 import { WorkflowHistory } from "./components/WorkflowHistory";
 import { WorkflowReview } from "./components/WorkflowReview";
-import { WorkflowToolbar } from "./components/WorkflowToolbar";
 import { WorkflowEnvironment } from "./components/WorkflowEnvironment";
 import { cleanWorkflow } from "./workflow";
 
-import { Select } from "../../shared/ui/Select";
+import { Menu } from "../../shared/ui/Menu";
+import { useAdvancedFeatures } from "../../shared/lib/advancedFeatures";
+import { serverText } from "../../shared/i18n/messages";
+import { AutomationHome } from "./AutomationHome";
 
 import "@xyflow/react/dist/style.css";
 import {
-  ArrowRight,
-  Bot,
+  ArrowLeft,
   Check,
+  Download,
+  Ellipsis,
+  LayoutGrid,
   LoaderCircle,
   Play,
-  Plus,
-  Save,
-  Workflow as WorkflowIcon,
+  Shield,
 } from "lucide-react";
 import { api } from "../../shared/api/client";
 import type { Model, Project } from "../../shared/api/types";
 
 import { Modal } from "../../shared/ui/Modal";
 
-import { catalog, template, templates as workflowTemplates } from "./catalog";
-import type { Plan } from "./types";
+import { template } from "./catalog";
+import type { Plan, Workflow } from "./types";
 import { useAutomationController } from "./useAutomationController";
 import { WorkflowSharing } from "./packages/WorkflowSharing";
 import { AgentsPanel } from "./agents/AgentsPanel";
@@ -47,7 +49,6 @@ export function AutomationPage({
   onNewProject: () => void;
   onOpenProject: (p: Project) => void;
 }) {
-  const [agentsOpen, setAgentsOpen] = useState(false);
   const {
     dedicatedEnvironment,
     setDedicatedEnvironment,
@@ -60,18 +61,15 @@ export function AutomationPage({
     setSelected,
     workflows,
     textModels,
-    focused,
-    setFocused,
-    flow,
     runs,
     runId,
     setRunId,
     tab,
     setTab,
+    flow,
+    fileInput,
     palette,
     setPalette,
-    templates,
-    setTemplates,
     review,
     setReview,
     busy,
@@ -79,7 +77,6 @@ export function AutomationPage({
     notice,
     setNotice,
     canvasKey,
-    fileInput,
     workflow,
     dirty,
     run,
@@ -109,117 +106,173 @@ export function AutomationPage({
     onNewProject,
     onOpenProject,
   });
+  const [agentsOpen, setAgentsOpen] = useState(false);
+  const [environmentOpen, setEnvironmentOpen] = useState(false);
+  const advanced = useAdvancedFeatures();
+  // A result opened from elsewhere goes straight to it; otherwise the page starts at the list.
+  const [editing, setEditing] = useState(tab === "history");
+  const openImport = () => {
+    if (canReplace()) fileInput.current?.click();
+  };
+  function edit(next: Workflow, copy = false) {
+    load(next, copy);
+    setEditing(true);
+  }
+  function start() {
+    void perform(async () => {
+      const saved = await save();
+      const plan = await api<Plan>(
+        "/automations/preview",
+        cleanWorkflow(saved),
+      );
+      setReview({ plan, workflow: saved });
+    });
+  }
   return (
-    <main className={`page automation-page${focused ? " flow-focused" : ""}`}>
-      <div className="page-heading">
-        <div>
-          <h1>
-            {t("Automation ")}
-            <span className="beta-badge">{t("BETA")}</span>
-          </h1>
-          <p className="muted">
-            {t("Connect a few steps. Let Servus take it from there.")}
-          </p>
-        </div>
-        <div
-          className="flow-heading-actions"
-          role="group"
-          aria-label={t("Automation actions")}
-        >
-          <button
-            className="button secondary"
-            onClick={() => setAgentsOpen(true)}
-          >
-            <Bot size={16} />
-            {t("Agents")}
-          </button>
-          <button className="button primary" onClick={() => setTemplates(true)}>
-            <Plus size={16} />
-            {t("New workflow")}
-          </button>
-        </div>
-      </div>
-      {agentsOpen && <AgentsPanel onClose={() => setAgentsOpen(false)} />}
-      <div className="automation-intro">
-        <WorkflowIcon size={19} />
-        <span>
-          {t(
-            "Start with a template or build your own. Review its models and actions, then run when you’re ready.",
-          )}
-        </span>
-        <span className="local-pill">{t("Manual triggers")}</span>
-      </div>
-      <WorkflowEnvironment
-        id={workflowId}
-        enabled={dedicatedEnvironment}
-        onEnable={() => setDedicatedEnvironment(true)}
-        onOpen={(id) => {
-          const project = projects.find((p) => p.id === id);
-          if (project) onOpenProject(project);
+    <main className={`page automation-page ${editing ? "is-editing" : ""}`}>
+      <input
+        ref={fileInput}
+        type="file"
+        accept=".json,.servusflow,application/json,application/zip"
+        className="sr-only"
+        tabIndex={-1}
+        aria-label={t("Automation file")}
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f) void importFile(f).then(() => setEditing(true));
+          e.target.value = "";
         }}
       />
-      <div className="flow-toolbar">
-        <div className="flow-title">
-          <input
-            aria-label={t("Workflow name")}
-            maxLength={80}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
-          <span className="draft-label">
-            {dirty ? t("Draft · kept in this browser") : t("Saved locally")}
-          </span>
-        </div>
-        <div className="flow-actions">
-          <Select
-            aria-label={t("Open saved workflow")}
-            value={workflowId || ""}
-            onValueChange={(nextValue) => {
-              const w = workflows.find((w) => w.id === nextValue);
-              if (w && canReplace()) load(w);
+      {editing ? (
+        <header className="flow-bar">
+          <button
+            className="icon-button"
+            aria-label={t("All automations")}
+            title={t("All automations")}
+            onClick={() => {
+              if (canReplace()) setEditing(false);
             }}
           >
-            <option value="" disabled>
-              {t("Saved workflows")}
-            </option>
-            {workflows.map((w) => (
-              <option key={w.id} value={w.id}>
-                {w.name}
-              </option>
-            ))}
-          </Select>
+            <ArrowLeft size={18} />
+          </button>
+          <div className="flow-title">
+            <input
+              aria-label={t("Automation name")}
+              maxLength={80}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+            <small role="status">
+              {dirty ? t("Not saved yet") : t("Saved")}
+            </small>
+          </div>
+          <div className="segments" role="group" aria-label={t("Show")}>
+            <button
+              aria-pressed={tab === "editor"}
+              onClick={() => setTab("editor")}
+            >
+              {t("Steps")}
+            </button>
+            <button
+              aria-pressed={tab === "history"}
+              onClick={() => setTab("history")}
+            >
+              {t("Results")}
+            </button>
+          </div>
+          <Menu
+            className="icon-button"
+            label={t("More")}
+            items={[
+              {
+                label: t("Tidy up the steps"),
+                icon: <LayoutGrid />,
+                onSelect: arrange,
+              },
+              {
+                label: t("Save as a file"),
+                icon: <Download />,
+                onSelect: exportDraft,
+              },
+              advanced && {
+                label: t("Where it runs"),
+                icon: <Shield />,
+                onSelect: () => setEnvironmentOpen(true),
+              },
+            ]}
+          >
+            <Ellipsis size={18} />
+          </Menu>
           <button
             className="button secondary"
-            disabled={busy}
+            disabled={busy || !dirty}
             onClick={() =>
               void perform(async () => {
                 await save();
-                setNotice(t("Workflow saved locally."));
               })
             }
           >
-            <Save size={15} />
             {t("Save")}
           </button>
           <button
             className="button primary"
-            disabled={busy || !graph.nodes.length}
-            onClick={() =>
-              void perform(async () => {
-                const saved = await save();
-                const plan = await api<Plan>(
-                  "/automations/preview",
-                  cleanWorkflow(saved),
-                );
-                setReview({ plan, workflow: saved });
-              })
-            }
+            disabled={busy || running || !graph.nodes.length}
+            onClick={start}
           >
-            <Play size={15} />
-            {t("Preview & run")}
+            <Play size={16} />
+            {t("Start")}
           </button>
-        </div>
-      </div>
+        </header>
+      ) : (
+        <AutomationHome
+          workflows={workflows}
+          runs={runs}
+          onAgents={() => setAgentsOpen(true)}
+          onImport={openImport}
+          onOpen={(item) => edit(item)}
+          onCopy={(item) => edit(item, true)}
+          onDelete={async (item) => {
+            await api(`/automations/${item.id}/archive`, {});
+            await refresh();
+          }}
+          onBlank={() =>
+            edit({
+              ...template("write"),
+              name: t("My automation"),
+              nodes: [],
+              edges: [],
+            })
+          }
+          onTemplate={(type) =>
+            edit(
+              template(
+                type,
+                projects.find((p) => p.id === projectId && !p.archived)?.id ||
+                  projects.find((p) => !p.archived)?.id,
+                models.find((m) => m.kind === "model")?.id,
+                textModels[0]?.id,
+              ),
+            )
+          }
+        />
+      )}
+      {agentsOpen && <AgentsPanel onClose={() => setAgentsOpen(false)} />}
+      {environmentOpen && (
+        <Modal
+          title={t("Where it runs")}
+          onClose={() => setEnvironmentOpen(false)}
+        >
+          <WorkflowEnvironment
+            id={workflowId}
+            enabled={dedicatedEnvironment}
+            onEnable={() => setDedicatedEnvironment(true)}
+            onOpen={(id) => {
+              const project = projects.find((p) => p.id === id);
+              if (project) onOpenProject(project);
+            }}
+          />
+        </Modal>
+      )}
       {(error || notice) && (
         <p
           className={error ? "error-inline" : "flow-notice"}
@@ -228,53 +281,8 @@ export function AutomationPage({
           {error || notice}
         </p>
       )}
-      <WorkflowToolbar
-        workflowId={workflowId}
-        focused={focused}
-        setFocused={setFocused}
-        flow={flow}
-        runs={runs}
-        tab={tab}
-        setTab={setTab}
-        busy={busy}
-        fileInput={fileInput}
-        refresh={refresh}
-        load={load}
-        arrange={arrange}
-        perform={perform}
-        exportDraft={exportDraft}
-        importFile={importFile}
-        openImport={() => {
-          if (canReplace()) {
-            setPackageFile(undefined);
-            setSharing("import");
-          }
-        }}
-        running={running}
-      />
-      {tab === "editor" ? (
+      {!editing ? null : tab === "editor" ? (
         <>
-          <div className="flow-step-picker">
-            <Select
-              aria-label={t("Select workflow step")}
-              value={selected || ""}
-              onValueChange={(value) => {
-                setSelected(value || null);
-                setPalette(false);
-              }}
-            >
-              <option value="">{t("Select a step to edit")}</option>
-              {graph.nodes.map((node, i) => (
-                <option key={node.id} value={node.id}>
-                  {i + 1}. {catalog[node.data.kind].title}
-                </option>
-              ))}
-            </Select>
-            <span>
-              {graph.nodes.length}
-              {t(" / 20 steps")}
-            </span>
-          </div>
           <WorkflowCanvas
             graph={graph}
             setGraph={setGraph}
@@ -306,7 +314,7 @@ export function AutomationPage({
                   {statusLabel(run.status)}
                 </span>
                 <strong>{run.name}</strong>
-                <p>{run.message}</p>
+                <p>{serverText(run.message)}</p>
               </div>
               <div className="run-progress">
                 <span>{Math.round(run.progress)}%</span>
@@ -325,15 +333,14 @@ export function AutomationPage({
                     })
                   }
                 >
-                  {t("Stop run")}
+                  {t("Stop")}
                 </button>
               ) : (
                 <button
                   className="text-button"
                   onClick={() => setTab("history")}
                 >
-                  {t("View results ")}
-                  <ArrowRight size={15} />
+                  {t("Show results")}
                 </button>
               )}
             </div>
@@ -343,7 +350,6 @@ export function AutomationPage({
         <WorkflowHistory
           runs={runs}
           runId={runId}
-          setTab={setTab}
           busy={busy}
           refresh={refresh}
           load={load}
@@ -352,53 +358,6 @@ export function AutomationPage({
           projects={projects}
           onOpenProject={onOpenProject}
         />
-      )}
-      <p className="flow-beta-note">
-        {t(
-          "Beta: manual runs, up to 20 steps, no loops. Completed changes and images and text files are kept if you stop a run.",
-        )}
-      </p>
-      {templates && (
-        <Modal
-          title={t("Start with something useful")}
-          onClose={() => setTemplates(false)}
-        >
-          <div className="workflow-templates">
-            {(
-              Object.keys(
-                workflowTemplates,
-              ) as (keyof typeof workflowTemplates)[]
-            ).map((type) => (
-              <button
-                key={type}
-                onClick={() => {
-                  if (canReplace()) {
-                    load(
-                      template(
-                        type,
-                        projects.find((p) => p.id === projectId && !p.archived)
-                          ?.id || projects.find((p) => !p.archived)?.id,
-                        models.find((m) => m.kind === "model")?.id,
-                        textModels[0]?.id,
-                      ),
-                    );
-                    setTemplates(false);
-                  }
-                }}
-              >
-                <span className="template-icon">
-                  <WorkflowIcon size={24} />
-                </span>
-                <strong>{workflowTemplates[type].name}</strong>
-                <p>{workflowTemplates[type].description}</p>
-                <span>
-                  {workflowTemplates[type].path}
-                  <ArrowRight size={16} />
-                </span>
-              </button>
-            ))}
-          </div>
-        </Modal>
       )}
       <WorkflowReview
         setRunId={setRunId}
@@ -425,7 +384,7 @@ export function AutomationPage({
           onImported={async (saved) => {
             load(saved);
             await refresh();
-            setNotice(t("Workflow imported and saved locally."));
+            setNotice(t("Automation imported and saved locally."));
             onChanged();
           }}
         />

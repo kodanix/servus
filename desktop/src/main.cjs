@@ -59,7 +59,13 @@ fs.mkdirSync(root, { recursive: true });
 app.setPath("userData", path.join(root, "desktop"));
 const ownInstance = app.requestSingleInstanceLock();
 if (!ownInstance) app.quit();
-let window, backend, updates, preferences, quickCapture;
+/** The window frame is drawn by the app. Only the system's own buttons sit on top of it. */
+const TITLE_BAR = 34;
+const frameColors = {
+  dark: { color: "#0a1220", symbolColor: "#c6cfde" },
+  light: { color: "#dfe6f0", symbolColor: "#34475f" },
+};
+let window, splash, backend, updates, preferences, quickCapture;
 let startupError = null,
   starting = false,
   ready = false,
@@ -79,8 +85,9 @@ const state = () => ({
   update: updates?.state || { phase: "idle", automatic: true, message: "" },
 });
 const publish = () => {
-  if (window && !window.isDestroyed())
-    window.webContents.send("servus:status-changed", state());
+  for (const target of [window, splash])
+    if (target && !target.isDestroyed())
+      target.webContents.send("servus:status-changed", state());
 };
 function handle(name, callback) {
   ipcMain.handle("servus:" + name, async (event, value) => {
@@ -98,6 +105,10 @@ async function startBackend() {
     await backend.start();
     ready = true;
     await window.loadURL(origin + "/");
+    window.show();
+    window.focus();
+    splash?.destroy();
+    splash = null;
   } catch (error) {
     startupError = error.message;
   } finally {
@@ -143,10 +154,11 @@ async function quitSafely() {
 if (ownInstance) {
   app.on("will-quit", () => quickCapture?.close());
   app.on("second-instance", () => {
-    if (window) {
-      if (window.isMinimized()) window.restore();
-      window.show();
-      window.focus();
+    const target = splash || window;
+    if (target) {
+      if (target.isMinimized()) target.restore();
+      target.show();
+      target.focus();
     }
   });
   app.on("before-quit", (event) => {
@@ -290,13 +302,9 @@ if (ownInstance) {
               details,
             )),
       );
-      window = new BrowserWindow({
-        width: 1320,
-        height: 880,
-        minWidth: 720,
-        minHeight: 540,
+      const shared = {
         show: false,
-        backgroundColor: "#0b1320",
+        backgroundColor: frameColors.dark.color,
         title: "Servus",
         icon: iconPath,
         webPreferences: {
@@ -308,7 +316,28 @@ if (ownInstance) {
           webviewTag: false,
           spellcheck: false,
         },
+      };
+      window = new BrowserWindow({
+        ...shared,
+        width: 1320,
+        height: 880,
+        minWidth: 720,
+        minHeight: 540,
+        titleBarStyle: "hidden",
+        titleBarOverlay: { ...frameColors.dark, height: TITLE_BAR },
       });
+      // The menu only provides keyboard shortcuts. Everything in it is also in the app.
+      window.setMenuBarVisibility(false);
+      splash = new BrowserWindow({
+        ...shared,
+        width: 340,
+        height: 400,
+        frame: false,
+        resizable: false,
+        maximizable: false,
+        fullscreenable: false,
+      });
+      splash.setMenuBarVisibility(false);
       window.webContents.setWindowOpenHandler(({ url }) => {
         const safe = externalLink(url);
         if (safe) void shell.openExternal(safe);
@@ -325,12 +354,13 @@ if (ownInstance) {
           if (safe) void shell.openExternal(safe);
         }
       });
-      window.on("close", (event) => {
-        if (!allowQuit) {
-          event.preventDefault();
-          void quitSafely();
-        }
-      });
+      for (const target of [window, splash])
+        target.on("close", (event) => {
+          if (!allowQuit) {
+            event.preventDefault();
+            void quitSafely();
+          }
+        });
       let updater;
       const keyFile = path.join(app.getAppPath(), "update-public-key.pem");
       const updateEnabled = app.isPackaged && fs.existsSync(keyFile);
@@ -364,6 +394,12 @@ if (ownInstance) {
         installMenu();
         publish();
         return state();
+      });
+      handle("frame", (theme) => {
+        window.setTitleBarOverlay({
+          ...(frameColors[theme] || frameColors.dark),
+          height: TITLE_BAR,
+        });
       });
       handle("check-updates", async () => {
         if (updates.state.phase === "available") await updates.download();
@@ -453,8 +489,8 @@ if (ownInstance) {
         );
       }
       installMenu();
-      await window.loadURL(startupURL);
-      window.show();
+      await splash.loadURL(startupURL);
+      splash.show();
       await startBackend();
       if (preferences.value.automaticUpdates) {
         // Look for a new version right away, so it can download while the person works.

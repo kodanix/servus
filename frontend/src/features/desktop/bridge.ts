@@ -25,6 +25,8 @@ declare global {
     servusDesktop?: {
       /** The window draws its own title bar. */
       titleBar?: boolean;
+      /** Colours the strip behind the system's window buttons. */
+      setFrame?(theme: "dark" | "light"): Promise<void>;
       status(): Promise<DesktopStatus>;
       setLanguage?(value: string): Promise<DesktopStatus>;
       checkUpdates(): Promise<DesktopStatus>;
