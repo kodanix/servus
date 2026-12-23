@@ -1,5 +1,6 @@
 import { t } from "../../../shared/i18n";
 import {
+  AudioLines,
   Check,
   Copy,
   FolderOpen,
@@ -32,6 +33,7 @@ export function ProjectOverview({
   const template = templates.data.find(
     (item) => item.id === (project.template_id || "text-to-image"),
   );
+  const voice = /speech/.test(template?.model_task || "");
   const [copied, setCopied] = useState("");
   const [error, setError] = useState("");
   async function copyPath(path: string) {
@@ -79,16 +81,7 @@ export function ProjectOverview({
             aria-labelledby="project-start-heading"
           >
             <div className="project-panel-heading">
-              <h2 id="project-start-heading">
-                {template.setup_required
-                  ? t("Audio setup required")
-                  : t("Make this project yours")}
-              </h2>
-              {template.setup_required && (
-                <span className="project-setup-badge">
-                  {t("Folder template")}
-                </span>
-              )}
+              <h2 id="project-start-heading">{t("Make this project yours")}</h2>
             </div>
             <p className="muted">{t(template.setup_note)}</p>
             <ol className="project-next-steps">
@@ -97,18 +90,31 @@ export function ProjectOverview({
               ))}
             </ol>
             <div className="project-tool-actions">
-              {template.id === "text-to-image" ? (
+              {template.id === "text-to-image" && (
                 <button className="button primary" onClick={onImages}>
                   <Image size={17} />
                   {t("Open image studio")}
                 </button>
-              ) : (
-                <button className="button primary" onClick={onWorkspace}>
+              )}
+              {voice && (
+                <button
+                  className="button primary"
+                  onClick={() => onModels(template.model_task!)}
+                >
+                  <AudioLines size={17} />
+                  {t("Voice")}
+                </button>
+              )}
+              {template.id !== "text-to-image" && (
+                <button
+                  className={`button ${voice ? "secondary" : "primary"}`}
+                  onClick={onWorkspace}
+                >
                   <Wrench size={17} />
                   {t("Set up workspace")}
                 </button>
               )}
-              {template.model_task && (
+              {template.model_task && !voice && (
                 <button
                   className="button secondary"
                   onClick={() => onModels(template.model_task!)}
@@ -121,13 +127,6 @@ export function ProjectOverview({
                 {t("Automations")}
               </button>
             </div>
-            {template.setup_required && (
-              <p className="field-hint">
-                {t(
-                  "The model database is for discovery. Importing a model does not add an audio runner. Container tools need Docker or Podman and manual configuration.",
-                )}
-              </p>
-            )}
           </section>
           <section
             className="project-overview-panel"

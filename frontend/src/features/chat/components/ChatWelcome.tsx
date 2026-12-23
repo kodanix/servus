@@ -1,3 +1,4 @@
+import { serverText } from "../../../shared/i18n/messages";
 import {
   Download,
   FileSearch,
@@ -115,7 +116,11 @@ function GetModel({
       </p>
       {job ? (
         <div className="get-model-progress" role="status">
-          <progress max={100} value={job.progress} aria-label={job.title} />
+          <progress
+            max={100}
+            value={job.progress}
+            aria-label={serverText(job.title)}
+          />
           <span>
             <LoaderCircle size={16} className="spin" aria-hidden="true" />
             {t("Downloading: {percent}%", {

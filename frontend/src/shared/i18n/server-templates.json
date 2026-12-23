@@ -16,5 +16,10 @@
   "Your disk is too full for this model. Free up {value0} and try again.",
   "This has only 1 slide. Make each of these its own slide, with 3 to 5 points that explain it: {value0}",
   "Painting picture {value0} of {value1}",
-  "Downloading {value0}"
+  "Downloading {value0}",
+  "Training {value0}",
+  "Listening to {value0}",
+  "Replying in {value0}",
+  "Preparing model for {value0}",
+  "This model could not make a picture. The reason: {value0}"
 ]

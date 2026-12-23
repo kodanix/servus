@@ -27,6 +27,7 @@ from servus.modules.projects.routes import projects_router
 from servus.modules.providers.routes import providers_router
 from servus.modules.repositories.routes import repository_router
 from servus.modules.sandboxes.routes import sandbox_router
+from servus.modules.speaking.routes import speaking_router
 from servus.modules.tasks.routes import task_router
 from servus.modules.training.routes import training_router
 from servus.modules.web_access.routes import web_router
@@ -38,6 +39,7 @@ def register_routes(app, services):
     app.include_router(change_router(services.store))
     app.include_router(everyday_router(services.store, services.chats, services.mcp_inputs))
     app.include_router(dictation_router(services.dictation))
+    app.include_router(speaking_router(services.speaking))
     app.include_router(document_router(services.documents))
     app.include_router(task_router(services.tasks))
     app.include_router(repository_router(services.repositories))

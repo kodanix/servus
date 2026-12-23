@@ -44,16 +44,19 @@ from servus.modules.projects.service import Projects
 from servus.modules.providers.service import Providers
 from servus.modules.repositories.service import Repositories
 from servus.modules.sandboxes.service import Sandboxes
+from servus.modules.speaking.service import Speaking
 from servus.modules.tasks.service import Tasks
 from servus.modules.training.service import Training
 from servus.modules.web_access.service import WebAccess
 from servus.modules.workspace.service import WorkspaceFiles
+from servus.runtime import speech
 from servus.runtime.adapters import LocalProcessTextBackend, RemoteImageEngine, RemoteTrainer
 from servus.runtime.dictation import DictationRuntime
 from servus.runtime.engines.image import ImageEngine
 from servus.runtime.jobs import Jobs
 from servus.runtime.model_router import ModelRouter
 from servus.runtime.recovery import register_retries
+from servus.runtime.speech import SpeechRuntime
 from servus.runtime.supervisor import ModelRuntime
 
 
@@ -87,6 +90,7 @@ class Services:
     workflow_packages: WorkflowPackages
     web_access: WebAccess
     dictation: Dictation
+    speaking: Speaking
     documents: Documents
     tasks: Tasks
     repositories: Repositories
@@ -169,8 +173,11 @@ def build_services(settings, engine_factory=ImageEngine):
     folders = SharedFolders(store, protected=(settings.data_dir, settings.projects_dir))
     register_folder_tools(app_tools, folders)
     register_image_setup(app_tools)
-    files, memories = Files(store), Memories(store)
+    files, memories = Files(store, dictation), Memories(store)
     chats.files = files
+    speaking = Speaking(store, jobs, library.downloader, SpeechRuntime(), files, speech)
+    app_tools.speaking = speaking
+    catalog.speaking, catalog.dictation = speaking, dictation
     outputs = OutputActions(store, jobs)
 
     def delete_pictures(project_id, ids):
@@ -223,6 +230,7 @@ def build_services(settings, engine_factory=ImageEngine):
         workflow_packages=packages,
         web_access=web_access,
         dictation=dictation,
+        speaking=speaking,
         documents=documents,
         tasks=tasks,
         repositories=repositories,

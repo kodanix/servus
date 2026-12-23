@@ -45,12 +45,17 @@ def files_router(files):
     @router.get("/{file_id}/content")
     def content(file_id: str, download: bool = False):
         record, path = files.get(file_id)
-        image = record["kind"] == "image"
+        # Shown or played inside the app; everything else is only ever saved.
+        inline = record["kind"] in {"image", "audio"}
         return FileResponse(
             path,
-            media_type=None if image else "application/octet-stream",
-            filename=None if image and not download else record["name"],
+            media_type=None if inline else "application/octet-stream",
+            filename=None if inline and not download else record["name"],
         )
+
+    @router.post("/{file_id}/transcribe", status_code=202)
+    def transcribe(file_id: str):
+        return files.transcribe_later(file_id)
 
     @router.patch("/{file_id}")
     def rename(file_id: str, request: Rename):

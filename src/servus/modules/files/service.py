@@ -23,6 +23,7 @@ KINDS = {
     "presentation": ("pptx",),
     "pdf": ("pdf",),
     "image": ("png", "jpg", "jpeg", "webp", "gif"),
+    "audio": ("mp3", "wav", "m4a", "ogg", "opus", "flac"),
     "text": ("txt", "md", "json", "log", "html", "css", "js", "ts", "py", "java", "c", "cpp", "cs", "go",
              "rs", "sql", "xml", "yaml", "yml", "ini", "toml", "sh", "ps1", "srt", "tex"),
 }  # fmt: skip
@@ -46,8 +47,9 @@ def clean_name(name, suffix=""):
 
 
 class Files:
-    def __init__(self, store):
-        self.store = store
+    def __init__(self, store, listener=None):
+        """`listener` writes down what is said in a recording."""
+        self.store, self.listener = store, listener
         self.root = store.settings.files_dir
         self.lock = threading.RLock()
         self.extracted = OrderedDict()
@@ -114,7 +116,7 @@ class Files:
         suffix = Path(name).suffix.lower().removeprefix(".")
         if suffix not in KIND_OF:
             raise UserError(
-                "This kind of file is not supported. Use Excel, CSV, Word, PowerPoint, PDF, pictures or text files."
+                "This kind of file is not supported. Use Excel, CSV, Word, PowerPoint, PDF, pictures, sound or text files."
             )
         if len(content) > MAX_BYTES:
             raise UserError("Choose a file smaller than 50 MB.")
@@ -209,6 +211,9 @@ class Files:
             data = path.read_bytes()
             safe_zip(data).close()
             result = {"units": [{"text": writers.presentation_text(data)}], "tables": [], "warnings": []}
+        elif record["kind"] == "audio":
+            said = record.get("transcript")
+            result = {"units": [{"text": said}] if said else [], "tables": [], "warnings": []}
         elif suffix == ".gif":
             result = {"units": [], "tables": [], "warnings": []}
         else:
@@ -235,6 +240,28 @@ class Files:
         text = "" if tables else "\n\n".join(unit["text"] for unit in contents["units"])[:60_000]
         return {**result, "tables": tables, "text": text}
 
+    def transcribe(self, identity, context):
+        """Write down what is said in a recording. It is kept with the file, so once is enough."""
+        record, path = self.get(identity)
+        if record["kind"] != "audio" or not self.listener:
+            raise UserError("Choose a sound recording.")
+        heard = self.listener.transcribe_file(path, context)
+        with self.lock:
+            # The file may have been renamed or deleted while it was being listened to.
+            record, _ = self.get(identity)
+            record["transcript"] = heard["text"]
+            self.store.put("file", record)
+            self.extracted.pop(identity, None)
+        return {"file_id": identity, "text": heard["text"], "language": heard["language"]}
+
+    def transcribe_later(self, identity):
+        record, _ = self.get(identity)
+        return self.listener.jobs.submit(
+            "transcription",
+            f"Listening to {record['name']}",
+            lambda context: self.transcribe(identity, context),
+        )
+
     def describe(self, identity, *, part=1, characters=5000):
         """A file as a model should read it: exact column figures, and text one part at a time."""
         record, _ = self.get(identity)
@@ -258,6 +285,11 @@ class Files:
                     }
                 )
             return {"file": record["name"], "sheets": sheets}
+        if record["kind"] == "audio" and record.get("transcript") is None:
+            return {
+                "file": record["name"],
+                "text": "This is a sound recording. Call read_file with its name to get what is said in it.",
+            }
         text = "\n\n".join(unit["text"] for unit in contents["units"])
         parts = max(1, -(-len(text) // characters))
         return {

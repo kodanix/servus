@@ -153,7 +153,7 @@ export function Inspector({
               <input
                 maxLength={60}
                 value={text("tag")}
-                placeholder={t("e.g. anime")}
+                placeholder={t("e.g. portraits")}
                 onChange={(e) => update("tag", e.target.value)}
               />
             </label>

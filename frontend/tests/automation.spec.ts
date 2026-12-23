@@ -272,19 +272,24 @@ test("unsaved work stays reachable and is not replaced without a question", asyn
   await page.getByRole("button", { name: /^Write and save/ }).click();
   await page.getByLabel("Automation name").fill("My half-finished plan");
   await page.getByRole("button", { name: "All automations" }).click();
-  const draft = page.getByRole("button", { name: /My half-finished plan/ });
+  const draft = page.getByRole("button", {
+    name: /^My half-finished plan/,
+  });
   await expect(draft).toBeVisible();
   await page.reload();
   await goTo(page, "Automations");
-  let asked = "";
-  page.once("dialog", (dialog) => {
-    asked = dialog.message();
-    void dialog.dismiss();
-  });
   await page.getByRole("button", { name: /^Start empty/ }).click();
-  expect(asked).toContain("without saving");
+  const question = page.getByRole("dialog", {
+    name: "Throw away your changes?",
+  });
+  await expect(question).toContainText("My half-finished plan");
+  await question.getByRole("button", { name: "Cancel" }).click();
   await draft.click();
   await expect(page.getByLabel("Automation name")).toHaveValue(
     "My half-finished plan",
   );
+  // Throwing it away on purpose leaves nothing behind.
+  await page.getByRole("button", { name: "All automations" }).click();
+  await page.getByRole("button", { name: /^Throw away/ }).click();
+  await expect(draft).toHaveCount(0);
 });

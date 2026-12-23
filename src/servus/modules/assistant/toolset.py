@@ -22,6 +22,7 @@ CHAT_TOOLS = (
     "edit_spreadsheet",
     "create_document",
     "create_presentation",
+    "create_speech",
     "read_file",
     "calculate",
     "list_library",

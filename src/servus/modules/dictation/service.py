@@ -1,21 +1,18 @@
 """Explicit speech setup and transient dictation; no microphone or chat access."""
 
-import hashlib
 import importlib.util
-import json
 
 from servus.core.config import UserError
-from servus.infrastructure.filesystem.atomic import write_json
 from servus.modules.dictation.formatting import COMMAND_HELP, format_transcript
 from servus.modules.dictation.live import LiveDictation
-from servus.modules.dictation.model import FILES, MAX_AUDIO_BYTES, MAX_AUDIO_SECONDS, REPO, REVISION
+from servus.modules.dictation.model import MAX_AUDIO_BYTES, MAX_AUDIO_SECONDS, MODELS
 from servus.modules.dictation.settings import SpeechSettings
 
 
 class Dictation:
     def __init__(self, store, jobs, downloader, runtime):
         self.store, self.jobs, self.downloader, self.runtime = store, jobs, downloader, runtime
-        self.folder = store.settings.data_dir / "speech-models" / ("whisper-small-" + REVISION[:12])
+        self.root = store.settings.data_dir / "speech-models"
         try:
             self.preferences = SpeechSettings.model_validate(
                 {k: v for k, v in store.get("settings", "dictation").items() if k != "id"}
@@ -27,18 +24,24 @@ class Dictation:
         self.setup_job_id = next(
             (job["id"] for job in store.list("job") if job["kind"] == "dictation-setup"), None
         )
-        self.jobs.retry_handlers["dictation-setup"] = lambda payload, token=None: self.setup(force=True)[
-            "setup_job"
-        ]
+        self.jobs.retry_handlers["dictation-setup"] = lambda payload, token=None: self.setup(
+            (payload or {}).get("model"), force=True
+        )["setup_job"]
 
-    def ready(self):
-        try:
-            marker = json.loads((self.folder / "verified.json").read_text())
-            return marker.get("revision") == REVISION and all(
-                (self.folder / name).stat().st_size == size for name, (size, _) in FILES.items()
-            )
-        except (OSError, ValueError):
-            return False
+    @property
+    def model(self):
+        return MODELS[self.preferences.model]
+
+    @property
+    def folder(self):
+        return self.folder_of(self.preferences.model)
+
+    def folder_of(self, name):
+        return self.root / MODELS[name].folder_name
+
+    def ready(self, name=None):
+        name = name or self.preferences.model
+        return MODELS[name].ready(self.folder_of(name))
 
     def status(self):
         dependencies = all(importlib.util.find_spec(name) for name in ("faster_whisper", "av", "ctranslate2"))
@@ -48,23 +51,36 @@ class Dictation:
             "worker": self.runtime.status(),
             "ready": self.ready() and dependencies,
             "runtime_available": dependencies,
-            "model_name": "Whisper Small · multilingual",
-            "download_bytes": sum(size for size, _ in FILES.values()),
-            "repo": REPO,
-            "revision": REVISION,
-            "license": "MIT",
+            "model_name": self.model.title,
+            "download_bytes": self.model.size,
+            "repo": self.model.repo,
+            "revision": self.model.revision,
+            "license": self.model.license,
             "path": str(self.folder),
             "max_seconds": MAX_AUDIO_SECONDS,
             "setup_job": self.store.get("job", self.setup_job_id) if self.setup_job_id else None,
+            "models": [
+                {
+                    "id": name,
+                    "title": model.title,
+                    "size_bytes": model.size,
+                    "ready": self.ready(name),
+                    "chosen": name == self.preferences.model,
+                }
+                for name, model in MODELS.items()
+            ],
         }
 
-    def setup(self, *, force=False):
+    def setup(self, name=None, *, force=False):
+        """Get a model and use it from then on. Without a name: the one that is chosen."""
+        name = name if name in MODELS else self.preferences.model
         with self.jobs.lock:
             if not self.status()["runtime_available"]:
                 raise UserError(
                     "The speech runtime is missing. Run Setup-Servus or update the desktop application."
                 )
-            if self.ready() and not force:
+            if self.ready(name) and not force:
+                self.choose(name)
                 return self.status()
             if self.setup_job_id and self.store.get("job", self.setup_job_id)["status"] in {
                 "queued",
@@ -74,32 +90,38 @@ class Dictation:
             job = self.jobs.submit(
                 "dictation-setup",
                 "Setting up local dictation",
-                self.install,
+                lambda context: self.install(context, name),
                 lane="download",
-                payload={"revision": REVISION},
+                payload={"model": name, "revision": MODELS[name].revision},
             )
             self.setup_job_id = job["id"]
             return self.status()
 
-    def install(self, context):
-        """Download and verify the speech model. Runs inside a job."""
-        self.folder.mkdir(parents=True, exist_ok=True)
-        self.downloader.download(
-            REPO, REVISION, list(FILES), {n: v[0] for n, v in FILES.items()}, self.folder, False, context
-        )
-        context.update(95, "Verifying speech model")
-        for name, (_, expected) in FILES.items():
-            digest = hashlib.sha256()
-            with (self.folder / name).open("rb") as source:
-                while chunk := source.read(1024 * 1024):
-                    context.check()
-                    digest.update(chunk)
-            if digest.hexdigest() != expected:
-                (self.folder / name).unlink()
-                raise UserError("A speech-model file failed verification. Retry setup to download it again.")
-        context.check()
-        write_json(self.folder / "verified.json", {"repo": REPO, "revision": REVISION, "files": list(FILES)})
+    def install(self, context, name=None):
+        """Download and verify a speech model, then use it. Runs inside a job."""
+        name = name or self.preferences.model
+        MODELS[name].install(self.folder_of(name), self.downloader, context)
+        self.choose(name)
         return {"ready": True, "path": str(self.folder)}
+
+    def choose(self, name):
+        if name != self.preferences.model:
+            self.configure(self.preferences.model_copy(update={"model": name}))
+
+    def remove(self, name):
+        """Only called for a person's own click."""
+        if name not in MODELS:
+            raise UserError("This speech model is not known.")
+        with self.jobs.lock:
+            job = self.store.get("job", self.setup_job_id) if self.setup_job_id else None
+            if job and job["status"] in {"queued", "running"} and job["payload"].get("model") == name:
+                raise UserError("This model is still being downloaded. Cancel the download first.")
+            self.runtime.release()
+            MODELS[name].remove(self.folder_of(name))
+            left = next((other for other in MODELS if self.ready(other)), None)
+            if name == self.preferences.model and left:
+                self.choose(left)
+        return self.status()
 
     def configure(self, request):
         self.store.put("settings", {"id": "dictation", **request.model_dump()})
@@ -115,6 +137,21 @@ class Dictation:
         return format_transcript(
             self.runtime.transcribe(self.folder, data, cancel, self.options(context)), self.preferences
         )
+
+    def transcribe_file(self, path, context):
+        """Everything that is said in a recording of any length, piece by piece."""
+        if not self.ready():
+            self.install(context)
+        options = {**self.options(""), "pcm": True, "keep_warm": True, "wait": True}
+        texts, language = [], None
+        for piece, share in self.runtime.pieces(path):
+            context.update(share * 100, "Writing down what is said")
+            heard = self.runtime.transcribe(self.folder, piece, context.cancel, options)
+            language = language or heard["language"]
+            texts.append(heard["text"])
+        # A new paragraph every few minutes keeps long recordings readable.
+        said = [" ".join(filter(None, texts[start : start + 6])) for start in range(0, len(texts), 6)]
+        return {"text": "\n\n".join(filter(None, said)), "language": language}
 
     def options(self, context):
         import os

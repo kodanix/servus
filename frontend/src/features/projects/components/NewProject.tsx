@@ -88,11 +88,6 @@ export function NewProject({
             disabled={busy}
           />
         )}
-        {selected?.setup_required && (
-          <p className="project-template-note" role="note">
-            {t(selected.setup_note)}
-          </p>
-        )}
         <label>
           {t("Project name")}
           <input

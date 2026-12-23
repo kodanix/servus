@@ -3,6 +3,7 @@ import io
 import threading
 import time
 import wave
+from dataclasses import replace
 
 import pytest
 
@@ -42,7 +43,7 @@ def test_status_is_passive_and_audio_requires_setup(client, app):
 
 def test_audio_is_transient_and_bounded(client, app, monkeypatch):
     calls = []
-    monkeypatch.setattr(app.state.dictation, "ready", lambda: True)
+    monkeypatch.setattr(app.state.dictation, "ready", lambda *_: True)
 
     def transcribe(folder, data, cancel, options=None):
         calls.append((data, cancel))
@@ -73,12 +74,14 @@ def wait_job(app, job_id):
 
 def test_download_is_explicit_deduplicated_verified_and_recoverable(client, app, monkeypatch):
     content = b"verified fixture"
-    monkeypatch.setattr(service, "FILES", {"model.bin": (len(content), hashlib.sha256(content).hexdigest())})
+    files = {"model.bin": (len(content), hashlib.sha256(content).hexdigest())}
+    small = replace(service.MODELS["small"], files=files)
+    monkeypatch.setitem(service.MODELS, "small", small)
     entered, release = threading.Event(), threading.Event()
     bad = True
 
     def download(repo, revision, files, sizes, target, token, context):
-        assert token is False and revision == service.REVISION
+        assert token is False and revision == small.revision
         entered.set()
         assert release.wait(3)
         (target / "model.bin").write_bytes(b"broken" if bad else content)
@@ -178,7 +181,7 @@ def test_speech_preferences_context_bounds_and_privacy(client, app, monkeypatch)
     import base64
 
     calls = []
-    monkeypatch.setattr(app.state.dictation, "ready", lambda: True)
+    monkeypatch.setattr(app.state.dictation, "ready", lambda *_: True)
     monkeypatch.setattr(
         app.state.dictation.runtime,
         "transcribe",

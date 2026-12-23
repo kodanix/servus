@@ -1,5 +1,6 @@
 import {
   useCallback,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -108,6 +109,16 @@ export function ChatHistory({
     },
     [],
   );
+  // The newest match shows up while the word is still being typed.
+  const jumpRef = useRef(() => {});
+  jumpRef.current = () => {
+    if (match < 0) jump(-1);
+  };
+  useEffect(() => {
+    if (!query.trim()) return;
+    const timer = window.setTimeout(() => jumpRef.current(), 300);
+    return () => clearTimeout(timer);
+  }, [query]);
   function jump(position: number) {
     if (!matches.length) return;
     const selected = (position + matches.length) % matches.length;
@@ -143,51 +154,51 @@ export function ChatHistory({
       data-virtual={virtual || undefined}
     >
       {messages.length > 12 && (
-        <SearchField
-          containerRef={toolbarRef}
-          className="history-search"
-          label={t("Search this conversation")}
-          placeholder={t("Find in this chat")}
-          value={query}
-          onChange={(value) => {
-            setQuery(value);
-            setMatch(-1);
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              e.preventDefault();
-              jump(e.shiftKey ? (match < 0 ? -1 : match - 1) : match + 1);
-            }
-          }}
-        >
-          {query && (
-            <>
-              <span aria-live="polite">
-                {matches.length
-                  ? match < 0
-                    ? t("Matches: {count}", { count: matches.length })
-                    : `${number(Math.min(match + 1, matches.length))} / ${number(matches.length)}`
-                  : t("No matches")}
-              </span>
-              <button
-                className="icon-button"
-                aria-label={t("Previous match")}
-                disabled={!matches.length}
-                onClick={() => jump(match < 0 ? -1 : match - 1)}
-              >
-                <ChevronUp size={15} />
-              </button>
-              <button
-                className="icon-button"
-                aria-label={t("Next match")}
-                disabled={!matches.length}
-                onClick={() => jump(match + 1)}
-              >
-                <ChevronDown size={15} />
-              </button>
-            </>
-          )}
-        </SearchField>
+        <div className="history-search" ref={toolbarRef}>
+          <SearchField
+            label={t("Search this conversation")}
+            placeholder={t("Find in this chat")}
+            value={query}
+            onChange={(value) => {
+              setQuery(value);
+              setMatch(-1);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                jump(e.shiftKey ? (match < 0 ? -1 : match - 1) : match + 1);
+              }
+            }}
+          >
+            {query && (
+              <>
+                <span aria-live="polite">
+                  {matches.length
+                    ? match < 0
+                      ? t("Matches: {count}", { count: matches.length })
+                      : `${number(Math.min(match + 1, matches.length))} / ${number(matches.length)}`
+                    : t("No matches")}
+                </span>
+                <button
+                  className="icon-button"
+                  aria-label={t("Previous match")}
+                  disabled={!matches.length}
+                  onClick={() => jump(match < 0 ? -1 : match - 1)}
+                >
+                  <ChevronUp size={15} />
+                </button>
+                <button
+                  className="icon-button"
+                  aria-label={t("Next match")}
+                  disabled={!matches.length}
+                  onClick={() => jump(match + 1)}
+                >
+                  <ChevronDown size={15} />
+                </button>
+              </>
+            )}
+          </SearchField>
+        </div>
       )}
       {virtual ? (
         <div

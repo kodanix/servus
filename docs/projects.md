@@ -17,19 +17,16 @@ options** contains an optional project brief and the destination folder.
 Templates organize the first workspace; any project can also use Images, a code
 Workspace, or an Automation.
 
-| Template       | First view                    | Prepared folders                        |
-| -------------- | ----------------------------- | --------------------------------------- |
-| Text to image  | Image studio                  | `outputs/`                              |
-| Speech to text | Audio setup and project files | `inputs/audio/`, `outputs/transcripts/` |
-| Text to speech | Audio setup and project files | `inputs/scripts/`, `outputs/audio/`     |
-| Custom         | Project overview              | `inputs/`, `outputs/`                   |
+| Template       | First view                   | Prepared folders                        |
+| -------------- | ---------------------------- | --------------------------------------- |
+| Text to image  | Image studio                 | `outputs/`                              |
+| Speech to text | Project files, link to Voice | `inputs/audio/`, `outputs/transcripts/` |
+| Text to speech | Project files, link to Voice | `inputs/scripts/`, `outputs/audio/`     |
+| Custom         | Project overview             | `inputs/`, `outputs/`                   |
 
-**Audio templates prepare folders, not a working speech engine.** Servus does
-not yet have built-in transcription or speech generation. The picker and
-overview disclose this. A manual container workspace needs Docker/Podman, a
-compatible model, dependencies and a script; exploring the model database does
-not install an audio runner. Its files and exports use the existing workspace
-controls and must be deliberately connected to your input and output folders.
+**Speech projects** keep recordings, scripts and results together. **Voice**
+opens the page where Servus reads texts aloud; recordings are written down in a
+chat or under **Files**. See [Voice](voice.md).
 
 The overview shows next steps, copyable folder paths, the editable brief,
 downloaded project files, and links to the existing tools. **Explore models**

@@ -1,4 +1,5 @@
 import {
+  AudioLines,
   AppWindow,
   Brain,
   Calculator,
@@ -71,6 +72,13 @@ export function toolStep(tool: string, args: Record<string, unknown>): Step {
         FileText,
         t("Writing a document"),
         t("Wrote a document"),
+        args.name,
+      );
+    case "create_speech":
+      return step(
+        AudioLines,
+        t("Reading the text aloud"),
+        t("Read the text aloud"),
         args.name,
       );
     case "create_presentation":

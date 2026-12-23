@@ -42,8 +42,18 @@ CONFIG_REPOS = {
     "sdxl": "stabilityai/stable-diffusion-xl-base-1.0",
 }
 TITLES = {
-    ("stable-diffusion-v1-5/stable-diffusion-v1-5", "v1-5-pruned-emaonly.safetensors"): "Stable Diffusion 1.5",
+    (
+        "stable-diffusion-v1-5/stable-diffusion-v1-5",
+        "v1-5-pruned-emaonly.safetensors",
+    ): "Stable Diffusion 1.5",
     ("stabilityai/stable-diffusion-xl-base-1.0", "sd_xl_base_1.0.safetensors"): "Stable Diffusion XL",
+    ("SG161222/RealVisXL_V5.0", "RealVisXL_V5.0_fp16.safetensors"): "RealVisXL V5.0",
+    (
+        "RunDiffusion/Juggernaut-XL-v9",
+        "Juggernaut-XL_v9_RunDiffusionPhoto_v2.safetensors",
+    ): "Juggernaut XL v9",
+    ("Lykon/AbsoluteReality", "AbsoluteReality_1.8.1_pruned.safetensors"): "AbsoluteReality 1.8.1",
+    ("Lykon/DreamShaper", "DreamShaper_8_pruned.safetensors"): "DreamShaper 8",
     ("cagliostrolab/animagine-xl-4.0", "animagine-xl-4.0-opt.safetensors"): "Animagine XL 4.0",
 }
 logger = logging.getLogger(__name__)
@@ -71,6 +81,31 @@ def read_header(path: Path):
         raise UserError("This is not a readable safetensors file.") from exc
 
 
+def detect_family(keys, metadata):
+    """The family by the names of the weights, or by what the file says about its architecture.
+
+    Only these two count. A header also holds descriptions and even a preview picture as text, where
+    any short word turns up by chance.
+    """
+    names = " ".join(keys)
+    if "double_blocks" in names or "single_transformer_blocks" in names:
+        return "flux"
+    if "conditioner.embedders.1" in names or "lora_te2" in names:
+        return "sdxl"
+    if "cond_stage_model" in names:
+        return "sd"
+    declared = " ".join(
+        str(metadata.get(key, "")) for key in ("modelspec.architecture", "ss_base_model_version")
+    ).lower()
+    if "flux" in declared:
+        return "flux"
+    if "sdxl" in declared or "stable-diffusion-xl" in declared:
+        return "sdxl"
+    if "stable-diffusion-v1" in declared or "sd_v1" in declared:
+        return "sd"
+    return None
+
+
 def family_from_file(path: Path, kind: str, requested: str):
     keys, metadata = read_header(path)
     is_lora = any("lora_" in key.lower() or ".lora" in key.lower() for key in keys)
@@ -78,15 +113,7 @@ def family_from_file(path: Path, kind: str, requested: str):
         raise UserError("This file is a LoRA. Choose ‘LoRA add-on’ when importing it.")
     if kind == "lora" and not is_lora:
         raise UserError("This file does not appear to contain LoRA weights.")
-    evidence = " ".join(keys) + " " + json.dumps(metadata)
-    if "double_blocks" in evidence or "single_transformer_blocks" in evidence or "flux" in evidence.lower():
-        detected = "flux"
-    elif "conditioner.embedders.1" in evidence or "lora_te2" in evidence or "sdxl" in evidence.lower():
-        detected = "sdxl"
-    elif "cond_stage_model" in evidence:
-        detected = "sd"
-    else:
-        detected = None
+    detected = detect_family(keys, metadata)
     if detected and requested != "auto" and detected != requested:
         raise UserError(f"The file appears to be {detected.upper()}, not {requested.upper()}.")
     family = detected or (requested if requested != "auto" else None)
@@ -275,7 +302,12 @@ class ModelLibrary:
             )
             if filename:
                 local_path = target / filename
-                family = family_from_file(local_path, kind, request.family)
+                try:
+                    family = family_from_file(local_path, kind, request.family)
+                except UserError:
+                    # Gigabytes that can never be used must not stay behind.
+                    local_path.unlink(missing_ok=True)
+                    raise
                 if kind == "model":
                     config_path, config_source = self._configs(
                         family, target / "single-file-config", request.token, context

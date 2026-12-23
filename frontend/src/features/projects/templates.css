@@ -90,14 +90,6 @@
 .project-template-card:has(input:checked) .template-check {
   opacity: 1;
 }
-.project-template-note {
-  border-left: 2px solid var(--cyan);
-  padding: 2px 0 2px 14px;
-  font-size: 14px;
-  line-height: 1.7;
-  color: var(--text-secondary);
-  margin: 0;
-}
 .project-create-options {
   border-top: 1px solid var(--line);
   padding-top: 8px;
@@ -150,13 +142,6 @@
 .project-overview-panel > .muted {
   font-size: 14px;
   margin: 14px 0;
-}
-.project-setup-badge {
-  font-size: 13px;
-  color: var(--cyan);
-  border: 1px solid var(--cyan-border);
-  border-radius: 5px;
-  padding: 5px 8px;
 }
 .project-next-steps {
   padding-left: 22px;

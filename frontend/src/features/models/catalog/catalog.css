@@ -208,7 +208,8 @@
   overflow-wrap: anywhere;
 }
 .catalog-model-name {
-  text-align: left;
+  padding: 0;
+  text-align: start;
   color: var(--text);
   font: inherit;
   overflow-wrap: anywhere;

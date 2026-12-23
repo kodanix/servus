@@ -21,10 +21,9 @@ TEMPLATES = (
     ProjectTemplateResponse(
         id="speech-to-text",
         title="Speech to text",
-        description="Organize recordings and transcripts in a dedicated audio project.",
-        setup_required=True,
-        setup_note="Built-in transcription is not available yet. This template prepares folders only. "
-        "To transcribe now, configure your own compatible speech model, audio dependencies and script in a container workspace.",
+        description="Turn recordings into text and keep both together.",
+        setup_note="Attach a recording to a chat and ask for its text, or open it under Files. "
+        "The speech model is on the Models page under Voice.",
         model_task="automatic-speech-recognition",
         folders=[
             ProjectFolder(path="inputs/audio", description="Source recordings"),
@@ -32,17 +31,15 @@ TEMPLATES = (
         ],
         steps=[
             "Keep your source recordings in inputs/audio.",
-            "Set up a speech-to-text runner and its model in Workspace; this is a manual setup.",
+            "Attach a recording to a chat and ask Servus to write down what is said.",
             "Keep finished transcripts or subtitles in outputs/transcripts.",
         ],
     ),
     ProjectTemplateResponse(
         id="text-to-speech",
         title="Text to speech",
-        description="Keep scripts and spoken audio together, ready for a voice automation.",
-        setup_required=True,
-        setup_note="Built-in speech generation is not available yet. This template prepares folders only. "
-        "To create audio now, configure your own compatible voice model, audio dependencies and script in a container workspace.",
+        description="Let Servus read your texts aloud and keep the sound files.",
+        setup_note="Ask in a chat to read a text aloud, or use Models, Voice. It saves an MP3 file.",
         model_task="text-to-speech",
         folders=[
             ProjectFolder(path="inputs/scripts", description="Scripts and pronunciation notes"),
@@ -50,7 +47,7 @@ TEMPLATES = (
         ],
         steps=[
             "Keep the text you want to narrate in inputs/scripts.",
-            "Set up a text-to-speech runner and its model in Workspace; this is a manual setup.",
+            "Paste a text on the Models page under Voice, choose a voice and save it as a sound file.",
             "Keep finished recordings in outputs/audio.",
         ],
     ),

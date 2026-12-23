@@ -4129,16 +4129,6 @@
           "title": "Name",
           "type": "string"
         },
-        "style": {
-          "default": "general",
-          "description": "anime for anime, manga or cartoon characters; otherwise general.",
-          "enum": [
-            "general",
-            "anime"
-          ],
-          "title": "Style",
-          "type": "string"
-        },
         "model": {
           "default": "",
           "description": "Only when the person named a model, its link or a special look such as 'pixel art'. Leave out otherwise; a tested model is chosen.",
@@ -4270,15 +4260,6 @@
           "title": "Name",
           "type": "string"
         },
-        "style": {
-          "default": "general",
-          "enum": [
-            "general",
-            "anime"
-          ],
-          "title": "Style",
-          "type": "string"
-        },
         "model": {
           "default": "",
           "description": "Only when the user named a model, its link or a special look such as 'pixel art'",
@@ -4325,19 +4306,10 @@
           "title": "Request Id"
         },
         "prompt": {
-          "description": "Detailed description in English",
+          "description": "What the picture shows, in English, with details",
           "maxLength": 4000,
           "minLength": 1,
           "title": "Prompt",
-          "type": "string"
-        },
-        "style": {
-          "default": "general",
-          "enum": [
-            "general",
-            "anime"
-          ],
-          "title": "Style",
           "type": "string"
         },
         "shape": {
@@ -4652,8 +4624,68 @@
     "network": false
   },
   {
+    "name": "create_speech",
+    "description": "Read a text aloud and save it as a sound file (.mp3).",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional retry key for mutations.",
+          "title": "Request Id"
+        },
+        "text": {
+          "description": "The words to say, complete",
+          "maxLength": 40000,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "name": {
+          "default": "",
+          "description": "File name",
+          "maxLength": 160,
+          "title": "Name",
+          "type": "string"
+        },
+        "voice": {
+          "anyOf": [
+            {
+              "enum": [
+                "female",
+                "male"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Voice"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "title": "CreateSpeech",
+      "type": "object"
+    },
+    "mutates": true,
+    "network": false
+  },
+  {
     "name": "read_file",
-    "description": "Read a file the user attached or that you made: Excel, CSV, Word, PowerPoint, PDF, text or picture.",
+    "description": "Read a file the user attached or that you made: Excel, CSV, Word, PowerPoint, PDF, text, picture, or a sound recording, which it writes down as text.",
     "input_schema": {
       "additionalProperties": false,
       "properties": {

@@ -1,8 +1,7 @@
-import { Cloud, Image, MessageSquare, Search } from "lucide-react";
+import { AudioLines, Cloud, Image, MessageSquare, Search } from "lucide-react";
 import { lazy, Suspense, useState } from "react";
 import type { Model } from "../../shared/api/types";
 import { t } from "../../shared/i18n";
-import { useAdvancedFeatures } from "../../shared/lib/advancedFeatures";
 import { readPreference } from "../../shared/lib/preferences";
 import { PageHeader } from "../../shared/ui/PageHeader";
 import { Tabs } from "../../shared/ui/Tabs";
@@ -10,6 +9,7 @@ import "./catalog/catalog.css";
 import { ChatModelsSection } from "./ChatModelsSection";
 import "./gallery.css";
 import { PictureModelsSection } from "./PictureModelsSection";
+import { VoiceModelsSection } from "./VoiceModelsSection";
 
 const ModelDatabase = lazy(() =>
   import("./catalog/ModelDatabase").then((module) => ({
@@ -22,7 +22,13 @@ const CloudAI = lazy(() =>
   })),
 );
 
-const SECTIONS = ["chat", "installed", "providers", "database"] as const;
+const SECTIONS = [
+  "chat",
+  "installed",
+  "voice",
+  "providers",
+  "database",
+] as const;
 type Section = (typeof SECTIONS)[number];
 const REMEMBERED = "servus.models.section";
 
@@ -39,7 +45,6 @@ export function ModelsPage({
   onUpdated: () => void;
   onChat: () => void;
 }) {
-  const advanced = useAdvancedFeatures();
   const [section, setSection] = useState<Section>(() => {
     const saved = readPreference(REMEMBERED) as Section;
     return SECTIONS.includes(saved) ? saved : "chat";
@@ -47,6 +52,7 @@ export function ModelsPage({
   const tabs = {
     chat: { label: t("Chat"), icon: <MessageSquare size={16} /> },
     installed: { label: t("Pictures"), icon: <Image size={16} /> },
+    voice: { label: t("Voice"), icon: <AudioLines size={16} /> },
     providers: { label: t("Cloud AI"), icon: <Cloud size={16} /> },
     database: { label: t("Find more"), icon: <Search size={16} /> },
   };
@@ -61,9 +67,7 @@ export function ModelsPage({
           setSection(next);
           localStorage.setItem(REMEMBERED, next);
         }}
-        items={SECTIONS.filter(
-          (id) => id !== "database" || advanced || section === id,
-        ).map((id) => ({ id, ...tabs[id] }))}
+        items={SECTIONS.map((id) => ({ id, ...tabs[id] }))}
       />
       <div
         key={section}
@@ -81,6 +85,8 @@ export function ModelsPage({
               onAdd={onAdd}
               onUpdated={onUpdated}
             />
+          ) : section === "voice" ? (
+            <VoiceModelsSection />
           ) : section === "providers" ? (
             <CloudAI onChat={onChat} />
           ) : (

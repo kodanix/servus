@@ -2,14 +2,13 @@
 
 Small local models are unreliable at chaining search, inspect, import, create and configure. This
 tool does the whole chain itself, so the model only has to call it. It uses a pinned, tested model
-unless the person asked for a certain one or a certain look.
+unless the person asked for a certain one.
 """
 
 import json
 import logging
 import re
 from pathlib import Path
-from typing import Literal
 
 from huggingface_hub import HfApi
 from pydantic import Field
@@ -23,34 +22,67 @@ from servus.modules.projects.schemas import ProjectCreate
 logger = logging.getLogger(__name__)
 GIB = 1024**3
 
-# Pinned to exact revisions and single-file weights. SDXL needs a graphics card with 8 GB or more.
-IMAGE_STARTERS = {
-    ("sdxl", "general"): {
-        "repo": "stabilityai/stable-diffusion-xl-base-1.0",
-        "revision": "462165984030d82259a11f4367a4eed129e94a7b",
-        "filename": "sd_xl_base_1.0.safetensors",
-        "size_bytes": 6938078334,
-        "family": "sdxl",
-        "title": "Stable Diffusion XL",
-    },
-    ("sdxl", "anime"): {
-        "repo": "cagliostrolab/animagine-xl-4.0",
-        "revision": "2b7c1b397761bf5bd3cc42e5b39ec99314a75a96",
-        "filename": "animagine-xl-4.0-opt.safetensors",
-        "size_bytes": 6938350040,
-        "family": "sdxl",
-        "title": "Animagine XL 4.0",
-    },
-    ("sd", "general"): {
-        "repo": "stable-diffusion-v1-5/stable-diffusion-v1-5",
-        "revision": "451f4fe16113bff5a5d2269ed5ad43b0592e9a14",
-        "filename": "v1-5-pruned-emaonly.safetensors",
-        "size_bytes": 4265146304,
-        "family": "sd",
-        "title": "Stable Diffusion 1.5",
-    },
+# Pinned to exact revisions and single-file weights. The first of each list is used when nobody chose.
+# The sdxl family needs a graphics card with 8 GB or more; the sd family also runs without one.
+SDXL = {
+    "repo": "stabilityai/stable-diffusion-xl-base-1.0",
+    "revision": "462165984030d82259a11f4367a4eed129e94a7b",
+    "filename": "sd_xl_base_1.0.safetensors",
+    "size_bytes": 6938078334,
+    "family": "sdxl",
+    "title": "Stable Diffusion XL",
+    "good_for": "everything",
 }
-STARTER_TITLES = {item["title"] for item in IMAGE_STARTERS.values()}
+REALVIS = {
+    "repo": "SG161222/RealVisXL_V5.0",
+    "revision": "ac93e0dda1f6d448cae19bbfab8c5e720a5e48bc",
+    "filename": "RealVisXL_V5.0_fp16.safetensors",
+    "size_bytes": 6938065488,
+    "family": "sdxl",
+    "title": "RealVisXL V5.0",
+    "good_for": "photos",
+}
+JUGGERNAUT = {
+    "repo": "RunDiffusion/Juggernaut-XL-v9",
+    "revision": "cf419233522daa0b9ea36c3aff98fa2cab1fb0fb",
+    "filename": "Juggernaut-XL_v9_RunDiffusionPhoto_v2.safetensors",
+    "size_bytes": 7105348188,
+    "family": "sdxl",
+    "title": "Juggernaut XL v9",
+    "good_for": "scenes",
+}
+SD15 = {
+    "repo": "stable-diffusion-v1-5/stable-diffusion-v1-5",
+    "revision": "451f4fe16113bff5a5d2269ed5ad43b0592e9a14",
+    "filename": "v1-5-pruned-emaonly.safetensors",
+    "size_bytes": 4265146304,
+    "family": "sd",
+    "title": "Stable Diffusion 1.5",
+    "good_for": "everything",
+}
+ABSOLUTE_REALITY = {
+    "repo": "Lykon/AbsoluteReality",
+    "revision": "df7c3efce8f54d02cf73a21fcecd908a0fde2898",
+    "filename": "AbsoluteReality_1.8.1_pruned.safetensors",
+    "size_bytes": 2132625432,
+    "family": "sd",
+    "title": "AbsoluteReality 1.8.1",
+    "good_for": "photos",
+}
+DREAMSHAPER = {
+    "repo": "Lykon/DreamShaper",
+    "revision": "228d79cb20811466f5c5710aa91f05dabd0b8a14",
+    "filename": "DreamShaper_8_pruned.safetensors",
+    "size_bytes": 2132625894,
+    "family": "sd",
+    "title": "DreamShaper 8",
+    "good_for": "art",
+}
+IMAGE_STARTERS = {
+    "sdxl": (SDXL, REALVIS, JUGGERNAUT, DREAMSHAPER),
+    "sd": (SD15, ABSOLUTE_REALITY, DREAMSHAPER),
+}
+STARTER_TITLES = {item["title"] for items in IMAGE_STARTERS.values() for item in items}
 # Words that say nothing about which picture model is wanted, so the tested one is right.
 PLAIN_IMAGE_WORDS = re.compile(
     r"\b(?:a|an|the|good|best|small|new|model|models|ai|for|to|make|making|create|generate|generating|"
@@ -67,9 +99,6 @@ LORA_BASES = {
 
 class SetupImageProject(Args):
     name: str = Field(default="", max_length=80, description="Project name. Optional.")
-    style: Literal["general", "anime"] = Field(
-        default="general", description="anime for anime, manga or cartoon characters; otherwise general."
-    )
     model: str = Field(
         default="",
         max_length=300,
@@ -90,10 +119,9 @@ class SetupImageProject(Args):
     lora_filename: str | None = Field(default=None, max_length=500)
 
 
-def choose_starter(style, gpu_bytes):
-    """The strongest pinned model this computer can run, in the wanted style when one exists."""
-    tier = "sdxl" if (gpu_bytes or 0) >= 7.5 * GIB else "sd"
-    return IMAGE_STARTERS.get((tier, style)) or IMAGE_STARTERS[(tier, "general")]
+def suitable_starters(gpu_bytes):
+    """The pinned models that suit this computer, the one to begin with first."""
+    return IMAGE_STARTERS["sdxl" if (gpu_bytes or 0) >= 7.5 * GIB else "sd"]
 
 
 def starter_source(item):
@@ -102,16 +130,14 @@ def starter_source(item):
 
 def starter_choices(gpu_bytes, installed):
     """What the app offers as one-click picture models on this computer."""
-    choices = {}
-    for style in ("general", "anime"):
-        item = choose_starter(style, gpu_bytes)
-        choices[item["repo"]] = {
-            **{key: item[key] for key in ("repo", "filename", "size_bytes", "family", "title")},
+    return [
+        {
+            **{key: item[key] for key in ("repo", "filename", "size_bytes", "family", "title", "good_for")},
             "source": starter_source(item),
-            "style": "anime" if item is IMAGE_STARTERS.get(("sdxl", "anime")) else "general",
             "installed_id": next((row["id"] for row in installed if row.get("repo") == item["repo"]), None),
         }
-    return list(choices.values())
+        for item in suitable_starters(gpu_bytes)
+    ]
 
 
 def repository_in(what):
@@ -130,12 +156,17 @@ def starter_import(item):
     )
 
 
+def small_image_model():
+    """The lightest tested model, for computers where the others did not work."""
+    return starter_import(DREAMSHAPER), DREAMSHAPER["title"]
+
+
 def plain_wish(what):
     """What is left of a wish without the words that fit every picture model."""
     return PLAIN_IMAGE_WORDS.sub("", what.lower()).strip(" ,.-")
 
 
-def find_image_model(tools, what, style="general"):
+def find_image_model(tools, what):
     """What to download for a wish. Returns the import and a title for it."""
     gpu = graphics_memory(tools)
     source = repository_in(what)
@@ -151,7 +182,7 @@ def find_image_model(tools, what, style="general"):
             runs = details["family"] == "sd" or (gpu or 0) >= 7.5 * GIB
             if details["supported"] and not details["gated"] and runs:
                 return HubImport(source=row["id"]), row["id"]
-    item = choose_starter("anime" if "anime" in what.lower() else style, gpu)
+    item = suitable_starters(gpu)[0]
     return starter_import(item), item["title"]
 
 
@@ -187,23 +218,6 @@ def find_lora(tools, wish, family):
     raise UserError(f"No LoRA for “{wish}” was found that fits this model.")
 
 
-ANIME = re.compile(
-    r"anim[eé]|manga|cartoon|chibi|waifu|rajzfilm|аниме|манга|动漫|动画|二次元|एनीमे|أنمي|انمي|অ্যানিম|اینیم|انیم",
-    re.I,
-)
-
-
-def wants_anime(tools, actor):
-    """Small models like to pick anime unasked. It counts only when the person mentioned it."""
-    if actor.get("source") != "assistant":
-        return True
-    return any(
-        ANIME.search(message.get("content") or "")
-        for message in tools.chats.get(actor["chat_id"])["messages"]
-        if message["role"] == "user"
-    )
-
-
 def person_wrote(tools, actor, text):
     """Whether the person or an earlier result named something. Small models invent links and wishes."""
     if actor.get("source") != "assistant":
@@ -224,7 +238,6 @@ def named_in_chat(tools, actor, source):
 def register_image_setup(tools):
     def setup(request, actor):
         lora_source, lora_wish = request.lora_source, request.lora.strip()
-        style = request.style if wants_anime(tools, actor) else "general"
         skipped = None
         if lora_source and not named_in_chat(tools, actor, lora_source):
             lora_source = None
@@ -237,7 +250,7 @@ def register_image_setup(tools):
             wanted = re.sub(r"[/_.-]+", " ", invented.removeprefix("https://huggingface.co/"))
         rest = re.findall(r"\w{3,}", plain_wish(wanted))
         look_named = any(person_wrote(tools, actor, word) for word in rest) and not repository_in(wanted)
-        name = request.name.strip() or ("Anime images" if style == "anime" else "My images")
+        name = request.name.strip() or "My images"
 
         def work(context):
             context.update(1, "Choosing an image model")
@@ -245,16 +258,10 @@ def register_image_setup(tools):
             if model:
                 title = model["name"]
             else:
-                source, title = find_image_model(tools, wanted, style)
+                source, title = find_image_model(tools, wanted)
                 context.update(2, f"Downloading {title}")
                 # Already installed models are returned at once; a download reports its own progress.
                 model = tools.library.import_hub(source, context)
-            style_note = (
-                "This computer has no graphics card with 8 GB, so it got the general model instead of the "
-                "anime one. Writing 'anime style' in the prompt helps."
-                if style == "anime" and title == IMAGE_STARTERS[("sd", "general")]["title"]
-                else None
-            )
             lora, lora_note = None, skipped
             # A look without a model of its own, such as pixel art, comes from a LoRA on the tested model.
             look = lora_wish or (wanted if title in STARTER_TITLES and look_named and not lora_source else "")
@@ -303,7 +310,7 @@ def register_image_setup(tools):
                 "project": {"id": project["id"], "name": project["name"]},
                 "model": title,
                 "lora": lora["name"] if lora else None,
-                "note": " ".join(note for note in (style_note, lora_note) if note) or None,
+                "note": lora_note,
                 "message": f"Finished. The project '{project['name']}' is ready and uses the image model {title}. "
                 "The user already sees a button that opens it. Tell them only: open it, write what you want to "
                 "see and press Make picture. Do not write a link.",

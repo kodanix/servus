@@ -43,15 +43,14 @@ def test_template_prepares_folders_and_survives_draft_archive_and_restart(
         reopened.close()
 
 
-def test_audio_templates_disclose_missing_runner_and_catalogue_is_read_only(client, settings):
+def test_audio_templates_say_where_the_voices_are_and_the_catalogue_is_read_only(client, settings):
     before = list(settings.projects_dir.iterdir())
     response = client.get("/api/projects/templates")
     assert response.status_code == 200
     templates = {item["id"]: item for item in response.json()}
     assert set(templates) == {"text-to-image", "speech-to-text", "text-to-speech", "custom"}
     for key in ("speech-to-text", "text-to-speech"):
-        assert templates[key]["setup_required"] is True
-        assert "not available yet" in templates[key]["setup_note"]
+        assert "Voice" in templates[key]["setup_note"]
     assert list(settings.projects_dir.iterdir()) == before
     assert client.get("/api/jobs").json() == []
 

@@ -240,3 +240,18 @@
   color: var(--text-secondary);
   line-height: 1.5;
 }
+.file-recording {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  padding: 28px 20px;
+}
+.file-recording audio {
+  width: min(100%, 520px);
+}
+.file-recording p {
+  width: 100%;
+  max-width: 68ch;
+  line-height: 1.65;
+  white-space: pre-wrap;
+}

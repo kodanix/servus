@@ -4,9 +4,17 @@ import { api } from "../../shared/api/client";
 import { createResource } from "../../shared/api/resource";
 import { readPreference } from "../../shared/lib/preferences";
 
+export type SpeechModel = {
+  id: "base" | "small" | "large";
+  title: string;
+  size_bytes: number;
+  ready: boolean;
+  chosen: boolean;
+};
 export type DictationStatus = {
   commands?: Record<string, { paragraph: string; delete_sentence: string }>;
   preferences: {
+    model?: SpeechModel["id"];
     warm_seconds: number;
     hotwords: string;
     use_draft_context: boolean;
@@ -20,6 +28,7 @@ export type DictationStatus = {
   model_name: string;
   download_bytes: number;
   max_seconds: number;
+  models?: SpeechModel[];
   license: string;
   path: string;
   setup_job: {
@@ -27,6 +36,7 @@ export type DictationStatus = {
     status: string;
     progress: number;
     message: string;
+    payload?: { model?: string } | null;
   } | null;
 };
 export type Transcript = {

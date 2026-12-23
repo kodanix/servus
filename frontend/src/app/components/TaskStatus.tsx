@@ -59,7 +59,7 @@ export function TaskStatus({
             {jobs.map((job) => (
               <section key={job.id} className="current-task">
                 <div>
-                  <strong>{job.title}</strong>
+                  <strong>{serverText(job.title)}</strong>
                   <span>
                     {job.message
                       ? serverText(job.message)
@@ -68,7 +68,9 @@ export function TaskStatus({
                 </div>
                 <button
                   className="icon-button"
-                  aria-label={t("Cancel {value0}", { value0: job.title })}
+                  aria-label={t("Cancel {value0}", {
+                    value0: serverText(job.title),
+                  })}
                   title={t("Cancel task")}
                   disabled={cancelling === job.id}
                   onClick={() => void cancel(job.id)}
@@ -78,7 +80,9 @@ export function TaskStatus({
                 <progress
                   max={100}
                   value={job.progress}
-                  aria-label={t("{value0} progress", { value0: job.title })}
+                  aria-label={t("{value0} progress", {
+                    value0: serverText(job.title),
+                  })}
                 />
               </section>
             ))}

@@ -112,6 +112,7 @@ The menu has four places: **Chat**, **Create**, **Files** and **Models**.
 | **Make an Excel, Word or PDF file** | Ask for it in Chat. The file appears in the answer and under Files     | [Files](docs/files.md)                    |
 | **Ask about your own files**        | Drop a PDF, Word, Excel or CSV file into the chat                      | [Files](docs/files.md)                    |
 | **Make pictures**                   | Ask in Chat, or open Create for all settings                           | [Pictures and projects](docs/projects.md) |
+| **Listen or write down speech**     | Press the speaker under an answer, or add a recording to a chat        | [Voice](docs/voice.md)                    |
 | **Know something current**          | Ask. Servus searches the web and names its sources                     | [Assistant](docs/assistant.md)            |
 | **Repeat something**                | Save a task and let Servus do it on a schedule                         | [Tasks](docs/tasks.md)                    |
 | **Let steps run one after another** | Start from a ready-made automation                                     | [Automations](docs/automation.md)         |
@@ -130,7 +131,7 @@ The menu has four places: **Chat**, **Create**, **Files** and **Models**.
   [Memory and context](docs/automatic-context.md) ·
   [System usage](docs/resource-usage.md).
 - **Make it comfortable.** Dark, light and system themes; eleven interface
-  languages including Hungarian; optional microphone dictation and a desktop
+  languages including Hungarian; ten voices, optional microphone dictation and a desktop
   quick-capture shortcut. [Appearance](docs/design.md) ·
   [Dictation](docs/dictation.md).
 - **Keep work portable.** Back up your workspace, inspect storage paths, move

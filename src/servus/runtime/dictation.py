@@ -1,6 +1,7 @@
 """Cancelable CPU speech worker with an optional bounded idle warm period."""
 
 import io
+import itertools
 import multiprocessing
 import os
 import threading
@@ -44,6 +45,41 @@ def decode_audio(data):
         raise UserError(
             "This audio could not be read. Record again using a supported microphone/browser."
         ) from exc
+
+
+def audio_pieces(path, seconds=28):
+    """A recording as short pieces of 16 kHz sound, each with how far it reaches from 0 to 1.
+
+    Each piece ends where it is quietest, so no word is cut in two.
+    """
+    import av
+    import numpy as np
+
+    resampler = av.AudioResampler(format="s16", layout="mono", rate=SAMPLE_RATE)
+    limit, tenth = SAMPLE_RATE * seconds, SAMPLE_RATE // 10
+    waiting, done = np.zeros(0, dtype="<i2"), 0
+    try:
+        with av.open(str(path), mode="r", options={"protocol_whitelist": "file"}) as audio:
+            if not audio.streams.audio:
+                raise UserError("The recording contains no audio track.")
+            total = max(1, int((audio.duration or 0) / 1_000_000 * SAMPLE_RATE))
+            for frame in itertools.chain(audio.decode(audio=0), [None]):
+                if frame is not None:
+                    frame.pts = None
+                fresh = [output.to_ndarray().reshape(-1) for output in resampler.resample(frame)]
+                waiting = np.concatenate([waiting, *fresh])
+                while len(waiting) > limit:
+                    tail = np.abs(waiting[limit - 60 * tenth : limit].astype(np.int32)).reshape(-1, tenth)
+                    cut = limit - 60 * tenth + (int(tail.sum(axis=1).argmin()) + 1) * tenth
+                    done += cut
+                    yield waiting[:cut].tobytes(), min(1, done / total)
+                    waiting = waiting[cut:]
+        if len(waiting) > tenth:
+            yield waiting.tobytes(), 1
+    except UserError:
+        raise
+    except Exception as exc:
+        raise UserError("This recording could not be read. It may be damaged.") from exc
 
 
 def load_speech_model(model_path, cpu_threads=None):
@@ -160,6 +196,19 @@ class DictationRuntime:
     def configure(self, warm_seconds):
         self.warm_seconds = max(0, min(300, warm_seconds))
 
+    @staticmethod
+    def pieces(path):
+        return audio_pieces(path)
+
+    def release(self):
+        """Let go of the model files, so that they can be removed."""
+        if not self.lock.acquire(timeout=7):
+            raise UserError("Another dictation is being transcribed. Wait for it to finish.")
+        try:
+            self._stop(graceful=True)
+        finally:
+            self.lock.release()
+
     def status(self):
         return {
             "warm": self.process is not None and not self.busy,
@@ -207,6 +256,11 @@ class DictationRuntime:
             # Idle cleanup owns the same lock; wait for it rather than reporting
             # a second recording while the old process is being released.
             acquired = self.lock.acquire(timeout=7)
+        while not acquired and (options or {}).get("wait") and not cancel.is_set():
+            # A long recording lets somebody who talks right now go first.
+            acquired = self.lock.acquire(timeout=0.5)
+        if not acquired and cancel.is_set():
+            raise Cancelled()
         if not acquired:
             raise UserError("Another dictation is being transcribed. Wait for it to finish.")
         self.busy = True

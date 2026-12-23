@@ -24,8 +24,9 @@ them.
 | Guide                                | What it covers                                                             |
 | ------------------------------------ | -------------------------------------------------------------------------- |
 | [Chat](text.md)                      | Conversations, profiles, edit/retry, branches and sharing selected history |
+| [Voice](voice.md)                    | Reading texts aloud, sound files and the words of a recording              |
 | [Voice dictation](dictation.md)      | Microphone setup, live draft text and local speech processing              |
-| [Files](files.md)                    | Making and reading Excel, Word, PowerPoint, PDF and CSV files              |
+| [Files](files.md)                    | Making and reading Excel, Word, PowerPoint, PDF, CSV and sound files       |
 | [Documents](documents.md)            | Importing files, asking questions and checking source references           |
 | [Saved tasks](tasks.md)              | Templates, repeated work, schedules and result history                     |
 | [Projects](projects.md)              | Templates, folders, archives, restoration and permanent deletion           |

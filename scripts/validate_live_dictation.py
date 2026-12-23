@@ -6,7 +6,6 @@ import time
 from pathlib import Path
 
 from servus.modules.dictation.live import LiveDictation
-from servus.modules.dictation.model import REVISION
 from servus.modules.dictation.service import Dictation
 from servus.modules.dictation.settings import SpeechSettings
 from servus.runtime.dictation import DictationRuntime, decode_audio
@@ -18,10 +17,10 @@ def main():
     parser.add_argument("--data-dir", type=Path, required=True)
     args = parser.parse_args()
     speech = Dictation.__new__(Dictation)
-    speech.folder = args.data_dir.resolve() / "speech-models" / ("whisper-small-" + REVISION[:12])
+    speech.root = args.data_dir.resolve() / "speech-models"
+    speech.preferences = SpeechSettings()
     if not speech.ready():
         raise SystemExit("Install the pinned speech model through Settings before this check.")
-    speech.preferences = SpeechSettings()
     speech.runtime = DictationRuntime()
     speech.live = LiveDictation(speech)
     audio = (decode_audio(args.wav.read_bytes()).clip(-1, 1) * 32767).astype("<i2").tobytes()

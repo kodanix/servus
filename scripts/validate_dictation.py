@@ -7,8 +7,8 @@ import time
 from pathlib import Path
 
 from servus.infrastructure.huggingface.downloads import DownloadService
-from servus.modules.dictation.model import REVISION
 from servus.modules.dictation.service import Dictation
+from servus.modules.dictation.settings import SpeechSettings
 from servus.runtime.dictation import DictationRuntime
 
 
@@ -27,10 +27,11 @@ def main():
     parser.add_argument("--repeat", type=int, default=1, choices=range(1, 4))
     args = parser.parse_args()
     speech = Dictation.__new__(Dictation)
-    speech.folder = args.data_dir.resolve() / "speech-models" / ("whisper-small-" + REVISION[:12])
+    speech.root = args.data_dir.resolve() / "speech-models"
     speech.downloader = DownloadService()
+    speech.preferences = SpeechSettings()
     if not speech.ready():
-        speech._download(Progress())
+        speech.install(Progress())
     runtime = DictationRuntime()
     try:
         for index in range(args.repeat):

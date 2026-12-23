@@ -440,8 +440,12 @@ export default function App() {
               onManage={() => setManagedProject(project)}
               onOpenFolder={openFolder}
               onModels={(task) => {
-                setModelTask(task);
-                localStorage.setItem("servus.models.section", "database");
+                const voice = /speech/.test(task);
+                if (!voice) setModelTask(task);
+                localStorage.setItem(
+                  "servus.models.section",
+                  voice ? "voice" : "database",
+                );
                 setPage("models");
               }}
               onAutomation={() => setPage("automation")}

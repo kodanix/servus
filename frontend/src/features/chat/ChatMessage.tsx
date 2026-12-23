@@ -8,6 +8,7 @@ import { MessageMarkdown } from "./components/MessageMarkdown";
 import { GitBranch, Link2, Pencil, RotateCcw } from "lucide-react";
 import type { WorkspaceTarget } from "./AssistantTools";
 import { FileIcon } from "../files/FileIcon";
+import { ReadAloudButton } from "../speaking/ReadAloudButton";
 import { ResultCards } from "./components/ResultCards";
 import { ToolSteps } from "./components/ToolSteps";
 import type { Job } from "../../shared/api/types";
@@ -243,6 +244,9 @@ function MessageContent({
         <div className="message-tools">
           {!!message.content && (
             <CopyButton value={message.content} label={t("Copy message")} />
+          )}
+          {!pending && message.role === "assistant" && !!message.content && (
+            <ReadAloudButton id={message.id} text={message.content} />
           )}
           {chatId &&
             !pending &&

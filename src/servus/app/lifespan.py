@@ -23,6 +23,7 @@ def application_lifespan(services):
                     logging.getLogger(__name__).exception("Workspace shutdown cleanup failed")
             for close in (
                 services.dictation.close,
+                services.speaking.close,
                 services.web_access.close,
                 services.runtime.close,
                 services.jobs.close,

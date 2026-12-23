@@ -1,4 +1,5 @@
 import {
+  Captions,
   Download,
   FolderOpen,
   LoaderCircle,
@@ -6,7 +7,9 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { errorMessage } from "../../shared/api/client";
+import { useJobs } from "../../shared/api/resources";
 import { number, t } from "../../shared/i18n";
+import { serverText } from "../../shared/i18n/messages";
 import { Modal } from "../../shared/ui/Modal";
 import { MessageMarkdown } from "../chat/components/MessageMarkdown";
 import { filesApi, type FileContents, type FileRecord } from "./api";
@@ -16,6 +19,69 @@ const column = (index: number): string =>
   String.fromCharCode(65 + (index % 26));
 const numeric = (cell: string) =>
   /^-?[\d\s.,%]+$/.test(cell) && /\d/.test(cell);
+
+/** A sound with its player, and what is said in it once somebody asked for that. */
+function Recording({
+  file,
+  text,
+  onText,
+}: {
+  file: FileRecord;
+  text: string;
+  onText: (text: string) => void;
+}) {
+  const { data: jobs } = useJobs();
+  const [started, setStarted] = useState("");
+  const [error, setError] = useState("");
+  const job = jobs.find((item) => item.id === started);
+  const working =
+    !!started && (!job || ["queued", "running"].includes(job.status));
+  const heard = (job as { result?: { text?: string } } | undefined)?.result
+    ?.text;
+  useEffect(() => {
+    if (job?.status === "completed" && heard) onText(heard);
+  }, [job?.status, heard]);
+  return (
+    <div className="file-recording">
+      <audio controls src={filesApi.contentUrl(file.id)} aria-label={file.name}>
+        <track kind="captions" />
+      </audio>
+      {text ? (
+        <p dir="auto">{text}</p>
+      ) : job?.status === "completed" ? (
+        <p className="muted">{t("No words were heard in this recording.")}</p>
+      ) : (
+        <button
+          className="button secondary"
+          disabled={working}
+          onClick={() => {
+            setError("");
+            filesApi
+              .transcribe(file.id)
+              .then((next) => setStarted(next.id))
+              .catch((cause) => setError(errorMessage(cause)));
+          }}
+        >
+          {working ? (
+            <LoaderCircle size={16} className="spin" />
+          ) : (
+            <Captions size={17} />
+          )}
+          {working
+            ? job?.message
+              ? serverText(job.message)
+              : t("Listening…")
+            : t("Write down what is said")}
+        </button>
+      )}
+      {(error || job?.status === "failed") && (
+        <p className="error-inline" role="alert">
+          {error || serverText(job!.message)}
+        </p>
+      )}
+    </div>
+  );
+}
 
 /** Shows what is in a file without leaving Servus. */
 export function FilePreview({
@@ -63,6 +129,12 @@ export function FilePreview({
               {t("Opening…")}
             </div>
           )
+        ) : contents.kind === "audio" ? (
+          <Recording
+            file={file}
+            text={contents.text}
+            onText={(text) => setContents({ ...contents, text })}
+          />
         ) : contents.kind === "image" ? (
           <img src={filesApi.contentUrl(file.id)} alt={file.name} />
         ) : table ? (

@@ -245,7 +245,6 @@ export type ProjectTemplateResponse = {
   "id": "text-to-image" | "speech-to-text" | "text-to-speech" | "custom";
   "title": string;
   "description": string;
-  "setup_required"?: boolean;
   "setup_note": string;
   "model_task"?: (string | null);
   "folders": Array<ProjectFolder>;

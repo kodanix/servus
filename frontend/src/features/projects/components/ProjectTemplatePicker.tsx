@@ -49,9 +49,6 @@ export function ProjectTemplatePicker({
                 <span id={`template-description-${template.id}`}>
                   {t(template.description)}
                 </span>
-                {template.setup_required && (
-                  <small>{t("Audio setup required")}</small>
-                )}
               </span>
               <Check size={16} className="template-check" aria-hidden="true" />
             </label>

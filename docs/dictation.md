@@ -4,7 +4,8 @@
 
 In Chat, click the **microphone** or press **Ctrl+Shift+Space**. On first use, select **Set up dictation** to
 download the multilingual Whisper Small model (486 MB / 464 MiB), or simply ask in a
-chat to download Whisper. Once ready,
+chat to download Whisper. **Models → Voice** has a quicker and a more accurate
+one, see [Voice](voice.md). Once ready,
 words appear in your draft while you speak. The most recent words may change as
 the model hears more context. **Send** or **Enter** stops the microphone,
 finishes transcribing the remaining audio, and sends the complete draft once.
@@ -49,6 +50,7 @@ cannot send messages or execute app actions.
 ## Local processing
 
 - [faster-whisper](https://github.com/SYSTRAN/faster-whisper) runs the pinned
+  model you chose, by default the
   [multilingual Small model](https://huggingface.co/Systran/faster-whisper-small)
   in a separate CPU process with int8 weights and at most four threads. The
   process stays ready for one minute by default; the API retains the
@@ -97,8 +99,8 @@ cannot send messages or execute app actions.
 
 The model and faster-whisper are MIT licensed. Bundled native libraries retain
 their own licenses; desktop dependency notices cover these alongside the rest of
-the runtime. Chat dictation is separate from the Speech to text project
-template: it does not add batch audio-file transcription to projects.
+the runtime. Recordings of any length are written down from a chat or under
+**Files**, see [Voice](voice.md).
 
 ## Two resource counters
 

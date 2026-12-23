@@ -45,7 +45,8 @@ for path in (root / "src/servus").rglob("*.py"):
             node.args[:1]
             if name in {"UserError", "ValueError"}
             else node.args[1:2]
-            if name == "update"
+            # The words of a running job and its title.
+            if name in {"update", "submit"}
             else []
         )
         candidates += [item.value for item in node.keywords if item.arg in {"detail", "message"}]
