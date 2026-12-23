@@ -46,6 +46,14 @@ computer work without one.
 
 **Fixed.**
 
+- Picture models could never be set up on a fresh install. "Draw a cat in space" now downloads what
+  it needs and paints, with nothing else to do.
+- Model downloads survive a lost or very slow connection: they continue where they stopped and show
+  how much is done. If the disk is too full, Servus says how much to free.
+- Asking for a model downloads that model, or says that there is none. It no longer picks an
+  unrelated one. Asking for Whisper sets up voice typing.
+- On Linux the chat engine could stay behind after Servus was closed by force and keep several
+  gigabytes of memory.
 - Web search, page reading, weather and downloads failed on computers where an antivirus program
   or an office network checks secure connections. Servus now trusts what your computer trusts.
 - Small models took several gigabytes of memory more than they needed.

@@ -26,6 +26,7 @@ import { changed, subscribeChanges } from "../../shared/api/changes";
 import type { Project } from "../../shared/api/types";
 
 import { statusLabel } from "../../shared/lib/status";
+import { rememberedModel, usualModel } from "../../shared/lib/usualModel";
 import { ConfirmDialog } from "../../shared/ui/ConfirmDialog";
 import { Menu } from "../../shared/ui/Menu";
 import { PageHeader } from "../../shared/ui/PageHeader";
@@ -87,6 +88,7 @@ export function TaskPage({
   const [templates, setTemplates] = useState<TaskTemplate[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
   const [models, setModels] = useState<TaskModel[]>([]);
+  const [usual, setUsual] = useState("");
   const [mcpTools, setMcpTools] = useState<TaskMcpTool[]>([]);
   const [workflows, setWorkflows] = useState<{ id: string; name: string }[]>(
     [],
@@ -204,13 +206,28 @@ export function TaskPage({
         undefined,
         controller.signal,
       ),
+      api<{ default_model_id: string | null }>(
+        "/assistant",
+        undefined,
+        undefined,
+        controller.signal,
+      ),
       refreshRuns(),
     ])
-      .then(([nextTemplates, nextProjects, local, remote, nextWorkflows]) => {
+      .then((loaded) => {
+        const [nextTemplates, nextProjects, local, remote] = loaded;
+        const [, , , , nextWorkflows, assistant] = loaded;
         if (controller.signal.aborted) return;
         setTemplates(nextTemplates);
         setProjects(nextProjects);
-        setModels([...local, ...remote]);
+        const available = [...local, ...remote];
+        const usual = usualModel(
+          available,
+          rememberedModel(),
+          assistant.default_model_id,
+        );
+        setModels(available);
+        setUsual(usual);
         setWorkflows(nextWorkflows);
         setDraft((value) => ({
           ...value,
@@ -221,7 +238,7 @@ export function TaskPage({
             )?.id ||
             nextProjects.find((project) => !project.archived)?.id ||
             "",
-          model_id: value.model_id || local[0]?.id || null,
+          model_id: value.model_id || usual || null,
         }));
       })
       .catch((error) => {
@@ -298,7 +315,7 @@ export function TaskPage({
     setDraft({
       ...blankTask(draft.project_id, kind),
       name: templates.find((item) => item.id === kind)?.name || "",
-      model_id: models[0]?.id || null,
+      model_id: usual || null,
     });
     setSelectedId(null);
     setSelectedRun(null);

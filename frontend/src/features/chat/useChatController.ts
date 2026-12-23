@@ -14,6 +14,11 @@ import { readDocumentDraft } from "./documentDraft";
 import { selectChat, useSelectedChat } from "./selectedChat";
 
 import { api, errorMessage } from "../../shared/api/client";
+import {
+  rememberModel,
+  rememberedModel,
+  usualModel,
+} from "../../shared/lib/usualModel";
 
 import { type WorkspaceTarget } from "./AssistantTools";
 import type { Approval, AssistantStatus } from "./types";
@@ -40,9 +45,7 @@ export function useChatController({
   const [models, setModels] = useState<TextModel[]>([]);
   const [chat, setChat] = useState<Chat | null>(null);
   const chatId = useSelectedChat();
-  const [preferredModel, setPreferredModel] = useState(
-    () => localStorage.getItem("servus.text.model") || "",
-  );
+  const [preferredModel, setPreferredModel] = useState(rememberedModel);
   const { data: jobs } = useJobs();
   const [drafts, setDraftState] = useState(savedDrafts);
   const draftsRef = useRef(drafts);
@@ -78,10 +81,7 @@ export function useChatController({
   const reply = activeReply(chat);
   const modelId =
     chat?.model_id ||
-    (models.some((m) => m.id === preferredModel)
-      ? preferredModel
-      : assistantStatus?.default_model_id || models[0]?.id) ||
-    "";
+    usualModel(models, preferredModel, assistantStatus?.default_model_id);
   const importing = jobs.find(
     (j) =>
       ["text-download", "text-import"].includes(j.kind) &&
@@ -279,7 +279,7 @@ export function useChatController({
   async function chooseModel(id: string) {
     if (chat) await saveChat({ model_id: id });
     setPreferredModel(id);
-    localStorage.setItem("servus.text.model", id);
+    rememberModel(id);
   }
   async function send(draft = message) {
     const selected = models.find((m) => m.id === modelId);

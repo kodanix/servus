@@ -9,6 +9,7 @@ from servus.core.config import UserError
 from servus.core.starter_models import GALLERY, gallery
 from servus.modules.chat.profile_schemas import Profile
 from servus.modules.chat.profiles import Profiles
+from servus.modules.chat.schemas import ChatCreate
 from servus.modules.extensions.schemas import Skill
 
 ITEM = GALLERY[0]
@@ -367,3 +368,11 @@ def test_files_that_cannot_be_deleted_keep_the_model_listed(client, app, monkeyp
     # Files already gone (for example deleted by hand) must not stop a later removal.
     Path(model["path"]).unlink()
     assert remove(client, "downloaded").status_code == 200
+
+
+def test_a_new_download_does_not_replace_the_model_in_use(app):
+    mine = downloaded(app, model_id="mine")
+    app.state.chats.create(ChatCreate(model_id=mine["id"]))
+    downloaded(app, GALLERY[1], model_id="newer")
+    assert app.state.chats.preferred_model()["id"] == "mine"
+    assert app.state.chats.preferred_model(exclude="mine")["id"] == "newer"

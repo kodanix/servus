@@ -286,7 +286,7 @@ test("a folder on this computer is used only after the person allows it", async 
   await question
     .getByRole("button", { name: "Don't allow", exact: true })
     .click();
-  expect(answer).toEqual({ allow: false });
+  await expect.poll(() => answer).toEqual({ allow: false });
   await expect(question).toHaveCount(0);
 
   const dialog = await openChatSettings(page, "Tools & workspace");

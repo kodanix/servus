@@ -96,7 +96,10 @@ class Chats:
         return max_output, max_context
 
     def preferred_model(self, exclude=None):
-        """The installed model a chat uses when none is chosen: the starter first."""
+        """The model to use when none is chosen: the one of the latest chat, or else the starter.
+
+        A model that was just downloaded does not take over by itself.
+        """
         starter = (
             starter_model(self.extensions.hardware.profile())
             if self.extensions
@@ -104,7 +107,10 @@ class Chats:
         )
         models = [model for model in self.store.list("text_model") if model["id"] != exclude]
         models.sort(key=lambda m: m.get("repo") != starter["repo"])
-        return models[0] if models else None
+        chats = sorted(self.store.list("chat"), key=lambda c: c.get("updated_at") or "", reverse=True)
+        installed = {model["id"]: model for model in models}
+        recent = next((installed[c["model_id"]] for c in chats if c.get("model_id") in installed), None)
+        return recent or (models[0] if models else None)
 
     def validate_model_settings(self, model, settings):
         max_output, max_context = self.model_limits(model)

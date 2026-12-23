@@ -55,7 +55,7 @@ class GgufEngine:
             self.unload()
             self.memory_plan = None
             if options:
-                context.update(1, "Calculating context from available memory")
+                context.update(1, "Getting ready")
                 self.memory_plan = plan_context(record, options, self.store.settings.data_dir, policy=policy)
                 self.memory_plan["allocation"] = allocation
                 config.update({key: self.memory_plan[key] for key in ("context_window", "gpu_layers")})
@@ -94,7 +94,7 @@ class GgufEngine:
         if tools:
             # llama.cpp renders these with the model's own template and parses its native calls.
             payload.update(tools=tools, tool_choice="auto", parallel_tool_calls=False)
-        context.update(5, "Reading model context", inference_activity=True)
+        context.update(5, "Thinking", inference_activity=True)
         try:
             with self.server.client.stream("POST", "/v1/chat/completions", json=payload) as response:
                 self.server.check(response)
@@ -138,7 +138,7 @@ class GgufEngine:
                     if received > reported_received and time.monotonic() - progress_updated >= 1:
                         context.update(
                             5,
-                            f"{'Preparing action' if calls else 'Writing reply'} · {received:,} characters received",
+                            "Preparing the next step" if calls else "Writing your answer",
                             inference_activity=True,
                         )
                         progress_updated = time.monotonic()
@@ -181,7 +181,7 @@ class GgufEngine:
         )
         usage["context_plan"] = self.memory_plan
         usage["context_window"] = config["context_window"]
-        context.update(5, "Writing reply")
+        context.update(5, "Writing your answer")
         return {
             **self.generate(
                 inputs["messages"], settings["max_tokens"], settings["temperature"], context, on_update, usage

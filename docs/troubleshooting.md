@@ -28,6 +28,10 @@ certificate. Servus trusts the certificates your computer trusts, so searches an
 downloads work there too. If they still fail, allow Servus in the antivirus
 program, or ask the person who runs the network.
 
+A download that loses its connection tries again by itself and continues where it
+stopped. If it gives up, start the same download again: what is already there is
+kept. When the disk is too full, the message says how much space to free.
+
 ## Stop a stuck task
 
 Use the task's stop control first. If the local model worker has stopped making

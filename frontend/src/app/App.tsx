@@ -254,7 +254,13 @@ export default function App() {
         ?.focus(),
     );
     const close = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !event.defaultPrevented) setMenuOpen(false);
+      // Escape closes one thing at a time: a dialog in front of the menu goes first.
+      if (
+        event.key === "Escape" &&
+        !event.defaultPrevented &&
+        !document.querySelector("dialog[open]")
+      )
+        setMenuOpen(false);
     };
     window.addEventListener("keydown", close);
     return () => {

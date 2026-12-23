@@ -1,5 +1,5 @@
 const KNOWN: [RegExp, string][] = [
-  [/^mlabonne qwen3 ([\d.]+b) abliterated$/i, "Qwen3 $1 Unfiltered"],
+  [/^mlabonne (?=qwen3 )/i, ""],
   [/^phi 4$/i, "Phi-4"],
   [/^granite 4\.0 micro$/i, "Granite 4.0 Micro"],
 ];
@@ -11,6 +11,9 @@ export function friendlyModelName(name: string) {
     .replace(/[-_. ](?:Q\d\w*|B?F16|F32|FP16)$/i, "")
     .replace(/-GGUF$/i, "")
     .replace(/[-_]+/g, " ")
+    // What the publisher did to the file, not something a person chooses by.
+    .replace(/ (?:instruct|it)(?= |$)/i, "")
+    .replace(/ (?:abliterated|uncensored)\b/i, " Unfiltered")
     .trim();
   if (!short) return name;
   const known = KNOWN.find(([pattern]) => pattern.test(short));

@@ -3,7 +3,8 @@
 [All guides](README.md) · [Home](../README.md)
 
 In Chat, click the **microphone** or press **Ctrl+Shift+Space**. On first use, select **Set up dictation** to
-download the multilingual Whisper Small model (486 MB / 464 MiB). Once ready,
+download the multilingual Whisper Small model (486 MB / 464 MiB), or simply ask in a
+chat to download Whisper. Once ready,
 words appear in your draft while you speak. The most recent words may change as
 the model hears more context. **Send** or **Enter** stops the microphone,
 finishes transcribing the remaining audio, and sends the complete draft once.

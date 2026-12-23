@@ -188,6 +188,9 @@
 .file-preview-body > table tbody th {
   inset-inline-start: 0;
 }
+.file-preview-body > table tr > th:first-child {
+  width: 46px;
+}
 .file-preview-body td[data-number] {
   text-align: end;
 }

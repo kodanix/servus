@@ -247,6 +247,7 @@ export function DesktopWelcome({ onDone }: { onDone: () => void }) {
               <button
                 className="button primary"
                 disabled={busy}
+                autoFocus
                 onClick={() =>
                   void run(async () => {
                     await api("/onboarding/start", { small });

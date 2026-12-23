@@ -49,7 +49,7 @@ class TextEngine:
         key = (record["id"], json.dumps(allocation_options(options), sort_keys=True), policy.level)
         if key != self.context_key or self.loaded_id != record["id"]:
             self.unload()
-            context.update(1, "Calculating context from available memory")
+            context.update(1, "Getting ready")
             import torch
 
             budgets = hardware_budget(options.get("memory_reserve_mb", 1024), policy=policy)
@@ -141,7 +141,7 @@ class TextEngine:
             usage.update(context_plan=plan, context_window=limit)
             on_update("", usage)
             inputs = inputs.to(self.model.device)
-            context.update(5, "Writing reply")
+            context.update(5, "Writing your answer")
             started = time.monotonic()
 
             class Stream(TextStreamer):
