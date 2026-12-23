@@ -1,10 +1,14 @@
-# Managing projects
+# Pictures and projects
 
 [All guides](README.md) · [Home](../README.md)
 
-Open **Projects** to switch between **Active** and **Archived** projects. Each
-card's settings button opens rename, archive/restore and permanent deletion
-controls.
+Open **Create** and press **Pictures** to describe a picture and make it. The
+first time, Servus offers a picture model that suits your computer. Press the
+star on a picture to keep it with your favorites.
+
+Your projects are listed below the tiles. A project keeps pictures, files and
+settings for one topic together. **…** on a project renames it, puts it away or
+deletes it. **…** next to **Your projects** shows the ones you put away.
 
 ## Start with a template
 

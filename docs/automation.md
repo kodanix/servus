@@ -1,13 +1,17 @@
-# Automation · Beta
+# Automations
 
 [All guides](README.md) · [Home](../README.md)
 
-> [!TIP]
-> Automation is an advanced feature. If it is not in the sidebar, turn on
-> **Settings → Show advanced features**.
+An automation runs a few steps one after another, for example: take ten ideas,
+write a text for each, and save every text as a file.
 
-Open **Automation** in the sidebar. The first template is **Organize my
-models**:
+Open **More → Automations** and press one of the ready-made tiles, such as
+**Write and save**, **Many pictures at once** or **Organize my models**. Or press
+**Start empty** and add your own steps. Then press **Start**. Your automations
+are listed below the tiles, and **…** next to one opens it, copies it, saves it as
+a file or deletes it.
+
+**Organize my models** looks like this:
 
 `Model library → Auto-label → Group models`
 

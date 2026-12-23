@@ -41,7 +41,7 @@ class WorkflowPackages:
             try:
                 legacy = Workflow.model_validate(value)
             except Exception as exc:
-                raise UserError("Choose a Servus workflow JSON or .servusflow bundle.") from exc
+                raise UserError("Choose a Servus automation JSON or .servusflow bundle.") from exc
             return {"legacy": True, "workflow": legacy.model_dump(), "name": legacy.name}
         record = {
             "id": uid(),
@@ -98,7 +98,7 @@ class WorkflowPackages:
         if selected:
             match = next((m for m in candidates if m["id"] == selected), None)
             if not match or not self._matches(match, dependency):
-                raise UserError("A selected model does not match this workflow's locked requirement.")
+                raise UserError("A selected model does not match this automation's locked requirement.")
             return match
         if dependency["source"]["type"] == "huggingface":
             return next((m for m in candidates if self._matches(m, dependency)), None)
@@ -181,7 +181,7 @@ class WorkflowPackages:
             "status": record["status"],
             "job_id": record.get("job_id"),
             "workflow_id": record.get("workflow_id"),
-            "message": record.get("message", "Choose the resources this workflow will use."),
+            "message": record.get("message", "Choose the resources this automation will use."),
             "progress": job.get("progress", 0),
             "progress_message": job.get("message", ""),
             "requirements": requirements,
@@ -222,7 +222,7 @@ class WorkflowPackages:
                     continue
                 name = config.pop(key)
                 if not isinstance(name, str) or name not in bindings:
-                    raise UserError("Choose a local resource for every required workflow reference.")
+                    raise UserError("Choose a local resource for every required automation reference.")
                 if key == "model_ref" and deps.get(name, {}).get("kind") == "provider_model":
                     remote_id = deps[name]["source"].get("remote_model_id")
                     if not remote_id:
@@ -243,7 +243,7 @@ class WorkflowPackages:
             return Workflow.model_validate(graph)
         except Exception as exc:
             raise UserError(
-                "This workflow uses a step or setting unsupported by this Servus version."
+                "This automation uses a step or setting unsupported by this Servus version."
             ) from exc
 
     def prepare(self, package_id, options):
@@ -252,12 +252,12 @@ class WorkflowPackages:
             if record.get("job_id"):
                 job = self.jobs.outcome(record["job_id"])
                 if job["status"] in {"queued", "running"}:
-                    raise UserError("This workflow is already being prepared.")
+                    raise UserError("This automation is already being prepared.")
             allowed = set(record["package"]["bindings_required"]) | {
                 d["id"] for d in record["package"]["dependencies"]
             }
             if set(options.bindings) - allowed:
-                raise UserError("A binding is not declared by this workflow.")
+                raise UserError("A binding is not declared by this automation.")
             combined = {k: v for k, v in {**record["bindings"], **options.bindings}.items() if v}
             for dep in record["package"]["dependencies"]:
                 if dep["kind"] != "provider_model":
@@ -267,7 +267,7 @@ class WorkflowPackages:
             record.update(
                 bindings=combined,
                 status="preparing",
-                message="Preparing workflow dependencies",
+                message="Preparing automation dependencies",
             )
             self._persist(record)
             try:
@@ -409,7 +409,7 @@ class WorkflowPackages:
             record.update(
                 status="ready",
                 workflow_id=saved["id"],
-                message="Workflow imported. Review its settings, then run when ready.",
+                message="Automation imported. Review its settings, then run when ready.",
             )
             self._persist(record)
             return {"package_id": package_id, "workflow_id": saved["id"]}
@@ -442,14 +442,14 @@ class WorkflowPackages:
             return
         record = self.store.get("workflow_package", workflow["package_id"])
         if record["status"] != "ready" or record["digest"] != workflow.get("package_digest"):
-            raise UserError("Finish this workflow's package setup before running it.")
+            raise UserError("Finish this automation's package setup before running it.")
         for dep in record["package"]["dependencies"]:
             if dep["kind"] == "provider_model":
                 self._validate_provider(dep, record["bindings"].get(dep["id"]))
             else:
                 model = self._selection(dep, record["bindings"])
                 if not model:
-                    raise UserError("A locked model is no longer available. Resume this workflow's setup.")
+                    raise UserError("A locked model is no longer available. Resume this automation's setup.")
                 if context:
                     self._verify_files(model, dep, context)
 
@@ -537,7 +537,7 @@ class WorkflowPackages:
                 package = validate_package(original["package"])
                 files = {name: base64.b64decode(value) for name, value in original.get("files", {}).items()}
                 if files and not bundle:
-                    raise UserError("This workflow includes files. Choose Workflow bundle to preserve them.")
+                    raise UserError("This automation includes files. Choose Automation bundle to preserve them.")
                 return encode_bundle(package, files) if bundle else json.dumps(package, indent=2).encode()
             if original:
                 source_metadata = original["package"].get("metadata", {})
@@ -545,7 +545,7 @@ class WorkflowPackages:
                     d["kind"] in {"mcp", "environment"} for d in original["package"]["definitions"]
                 ):
                     raise UserError(
-                        "This edited workflow includes imported files or environment definitions. Export its unchanged source package from Import workflow, or duplicate the graph to share a new recipe."
+                        "This edited automation includes imported files or environment definitions. Export its unchanged source package from Import an automation, or duplicate the graph to share a new recipe."
                     )
         package = PortableExporter(self.store, self.automations.text_engine).package(graph)
         if original:

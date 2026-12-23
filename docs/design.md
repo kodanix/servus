@@ -2,17 +2,27 @@
 
 [All guides](README.md) · [Home](../README.md)
 
-Servus uses quiet surfaces, readable type and small amounts of color to identify
-a feature. The direction takes inspiration from
-[Hugging Face's model catalogue](https://huggingface.co/models): compact
-controls and distinct task colors, without copying its branding.
+Servus should feel like a chat app people already know: open it, write, get
+something back. The rules:
+
+- **Say what it is, in plain words.** A page has a title, one sentence and one
+  main button. No model names, file formats or engine terms unless the person
+  switched on **Show expert options**.
+- **Start from what people want to make.** Pages begin with a few tiles. Lists of
+  what already exists are plain rows below them.
+- **Every item in the menu has a name.** No icon-only navigation and no empty
+  strips.
+- **One strong color.** Orange marks the main action and the current page. Other
+  colors only help to tell icons apart.
+- **Movement answers an action.** Something opens, arrives or is finished.
+  Nothing moves for decoration, except the bow tie while the app is opening.
 
 ## Themes and color
 
-**Settings → Appearance** offers Dark, Light and Use system theme. Dark remains
+**Settings → General** offers Dark, Light and Use system theme. Dark remains
 the default. The choice persists in the current browser/desktop profile and
 synchronizes between its windows. System changes apply only when that option is
-selected. Settings remains reachable in the small-screen navigation. Dark
+selected. Dark
 surfaces use navy blue; light surfaces use muted blue-gray rather than white.
 
 `frontend/src/styles/tokens.css` owns all theme colors. Feature styles use
@@ -23,80 +33,46 @@ target
 the automated checks cover visible main-page text and controls, not a
 certification of every possible screen state.
 
-| Feature    | Accent | Icon meaning         |
-| ---------- | ------ | -------------------- |
-| Chat       | Blue   | Conversation bubbles |
-| Projects   | Amber  | Folders              |
-| Models     | Orange | Model library        |
-| Train      | Violet | Adapter layers       |
-| Automation | Teal   | Connected steps      |
-| Insights   | Green  | Measured activity    |
-| Extensions | Cyan   | Connected modules    |
-
-`FeatureIcon` owns the icon/accent mapping shared with navigation. Icons have
-transparent backgrounds. Labels and active-page indicators convey meaning
-independently of color. Icons come from the existing open-source Lucide library.
-The original Servus butler mascot is documented in [branding](branding.md).
+Icon tiles take their color from `data-tone`. Labels and active-page indicators
+convey meaning independently of color. Icons come from the open-source Lucide
+library. The original Servus butler mascot is documented in
+[branding](branding.md).
 
 ## Layout and controls
 
-On phones, the main navigation has a full-width scrolling row above a separate
-row for both resource meters, Insights and Settings. Search uses its labeled
-icon so it does not displace page links. `--mobile-navigation-height` is shared
-by the fixed footer, page spacing and chat height; changes must keep the
-composer above the footer, including safe-area insets. Shared shell styles own
-the navigation layout; feature styles must not override `.sidebar`. Use logical
-borders and spacing so RTL layouts retain the same usable width.
-
-Extensions tabs wrap into two rows on phones. Model tabs wrap when translated
-labels need more space. Chat Tools uses fluid cards with searchable categories
-and expandable definitions; cards never require horizontal page scrolling.
-Resource presets become full-width rows below 480 px. Task templates and
-Insights statistics become single-column below 380 px to keep labels and values
-readable. Tables, source code and workflow canvases retain intentional internal
-scrolling.
-
-- Settings sits at the bottom of the sidebar. The hardware/status row
-  immediately above it opens Insights and indicates when that page is active.
-  Both resource counters remain above these controls; compact windows retain an
-  accessible CPU button for Insights instead of a main navigation entry.
-- Settings uses compact rows, theme-aware controls and a single microphone
-  checkbox with a device selector. Only the language picker contains search; it
-  accepts native, English and localized language names. Explanatory text and
-  advanced speech controls are kept out of this screen.
-- Project cards use the available container width, from one column on small
-  screens to more columns on wide windows. The redundant Workspace breadcrumb
-  row is removed; page titles and the selected navigation item provide location.
-- Common tasks remain visible. Context settings, model profiles, exports,
-  archiving and deletion remain in the existing feature settings and disclosure
-  panels.
-- Background tasks use a compact spinner beside Settings. Clicking it opens
-  progress and cancellation; it never automatically opens a popup. The chat
-  model selector has its own preparation spinner. Errors remain visible.
-- Chat code blocks have a language label, Copy code and Download code. Copy
-  message keeps the entire original Markdown, including lists. Inline code stays
-  inline. Clipboard failure is announced visibly.
-- Statistics link to their relevant sections. The activity chart offers
-  line/column views with the same values, keyboard slider and expandable table.
-  Job outcomes use a proportional segmented bar with exact counts and
-  percentages. Storage shows the largest categories and an explicitly aggregated
-  Other files total; Storage retains the full file inventory.
-- Extensions use responsive cards, readable configuration panels and visible
-  on/off switch thumbs. Their controls use the same theme, menu and disclosure
-  styles as the rest of the app.
+- **Menu.** Chat, Create, Files and Models, then **More** with Tasks,
+  Automations, Train, Add-ons and Performance. The chats are listed below it. Two
+  rings at the bottom show what Servus uses and how busy the whole computer is. The
+  strip below them shows which model is awake and opens Settings. Below 760 px
+  the menu is a drawer behind the button in the corner.
+- **Window.** The desktop app draws its own title bar; the system's window buttons
+  sit on top of it and follow the theme. There is no system title or menu line.
+- **Opening screen** in `desktop/src/startup.*`: Servus rises out of a disc, a ring
+  runs around him while the app loads, and it closes when the app is ready. Windows
+  are shown only after their first picture is painted, so nothing flashes white.
+- **Shared parts** in `frontend/src/shared/ui`: `PageHeader`, `Tabs`, `Tile`,
+  `Menu`, `Modal`, `ConfirmDialog`, `EmptyState`, `Ring`, `SearchField`, `SettingRow` and
+  `SwitchRow`. Use them before adding a new style. `.row-list` is the one list
+  style for saved things; rarely used actions go into the **…** menu of a row.
+- **Settings** is one dialog with sections. It saves immediately.
+- **Chat** shows each step of Servus while it works and folds the steps away when
+  the answer is there. Finished files and pictures appear as cards. Code blocks
+  have Copy code and Download code; Copy message keeps the original Markdown.
+- Tables, source code and the automation canvas scroll inside themselves; the page
+  never scrolls sideways. Use logical borders and spacing so right-to-left
+  languages keep the same layout.
 
 ## Motion and verification
 
 Interactions use short transitions, generally 140–180 ms. New chat messages
 arrive in 280–360 ms; existing messages do not replay their arrival on polling
-or conversation opening. Insights values appear in 440 ms; bars reveal in 520 ms
-and chart lines/columns in 600 ms. There are no animated invented counts.
+or conversation opening. There are no animated invented counts.
 `prefers-reduced-motion: reduce` disables transitions and animations, including
 spinners; their accessible status remains available.
 
 `frontend/tests/design-refinement.spec.ts` covers theme persistence,
 system/cross-window behavior, keyboard selection, 320–2200 px project layouts,
-contrast and accessible control names across seven main pages in both themes,
+contrast and accessible control names across the main pages in both themes,
 exact code copying/downloads, clipboard failure and chart exploration. Existing
-browser tests cover settings, workflows, imports, archives and deletion. User
+browser tests cover settings, automations, imports, archives and deletion. User
 data is not used by these tests.

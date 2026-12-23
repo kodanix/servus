@@ -18,7 +18,7 @@
   font-size: 24px;
 }
 .project-workspace .beta-badge {
-  font-size: 10px;
+  font-size: 12px;
   vertical-align: middle;
   color: var(--accent);
   border: 1px solid var(--accent-border);
@@ -42,7 +42,6 @@
   display: grid;
   justify-items: center;
   text-align: center;
-  border: 1px dashed var(--border);
   border-radius: 16px;
   background: var(--panel);
 }
@@ -69,14 +68,14 @@
   flex-wrap: wrap;
 }
 .workspace-topbar > .muted {
-  font-size: 12px;
+  font-size: 14px;
   flex: 1;
 }
 .workspace-status {
   text-transform: capitalize;
   border-radius: 20px;
   padding: 5px 10px;
-  font-size: 12px;
+  font-size: 14px;
   background: var(--raised);
   color: var(--muted);
 }
@@ -89,7 +88,7 @@
   padding: 14px 16px;
   border: 1px solid var(--border);
   border-radius: 10px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
 }
 .workspace-assistant {
@@ -97,7 +96,7 @@
   gap: 8px;
   align-items: center;
   margin-left: auto;
-  font-size: 12px;
+  font-size: 14px;
 }
 .workspace-assistant input {
   width: auto;
@@ -118,7 +117,7 @@
 }
 .workspace-file-list h3,
 .workspace-output h3 {
-  font-size: 12px;
+  font-size: 14px;
   margin: 0 0 12px;
 }
 .workspace-file-list button {
@@ -151,7 +150,7 @@
 .project-workspace .modal label {
   display: grid;
   gap: 7px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
 }
 .workspace-editor > button,
@@ -212,7 +211,7 @@
   display: flex;
   justify-content: space-between;
   gap: 16px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .workspace-history summary code {
   overflow-wrap: anywhere;
@@ -251,15 +250,15 @@
 .workspace-engine-list {
   border-top: 1px solid var(--border);
   padding-top: 12px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .workspace-environment code {
   overflow-wrap: anywhere;
-  font-size: 12px;
+  font-size: 14px;
 }
 .workspace-notice {
   color: var(--accent);
-  font-size: 13px;
+  font-size: 14px;
   margin: 0;
 }
 @media (max-width: 800px) {

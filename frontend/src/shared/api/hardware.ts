@@ -25,3 +25,13 @@ export type LiveHardware = {
     backend: string;
   };
 };
+
+/** How full something is, from 0 to 100. */
+export const share = (used?: number | null, total?: number) =>
+  used != null && total
+    ? Math.min(100, Math.max(0, (used / total) * 100))
+    : null;
+
+/** Old readings are not shown as if they were current. */
+export const isLive = (data: LiveHardware | null): data is LiveHardware =>
+  !!data && Date.now() / 1000 - data.timestamp < 15;

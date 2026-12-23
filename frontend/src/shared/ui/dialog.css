@@ -1,6 +1,6 @@
 .modal {
   padding: 0;
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: 13px;
   width: min(550px, calc(100vw - 32px));
   max-height: 90vh;
@@ -28,7 +28,7 @@
   letter-spacing: -0.65px;
 }
 .modal-intro {
-  font-size: 12px;
+  font-size: 14px;
   margin-bottom: 26px;
 }
 .modal-actions {

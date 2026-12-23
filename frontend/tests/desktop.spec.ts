@@ -72,15 +72,18 @@ test("desktop setup handles failure, retry and a checked first conversation", as
   );
   await page.setViewportSize({ width: 720, height: 540 });
   await page.goto("/");
-  const welcome = page.getByRole("dialog", { name: "Welcome to Servus" });
-  await welcome.getByRole("button", { name: "Download and set up" }).click();
+  const welcome = page.getByRole("dialog", { name: "Hello! I’m Servus." });
+  await welcome.getByRole("button", { name: "Download and start" }).click();
   await expect(welcome.getByRole("alert")).toHaveText(
     "Connection interrupted. Retry setup.",
   );
-  await welcome.getByRole("button", { name: "Retry setup" }).click();
+  await welcome.getByRole("button", { name: "Try again", exact: true }).click();
   await expect(
-    welcome.getByRole("button", { name: "Cancel setup" }),
+    welcome.getByRole("button", { name: "Cancel", exact: true }),
   ).toBeVisible();
+  await expect(
+    welcome.getByRole("progressbar", { name: "Getting ready" }),
+  ).toHaveAttribute("value", "25");
   state.completed = true;
   state.model_id = "desktop-fixture";
   state.job = {
@@ -89,7 +92,7 @@ test("desktop setup handles failure, retry and a checked first conversation", as
     message: "Done",
     progress: 100,
   };
-  const ready = page.getByRole("dialog", { name: "Your first model is ready" });
+  const ready = page.getByRole("dialog", { name: "All set!" });
   await expect(ready).toBeVisible();
   expect(await ready.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
     true,
@@ -156,28 +159,29 @@ for (const theme of ["dark", "light"]) {
       });
     });
     await page.goto("/");
-    const welcome = page.getByRole("dialog", { name: "Welcome to Servus" });
-    await expect(welcome.getByRole("alert")).toContainText(
+    const loading = page.getByRole("dialog", { name: "Welcome to Servus" });
+    await expect(loading.getByRole("alert")).toContainText(
       "Setup could not be loaded",
     );
     unavailable = false;
-    await welcome
+    await loading
       .getByRole("button", { name: "Try again", exact: true })
       .click();
+    const welcome = page.getByRole("dialog", { name: "Hello! I’m Servus." });
     await expect(
-      welcome.getByRole("button", { name: "Download and set up" }),
+      welcome.getByRole("button", { name: "Download and start" }),
     ).toBeEnabled();
+    const choices = welcome.getByRole("radiogroup", { name: "Choose a model" });
     await expect(
-      welcome.getByRole("list", { name: "Setup progress" }),
-    ).toContainText("Choose a model");
-    await welcome
-      .getByRole("checkbox", {
-        name: "Use the smaller model for a lighter start",
-      })
-      .check();
-    await expect(welcome.locator(".desktop-model-card > strong")).toHaveText(
-      "Qwen compact",
-    );
+      choices.getByRole("radio", {
+        name: /Best for this computer.*Qwen starter/,
+      }),
+    ).toBeChecked();
+    const small = choices.getByRole("radio", {
+      name: /Small and quick.*Qwen compact/,
+    });
+    await small.check();
+    await expect(small).toBeChecked();
     expect(
       (
         await new AxeBuilder({ page })
@@ -198,10 +202,10 @@ for (const theme of ["dark", "light"]) {
         ),
       ).toBe(true);
       await welcome
-        .getByRole("button", { name: "Download and set up" })
+        .getByRole("button", { name: "Download and start" })
         .scrollIntoViewIfNeeded();
       await expect(
-        welcome.getByRole("button", { name: "Download and set up" }),
+        welcome.getByRole("button", { name: "Download and start" }),
       ).toBeInViewport();
     }
     expect(downloads).toBe(0);

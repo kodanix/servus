@@ -3,7 +3,7 @@
 [All guides](README.md) · [Home](../README.md)
 
 Servus uses measured time, not points for recognizing a GPU or counting memory.
-The optional test is in **Insights → Hardware → PC benchmark**. An untested PC
+The optional test is in **More → Performance → Speed test**. An untested PC
 has no score; absence of a result is not zero. Scores have no configured upper
 limit.
 

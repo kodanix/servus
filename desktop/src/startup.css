@@ -1,75 +1,308 @@
 :root {
-  font:
-    16px/1.6 system-ui,
-    sans-serif;
-  color: #e5ecf6;
-  background: #0b1320;
+  color: #f1f4fa;
+  background: #0a1220;
   color-scheme: dark;
+  --spring: cubic-bezier(0.3, 1.5, 0.5, 1);
+  font:
+    15px/1.5 Inter,
+    "Segoe UI",
+    system-ui,
+    sans-serif;
 }
 body {
-  margin: 0;
-  min-height: 100vh;
   display: grid;
   place-items: center;
+  min-height: 100vh;
+  margin: 0;
+  overflow: hidden auto;
+  user-select: none;
+  -webkit-app-region: drag;
 }
 main {
-  width: min(480px, calc(100vw - 64px));
-  padding: 48px;
+  display: grid;
+  justify-items: center;
+  width: min(320px, calc(100vw - 32px));
+  padding-block: 20px;
+  text-align: center;
+}
+.stage {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  margin-block-start: 14px;
+}
+.disc {
+  position: absolute;
+  inset: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 30%, #35578f, #1b2c4a 72%);
+  animation: open 480ms var(--spring) both;
+}
+.orbit {
+  position: absolute;
+  inset: 0;
+  fill: none;
+  stroke-width: 5;
+  stroke-linecap: round;
+  animation: turn 1.5s linear infinite;
+}
+.track {
+  stroke: #17243a;
+}
+.arc {
+  stroke: #ff9f4d;
+  stroke-dasharray: 24 100;
+  animation: stretch 1.9s ease-in-out infinite;
+  transition: stroke-dasharray 380ms ease-out;
+}
+.window {
+  position: absolute;
+  inset: -20px 22px 22px;
+  overflow: hidden;
+  border-radius: 0 0 78px 78px;
 }
 .mark {
-  display: block;
-  width: 88px;
-  height: 88px;
+  position: absolute;
+  inset-block-end: -4px;
+  inset-inline-start: 50%;
+  width: 164px;
+  height: 164px;
+  margin-inline-start: -82px;
   object-fit: contain;
+  transform-origin: 50% 100%;
+  animation:
+    rise 760ms 260ms var(--spring) both,
+    look 3.4s 1.2s ease-in-out infinite;
 }
-.eyebrow {
-  font-size: 11px;
-  letter-spacing: 2px;
-  color: #95a8c4;
-  margin-top: 32px;
+.sparks i {
+  --turn: calc(var(--n) * 45deg);
+  position: absolute;
+  inset: calc(50% - 4px);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--colour);
+  opacity: 0;
+  transform: rotate(var(--turn)) translateY(-60px);
+  animation: burst 700ms 520ms ease-out;
+}
+.sparks i:nth-child(1) {
+  --n: 0.5;
+  --colour: #ff9f4d;
+}
+.sparks i:nth-child(2) {
+  --n: 1.4;
+  --colour: #8ab4ff;
+}
+.sparks i:nth-child(3) {
+  --n: 2.3;
+  --colour: #ffc48f;
+}
+.sparks i:nth-child(4) {
+  --n: 3.4;
+  --colour: #6ee7b7;
+}
+.sparks i:nth-child(5) {
+  --n: 4.6;
+  --colour: #ff9f4d;
+}
+.sparks i:nth-child(6) {
+  --n: 5.7;
+  --colour: #8ab4ff;
+}
+.sparks i:nth-child(7) {
+  --n: 6.6;
+  --colour: #6ee7b7;
+}
+.sparks i:nth-child(8) {
+  --n: 7.5;
+  --colour: #ffc48f;
 }
 h1 {
-  font-size: 34px;
+  display: flex;
+  margin: 18px 0 6px;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
   line-height: 1.2;
-  letter-spacing: -1px;
 }
-.hint {
-  font-size: 12px;
-  color: #92a4bf;
-  margin-top: 40px;
+h1 span {
+  animation: hop 520ms var(--spring) both;
+}
+h1 span:nth-child(1) {
+  animation-delay: 560ms;
+}
+h1 span:nth-child(2) {
+  animation-delay: 610ms;
+}
+h1 span:nth-child(3) {
+  animation-delay: 660ms;
+}
+h1 span:nth-child(4) {
+  animation-delay: 710ms;
+}
+h1 span:nth-child(5) {
+  animation-delay: 760ms;
+}
+h1 span:nth-child(6) {
+  animation-delay: 810ms;
+}
+
+/* The window is not on the screen yet: hold the first frame, or nobody sees him arrive. */
+[data-state="waiting"] * {
+  animation-play-state: paused !important;
+}
+/* Ready: the ring closes and he hops once, while the app opens behind. */
+[data-state="ready"] .arc {
+  stroke-dasharray: 100 100;
+  animation: none;
+}
+[data-state="ready"] .mark {
+  animation: cheer 520ms ease-out both;
+}
+[data-state="ready"] .sparks i {
+  animation: again 620ms 80ms ease-out;
+}
+/* Something went wrong: everything stands still and the text explains it. */
+[data-state="error"] .orbit,
+[data-state="error"] .sparks {
+  display: none;
+}
+[data-state="error"] .mark {
+  animation: none;
+}
+[data-state="error"] .stage {
+  margin-block: 0 -20px;
+  zoom: 0.62;
+}
+#message {
+  margin: 0;
+  color: #9dabc0;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+#actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-block-start: 18px;
+}
+#actions[hidden] {
+  display: none;
 }
 button {
-  font: inherit;
-  background: #ff9947;
-  border: 0;
-  border-radius: 9px;
   padding: 10px 18px;
-  color: #172030;
+  border: 0;
+  border-radius: 10px;
+  color: #22130a;
+  background: #ff9f4d;
+  font: inherit;
+  font-weight: 600;
   cursor: pointer;
-  margin: 12px 8px 0 0;
+  -webkit-app-region: no-drag;
 }
-.secondary {
-  background: #1c2b41;
-  color: #d7e4f6;
+button.secondary {
+  color: #f1f4fa;
+  background: #223149;
 }
-.progress {
-  height: 3px;
-  background: linear-gradient(90deg, #ff9947, transparent);
-  animation: pulse 1.4s ease-in-out infinite;
-  max-width: 280px;
-  margin-top: 24px;
+button:hover {
+  filter: brightness(1.1);
 }
 button:focus-visible {
-  outline: 3px solid #89b4ff;
-  outline-offset: 4px;
+  outline: 3px solid #8ab4ff;
+  outline-offset: 3px;
 }
-@keyframes pulse {
+@keyframes open {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes stretch {
   50% {
-    opacity: 0.25;
+    stroke-dasharray: 62 100;
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(105%);
+  }
+}
+@keyframes look {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: rotate(-4deg);
+  }
+  40% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes cheer {
+  35% {
+    transform: translateY(-16px) scale(1.04);
+  }
+  70% {
+    transform: translateY(0) scale(1.03, 0.96);
+  }
+}
+@keyframes burst {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--turn)) translateY(-60px) scale(0.4);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--turn)) translateY(-122px) scale(1);
+  }
+}
+@keyframes again {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--turn)) translateY(-70px) scale(0.4);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--turn)) translateY(-122px) scale(1.2);
+  }
+}
+@keyframes hop {
+  from {
+    opacity: 0;
+    transform: translateY(22px) rotate(8deg);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .progress {
+  .disc,
+  .mark,
+  .sparks i,
+  .orbit,
+  h1 span,
+  [data-state="ready"] .mark,
+  [data-state="ready"] .sparks i {
     animation: none;
+  }
+  .arc {
+    animation: breathe 2s ease-in-out infinite;
+  }
+  @keyframes breathe {
+    50% {
+      opacity: 0.4;
+    }
   }
 }

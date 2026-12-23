@@ -5,14 +5,12 @@ import { memo, useState } from "react";
 import { useCurrentCallback } from "../../shared/hooks/useCurrentCallback";
 import { CopyButton } from "../../shared/ui/CopyButton";
 import { MessageMarkdown } from "./components/MessageMarkdown";
-import {
-  GitBranch,
-  Link2,
-  LoaderCircle,
-  Pencil,
-  RotateCcw,
-} from "lucide-react";
-import { ToolActions, type WorkspaceTarget } from "./AssistantTools";
+import { GitBranch, Link2, Pencil, RotateCcw } from "lucide-react";
+import type { WorkspaceTarget } from "./AssistantTools";
+import { FileIcon } from "../files/FileIcon";
+import { ResultCards } from "./components/ResultCards";
+import { ToolSteps } from "./components/ToolSteps";
+import type { Job } from "../../shared/api/types";
 import type { Message } from "./types";
 import { ChatImages } from "./components/ChatImages";
 import { SaveTaskButton } from "./components/SaveTaskButton";
@@ -21,11 +19,13 @@ import { useAdvancedFeatures } from "../../shared/lib/advancedFeatures";
 export function ChatMessage(props: Parameters<typeof MessageContent>[0]) {
   const onBranch = useCurrentCallback(props.onBranch);
   const onRevise = useCurrentCallback(props.onRevise);
+  const onUseModel = useCurrentCallback(props.onUseModel);
   return (
     <MemoMessage
       {...props}
       onBranch={props.onBranch ? onBranch : undefined}
       onRevise={props.onRevise ? onRevise : undefined}
+      onUseModel={props.onUseModel ? onUseModel : undefined}
     />
   );
 }
@@ -33,25 +33,31 @@ function MessageContent({
   chatId,
   message,
   animate = false,
-  jobMessage,
+  job,
   onNavigate,
   actionsDisabled,
   onBranch,
   onRevise,
+  onUseModel,
 }: {
   chatId?: string;
   message: Message;
   animate?: boolean;
-  jobMessage?: string;
+  /** The work behind an unfinished reply, for its progress. */
+  job?: Job;
   onNavigate: (target: WorkspaceTarget) => void;
   actionsDisabled?: boolean;
   onBranch?: () => void;
   onRevise?: () => void;
+  onUseModel?: (id: string) => void;
 }) {
   const [enter] = useState(animate);
   // Token counts, cache and skill details help power users; they only distract newcomers.
   const advanced = useAdvancedFeatures();
   const pending = ["queued", "running"].includes(message.status);
+  const working = message.actions?.some(
+    (action) => action.status === "running",
+  );
   return (
     <article
       className={`chat-message ${message.role}`}
@@ -61,42 +67,58 @@ function MessageContent({
         message.role === "user" ? t("Your message") : t("Model reply")
       }
     >
-      <div className="chat-message-heading">
-        {message.role === "assistant" && <img src="/mark.png" alt="" />}
-        <strong>
-          {message.role === "user"
-            ? t("You")
-            : (message.model_name &&
-                (advanced
-                  ? message.model_name
-                  : friendlyModelName(message.model_name))) ||
-              t("Servus")}
-        </strong>
-        {pending && <LoaderCircle size={13} className="spin" />}
-      </div>
-      {!!message.actions?.length && (
-        <ToolActions actions={message.actions} onNavigate={onNavigate} />
+      {message.role === "assistant" && (
+        <div className="chat-message-heading">
+          <img src="/mark.png" alt="" />
+          <strong>{t("Servus")}</strong>
+          {message.model_name && (
+            <small>
+              {advanced
+                ? message.model_name
+                : friendlyModelName(message.model_name)}
+            </small>
+          )}
+        </div>
+      )}
+      {!!message.files?.length && (
+        <ul className="message-files" aria-label={t("Attached files")}>
+          {message.files.map((file) => (
+            <li key={file.id}>
+              <FileIcon kind={file.kind} size={18} />
+              {file.name}
+            </li>
+          ))}
+        </ul>
       )}
       {!!message.attachments?.length && (
         <ChatImages attachments={message.attachments} />
+      )}
+      {!!message.actions?.length && (
+        <ToolSteps actions={message.actions} pending={pending} job={job} />
       )}
       {message.content ? (
         <div className="chat-message-content">
           <MessageMarkdown content={message.content} />
         </div>
-      ) : pending ? (
-        <div className="chat-thinking">
+      ) : pending && !working ? (
+        <div className="chat-thinking" role="status">
           <span />
           <span />
           <span />
           <p>
-            {(jobMessage ? serverText(jobMessage) : "") ||
-              (message.status === "queued"
-                ? t("Waiting for the local worker…")
-                : t("Thinking…"))}
+            {message.status === "queued" && job?.status !== "running"
+              ? t("Another task is running. This one is next…")
+              : (job?.message && serverText(job.message)) || t("Thinking…")}
           </p>
         </div>
       ) : null}
+      {!!message.actions?.length && (
+        <ResultCards
+          actions={message.actions}
+          onNavigate={onNavigate}
+          onUseModel={onUseModel}
+        />
+      )}
       {message.error && (
         <p
           className={`chat-reply-note ${["failed", "outcome_unknown"].includes(message.status) ? "failed" : ""}`}
@@ -114,7 +136,7 @@ function MessageContent({
       {message.finish_reason === "step_limit" && (
         <p className="chat-reply-note">
           {t(
-            "This reply reached its limit of {count} steps. Completed results are saved. Adjust this in Chat settings → Tools & workspace → Run limits.",
+            "This reply reached its limit of {count} steps. Completed results are saved. You can raise the limit in the chat settings under Tools.",
             { count: message.step_limit ?? 32 },
           )}
         </p>
@@ -189,7 +211,7 @@ function MessageContent({
           </p>
         </details>
       )}
-      {message.assistant_context && (
+      {advanced && message.assistant_context && (
         <details className="chat-context-usage">
           <summary>
             {t("Context: {used} / {limit} tokens", {
@@ -239,13 +261,13 @@ function MessageContent({
                 disabled={actionsDisabled}
                 aria-label={
                   message.role === "user"
-                    ? t("Edit & retry")
-                    : t("Regenerate in a branch")
+                    ? t("Edit and send again")
+                    : t("Answer again")
                 }
                 title={
                   message.role === "user"
-                    ? t("Edit & retry")
-                    : t("Regenerate in a branch")
+                    ? t("Edit and send again")
+                    : t("Answer again")
                 }
                 onClick={onRevise}
               >
@@ -255,15 +277,17 @@ function MessageContent({
                   <RotateCcw size={15} />
                 )}
               </button>
-              <button
-                className="icon-button"
-                disabled={actionsDisabled}
-                aria-label={t("Branch from here")}
-                title={t("Branch from here")}
-                onClick={onBranch}
-              >
-                <GitBranch size={15} />
-              </button>
+              {advanced && (
+                <button
+                  className="icon-button"
+                  disabled={actionsDisabled}
+                  aria-label={t("Branch from here")}
+                  title={t("Branch from here")}
+                  onClick={onBranch}
+                >
+                  <GitBranch size={15} />
+                </button>
+              )}
             </>
           )}
           {advanced && message.output_tokens !== undefined && (

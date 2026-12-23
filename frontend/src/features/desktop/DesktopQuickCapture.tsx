@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { t } from "../../shared/i18n";
 import { errorMessage } from "../../shared/api/client";
 import { Select } from "../../shared/ui/Select";
+import { SettingRow, SwitchRow } from "../../shared/ui/SettingRow";
 import type { DesktopStatus } from "./bridge";
 import "./desktop.css";
 
@@ -122,60 +123,45 @@ export function DesktopQuickCaptureSettings() {
     }
   }
   return (
-    <section
-      className="app-settings-section"
-      aria-labelledby="quick-capture-heading"
-    >
-      <h3 id="quick-capture-heading">{t("Quick capture")}</h3>
-      <p>
-        {t(
-          "Bring Servus to Chat from another app. Your current draft is kept. The shortcut never starts the microphone or sends a message.",
-        )}
-      </p>
-      <label className="desktop-toggle">
-        <input
-          type="checkbox"
-          checked={options.enabled}
-          disabled={busy}
-          onChange={(event) => void save({ enabled: event.target.checked })}
-        />
-        {t("Open Chat with a global shortcut")}
-      </label>
-      <label>
-        {t("Quick capture shortcut")}
-        <Select
-          aria-label={t("Quick capture shortcut")}
-          value={options.accelerator}
-          disabled={busy}
-          onValueChange={(accelerator) => void save({ accelerator })}
+    <>
+      <SwitchRow
+        title={t("Open Servus with a shortcut")}
+        text={t("Works from any program while Servus is running.")}
+        checked={options.enabled}
+        disabled={busy}
+        onChange={(enabled) => void save({ enabled })}
+      />
+      {options.enabled && (
+        <SettingRow
+          title={t("Shortcut")}
+          text={
+            options.registered && options.wayland
+              ? t("Your Linux desktop may ask you to approve it.")
+              : undefined
+          }
         >
-          <option value="CommandOrControl+Alt+Space">Ctrl + Alt + Space</option>
-          <option value="CommandOrControl+Shift+S">Ctrl + Shift + S</option>
-          <option value="CommandOrControl+Alt+J">Ctrl + Alt + J</option>
-        </Select>
-      </label>
-      <p className="field-hint">
-        {t(
-          "Servus must be running. If another app uses this shortcut, choose a different one. Disabling it releases the shortcut immediately.",
-        )}
-      </p>
-      {options.enabled && options.registered && (
-        <p className="field-hint" role="status">
-          {options.wayland
-            ? t(
-                "Your Linux desktop may ask you to approve the shortcut. Availability depends on its global shortcut portal.",
-              )
-            : t("Shortcut is ready.")}
-        </p>
+          <Select
+            aria-label={t("Shortcut")}
+            value={options.accelerator}
+            disabled={busy}
+            onValueChange={(accelerator) => void save({ accelerator })}
+          >
+            <option value="CommandOrControl+Alt+Space">
+              Ctrl + Alt + Space
+            </option>
+            <option value="CommandOrControl+Shift+S">Ctrl + Shift + S</option>
+            <option value="CommandOrControl+Alt+J">Ctrl + Alt + J</option>
+          </Select>
+        </SettingRow>
       )}
       {(error || options.error) && (
         <p className="error-inline" role="alert">
           {error ||
             t(
-              "This shortcut is unavailable. Another app may use it; choose another shortcut in Settings.",
+              "Another program already uses this shortcut. Choose a different one.",
             )}
         </p>
       )}
-    </section>
+    </>
   );
 }

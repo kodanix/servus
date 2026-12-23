@@ -58,7 +58,7 @@ class Workflow(Strict):
     @classmethod
     def nonblank(cls, value):
         if not value.strip():
-            raise ValueError("Give this workflow a name.")
+            raise ValueError("Give this automation a name.")
         return value.strip()
 
 

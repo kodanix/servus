@@ -164,6 +164,7 @@ def text_router(chats, models, imports):
                 request.content,
                 attachment_ids=request.attachment_ids,
                 document_ids=request.document_ids,
+                file_ids=request.file_ids,
                 project_id=request.project_id,
             )
             return result

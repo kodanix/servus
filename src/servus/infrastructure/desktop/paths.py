@@ -18,6 +18,26 @@ def open_folder(folder: Path):
         subprocess.Popen(["open" if sys.platform == "darwin" else "xdg-open", str(folder)])
 
 
+def open_file(path: Path):
+    """Open a document in the person's own program. The caller limits which files may be opened."""
+    if not path.is_file():
+        raise UserError("This file has moved or was deleted.")
+    if os.name == "nt":
+        os.startfile(path)
+    else:
+        subprocess.Popen(["xdg-open", str(path)])
+
+
+def reveal_file(path: Path):
+    """Show the file selected in its folder where the system supports that."""
+    if not path.is_file():
+        raise UserError("This file has moved or was deleted.")
+    if os.name == "nt":
+        subprocess.Popen(["explorer", f"/select,{path}"])
+    else:
+        open_folder(path.parent)
+
+
 def pick_path(mode: str):
     if not importlib.util.find_spec("tkinter"):
         raise UserError("The folder picker is unavailable. Paste a local path instead.")

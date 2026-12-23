@@ -28,7 +28,7 @@
 .documents-heading p {
   margin: 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 .document-dropzone {
   display: grid;
@@ -38,7 +38,6 @@
   padding: 32px 18px;
   color: var(--muted);
   background: var(--inset);
-  border: 1px dashed var(--line);
   border-radius: 14px;
   text-align: center;
   cursor: pointer;
@@ -51,10 +50,10 @@
 }
 .document-dropzone strong {
   color: var(--text);
-  font-size: 14px;
+  font-size: 15px;
 }
 .document-dropzone span {
-  font-size: 12px;
+  font-size: 14px;
 }
 .document-dropzone:hover,
 .document-dropzone.dragging {
@@ -70,7 +69,6 @@
   padding: 0 12px;
   min-width: 0;
   background: var(--inset);
-  border: 1px solid var(--line);
   border-radius: 9px;
   color: var(--muted);
 }
@@ -83,7 +81,7 @@
   color: var(--text);
   outline-offset: 2px;
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
 }
 .document-search:focus-within {
   outline: 2px solid var(--blue);
@@ -97,7 +95,7 @@
 }
 .document-selection strong {
   margin-inline-end: auto;
-  font-size: 12px;
+  font-size: 14px;
 }
 .document-list {
   display: grid;
@@ -145,7 +143,7 @@
   color: var(--text);
   cursor: pointer;
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   text-align: start;
   white-space: nowrap;
@@ -159,7 +157,7 @@
   display: block;
   margin-top: 5px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 .document-row-content .error-inline {
   margin: 8px 0 0;
@@ -175,7 +173,6 @@
   width: 100%;
   text-align: start;
   background: var(--surface);
-  border: 1px solid var(--line);
   border-radius: 10px;
   color: var(--text);
   cursor: pointer;
@@ -192,11 +189,11 @@
 .document-search-result span,
 .document-search-result small {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 .document-search-result p {
   margin: 10px 0;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
@@ -214,11 +211,11 @@
 .document-details summary {
   color: var(--text);
   cursor: pointer;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
 }
 .document-details dl {
-  font-size: 12px;
+  font-size: 14px;
 }
 .document-details dt {
   color: var(--muted);
@@ -229,7 +226,7 @@
   overflow-wrap: anywhere;
 }
 .document-details ul {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
   color: var(--muted);
   padding-inline-start: 18px;
@@ -241,7 +238,6 @@
 .document-excerpt {
   padding: 16px;
   background: var(--inset);
-  border: 1px solid var(--line);
   border-radius: 10px;
   min-width: 0;
 }
@@ -251,21 +247,21 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .document-excerpt pre {
   margin: 15px 0;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.7;
   color: var(--text);
 }
 .document-excerpt small {
   color: var(--muted);
   font-family: monospace;
-  font-size: 10px;
+  font-size: 12px;
   overflow-wrap: anywhere;
 }
 .document-table-scroll {
@@ -276,7 +272,7 @@
 }
 .document-table-scroll table {
   border-collapse: collapse;
-  font-size: 12px;
+  font-size: 14px;
 }
 .document-table-scroll th,
 .document-table-scroll td {

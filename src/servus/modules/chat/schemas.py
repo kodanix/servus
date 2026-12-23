@@ -27,7 +27,7 @@ class ChatCreate(Strict, ContextOptions, AssistantLimits):
     model_ref: ModelRef | None = None
     workspace_id: str | None = None
     web_project_id: str | None = None
-    # Left out: on, so a new chat can act straight away (off for an API model without tool support).
+    # Left out: on, so a new chat can act straight away.
     assistant_enabled: bool | None = None
     skill_ids: list[str] | None = Field(default=None, max_length=100)
 
@@ -59,6 +59,7 @@ class Send(Strict):
     content: str = Field(min_length=1, max_length=20000)
     attachment_ids: list[str] = Field(default_factory=list, max_length=4)
     document_ids: list[str] = Field(default_factory=list, max_length=12)
+    file_ids: list[str] = Field(default_factory=list, max_length=10)
     project_id: str | None = Field(default=None, max_length=100)
 
     @field_validator("content")

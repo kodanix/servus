@@ -2,7 +2,7 @@ from servus.app.change_routes import change_router
 from servus.app.everyday_routes import everyday_router
 from servus.app.system_routes import system_router
 from servus.modules.assistant.agent_routes import agents_router
-from servus.modules.assistant.routes import assistant_router
+from servus.modules.assistant.routes import assistant_router, memory_router
 from servus.modules.automation.packages.routes import package_router
 from servus.modules.automation.routes import automation_router
 from servus.modules.chat.profile_routes import profiles_router
@@ -12,12 +12,14 @@ from servus.modules.connections.routes import connections_router
 from servus.modules.dictation.routes import dictation_router
 from servus.modules.documents.routes import document_router
 from servus.modules.extensions.routes import extensions_router
+from servus.modules.files.routes import files_router
 from servus.modules.folders.routes import folder_router
 from servus.modules.images.output_routes import output_actions_router
 from servus.modules.images.repository import ImageRepository
 from servus.modules.images.routes import images_router
 from servus.modules.insights.routes import insights_router
 from servus.modules.models.catalog.routes import catalog_router
+from servus.modules.models.removal import ImageModelRemoval
 from servus.modules.models.routes import models_router
 from servus.modules.onboarding.routes import onboarding_router
 from servus.modules.onboarding.service import Onboarding
@@ -40,6 +42,8 @@ def register_routes(app, services):
     app.include_router(task_router(services.tasks))
     app.include_router(repository_router(services.repositories))
     app.include_router(folder_router(services.folders))
+    app.include_router(files_router(services.files))
+    app.include_router(memory_router(services.memories))
     app.include_router(connections_router(services.connections))
     app.include_router(
         onboarding_router(
@@ -61,7 +65,16 @@ def register_routes(app, services):
     app.include_router(system_router(services.store))
     app.include_router(projects_router(services.projects))
     app.include_router(images_router(services.generation, ImageRepository(services.store)))
-    app.include_router(models_router(services.store, services.library, services.model_imports))
+    app.include_router(
+        models_router(
+            services.store,
+            services.library,
+            services.model_imports,
+            ImageModelRemoval(
+                services.store, services.jobs, services.library, services.engine, services.runtime.status
+            ),
+        )
+    )
     app.include_router(jobs_router(services.store, services.jobs))
     app.include_router(output_actions_router(services.store, services.jobs))
     app.include_router(training_router(services.training))

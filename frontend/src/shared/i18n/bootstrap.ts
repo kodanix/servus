@@ -1,4 +1,4 @@
-import { languages, setLocaleData, t } from "./index";
+import { languages, setLocaleData } from "./index";
 import { readPreference } from "../lib/preferences";
 
 const loaders = import.meta.glob<{ default: Record<string, string> }>(
@@ -23,7 +23,6 @@ export async function initializeLocale() {
     }
   }
   setLocaleData(choice.code, messages);
-  document.title = t("Servus — your local model workspace");
   void window.servusDesktop?.setLanguage?.(choice.code).catch(() => {});
   document.documentElement.lang = choice.code;
   document.documentElement.dir = choice.dir;

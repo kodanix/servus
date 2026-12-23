@@ -1,6 +1,6 @@
+import { goTo } from "./nav-helpers";
 import AxeBuilder from "@axe-core/playwright";
 import { test, expect } from "./fixtures";
-import { chooseOption } from "./select-helper";
 import { readFileSync } from "node:fs";
 
 test("chat tools mirror the server, search and filter without running actions", async ({
@@ -14,53 +14,47 @@ test("chat tools mirror the server, search and filter without running actions", 
       mutations.push(request.url());
   });
   await page.goto("/");
-  await page.getByRole("button", { name: "Extensions", exact: true }).click();
-  const tab = page.getByRole("tab", { name: "Chat Tools", exact: true });
+  await goTo(page, "Add-ons");
+  const tab = page.getByRole("tab", {
+    name: "What Servus can do",
+    exact: true,
+  });
   await tab.click();
-  const panel = page.getByRole("tabpanel", { name: "Chat Tools" });
-  await expect(panel.locator(".chat-tool")).toHaveCount(definitions.length);
+  const panel = page.getByRole("tabpanel", { name: "What Servus can do" });
+  await expect(panel.locator("[data-tool]")).toHaveCount(definitions.length);
   expect(
     await panel
-      .locator(".chat-tool")
+      .locator("[data-tool]")
       .evaluateAll((elements) =>
         elements.map((el) => el.getAttribute("data-tool")).sort(),
       ),
   ).toEqual(definitions.map((tool: { name: string }) => tool.name).sort());
   await expect(panel.locator('[data-category="other"]')).toHaveCount(0);
   await panel
-    .getByRole("textbox", { name: "Search chat tools" })
+    .getByRole("textbox", { name: "Search", exact: true })
     .fill("web_search");
-  await expect(panel.locator(".chat-tool")).toHaveCount(1);
-  const tool = panel.locator('[data-tool="web_search"]');
-  await expect(tool).toContainText("Search the public web");
-  await expect(tool).toContainText("Read only");
-  await tool.locator("summary").click();
-  const definition = JSON.parse(await tool.locator("pre").innerText());
-  expect(definition).toEqual(
-    definitions.find((tool: { name: string }) => tool.name === "web_search"),
-  );
+  await expect(panel.locator("[data-tool]")).toHaveCount(1);
+  await expect(panel.locator('[data-tool="web_search"]')).toBeVisible();
   await panel
-    .getByRole("textbox", { name: "Search chat tools" })
+    .getByRole("textbox", { name: "Search", exact: true })
     .press("Escape");
-  await chooseOption(
-    panel.getByRole("combobox", { name: "Tool category" }),
-    "code",
-  );
-  await expect(panel.locator(".chat-tool-group")).toHaveCount(1);
+  await expect(panel.locator("[data-tool]")).toHaveCount(definitions.length);
   await expect(
-    panel.locator('[data-tool="propose_repository_patch"]'),
+    panel.locator(
+      '[data-category="code"] [data-tool="propose_repository_patch"]',
+    ),
   ).toContainText("Propose code changes");
   await panel
-    .getByRole("textbox", { name: "Search chat tools" })
+    .getByRole("textbox", { name: "Search", exact: true })
     .fill("not-a-real-tool");
-  await expect(panel).toContainText("No matches");
+  await expect(panel).toContainText("Nothing found.");
   await tab.focus();
   await tab.press("ArrowLeft");
   await expect(
-    page.getByRole("tab", { name: "MCP connections", exact: true }),
+    page.getByRole("tab", { name: "Connections", exact: true }),
   ).toBeFocused();
   await expect(
-    page.getByRole("button", { name: "Add MCP server", exact: true }),
+    page.getByRole("button", { name: "New connection", exact: true }),
   ).toBeVisible();
   expect(mutations).toEqual([]);
 });
@@ -88,13 +82,18 @@ test("tool discovery recovers from errors and includes new server capabilities",
         }),
   );
   await page.goto("/");
-  await page.getByRole("button", { name: "Extensions", exact: true }).click();
-  await page.getByRole("tab", { name: "Chat Tools", exact: true }).click();
+  await goTo(page, "Add-ons");
+  await page
+    .getByRole("tab", {
+      name: "What Servus can do",
+      exact: true,
+    })
+    .click();
   await expect(page.getByRole("alert")).toContainText(
-    "Chat tools could not be loaded.",
+    "This list could not be loaded.",
   );
   ready = true;
-  await page.getByRole("button", { name: "Retry", exact: true }).click();
+  await page.getByRole("button", { name: "Try again", exact: true }).click();
   await expect(page.locator('[data-category="other"]')).toContainText(
     "future capability",
   );
@@ -119,13 +118,16 @@ for (const language of ["en", "hu", "ar"])
       );
       await page.goto("/");
       await page
-        .getByRole("tab", { name: labels["Chat Tools"], exact: true })
+        .getByRole("tab", { name: labels["What Servus can do"], exact: true })
         .click();
       await expect(page.locator('[data-tool="web_search"]')).toBeVisible();
       for (const width of [320, 768, 1440]) {
         await page.setViewportSize({ width, height: 900 });
         await expect(
-          page.getByRole("tab", { name: labels["Chat Tools"], exact: true }),
+          page.getByRole("tab", {
+            name: labels["What Servus can do"],
+            exact: true,
+          }),
         ).toBeInViewport();
         expect(
           await page.evaluate(() => document.documentElement.scrollWidth),

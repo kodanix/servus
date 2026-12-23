@@ -22,7 +22,7 @@ need an account, a subscription, a graphics card or any technical knowledge.
 - [3. Ask your first question](#3-ask-your-first-question)
 - [4. Things to try](#4-things-to-try)
 - [5. Add or switch models](#5-add-or-switch-models)
-- [6. Let the assistant do more](#6-let-the-assistant-do-more)
+- [6. What Servus may do by itself](#6-what-servus-may-do-by-itself)
 - [7. Make it yours](#7-make-it-yours)
 - [Where to go next](#where-to-go-next)
 
@@ -58,9 +58,9 @@ that Servus downloads once and keeps on your computer.
 The first time you open Servus it looks at your computer and suggests a model
 that will run well on it.
 
-![Servus welcome screen recommending the Qwen3 1.7B model with a "Download and set up" button, a smaller alternative and an option to bring your own model.](assets/first-run.png)
+![The first start of Servus: "Best for this computer" and "Small and quick", with a "Download and start" button.](assets/first-run.png)
 
-1. Press **Download and set up**.
+1. Press **Download and start**.
 2. Wait while Servus downloads the model, installs the chat engine and checks
    that the model really answers. On a normal home connection this takes a few
    minutes.
@@ -75,48 +75,59 @@ same screen. You can add a better one later.
 
 Type what you want in the box at the bottom and press **Enter**.
 
-![A Servus chat: the user asks for a week of vegetarian dinners and the Qwen3 1.7B model answers with a table. Earlier conversations are listed on the left.](assets/first-chat.png)
+![A Servus chat: the user asks for an Excel table of a monthly budget, and the finished file appears in the answer.](assets/first-chat.png)
 
 A few tips:
 
 - Write the way you would ask a helpful person. Say what you want and who it is
   for: _"Write a polite email asking my landlord to fix the heating."_
+- Servus shows what it is doing, such as searching the web or making a table.
+  Press a finished step to look inside.
 - If the answer is not right, just reply: _"Shorter, please"_ or _"Make it more
   formal"_.
-- Use **New chat** for a new topic. Each chat is separate and saved
-  automatically.
+- Use **New chat** for a new topic. Each chat is saved automatically.
 - AI models can be wrong. Check important facts, numbers and names.
 
 ## 4. Things to try
 
-**In Chat**
+**Get a file**
 
-- _"Explain what a mortgage is in simple words."_
-- _"Turn these notes into a to-do list: …"_
-- _"Translate this into Spanish: …"_
-- _"Give me five name ideas for a bakery."_
+- _"Make an Excel table of my monthly budget: rent 900, food 350, fun 120. Add a
+  total."_
+- _"Write a letter to my landlord about a broken heater, as a Word document."_
+- _"Make a presentation about healthy breakfast with 5 slides."_
 
-**In Tasks** you can pick a ready-made helper such as _Write something_,
-_Translate or polish_ or _Ask my documents_, fill in a short form and reuse it
-whenever you need it. See [Everyday examples](everyday.md) and
-[Saved tasks](tasks.md).
+The file appears in the answer. Press it to look at it, open it in Excel or
+Word, or find it later under **Files**. See [Files](files.md).
 
-![The Servus Tasks page with ready-made templates such as Write something, Translate or polish and Ask my documents, and saved tasks below.](assets/tasks.png)
+**Ask about your own files.** Drop a PDF, Word, Excel or CSV file into the chat
+and ask, for example, _"What is the total for March?"_
 
-For example, the _Notes to actions_ helper turns rough notes into a summary,
-decisions and a to-do list:
+**Look something up**
+
+- _"What is the weather in Vienna today?"_
+- _"Search the web: what is the latest version of Python?"_
+
+**Make a picture.** _"Draw a cat in space."_ The first time, Servus downloads a
+picture model. Pictures are much faster with a graphics card.
+
+**Let Servus remember.** _"Remember that I like short answers."_ See and delete
+what it remembers in **Settings → Memory**.
+
+The **Create** page offers the same things as tiles:
+
+![The Create page with tiles for pictures, an Excel table, a document, a presentation, your own picture style and automations.](assets/create.png)
+
+**Do it again next week.** Under **More → Tasks** you find ready-made helpers
+such as _Write something_ or _Notes to actions_. Fill in a short form once and
+reuse it. See [Everyday examples](everyday.md) and [Saved tasks](tasks.md).
 
 ![A Servus task where pasted garden party notes become a summary, decisions and an action list.](assets/task-result.png)
 
-**With your own files** you can add a PDF, Word document or spreadsheet and ask
-questions about it. See [Documents](documents.md).
-
-![The Documents tab of a Servus project listing two kitchen quotes and a budget spreadsheet.](assets/project-documents.png)
-
 ## 5. Add or switch models
 
-Open **Models** in the menu. The **Chat models** tab shows the models on your
-computer and a short list of free models you can add with one click.
+Open **Models** in the menu. It shows the models on your computer and a short
+list of free models you can add with one click.
 
 ![The Servus Models page listing two installed chat models and free models to download, each rated for this computer.](assets/chat-models.png)
 
@@ -131,27 +142,30 @@ Press **Download**, wait for the bar to finish, and the model appears under
 under the message box. Not sure which one to take? Read
 [Choosing a model](choosing-a-model.md).
 
-## 6. Let the assistant do more
+## 6. What Servus may do by itself
 
-The model can do more than write text: it can **search the web**, read a web
-page, download a model, and set up your projects and tasks inside Servus. Just
-ask, for example *"set up an image project where I just type a prompt"*.
+Every chat can use the tools in Servus: search the web, read a page, make files
+and pictures, download a model, set up projects and automations. You only ask.
 
-Every chat is an agent: the model can go online and use Servus to do what you ask. A folder on your computer is used only after you allow it, and
-anything that permanently deletes something still asks you first. See
-[Assistant](assistant.md).
+Some things always need your OK:
+
+- A folder on your computer is used only after you allow that folder.
+- Anything that deletes something for good asks you first.
+
+See [Assistant](assistant.md).
+
+**Use a cloud model instead.** If you have an API key from OpenAI, Anthropic,
+Google, OpenRouter or a similar service, open **Models → Cloud AI**, choose the
+service and paste the key. What you write in those chats is sent to that
+company, and it may charge you. See [Cloud AI](providers-workspaces.md).
 
 ## 7. Make it yours
 
-Open **Settings** at the bottom of the menu to change the language (eleven are
-included), switch between dark and light, or enable the microphone so you can
-speak instead of type.
+Press the gear at the bottom of the menu to change the language (eleven are
+included), switch between dark and light, set up the microphone, or choose how
+much of your computer Servus may use.
 
-![Servus settings with language, appearance, the Show advanced features switch, system usage and microphone options.](assets/settings.png)
-
-The menu starts with the four things most people use: **Chat**, **Projects**,
-**Tasks** and **Models**. Tick **Show advanced features** to add image-model
-training, visual automation and extensions.
+![Servus settings with language, appearance and the switch for expert options.](assets/settings.png)
 
 ## Where to go next
 
@@ -162,6 +176,7 @@ training, visual automation and extensions.
 | Understand a word I do not know       | [Glossary](glossary.md)                 |
 | Fix a problem                         | [Troubleshooting](troubleshooting.md)   |
 | Ask questions about my documents      | [Documents](documents.md)               |
+| Make Excel, Word or PDF files         | [Files](files.md)                       |
 | Make images                           | [Projects and templates](projects.md)   |
 | Find or back up my chats and files    | [Where files live](workspace-files.md)  |
 | Update or uninstall Servus            | [Installation and updates](desktop.md)  |

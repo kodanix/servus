@@ -1,81 +1,97 @@
+/* Servus wears a navy jacket and an orange bow tie. Navy carries every surface, from the
+   darkest frame to the lightest raised part; orange marks the one thing to press or the
+   place you are. Blue is only for links and information. */
 :root {
-  --mobile-navigation-height: 112px;
   font-family: Inter, system-ui, sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   font-weight: 400;
-  font-size: 13px;
+  font-size: 14px;
   color-scheme: dark;
   color: var(--text);
-  background: var(--bg);
-  --bg: #0b1220;
-  --surface: #101d30;
-  --raised: #192b43;
-  --inset: #0c1728;
-  --hover: #233952;
-  --text: #eef1f7;
-  --text-secondary: #c0c8d5;
-  --muted: #a2adbf;
-  --placeholder: #919eb2;
-  --line: #2c405b;
-  --control-line: #7186a1;
+  background: var(--frame);
+  --frame: #0a1220;
+  --bg: #121c2d;
+  --surface: #19253a;
+  --raised: #223149;
+  --inset: #0d1626;
+  --hover: #2b3c58;
+  --text: #f1f4fa;
+  --text-secondary: #c6cfde;
+  --muted: #9dabc0;
+  --placeholder: #8f9db3;
+  --line: #28374f;
+  --control-line: #61759a;
   --blue: #8ab4ff;
   --amber: #f2ca6c;
-  --green: #73cfaf;
+  --green: #6fd3a8;
   --violet: #c5a0fa;
   --rose: #efa2bd;
-  --orange: #ffb079;
+  --orange: #ff9f4d;
   --cyan: #72d4e5;
   --teal: #65d4c6;
-  --on-accent: #151a21;
+  --on-accent: #22130a;
   --danger: #ffb1a8;
-  --danger-solid: #b52e27;
+  --danger-solid: #c2362e;
   --on-danger: #ffffff;
-  --shadow-color: #00000030;
-  --overlay: #0a0e17b8;
+  --shadow-color: #00000045;
+  --overlay: #060b14cc;
   --on-overlay: #ffffff;
-  --sidebar: 224px;
+  --sidebar: 252px;
+  --titlebar: 0px;
+  --app-height: calc(100dvh - var(--titlebar));
+  --radius-small: 6px;
+  --radius: 10px;
+  --radius-large: 16px;
   --motion-fast: 140ms;
   --motion-enter: 220ms;
   --motion-chart: 600ms;
   --motion-chart-bar: 520ms;
   --motion-stat: 440ms;
+  /* A small overshoot, like something put down with a flourish. */
+  --ease-spring: cubic-bezier(0.3, 1.4, 0.5, 1);
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+:root[data-titlebar="custom"] {
+  --titlebar: 34px;
 }
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #d7e0eb;
-  --surface: #e5ecf4;
-  --raised: #ccd8e7;
-  --inset: #dce5ef;
-  --hover: #c3d1e2;
-  --text: #16253a;
+  --frame: #dfe6f0;
+  --bg: #f8fafd;
+  --surface: #ffffff;
+  --raised: #e9eef6;
+  --inset: #eef2f8;
+  --hover: #dbe3ef;
+  --text: #15233a;
   --text-secondary: #34475f;
-  --muted: #455a73;
-  --placeholder: #4b6078;
-  --line: #b0bfd1;
-  --control-line: #687c96;
+  --muted: #53647c;
+  --placeholder: #5a6b83;
+  --line: #d3dce8;
+  --control-line: #76889f;
   --blue: #204b93;
   --amber: #815800;
   --green: #125e41;
   --violet: #633896;
   --rose: #a23864;
-  --orange: #a04416;
+  --orange: #a8480f;
   --cyan: #075e78;
   --teal: #075f57;
   --on-accent: #ffffff;
   --danger: #ae3029;
-  --shadow-color: #25334c18;
+  --shadow-color: #25334c26;
+  --overlay: #1a263c99;
 }
 :root {
-  --blue-soft: color-mix(in srgb, var(--blue) 11%, var(--surface));
-  --amber-soft: color-mix(in srgb, var(--amber) 11%, var(--surface));
-  --green-soft: color-mix(in srgb, var(--green) 11%, var(--surface));
-  --violet-soft: color-mix(in srgb, var(--violet) 11%, var(--surface));
-  --rose-soft: color-mix(in srgb, var(--rose) 11%, var(--surface));
-  --orange-soft: color-mix(in srgb, var(--orange) 11%, var(--surface));
-  --teal-soft: color-mix(in srgb, var(--teal) 11%, var(--surface));
-  --cyan-soft: color-mix(in srgb, var(--cyan) 11%, var(--surface));
+  --blue-soft: color-mix(in srgb, var(--blue) 13%, var(--surface));
+  --amber-soft: color-mix(in srgb, var(--amber) 13%, var(--surface));
+  --green-soft: color-mix(in srgb, var(--green) 13%, var(--surface));
+  --violet-soft: color-mix(in srgb, var(--violet) 13%, var(--surface));
+  --rose-soft: color-mix(in srgb, var(--rose) 13%, var(--surface));
+  --orange-soft: color-mix(in srgb, var(--orange) 13%, var(--surface));
+  --teal-soft: color-mix(in srgb, var(--teal) 13%, var(--surface));
+  --cyan-soft: color-mix(in srgb, var(--cyan) 13%, var(--surface));
   --blue-border: color-mix(in srgb, var(--blue) 40%, var(--line));
   --amber-border: color-mix(in srgb, var(--amber) 40%, var(--line));
   --green-border: color-mix(in srgb, var(--green) 40%, var(--line));
@@ -84,28 +100,9 @@
   --orange-border: color-mix(in srgb, var(--orange) 40%, var(--line));
   --teal-border: color-mix(in srgb, var(--teal) 40%, var(--line));
   --cyan-border: color-mix(in srgb, var(--cyan) 40%, var(--line));
-  --accent: var(--blue);
-  --accent-soft: color-mix(in srgb, var(--accent) 11%, var(--surface));
+  --accent: var(--orange);
+  --accent-soft: color-mix(in srgb, var(--accent) 13%, var(--surface));
   --accent-border: color-mix(in srgb, var(--accent) 40%, var(--line));
   --accent-hover: color-mix(in srgb, var(--accent) 88%, var(--text));
   --orange-hover: color-mix(in srgb, var(--orange) 88%, var(--text));
-}
-:root[data-section="projects"],
-:root[data-section="studio"] {
-  --accent: var(--amber);
-}
-:root[data-section="models"] {
-  --accent: var(--orange);
-}
-:root[data-section="train"] {
-  --accent: var(--violet);
-}
-:root[data-section="automation"] {
-  --accent: var(--teal);
-}
-:root[data-section="insights"] {
-  --accent: var(--green);
-}
-:root[data-section="extensions"] {
-  --accent: var(--cyan);
 }

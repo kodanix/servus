@@ -1,15 +1,13 @@
+import { EmptyState } from "../../shared/ui/EmptyState";
+import { PageHeader } from "../../shared/ui/PageHeader";
+import { Tabs } from "../../shared/ui/Tabs";
+import { projectsApi } from "../projects/api";
+import { errorMessage } from "../../shared/api/client";
 import { statusLabel } from "../../shared/lib/status";
 import { t } from "../../shared/i18n";
 import { TrainingSetup } from "./components/TrainingSetup";
 
-import {
-  ArrowRight,
-  Check,
-  GraduationCap,
-  History,
-  LoaderCircle,
-  Plus,
-} from "lucide-react";
+import { Check, History, LoaderCircle } from "lucide-react";
 import type { Model, Project } from "../../shared/api/types";
 
 import { EditCaptions, ImportDataset } from "./DatasetDialogs";
@@ -72,129 +70,139 @@ export function TrainPage({
     onChanged,
     onUse,
   });
+  /** Pictures are kept in a project. A first one is made for people who have none. */
+  async function openImport() {
+    try {
+      if (!project) {
+        await projectsApi.create({
+          name: t("My training"),
+          parent_folder: null,
+          template_id: "custom",
+        });
+        onChanged();
+      }
+      setDialog("import");
+    } catch (reason) {
+      setError(errorMessage(reason));
+    }
+  }
   return (
     <main className="page training-page">
-      <div className="page-heading">
-        <div>
-          <h1>{t("Train your models")}</h1>
-          <p className="muted">
-            {t(
-              "Teach a style or subject. Keep the result in your own library.",
-            )}
-          </p>
-        </div>
-        <span className="training-method">
-          <GraduationCap size={18} />
-          {t("LoRA fine-tuning")}
-        </span>
-      </div>
-      <div className="training-tabs view-tabs">
-        <button aria-pressed={tab === "new"} onClick={() => setTab("new")}>
-          <Plus size={15} />
-          {t("New run")}
-        </button>
-        <button
-          aria-pressed={tab === "history"}
-          onClick={() => setTab("history")}
-        >
-          <History size={15} />
-          {t("Run history")}
-          <span>{runs.length}</span>
-        </button>
-      </div>
+      <PageHeader
+        title={t("Train")}
+        description={t(
+          "Teach Servus a style, a person or a thing with your own pictures.",
+        )}
+      />
+      <Tabs
+        label={t("Training")}
+        idPrefix="training"
+        value={tab}
+        onChange={setTab}
+        items={[
+          { id: "new", label: t("Teach something") },
+          { id: "history", label: t("Results"), count: runs.length },
+        ]}
+      />
       {error && (
         <div className="error-inline" role="alert">
           {error}
           <button className="text-button" onClick={() => setError("")}>
-            {t("Dismiss")}
+            {t("Close")}
           </button>
         </div>
       )}
-      {tab === "new" ? (
-        <TrainingSetup
-          form={form}
-          datasets={datasets}
-          capabilities={capabilities}
-          setDialog={setDialog}
-          busy={busy}
-          loadingDataset={loadingDataset}
-          activeProjects={activeProjects}
-          bases={bases}
-          model={model}
-          dataset={dataset}
-          project={project}
-          captionsReady={captionsReady}
-          canStart={canStart}
-          set={set}
-          start={start}
-          onAddModel={onAddModel}
-          onNewProject={onNewProject}
-        />
-      ) : runs.length ? (
-        <div className="training-history">
-          <div className="run-list" aria-label={t("Training runs")}>
-            {runs.map((item) => (
-              <button
-                key={item.id}
-                aria-pressed={run?.id === item.id}
-                onClick={() => setSelectedRun(item.id)}
-              >
-                <span className={`run-indicator ${item.status}`}>
-                  {trainingActive(item) ? (
-                    <LoaderCircle className="spin" size={17} />
-                  ) : item.status === "completed" ? (
-                    <Check size={17} />
-                  ) : (
-                    <History size={17} />
-                  )}
-                </span>
-                <div>
-                  <strong>{item.name}</strong>
-                  <p>{item.model_name}</p>
-                  <span>
-                    {item.step}/{item.config.steps}
-                    {t(" steps · ")}
-                    {statusLabel(item.status)}
+      <div
+        className="tab-panel"
+        key={tab}
+        role="tabpanel"
+        id={`training-panel-${tab}`}
+        aria-labelledby={`training-tab-${tab}`}
+      >
+        {tab === "new" ? (
+          <TrainingSetup
+            form={form}
+            datasets={datasets}
+            capabilities={capabilities}
+            setDialog={setDialog}
+            busy={busy}
+            loadingDataset={loadingDataset}
+            activeProjects={activeProjects}
+            bases={bases}
+            model={model}
+            dataset={dataset}
+            captionsReady={captionsReady}
+            canStart={canStart}
+            set={set}
+            start={start}
+            onAddModel={onAddModel}
+            onImport={() => void openImport()}
+          />
+        ) : runs.length ? (
+          <div className="training-history">
+            <div className="run-list" aria-label={t("Training runs")}>
+              {runs.map((item) => (
+                <button
+                  key={item.id}
+                  aria-pressed={run?.id === item.id}
+                  onClick={() => setSelectedRun(item.id)}
+                >
+                  <span className={`run-indicator ${item.status}`}>
+                    {trainingActive(item) ? (
+                      <LoaderCircle className="spin" size={17} />
+                    ) : item.status === "completed" ? (
+                      <Check size={17} />
+                    ) : (
+                      <History size={17} />
+                    )}
                   </span>
-                </div>
-                <ArrowRight size={14} />
-              </button>
-            ))}
-          </div>
-          {run && (
-            <RunDetails
-              key={run.id}
-              run={run}
-              onUse={onUse}
-              onRepeat={(run) => {
-                setForm({
-                  ...run.config,
-                  name: `${run.name.slice(0, 70)} copy`,
-                });
-                setTab("new");
-              }}
-              onUpdate={() => {
-                void refresh();
-                onChanged();
-              }}
-            />
-          )}
-        </div>
-      ) : (
-        <div className="training-history-empty">
-          <History size={38} strokeWidth={1.3} />
-          <h2>{t("Your learning journey starts here.")}</h2>
-          <p>
-            {t(
-              "Training progress, loss curves and saved LoRAs will appear here.",
+                  <div>
+                    <strong>{item.name}</strong>
+                    <span>
+                      {trainingActive(item)
+                        ? t("{percent}% done", {
+                            percent: Math.round(
+                              (item.step / item.config.steps) * 100,
+                            ),
+                          })
+                        : statusLabel(item.status)}
+                    </span>
+                  </div>
+                </button>
+              ))}
+            </div>
+            {run && (
+              <RunDetails
+                key={run.id}
+                run={run}
+                onUse={onUse}
+                onRepeat={(run) => {
+                  setForm({
+                    ...run.config,
+                    name: `${run.name.slice(0, 70)} copy`,
+                  });
+                  setTab("new");
+                }}
+                onUpdate={() => {
+                  void refresh();
+                  onChanged();
+                }}
+              />
             )}
-          </p>
-          <button className="button primary" onClick={() => setTab("new")}>
-            <Plus size={16} />
-            {t("Set up a training run")}
-          </button>
-        </div>
-      )}
+          </div>
+        ) : (
+          <EmptyState
+            title={t("Nothing trained yet")}
+            text={t(
+              "Show Servus some pictures first. What it learned appears here.",
+            )}
+          >
+            <button className="button primary" onClick={() => setTab("new")}>
+              {t("Start teaching")}
+            </button>
+          </EmptyState>
+        )}
+      </div>
       {dialog === "import" && project && (
         <ImportDataset
           projectId={project.id}

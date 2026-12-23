@@ -123,6 +123,23 @@ def unpack(archive, target):
                 shutil.copy2(target / Path(current.name).name, target / Path(item.name).name)
 
 
+def fetch(filename, archive, context):
+    """Download one engine archive and return its SHA-256."""
+    digest, count = hashlib.sha256(), 0
+    # Honor system proxy and CA settings: office and school networks often require them.
+    with httpx.stream("GET", BASE + filename, follow_redirects=True, timeout=60) as response:
+        response.raise_for_status()
+        with archive.open("wb") as file:
+            for chunk in response.iter_bytes(1024**2):
+                context.check()
+                count += len(chunk)
+                if count > 1024**3:
+                    raise UserError("Runtime download exceeded its expected size limit.")
+                file.write(chunk)
+                digest.update(chunk)
+    return digest.hexdigest()
+
+
 def ensure_runtime(data_dir, context):
     with LOCK:
         binary = runtime_path(data_dir)
@@ -140,21 +157,17 @@ def ensure_runtime(data_dir, context):
                 for filename, expected in ASSETS[platform_key()]:
                     context.check()
                     context.update(1, "Installing the chat engine")
-                    archive, digest = stage / filename, hashlib.sha256()
-                    # Honor system proxy and CA settings: office and school networks often require them.
-                    # The pinned SHA-256 below still verifies every byte that is installed.
-                    with httpx.stream("GET", BASE + filename, follow_redirects=True, timeout=60) as response:
-                        response.raise_for_status()
-                        count = 0
-                        with archive.open("wb") as file:
-                            for chunk in response.iter_bytes(1024**2):
-                                context.check()
-                                count += len(chunk)
-                                if count > 1024**3:
-                                    raise UserError("Runtime download exceeded its expected size limit.")
-                                file.write(chunk)
-                                digest.update(chunk)
-                    if digest.hexdigest() != expected:
+                    archive = stage / filename
+                    for left in (2, 1, 0):
+                        try:
+                            digest = fetch(filename, archive, context)
+                            break
+                        except httpx.TransportError:
+                            if not left:
+                                raise
+                            context.cancel.wait(3)
+                    # Every byte that is installed is checked against the pinned SHA-256.
+                    if digest != expected:
                         raise UserError(
                             "The chat engine download was damaged, so nothing was installed. Try again."
                         )

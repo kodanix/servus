@@ -6,7 +6,6 @@ import pytest
 from servus.core.config import UserError
 from servus.core.context_budget import largest_fit, within_budgets
 from servus.infrastructure.llama_cpp.estimator import MIB, parse_estimate
-from servus.modules.assistant.context import prepare_assistant_context, tool_result_content
 from servus.modules.chat.context import prepare_context
 from servus.modules.chat.memory import plan_context
 from servus.modules.providers.context import ProviderTokenizer
@@ -78,14 +77,6 @@ def test_compaction_off_preserves_input_and_stops_before_shortening():
     assert fitted["messages"][-1]["content"] == "Current request"
 
 
-def test_assistant_compaction_off_keeps_complete_tool_payload():
-    value = {"text": "x" * 40000}
-    message = {"role": "user", "content": tool_result_content(value, compact=False)}
-    assert "x" * 40000 in message["content"]
-    with pytest.raises(UserError, match="Nothing was trimmed"):
-        prepare_assistant_context([message], ProviderTokenizer().apply_chat_template, 4096, compact=False)
-
-
 def test_provider_capacity_ignores_local_hardware():
     model = {"execution": "provider", "context_window": 131072}
     plan = plan_context(model, {"context_limit": 32768}, None)
@@ -106,7 +97,9 @@ def test_balanced_gguf_uses_ram_for_context_and_honors_explicit_placement(monkey
     def plan(**options):
         return plan_context(model, options, tmp_path, budget_sample=budget, projector=projection)
 
-    balanced = plan()
+    # Automatic sizing leaves memory for other programs; a chosen limit goes further.
+    assert plan()["context_window"] == 32768 and plan()["gpu_layers"] == 5
+    balanced = plan(context_limit=65536)
     assert balanced["context_window"] == 65536 and balanced["gpu_layers"] == 2
     assert balanced["target_met"]
     speed = plan(context_preference="speed")
@@ -116,6 +109,20 @@ def test_balanced_gguf_uses_ram_for_context_and_honors_explicit_placement(monkey
     assert plan(context_target=16384)["gpu_layers"] == 6
     model["runtime_config"] = {"gpu_layers": 6}
     assert plan()["context_window"] == speed["context_window"]
+
+
+def test_automatic_context_on_the_processor_stays_small(monkeypatch, tmp_path):
+    monkeypatch.setattr("servus.modules.chat.memory.model_limits", lambda m: (131072, 6))
+    model = {"path": "fixture", "backend": "llama.cpp"}
+    budget = ({"Host": 10**9}, {}, {})
+
+    def plan(**options):
+        return plan_context(
+            model, options, tmp_path, budget_sample=budget, projector=lambda c, n: {"Host": {"c": c}}
+        )
+
+    assert plan()["context_window"] == 16384
+    assert plan(context_limit=100_096)["context_window"] == 100_096
 
 
 def test_balanced_fallback_keeps_verified_fit_when_ram_cannot_meet_target(monkeypatch, tmp_path):

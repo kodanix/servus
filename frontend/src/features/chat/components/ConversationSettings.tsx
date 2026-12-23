@@ -1,4 +1,5 @@
 import { SharedFolderList } from "../../folders/SharedFolders";
+import { useAdvancedFeatures } from "../../../shared/lib/advancedFeatures";
 import { t } from "../../../shared/i18n";
 import {
   Archive,
@@ -15,7 +16,6 @@ import { useId, useState } from "react";
 import { AssistantRunSettings } from "./AssistantRunSettings";
 import { Modal } from "../../../shared/ui/Modal";
 import { HardwareHints } from "../../insights/HardwareHints";
-import { RuntimePanel } from "../../workspace/RuntimePanel";
 import { Plug } from "lucide-react";
 import { SettingsForm } from "../ChatDialogs";
 import { chatApi } from "../api";
@@ -62,8 +62,9 @@ export function ConversationSettings({
   refresh,
   onNavigate,
 }: Props) {
+  const advanced = useAdvancedFeatures();
   const [section, setSection] = useState<Section>(
-    chat ? "conversation" : "tools",
+    chat || !advanced ? "conversation" : "tools",
   );
   const [saving, setSaving] = useState(false);
   const id = useId();
@@ -78,50 +79,54 @@ export function ConversationSettings({
   };
   return (
     <Modal title={t("Chat settings")} onClose={close}>
-      <div
-        className="chat-settings-tabs"
-        role="tablist"
-        aria-label={t("Chat settings sections")}
-      >
-        {sections.map((item) => (
-          <button
-            key={item.id}
-            role="tab"
-            id={`${id}-${item.id}-tab`}
-            aria-controls={`${id}-${item.id}-panel`}
-            aria-selected={section === item.id}
-            tabIndex={section === item.id ? 0 : -1}
-            disabled={locked || (!chat && item.id === "conversation")}
-            onClick={() => setSection(item.id)}
-            onKeyDown={(event) => {
-              if (
-                !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)
-              )
-                return;
-              event.preventDefault();
-              const tabs = Array.from(
-                event.currentTarget.parentElement!.querySelectorAll<HTMLButtonElement>(
-                  "button:not(:disabled)",
-                ),
-              );
-              const current = tabs.indexOf(event.currentTarget);
-              const next =
-                event.key === "Home"
-                  ? 0
-                  : event.key === "End"
-                    ? tabs.length - 1
-                    : (current +
-                        (event.key === "ArrowRight" ? 1 : -1) +
-                        tabs.length) %
-                      tabs.length;
-              tabs[next].focus();
-              tabs[next].click();
-            }}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
+      {advanced && (
+        <div
+          className="chat-settings-tabs"
+          role="tablist"
+          aria-label={t("Chat settings sections")}
+        >
+          {sections.map((item) => (
+            <button
+              key={item.id}
+              role="tab"
+              id={`${id}-${item.id}-tab`}
+              aria-controls={`${id}-${item.id}-panel`}
+              aria-selected={section === item.id}
+              tabIndex={section === item.id ? 0 : -1}
+              disabled={locked || (!chat && item.id === "conversation")}
+              onClick={() => setSection(item.id)}
+              onKeyDown={(event) => {
+                if (
+                  !["ArrowLeft", "ArrowRight", "Home", "End"].includes(
+                    event.key,
+                  )
+                )
+                  return;
+                event.preventDefault();
+                const tabs = Array.from(
+                  event.currentTarget.parentElement!.querySelectorAll<HTMLButtonElement>(
+                    "button:not(:disabled)",
+                  ),
+                );
+                const current = tabs.indexOf(event.currentTarget);
+                const next =
+                  event.key === "Home"
+                    ? 0
+                    : event.key === "End"
+                      ? tabs.length - 1
+                      : (current +
+                          (event.key === "ArrowRight" ? 1 : -1) +
+                          tabs.length) %
+                        tabs.length;
+                tabs[next].focus();
+                tabs[next].click();
+              }}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      )}
       {error && (
         <p className="error-inline" role="alert">
           {error}
@@ -138,6 +143,7 @@ export function ConversationSettings({
             <SettingsForm
               chat={chat}
               model={model}
+              simple={!advanced}
               disabled={!!reply}
               onClose={close}
               onSave={async (patch) => {
@@ -207,6 +213,11 @@ export function ConversationSettings({
             </div>
           </>
         )}
+        {!chat && !advanced && (
+          <p className="field-hint">
+            {t("Write your first message. Then you can change this chat here.")}
+          </p>
+        )}
       </section>
       <section
         className="chat-settings-section"
@@ -229,6 +240,7 @@ export function ConversationSettings({
             onProject={(web_project_id) => saveChat({ web_project_id })}
           />
         )}
+        <h3>{t("Folders on this computer")}</h3>
         <SharedFolderList disabled={locked || loading} />
         {chat && (
           <AssistantRunSettings
@@ -331,11 +343,10 @@ export function ConversationSettings({
             {!model?.execution && (
               <HardwareHints modelId={modelId} kind="text" />
             )}
-            <RuntimePanel />
           </>
         )}
         <button className="text-button" onClick={() => navigate("insights")}>
-          {t("Hardware & storage ")}
+          {t("Computer performance")}
           <ExternalLink size={14} />
         </button>
       </section>

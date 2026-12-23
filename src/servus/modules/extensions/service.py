@@ -310,7 +310,11 @@ class Extensions(ExtensionLifecycle):
         skills = [
             r
             for r in self.store.list("skill")
-            if r["enabled"] and model_id in r["model_ids"] and (skill_ids is None or r["id"] in skill_ids)
+            if r["enabled"]
+            and model_id in r["model_ids"]
+            and (skill_ids is None or r["id"] in skill_ids)
+            # The unedited guide is long and describes Servus itself; servus_help answers that on demand.
+            and not (r["id"] == "servus-guide" and r["content"] in (GUIDE, PREVIOUS_GUIDE))
         ]
         text = "\n\n".join(f"MODEL SKILL: {r['name']}\n{r['content']}" for r in skills)
         if len(text) > 24000:

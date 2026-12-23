@@ -179,11 +179,12 @@ test("explicit unload is not undone by chat polling", async ({ page }) => {
   await page.getByLabel("Message", { exact: true }).fill("Hello");
   await page.getByLabel("Message", { exact: true }).press("Enter");
   await expect.poll(() => state.requests).toEqual(["a"]);
+  await page.getByRole("button", { name: "App settings", exact: true }).click();
   await page
-    .getByRole("button", { name: "Chat settings", exact: true })
+    .getByRole("navigation", { name: "Settings sections" })
+    .getByRole("button", { name: "Performance", exact: true })
     .click();
-  await page.getByRole("tab", { name: "Model & memory" }).click();
-  await page.getByRole("button", { name: "Unload now", exact: true }).click();
+  await page.getByRole("button", { name: "Put to sleep", exact: true }).click();
   await expect.poll(() => state.focus()).toBeNull();
   await page.waitForTimeout(2300);
   expect(state.requests).toEqual(["a"]);

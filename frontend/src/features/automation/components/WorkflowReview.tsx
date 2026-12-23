@@ -37,33 +37,11 @@ export function WorkflowReview({
     <>
       {review && (
         <Modal
-          title={t("Ready to run?")}
+          title={t("Ready to start?")}
           onClose={() => !busy && setReview(null)}
         >
           <div className="workflow-review">
             <p>{review.workflow.name}</p>
-            <div className="review-counts">
-              <div>
-                <strong>{review.plan.model_count}</strong>
-                <span>{t("models to organize")}</span>
-              </div>
-              <div>
-                <strong>{review.plan.image_count}</strong>
-                <span>{t("images to generate")}</span>
-              </div>
-            </div>
-            {(review.plan.text_count > 0 || review.plan.file_count > 0) && (
-              <div className="review-counts">
-                <div>
-                  <strong>{review.plan.text_count}</strong>
-                  <span>{t("model replies")}</span>
-                </div>
-                <div>
-                  <strong>{review.plan.file_count}</strong>
-                  <span>{t("text exports")}</span>
-                </div>
-              </div>
-            )}
             <ol>
               {review.plan.steps.map((s) => (
                 <li key={s.id}>
@@ -72,17 +50,14 @@ export function WorkflowReview({
                 </li>
               ))}
             </ol>
-            <p className="field-hint">
-              {serverText(review.plan.note)}
-              {t(" Runs share the local worker with generation and training.")}
-            </p>
+            <p className="field-hint">{serverText(review.plan.note)}</p>
             <div className="modal-actions">
               <button
                 className="button secondary"
                 disabled={busy}
                 onClick={() => setReview(null)}
               >
-                {t("Keep editing")}
+                {t("Not yet")}
               </button>
               <button
                 className="button primary"
@@ -107,7 +82,7 @@ export function WorkflowReview({
                 ) : (
                   <Play size={16} />
                 )}
-                {t("Run workflow")}
+                {t("Start")}
               </button>
             </div>
             {error && (

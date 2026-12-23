@@ -1,6 +1,6 @@
+import { goTo } from "./nav-helpers";
 import { test, expect, type Page, venvPython } from "./fixtures";
 import { execFileSync } from "node:child_process";
-import { chooseOption } from "./select-helper";
 
 const headers = { "X-Servus-Client": "1" };
 async function project(page: Page, name: string) {
@@ -12,57 +12,77 @@ async function project(page: Page, name: string) {
   return response.json();
 }
 
-test("Chat leads navigation, Activity is archived, and workspace controls remain reachable", async ({
+test("Chat leads navigation, Activity moved to Performance, and workspace controls remain reachable", async ({
   page,
 }) => {
-  await page.addInitScript(() =>
-    localStorage.setItem("servus.page", "activity"),
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem("seeded")) {
+      sessionStorage.setItem("seeded", "1");
+      localStorage.setItem("servus.page", "activity");
+    }
+  });
+  await page.route("**/api/models", (route) =>
+    route.fulfill({
+      json: [
+        {
+          id: "navigation-model",
+          name: "Navigation model",
+          family: "sdxl",
+          kind: "model",
+          source: "local",
+          license: "mit",
+          labels: [],
+        },
+      ],
+    }),
   );
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: "Main navigation" });
-  await expect(nav.locator(".nav-item")).toHaveCount(7);
+  const sidebar = page.locator(".sidebar");
   await expect(
-    nav.getByRole("button", { name: "Search Ctrl K" }),
+    sidebar.getByRole("button", { name: "Search workspace" }),
   ).toBeVisible();
-  const labels = await nav.locator(".nav-item").allTextContents();
-  expect(
-    labels.map((value) =>
-      value.replace(/[0-9]/g, "").replace("BETA", "").trim(),
-    ),
-  ).toEqual([
+  await expect(nav.getByRole("button")).toHaveText([
     "Chat",
-    "Projects",
-    "Tasks",
-    "Train",
-    "Automation",
+    "Create",
+    "Files",
     "Models",
-    "Extensions",
+    "More",
   ]);
   await expect(
     nav.getByRole("button", { name: "Chat", exact: true }),
   ).toHaveAttribute("aria-current", "page");
   await expect(page.locator(".breadcrumbs")).toHaveCount(0);
-  await expect(
-    nav.getByRole("button", { name: "Activity", exact: true }),
-  ).toHaveCount(0);
-  await expect(
-    nav.getByRole("button", { name: "Insights", exact: true }),
-  ).toHaveCount(0);
-  const insights = page.locator(".sidebar").getByRole("button", {
-    name: "Insights",
+  await nav.getByRole("button", { name: "More", exact: true }).click();
+  await expect(nav.getByRole("button")).toHaveText([
+    "Chat",
+    "Create",
+    "Files",
+    "Models",
+    "More",
+    "Tasks",
+    "Automations",
+    "Train",
+    "Add-ons",
+    "Performance",
+  ]);
+  const performance = nav.getByRole("button", {
+    name: "Performance",
     exact: true,
   });
+  const status = page.locator(".status-card");
   const settings = page.getByRole("button", {
     name: "App settings",
     exact: true,
   });
-  await expect(insights).toContainText("Running locally");
-  await insights.focus();
+  await expect(status).toContainText("Ready");
+  await status.focus();
   await page.keyboard.press("Enter");
   await expect(
-    page.getByRole("heading", { name: "Insights", exact: true }),
+    page.getByRole("heading", { name: "Performance", exact: true }),
   ).toBeVisible();
-  await expect(insights).toHaveAttribute("aria-current", "page");
+  await expect(performance).toHaveAttribute("aria-current", "page");
+  const menu = page.getByRole("button", { name: "Open menu", exact: true });
   for (const [width, height] of [
     [1440, 900],
     [900, 700],
@@ -72,14 +92,12 @@ test("Chat leads navigation, Activity is archived, and workspace controls remain
     [320, 640],
   ]) {
     await page.setViewportSize({ width, height });
-    await expect(insights).toBeInViewport();
-    await expect(settings).toBeInViewport();
-    const deviceBox = (await insights.boundingBox())!;
+    if (await menu.isVisible()) await menu.click();
+    await expect(status).toBeInViewport({ ratio: 1 });
+    await expect(settings).toBeInViewport({ ratio: 1 });
+    const statusBox = (await status.boundingBox())!;
     const settingsBox = (await settings.boundingBox())!;
-    if (width > 650)
-      expect(deviceBox.y + deviceBox.height).toBeLessThanOrEqual(settingsBox.y);
-    else
-      expect(deviceBox.x + deviceBox.width).toBeLessThanOrEqual(settingsBox.x);
+    expect(statusBox.x + statusBox.width).toBeLessThanOrEqual(settingsBox.x);
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -88,22 +106,25 @@ test("Chat leads navigation, Activity is archived, and workspace controls remain
     await settings.click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await page.keyboard.press("Escape");
-    await insights.click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await status.click();
+    await expect(
+      page.getByRole("heading", { name: "Performance", exact: true }),
+    ).toBeVisible();
   }
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.getByRole("tab", { name: "Workspace tools" }).click();
+  await page.getByRole("tab", { name: "History", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "Move the model library" }),
-  ).toBeVisible();
-  await page.getByText("Archived pages", { exact: true }).click();
-  await page.getByRole("button", { name: "Open archived Activity" }).click();
-  await expect(
-    page.getByRole("heading", { name: "Activity (archived)", exact: true }),
-  ).toBeVisible();
-  await page.getByRole("button", { name: "Back to Workspace tools" }).click();
-  await expect(
-    page.getByRole("tab", { name: "Workspace tools" }),
+    page.getByRole("tab", { name: "History", exact: true }),
   ).toHaveAttribute("aria-selected", "true");
+  await settings.click();
+  await page
+    .getByRole("navigation", { name: "Settings sections" })
+    .getByRole("button", { name: "Storage", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Move your models to another drive" }),
+  ).toBeVisible();
 });
 
 test("project selection respects filters and supports archive, restore and confirmed bulk deletion", async ({
@@ -112,24 +133,31 @@ test("project selection respects filters and supports archive, restore and confi
   const first = await project(page, "Bulk Alpha"),
     second = await project(page, "Bulk Beta");
   const keep = await project(page, "Other project kept");
+  // Search appears once there is something to search through.
+  for (const name of ["Kept two", "Kept three", "Kept four", "Kept five"])
+    await project(page, name);
+  const projectOption = async (name: string) => {
+    await page
+      .getByRole("button", { name: "Project list options", exact: true })
+      .click();
+    await page.getByRole("menuitem", { name, exact: true }).click();
+  };
   await page.goto("/");
-  await page.getByRole("button", { name: /^Projects/ }).click();
-  await page.getByLabel("Search projects").fill("Bulk ");
-  await chooseOption(page.getByLabel("Sort projects"), "name");
-  await page
-    .getByRole("button", { name: "Select projects", exact: true })
-    .click();
+  await goTo(page, "Create");
+  await page.getByRole("textbox", { name: "Search projects" }).fill("Bulk ");
+  await projectOption("Name A–Z");
+  await projectOption("Select projects");
   await page
     .getByRole("checkbox", { name: "Select project Bulk Alpha", exact: true })
     .check();
   await expect(
     page.getByRole("region", { name: "Bulk actions" }),
   ).toContainText("1 selected");
-  await page.getByLabel("Search projects").fill("Bulk B");
+  await page.getByRole("textbox", { name: "Search projects" }).fill("Bulk B");
   await expect(
     page.getByRole("region", { name: "Bulk actions" }),
   ).toContainText("0 selected");
-  await page.getByLabel("Search projects").fill("Bulk ");
+  await page.getByRole("textbox", { name: "Search projects" }).fill("Bulk ");
   await page
     .getByRole("button", { name: "Select all shown", exact: true })
     .click();
@@ -139,7 +167,7 @@ test("project selection respects filters and supports archive, restore and confi
   await expect(
     page.getByRole("article").filter({ hasText: "Bulk " }),
   ).toHaveCount(0);
-  await page.getByRole("button", { name: /^Archived/ }).click();
+  await projectOption("Archived projects");
   await expect(
     page.getByRole("article").filter({ hasText: "Bulk " }),
   ).toHaveCount(2);
@@ -152,7 +180,8 @@ test("project selection respects filters and supports archive, restore and confi
   await expect(
     page.getByRole("article").filter({ hasText: "Bulk " }),
   ).toHaveCount(0);
-  await page.getByRole("button", { name: /^Active/ }).click();
+  await projectOption("Back to active projects");
+  await page.getByRole("textbox", { name: "Search projects" }).fill("Bulk ");
   await page
     .getByRole("button", { name: "Select all shown", exact: true })
     .click();
@@ -210,13 +239,24 @@ s.close()
     { windowsHide: true },
   );
   await page.goto("/");
-  await page.getByRole("button", { name: /^Projects/ }).click();
+  await goTo(page, "Create");
   await page
     .getByRole("button", { name: "Open QoL image gallery", exact: true })
     .click();
   await expect(page.locator(".image-tile")).toHaveCount(3);
   await page
-    .getByRole("button", { name: "Select images", exact: true })
+    .getByRole("textbox", { name: "Search pictures" })
+    .fill("no such scene");
+  await expect(
+    page.getByRole("heading", { name: "No picture found" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Show all pictures" }).click();
+  await expect(page.locator(".image-tile")).toHaveCount(3);
+  await page
+    .getByRole("button", { name: "Picture list options", exact: true })
+    .click();
+  await page
+    .getByRole("menuitem", { name: "Select pictures", exact: true })
     .click();
   const checks = page.getByRole("checkbox", { name: /^Select image / });
   const bulkActions = page.getByRole("region", { name: "Bulk actions" });
@@ -270,11 +310,6 @@ s.close()
       ).json()
     ).length,
   ).toBe(1);
-  await page.getByLabel("Search images").fill("no such scene");
-  await expect(
-    page.getByRole("heading", { name: "No images match your search" }),
-  ).toBeVisible();
-  await page.getByRole("button", { name: "Show all images" }).click();
   for (const width of [1440, 768, 390]) {
     await page.setViewportSize({ width, height: 900 });
     expect(

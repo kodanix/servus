@@ -2,7 +2,7 @@
 
 [All guides](README.md) · [Home](../README.md)
 
-**Projects → Connections** adds an optional read-only IMAP mailbox to a project.
+**Create → your project → Connections** adds an optional read-only IMAP mailbox to a project.
 Enter the provider's public IMAP hostname, username, folder and app password.
 TLS is mandatory. Choose session-only credentials or the operating system's
 secure credential store when available. No password is stored in the catalogue,

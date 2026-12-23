@@ -1,18 +1,3 @@
-.app-settings-section .dictation-preference {
-  display: flex;
-  flex-direction: row;
-  justify-content: flex-start;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  font-size: 13px;
-  cursor: pointer;
-}
-.dictation-preference input {
-  width: 17px;
-  height: 17px;
-  accent-color: var(--accent);
-}
 .speech-setup {
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -28,7 +13,7 @@
 }
 .speech-setup > p > span {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
   margin-top: 4px;
 }
 .speech-setup progress {
@@ -43,7 +28,7 @@
 .dictation-note {
   margin: 4px 12px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 .dictation-undo {
   display: inline-flex;
@@ -51,7 +36,7 @@
   gap: 6px;
   margin: 2px 12px;
   min-height: 28px;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--text-secondary);
 }
 .dictation-undo:hover {
@@ -64,7 +49,7 @@
 }
 .speech-details {
   margin-top: 10px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .speech-details summary {
   cursor: pointer;
@@ -91,7 +76,7 @@
 }
 .dictation-inline-status {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
   max-width: 140px;
 }
 .dictation-feedback {
@@ -101,7 +86,6 @@
   width: min(330px, 80vw);
   padding: 12px;
   background: var(--surface);
-  border: 1px solid var(--line);
   border-radius: 10px;
   box-shadow: 0 8px 24px var(--shadow-color);
   z-index: 30;

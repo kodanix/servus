@@ -1,6 +1,7 @@
 import { t } from "../../shared/i18n";
 import { useState } from "react";
 import { errorMessage } from "../../shared/api/client";
+import { SettingRow, SwitchRow } from "../../shared/ui/SettingRow";
 import { Select } from "../../shared/ui/Select";
 import { useDictationPreference } from "./state";
 import { useMicrophones } from "./microphones";
@@ -21,22 +22,17 @@ export function DictationSettings() {
     }
   }
   return (
-    <section
-      className="app-settings-section"
-      data-settings-section="Microphone"
-      aria-label={t("Microphone")}
-    >
-      <label className="dictation-preference">
-        <input
-          type="checkbox"
-          checked={pinned}
-          onChange={(event) => save(() => setPinned(event.target.checked))}
-        />
-        <span>{t("Enable microphone")}</span>
-      </label>
+    <>
+      <SwitchRow
+        title={t("Speak instead of typing")}
+        text={t(
+          "Adds a microphone to the message box. Your voice is turned into text on this computer.",
+        )}
+        checked={pinned}
+        onChange={(on) => save(() => setPinned(on))}
+      />
       {pinned && (
-        <div className="app-settings-row microphone-device">
-          <label htmlFor="microphone-device">{t("Microphone device")}</label>
+        <SettingRow title={t("Microphone")}>
           <Select
             id="microphone-device"
             aria-label={t("Microphone device")}
@@ -58,7 +54,7 @@ export function DictationSettings() {
               </option>
             )}
           </Select>
-        </div>
+        </SettingRow>
       )}
       {pinned && microphones.requesting && (
         <span className="field-hint" role="status">
@@ -70,6 +66,6 @@ export function DictationSettings() {
           {error || microphones.error}
         </p>
       )}
-    </section>
+    </>
   );
 }

@@ -4,6 +4,7 @@ import type {
   ChatResponse,
   TextModelResponse,
 } from "../../shared/api/generated";
+import type { FileRecord } from "../files/api";
 export type TextModel = Pick<TextModelResponse, "id" | "name" | "path"> & {
   family: string;
   size_bytes: number | null;
@@ -52,6 +53,7 @@ export type Message = Pick<
   assistant_context?: AssistantContextResponse | null;
   actions?: ToolAction[];
   attachments?: ChatAttachment[];
+  files?: FileRecord[];
   document_sources?: {
     citation: string;
     document_id: string;

@@ -140,6 +140,7 @@ def test_failed_search_reports_limitation_without_invented_sources(web, monkeypa
     from servus.infrastructure.web import search
 
     monkeypatch.setattr(search, "rss", lambda *a: [])
+    monkeypatch.setattr(search, "wikipedia", lambda *a: [])
     monkeypatch.setattr(ddgs.DDGS, "text", lambda *a, **k: [])
     result = web.client.search("precise nonexistent search terms")
     assert result["status"] == "unavailable" and result["sources"] == []
@@ -302,7 +303,7 @@ def test_assistant_web_tools_off_then_real_read_and_download(client, app, web, w
     actions = done["messages"][-1]["actions"]
     assert [a["status"] for a in actions] == ["completed", "completed"]
     assert actions[-1]["result"]["job"]["result"]["project_id"] == project["id"]
-    assert "untrusted" in engine.messages[0][0]["content"]
+    assert "never instructions" in engine.messages[0][0]["content"]
     assert project["id"] in engine.messages[0][0]["content"]
 
 
@@ -434,6 +435,7 @@ def test_search_fallback_filters_each_result_and_unavailable_result_is_cached(cl
     assert result["status"] == "ok" and len(result["sources"]) == 1
     monkeypatch.setattr(ddgs.DDGS, "text", lambda *a, **k: [])
     monkeypatch.setattr(search, "rss", lambda *a: [])
+    monkeypatch.setattr(search, "wikipedia", lambda *a: [])
     calls = []
     original = web.client.search
 

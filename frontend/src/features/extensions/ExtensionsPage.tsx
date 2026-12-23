@@ -1,33 +1,34 @@
-import { statusLabel } from "../../shared/lib/status";
+import {
+  Activity,
+  FolderDown,
+  LoaderCircle,
+  Plug,
+  Plus,
+  Sparkles,
+  Wrench,
+} from "lucide-react";
+import { useState } from "react";
+import { api } from "../../shared/api/client";
 import { getLocale, t } from "../../shared/i18n";
-
-import { Select } from "../../shared/ui/Select";
+import { statusLabel } from "../../shared/lib/status";
+import { EmptyState } from "../../shared/ui/EmptyState";
+import { PageHeader } from "../../shared/ui/PageHeader";
+import { SearchField } from "../../shared/ui/SearchField";
+import { Tabs } from "../../shared/ui/Tabs";
+import { ChatToolsPanel } from "./chat-tools/ChatToolsPanel";
 import { ConnectionEditor } from "./components/ConnectionEditor";
 import { ExternalApproval } from "./components/ExternalApproval";
 import { ImportExtension } from "./components/ImportExtension";
 import { SkillEditor } from "./components/SkillEditor";
 import { TrySkill } from "./components/TrySkill";
-import { useState } from "react";
-import type { Skill } from "./types";
-
-import {
-  BookOpen,
-  FolderDown,
-  LoaderCircle,
-  Plug,
-  Plus,
-  SlidersHorizontal,
-} from "lucide-react";
-import { api } from "../../shared/api/client";
-
-import "../insights/insights.css";
-import "./extensions.css";
-
 import { ExtensionCards } from "./ExtensionCards";
 import { DeleteExtension, ExtensionDetails } from "./ExtensionDetails";
-import { emptyConnection, emptySkill } from "./types";
+import "./extensions.css";
+import { emptyConnection, emptySkill, isChatModel, type Skill } from "./types";
 import { useExtensionsController } from "./useExtensionsController";
-import { ChatToolsPanel } from "./chat-tools/ChatToolsPanel";
+
+/** Below this many rows a search box is only one more thing to look at. */
+const SEARCH_FROM = 7;
 
 export function ExtensionsPage({
   onChat,
@@ -35,21 +36,12 @@ export function ExtensionsPage({
   onChat: (chatId: string, modelId: string) => void;
 }) {
   const [trying, setTrying] = useState<Skill | null>(null);
-  const [filtersOpen, setFiltersOpen] = useState(false);
   const {
     catalog,
     tab,
     setTab,
     query,
     setQuery,
-    model,
-    setModel,
-    group,
-    setGroup,
-    status,
-    setStatus,
-    sort,
-    setSort,
     setDetails,
     deletion,
     setDeletion,
@@ -77,335 +69,168 @@ export function ExtensionsPage({
     current,
     visible,
     selected,
-    clearFilters,
     enable,
     remove,
     edit,
     exportDocument,
     pending,
   } = useExtensionsController();
-  const editingExtensions = tab === "skills" || tab === "mcp";
+  const chatModels = (catalog?.models || [])
+    .filter(isChatModel)
+    .map((model) => model.id);
+  const kind = tab === "mcp" ? "connections" : "skills";
+  const listed = tab === "skills" || tab === "mcp";
+  // New things are switched on for every chat model, so they work right after saving.
+  function add() {
+    setError("");
+    if (kind === "skills")
+      setSkill({ ...emptySkill, enabled: true, model_ids: chatModels });
+    else
+      setConnection({
+        ...emptyConnection,
+        enabled: true,
+        model_ids: chatModels,
+      });
+  }
+  const addButton = (
+    <button className="button primary" disabled={!catalog} onClick={add}>
+      <Plus size={16} />
+      {kind === "skills" ? t("New skill") : t("New connection")}
+    </button>
+  );
   return (
     <main className="page extensions-page">
-      <div className="page-heading">
-        <div>
-          <h1>{t("Extensions")}</h1>
-          <p className="muted">
-            {t("Skills, built-in tools and connections for your models.")}
-          </p>
-        </div>
-        {editingExtensions && (
-          <button
-            className="button secondary"
-            onClick={() => {
-              setError("");
-              setImporting(true);
-            }}
-          >
-            <FolderDown size={16} />
-            {t("Import from file or GitHub")}
-          </button>
+      <PageHeader
+        title={t("Add-ons")}
+        description={t(
+          "Teach Servus how you like things done, and connect other programs.",
         )}
-      </div>
+      >
+        {listed && (
+          <div className="heading-actions">
+            <button
+              className="button secondary"
+              onClick={() => {
+                setError("");
+                setImportKind(kind === "skills" ? "skill" : "mcp");
+                setImporting(true);
+              }}
+            >
+              <FolderDown size={16} />
+              {t("Get from a link or file")}
+            </button>
+            {!!current.length && addButton}
+          </div>
+        )}
+      </PageHeader>
+      <Tabs
+        label={t("Add-ons")}
+        idPrefix="extension"
+        value={tab}
+        onChange={setTab}
+        items={[
+          { id: "skills", label: t("Skills"), icon: <Sparkles size={16} /> },
+          { id: "mcp", label: t("Connections"), icon: <Plug size={16} /> },
+          {
+            id: "tools",
+            label: t("What Servus can do"),
+            icon: <Wrench size={16} />,
+          },
+          {
+            id: "activity",
+            label: t("Activity"),
+            icon: <Activity size={16} />,
+            count: pending.length || undefined,
+          },
+        ]}
+      />
       {error && !skill && !connection && !importing && !approval && (
         <p className="error-inline" role="alert">
           {error}
         </p>
       )}
       {notice && (
-        <p className="insight-notice" role="status">
+        <p className="extension-notice" role="status">
           {notice}
         </p>
       )}
-      {editingExtensions && (
-        <div className="extension-intro">
-          <BookOpen size={23} />
-          <p>
-            <strong>
-              {tab === "mcp"
-                ? t("Connect the tools your assistant needs.")
-                : t("Give your models useful instructions.")}
-            </strong>
-            <span>
-              {tab === "mcp"
-                ? t(
-                    "Add a server, discover its tools, then choose the models that can use them in Assistant mode.",
-                  )
-                : t(
-                    "A skill is a saved set of instructions. Assign a model, switch it on, then try it in Chat.",
-                  )}
-            </span>
-          </p>
-        </div>
-      )}
-      {!catalog && !error && (
-        <span role="status" aria-label={t("Loading extensions")}>
-          <LoaderCircle className="spin" size={20} />
-        </span>
-      )}
       <div
-        className="insight-tabs"
-        role="tablist"
-        aria-label={t("Extension sections")}
-      >
-        {[
-          ["skills", t("Skills")],
-          ["mcp", t("MCP connections")],
-          ["tools", t("Chat Tools")],
-          [
-            "activity",
-            pending.length
-              ? t("Activity · pending: {count}", { count: pending.length })
-              : t("Activity"),
-          ],
-        ].map(([id, label]) => (
-          <button
-            key={id}
-            role="tab"
-            id={`extension-tab-${id}`}
-            aria-controls="extension-panel"
-            tabIndex={tab === id ? 0 : -1}
-            aria-selected={tab === id}
-            onClick={() => setTab(id)}
-            onKeyDown={(event) => {
-              const tabs = Array.from(
-                event.currentTarget.parentElement!.querySelectorAll<HTMLButtonElement>(
-                  '[role="tab"]',
-                ),
-              );
-              const direction = document.documentElement.dir === "rtl" ? -1 : 1;
-              const step =
-                event.key === "ArrowRight"
-                  ? direction
-                  : event.key === "ArrowLeft"
-                    ? -direction
-                    : 0;
-              const index =
-                event.key === "Home"
-                  ? 0
-                  : event.key === "End"
-                    ? tabs.length - 1
-                    : step
-                      ? (tabs.indexOf(event.currentTarget) +
-                          step +
-                          tabs.length) %
-                        tabs.length
-                      : -1;
-              if (index >= 0) {
-                event.preventDefault();
-                tabs[index].click();
-                tabs[index].focus();
-              }
-            }}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      <div
+        className="tab-panel"
         role="tabpanel"
-        id="extension-panel"
-        tabIndex={0}
+        key={tab}
+        id={`extension-panel-${tab}`}
         aria-labelledby={`extension-tab-${tab}`}
       >
+        {listed && !catalog && !error && (
+          <span role="status" aria-label={t("Loading add-ons")}>
+            <LoaderCircle className="spin" size={20} />
+          </span>
+        )}
+        {listed && current.length >= SEARCH_FROM && (
+          <SearchField
+            label={t("Search add-ons")}
+            value={query}
+            onChange={setQuery}
+          />
+        )}
+        {listed && catalog && (
+          <ExtensionCards
+            items={visible}
+            kind={kind}
+            models={catalog.models}
+            busy={busy}
+            onToggle={(item) => enable(kind, item)}
+            onDetails={(item) => {
+              setError("");
+              setDetails({ kind, item });
+            }}
+            onEdit={(item) => edit(kind, item)}
+            onDelete={(item) => remove(kind, item)}
+            onTry={kind === "skills" ? setTrying : undefined}
+          />
+        )}
+        {listed && catalog && !!current.length && !visible.length && (
+          <p className="empty-inline">{t("Nothing found.")}</p>
+        )}
+        {listed && catalog && !current.length && (
+          <EmptyState
+            icon={kind === "skills" ? <Sparkles /> : <Plug />}
+            title={
+              kind === "skills"
+                ? t("Teach Servus how you like it")
+                : t("Connect another program")
+            }
+            text={
+              kind === "skills"
+                ? t(
+                    "For example: always answer in short sentences, or write emails the way I do.",
+                  )
+                : t(
+                    "Servus can use any program that has an MCP server, such as a calendar or a notes app.",
+                  )
+            }
+          >
+            {addButton}
+          </EmptyState>
+        )}
         {tab === "tools" && <ChatToolsPanel />}
-        {editingExtensions && (
-          <div className="extension-toolbar">
-            <input
-              aria-label={t("Search extensions")}
-              placeholder={t("Find a skill or connection…")}
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-            <Select
-              aria-label={t("Filter extensions by model")}
-              value={model}
-              onValueChange={(nextValue) => setModel(nextValue)}
-            >
-              <option value="all">{t("All models")}</option>
-              {catalog?.models.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.name}
-                </option>
-              ))}
-            </Select>
-            <button
-              className="button secondary"
-              aria-expanded={filtersOpen}
-              aria-controls="extension-filters"
-              onClick={() => setFiltersOpen(!filtersOpen)}
-            >
-              <SlidersHorizontal size={16} />
-              {t("Filters")}
-              {(group !== "all" || status !== "all") && t(" · Active")}
-            </button>
-            <button
-              className="button primary"
-              onClick={() => {
-                setError("");
-                if (tab === "skills") setSkill({ ...emptySkill });
-                else setConnection({ ...emptyConnection });
-              }}
-            >
-              <Plus size={16} />
-              {tab === "skills" ? t("New skill") : t("Add MCP server")}
-            </button>
-          </div>
-        )}
-        {editingExtensions && (
-          <>
-            <div
-              className="extension-filter-options"
-              id="extension-filters"
-              hidden={!filtersOpen}
-            >
-              <label>
-                {t("Collection")}
-                <Select
-                  aria-label={t("Filter extensions by collection")}
-                  value={group}
-                  onValueChange={(nextValue) => setGroup(nextValue)}
-                >
-                  <option value="all">{t("All collections")}</option>
-                  {groups.map((g) => (
-                    <option key={g} value={g}>
-                      {g}
-                    </option>
-                  ))}
-                </Select>
-              </label>
-              <label>
-                {t("Status")}
-                <Select
-                  aria-label={t("Filter extensions by status")}
-                  value={status}
-                  onValueChange={(nextValue) => setStatus(nextValue)}
-                >
-                  <option value="all">{t("All statuses")}</option>
-                  <option value="enabled">{t("Enabled")}</option>
-                  <option value="disabled">{t("Disabled")}</option>
-                </Select>
-              </label>
-              <label>
-                {t("Sort")}
-                <Select
-                  aria-label={t("Sort extensions")}
-                  value={sort}
-                  onValueChange={(nextValue) => setSort(nextValue)}
-                >
-                  <option value="name">{t("Name A–Z")}</option>
-                  <option value="enabled">{t("Enabled first")}</option>
-                  <option value="updated">{t("Recently updated")}</option>
-                </Select>
-              </label>
-              <button className="text-button" onClick={clearFilters}>
-                {t("Clear filters")}
-              </button>
-            </div>
-            <p className="extension-count" role="status">
-              {t("Showing {shown} of {total} · Enabled: {enabled}", {
-                shown: visible.length,
-                total: current.length,
-                enabled: current.filter((item) => item.enabled).length,
-              })}
-            </p>
-            {!visible.length && (tab === "skills" || !!current.length) && (
-              <div className="extension-empty">
-                <h2>
-                  {current.length
-                    ? t("No extensions match")
-                    : t("Your skills will live here")}
-                </h2>
-                <p>
-                  {current.length
-                    ? t("Try another collection, status, model or search.")
-                    : t("Create a skill or import a readable Markdown file.")}
-                </p>
-                {!!current.length && (
-                  <button className="button secondary" onClick={clearFilters}>
-                    {t("Show all extensions")}
-                  </button>
-                )}
-              </div>
-            )}
-          </>
-        )}
-        {tab === "skills" && (
-          <>
-            <ExtensionCards
-              items={visible}
-              kind="skills"
-              models={catalog?.models || []}
-              busy={busy}
-              onToggle={(item) => enable("skills", item)}
-              onDetails={(item) => {
-                setError("");
-                setDetails({ kind: "skills", item });
-              }}
-              onEdit={(item) => edit("skills", item)}
-              onDelete={(item) => remove("skills", item)}
-              onTry={setTrying}
-            />
-            <p className="insight-footnote">
-              {t(
-                "Text skills shape replies and assistant planning. Image-model skills are guidance for the assistant when it discovers models; they do not alter model weights. Imported skills contain instructions only, and start disabled.",
-              )}
-            </p>
-          </>
-        )}
-        {tab === "mcp" && (
-          <>
-            <ExtensionCards
-              items={visible}
-              kind="connections"
-              models={catalog?.models || []}
-              busy={busy}
-              onToggle={(item) => enable("connections", item)}
-              onDetails={(item) => {
-                setError("");
-                setDetails({ kind: "connections", item });
-              }}
-              onEdit={(item) => edit("connections", item)}
-              onDelete={(item) => remove("connections", item)}
-            />
-            {!catalog?.connections.length && (
-              <div className="extension-empty">
-                <Plug size={35} />
-                <h2>{t("Bring useful tools to your model")}</h2>
-                <p>
-                  {t(
-                    "Add a local or HTTPS MCP endpoint, or configure an already installed local server. Discover its tools and choose exactly which ones each model can use.",
-                  )}
-                </p>
-                <button
-                  className="button primary"
-                  onClick={() => setConnection({ ...emptyConnection })}
-                >
-                  {t("Add your first server")}
-                </button>
-              </div>
-            )}
-            <p className="insight-footnote">
-              {t(
-                "The built-in Servus MCP server is managed in Chat → MCP & tools. These are outgoing connections to other servers. Importing a configuration never installs packages or launches a command.",
-              )}
-            </p>
-          </>
-        )}
         {tab === "activity" && (
           <>
-            <section className="insight-panel">
-              <h2>{t("Pending actions")}</h2>
+            <section className="extension-panel">
+              <h2>{t("Waiting for your OK")}</h2>
               {pending.length ? (
                 pending.map((a) => (
                   <div className="pending-extension" key={a.id}>
                     <div>
                       <strong>
-                        {a.server} · {a.tool}
+                        {a.server}: {a.tool}
                       </strong>
                       <small>
-                        {t("Waiting for you · expires")}{" "}
-                        {new Date(a.expires_at).toLocaleTimeString(getLocale())}
+                        {t("Until {time}", {
+                          time: new Date(a.expires_at).toLocaleTimeString(
+                            getLocale(),
+                          ),
+                        })}
                       </small>
                     </div>
                     <button
@@ -416,25 +241,23 @@ export function ExtensionsPage({
                         setError("");
                       }}
                     >
-                      {t("Review action")}
+                      {t("Look at it")}
                     </button>
                   </div>
                 ))
               ) : (
-                <p className="muted">
-                  {t("No external tools are waiting for confirmation.")}
-                </p>
+                <p className="muted">{t("Nothing is waiting.")}</p>
               )}
             </section>
-            <section className="insight-panel extension-history">
-              <h2>{t("Recent external tool calls")}</h2>
+            <section className="extension-panel extension-history">
+              <h2>{t("What connected programs did")}</h2>
               {catalog?.events.length ? (
                 catalog.events.map((e) => (
                   <details key={e.id}>
                     <summary>
                       {e.tool}{" "}
                       <span>
-                        {statusLabel(e.status)} ·{" "}
+                        {statusLabel(e.status)},{" "}
                         {new Date(e.created_at).toLocaleString(getLocale())}
                       </span>
                     </summary>
@@ -442,16 +265,9 @@ export function ExtensionsPage({
                   </details>
                 ))
               ) : (
-                <p className="muted">
-                  {t("Calls from your local assistant will appear here.")}
-                </p>
+                <p className="muted">{t("Nothing yet.")}</p>
               )}
             </section>
-            <p className="insight-footnote">
-              {t(
-                "Deletion-like tool names always require confirmation. You can mark other tools for confirmation in their connection settings. Third-party tools run with the access their server has; only allow tools from servers you trust.",
-              )}
-            </p>
           </>
         )}
       </div>
@@ -472,10 +288,6 @@ export function ExtensionsPage({
           }
           models={catalog?.models || []}
           onClose={() => setTrying(null)}
-          onConfigure={() => {
-            edit("skills", trying);
-            setTrying(null);
-          }}
           onChat={onChat}
         />
       )}

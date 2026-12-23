@@ -1,22 +1,13 @@
-import { statusLabel } from "../../shared/lib/status";
-import { serverText } from "../../shared/i18n/messages";
-import { toolLabel } from "../../shared/lib/tool-labels";
 import { t } from "../../shared/i18n";
-import {
-  Check,
-  CircleAlert,
-  Copy,
-  LoaderCircle,
-  ShieldCheck,
-  Trash2,
-} from "lucide-react";
+import { Copy, LoaderCircle, ShieldCheck, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { api, errorMessage } from "../../shared/api/client";
 import { Modal } from "../../shared/ui/Modal";
-import type { Approval, AssistantStatus, ToolAction } from "./types";
-import { WebResult } from "./components/WebResult";
+import type { Approval, AssistantStatus } from "./types";
 
 export type WorkspaceTarget =
+  | `project:${string}`
+  | "files"
   | "tasks"
   | "projects"
   | "models"
@@ -85,7 +76,7 @@ export function ApprovalCard({
               )}
             </p>
             <div className="project-location">
-              <span>{t("PROJECT FOLDER")}</span>
+              <span>{t("Project folder")}</span>
               <p>{approval.preview.folder}</p>
             </div>
             <p className="field-hint">
@@ -134,104 +125,6 @@ export function ApprovalCard({
           </div>
         </Modal>
       )}
-    </div>
-  );
-}
-
-export function ToolActions({
-  actions,
-  onNavigate,
-}: {
-  actions: ToolAction[];
-  onNavigate: (target: WorkspaceTarget) => void;
-}) {
-  return (
-    <div className="assistant-actions" aria-label={t("Assistant actions")}>
-      {actions.map((action) => {
-        const target: WorkspaceTarget | undefined = action.tool.includes(
-          "extension",
-        )
-          ? "extensions"
-          : action.tool.includes("insights")
-            ? "insights"
-            : action.tool.includes("workflow")
-              ? "automation"
-              : action.tool.includes("training") ||
-                  action.tool.includes("dataset") ||
-                  action.tool.includes("caption")
-                ? "train"
-                : action.tool.includes("project") ||
-                    action.tool.includes("images") ||
-                    action.tool.includes("output")
-                  ? "projects"
-                  : action.tool.includes("model")
-                    ? "models"
-                    : undefined;
-        return (
-          <details
-            key={action.id}
-            className={`assistant-action ${action.status}`}
-          >
-            <summary>
-              {action.status === "running" ? (
-                <LoaderCircle size={15} className="spin" />
-              ) : action.status === "completed" ? (
-                <Check size={15} />
-              ) : (
-                <CircleAlert size={15} />
-              )}
-              <strong>{toolLabel(action.tool)}</strong>
-              <span>
-                {action.reused ? t("already done") : statusLabel(action.status)}
-              </span>
-            </summary>
-            {action.error && (
-              <p className="error-inline">{serverText(action.error)}</p>
-            )}
-            <WebResult value={action.result} />
-            <div className="action-data">
-              <span>{t("Arguments")}</span>
-              <pre>{JSON.stringify(action.arguments, null, 2)}</pre>
-              {action.result !== undefined && (
-                <>
-                  <span>{t("Result")}</span>
-                  <pre>{JSON.stringify(action.result, null, 2)}</pre>
-                </>
-              )}
-            </div>
-            {target && action.status === "completed" && (
-              <button
-                className="text-button"
-                onClick={() => {
-                  const result = action.result as
-                    | { workflow?: { nodes?: unknown[]; edges?: unknown[] } }
-                    | undefined;
-                  if (
-                    target === "automation" &&
-                    result?.workflow?.nodes &&
-                    result.workflow.edges
-                  ) {
-                    localStorage.setItem(
-                      "servus.automation.previousDraft",
-                      localStorage.getItem("servus.automation.draft") || "null",
-                    );
-                    localStorage.setItem(
-                      "servus.automation.draft",
-                      JSON.stringify(result.workflow),
-                    );
-                  }
-                  onNavigate(target);
-                }}
-              >
-                {t("Open")}{" "}
-                {action.tool === "create_image_workflow"
-                  ? t("saved flow")
-                  : target}
-              </button>
-            )}
-          </details>
-        );
-      })}
     </div>
   );
 }

@@ -6,10 +6,12 @@ from servus.app.feature_bindings import bind_workflows, recover_agent_runs
 from servus.core.config import Settings
 from servus.infrastructure.persistence.store import Store
 from servus.modules.assistant.agents import Agents
+from servus.modules.assistant.chat_tools import register_chat_tools
 from servus.modules.assistant.everyday_tools import register_everyday_tools
 from servus.modules.assistant.folder_tools import register_folder_tools
 from servus.modules.assistant.image_setup import register_image_setup
 from servus.modules.assistant.mcp_server import MCPBoundary, build_mcp
+from servus.modules.assistant.memories import Memories
 from servus.modules.assistant.runner import AssistantRunner
 from servus.modules.assistant.settings import AssistantSettings
 from servus.modules.assistant.tools import AppTools
@@ -25,6 +27,7 @@ from servus.modules.connections.service import Connections
 from servus.modules.dictation.service import Dictation
 from servus.modules.documents.service import Documents
 from servus.modules.extensions.service import Extensions
+from servus.modules.files.service import Files
 from servus.modules.folders.service import SharedFolders
 from servus.modules.images.service import Generation
 from servus.modules.insights.benchmark import HardwareBenchmarks
@@ -86,6 +89,8 @@ class Services:
     tasks: Tasks
     repositories: Repositories
     folders: SharedFolders
+    files: Files
+    memories: Memories
     connections: Connections
     mcp_inputs: MCPInputs
     mcp_server: Server
@@ -154,6 +159,7 @@ def build_services(settings, engine_factory=ImageEngine):
         model_imports=model_imports,
     )
     app_tools.insights, app_tools.extensions = insights, extensions
+    app_tools.dictation = dictation
     app_tools.providers, app_tools.sandboxes = providers, sandboxes
     register_workspace_tools(app_tools)
     register_web_tools(app_tools, web_access)
@@ -161,11 +167,14 @@ def build_services(settings, engine_factory=ImageEngine):
     folders = SharedFolders(store, protected=(settings.data_dir, settings.projects_dir))
     register_folder_tools(app_tools, folders)
     register_image_setup(app_tools)
+    files, memories = Files(store), Memories(store)
+    chats.files = files
+    register_chat_tools(app_tools, files, memories)
     agents = Agents(store, jobs, text_engine, app_tools, extensions, sandboxes)
     app_tools.agents = agents
     packages = WorkflowPackages(automations, model_imports, extensions=extensions, providers=providers)
     bind_workflows(automations, packages, agents, sandboxes, extensions, projects)
-    chats.assistant = AssistantRunner(store, jobs, text_engine, app_tools, chats)
+    chats.assistant = AssistantRunner(store, jobs, text_engine, app_tools, chats, memories)
     register_retries(jobs, library, text_models, generation, chats, training, automations, extensions)
     benchmarks = Benchmarks(store, jobs, runtime, text_engine, hardware)
     workspace_files = WorkspaceFiles(store, jobs, runtime, library, text_models, extensions)
@@ -208,6 +217,8 @@ def build_services(settings, engine_factory=ImageEngine):
         tasks=tasks,
         repositories=repositories,
         folders=folders,
+        files=files,
+        memories=memories,
         connections=connections,
         mcp_inputs=mcp_inputs,
         mcp_server=mcp_server,

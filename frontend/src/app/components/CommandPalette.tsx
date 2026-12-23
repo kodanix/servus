@@ -27,50 +27,63 @@ export function CommandPalette({
     { id: "text", name: t("Open Chat"), page: "text", kind: "page" },
     {
       id: "tasks",
-      name: t("Start a useful task"),
+      name: t("Start a task"),
       page: "tasks",
       kind: "page",
     },
     {
       id: "projects",
-      name: t("Open Projects"),
+      name: t("Create something"),
       page: "projects",
       kind: "page",
     },
+    { id: "files", name: t("Open Files"), page: "files", kind: "page" },
     { id: "models", name: t("Find a model"), page: "models", kind: "page" },
     {
       id: "automation",
-      name: t("Open Automation"),
+      name: t("Open Automations"),
       page: "automation",
       kind: "page",
     },
     {
-      id: "Microphone",
-      name: t("Voice dictation settings"),
+      id: "voice",
+      name: t("Voice settings"),
       page: "settings",
       kind: "setting",
     },
     {
-      id: "Language",
-      name: t("Change language"),
+      id: "general",
+      name: t("Language and appearance"),
       page: "settings",
       kind: "setting",
     },
     {
-      id: "Appearance",
-      name: t("Change appearance"),
+      id: "memory",
+      name: t("What Servus remembers"),
       page: "settings",
       kind: "setting",
     },
     {
-      id: "System usage",
-      name: t("System usage"),
+      id: "folders",
+      name: t("Shared folders"),
       page: "settings",
       kind: "setting",
     },
     {
-      id: "Quick capture",
-      name: t("Quick capture shortcut"),
+      id: "performance",
+      name: t("Computer usage"),
+      page: "settings",
+      kind: "setting",
+    },
+    {
+      id: "storage",
+      name: t("Backup and storage"),
+      page: "settings",
+      kind: "setting",
+    },
+    {
+      id: "about",
+      name: t("Check for updates"),
       page: "settings",
       kind: "setting",
     },
@@ -133,11 +146,11 @@ export function CommandPalette({
       <button
         className="workspace-search"
         onClick={() => setOpen(true)}
-        title={t("Search workspace · Ctrl+K")}
+        aria-label={t("Search workspace")}
+        aria-keyshortcuts="Control+K"
+        title={t("Search everything (Ctrl+K)")}
       >
-        <Search size={15} />
-        <span>{t("Search")}</span>
-        <kbd>Ctrl K</kbd>
+        <Search size={18} />
       </button>
       {open && (
         <Modal title={t("Search workspace")} onClose={() => setOpen(false)}>

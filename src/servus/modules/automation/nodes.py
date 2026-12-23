@@ -183,7 +183,7 @@ def run_agent(node, settings, values, state: NodeState):
         result = state.service.run_agent(settings, value, state.context)
         if result.get("awaiting_confirmation"):
             raise UserError(
-                "This agent is waiting for confirmation in Extensions. Later workflow steps have not run. Review the pending action before starting a new run."
+                "This agent is waiting for confirmation in Add-ons. Later steps have not run. Review the pending action before starting a new run."
             )
         content = result.get("content", "")
         state.service.save_result(

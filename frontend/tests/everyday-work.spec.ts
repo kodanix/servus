@@ -63,7 +63,7 @@ test("a saved workflow task opens its exact completed workflow result", async ({
     "A reusable workflow result.",
     { timeout: 20000 },
   );
-  await page.getByRole("button", { name: "Open workflow results" }).click();
+  await page.getByRole("button", { name: "Open automation results" }).click();
   const result = page
     .locator(".run-text-results")
     .filter({ hasText: "saved-task" });
@@ -94,30 +94,27 @@ for (const theme of ["dark", "light"]) {
     );
     await page.goto("/");
     await expect(
-      page.getByRole("heading", { name: "What would you like to do?" }),
+      page.getByRole("heading", { name: "Tasks", exact: true }),
     ).toBeVisible();
-    await page.locator(".task-template-table_review").click();
+    await page.getByRole("button", { name: /^Review a table/ }).click();
+    await page.locator("summary").filter({ hasText: "More options" }).click();
     await page
-      .getByLabel("Task name", { exact: true })
+      .getByLabel("Name", { exact: true })
       .fill(`Weekly totals ${theme}`);
     await chooseOption(page.getByLabel("Save results in"), project.id);
     await page
       .getByLabel("Paste CSV data")
       .fill("name,amount\nAlice,12.50\nBob,7.25\nCarol,\n");
-    await page
-      .getByRole("button", { name: "Save and run", exact: true })
-      .click();
+    await page.getByRole("button", { name: "Start", exact: true }).click();
     await expect(page.locator(".task-result").first()).toContainText("19.75", {
       timeout: 20000,
     });
-    await expect(page.locator(".task-result").first()).toContainText(
-      /completed/i,
-    );
+    await expect(page.locator(".task-result").first()).toContainText(/Done/);
     const download = page.waitForEvent("download");
     await page
       .locator(".task-result")
       .first()
-      .getByRole("button", { name: "Export", exact: true })
+      .getByRole("button", { name: "Save as file", exact: true })
       .click();
     expect((await download).suggestedFilename()).toContain(".md");
     await page.screenshot({
@@ -162,9 +159,9 @@ for (const theme of ["dark", "light"]) {
     ).toBeVisible();
     await page.keyboard.press("Enter");
     await expect(dialog).toBeHidden();
-    await expect(page.getByLabel("Task name", { exact: true })).toHaveValue(
-      `Weekly totals ${theme}`,
-    );
+    await expect(
+      page.getByRole("heading", { name: `Weekly totals ${theme}`, level: 1 }),
+    ).toBeVisible();
   });
 }
 
@@ -279,7 +276,7 @@ test("code project previews, applies and undoes an edit without changing the sou
       ),
     ).toBe(true);
   }
-  await page.getByRole("button", { name: "Connections", exact: true }).click();
+  await page.getByRole("tab", { name: "Connections", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Bring your own inputs" }),
   ).toBeVisible();

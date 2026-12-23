@@ -1,15 +1,20 @@
-# Insights: usage, storage and hardware
+# Performance: usage, storage and speed
 
 [All guides](README.md) · [Home](../README.md)
 
-Open **Insights** by clicking the **Running locally** hardware row above
-**Settings** at the bottom of the sidebar. In a compact window, use its CPU
-icon. Everything is computed locally. The tabs keep daily activity, disk
-inventory and hardware guidance separate.
+Open **More → Performance**. Everything is computed on your computer. **Now**
+shows how busy the computer is and what you made, **Storage** what fills your
+disk, **Speed test** how fast a model answers here, and **History** what Servus
+did.
 
-## Overview
+The two rings at the bottom of the menu are always there. **Servus** is what the app
+itself uses, **This computer** is everything together. Each ring shows the part that
+is fullest (processor, working memory or graphics card); point at it to see which.
+It turns yellow from 75% and red from 90%. Press a ring to open this page.
 
-The dashboard shows stored image/chat counts, recorded input/output tokens, jobs
+## Now
+
+The page shows stored image/chat counts, recorded input/output tokens, jobs
 by status, image dimensions, activity over the last 30 UTC dates and activity by
 model. Storage charts show category totals and changes between scans with the
 same scope. Point controls on line charts work with the mouse and keyboard.
@@ -30,7 +35,7 @@ rows with their dimensions and project. Datasets, training outputs, chats,
 workflows, extensions, remaining project files and app data are included.
 
 Search by name/path/project, filter a category, sort by size or name, **Copy
-path**, **Open folder**, or export the report as JSON. Reports contain local
+path**, or press **Open folder**. The page contains local
 paths and should be reviewed before sharing.
 
 The default scope is registered models/projects plus the Servus data folder.

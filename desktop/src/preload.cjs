@@ -3,6 +3,8 @@ const invoke = (name, value) => ipcRenderer.invoke("servus:" + name, value);
 contextBridge.exposeInMainWorld(
   "servusDesktop",
   Object.freeze({
+    titleBar: true,
+    setFrame: (theme) => invoke("frame", theme),
     status: () => invoke("status"),
     setLanguage: (value) => invoke("language", value),
     checkUpdates: () => invoke("check-updates"),

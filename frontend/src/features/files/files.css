@@ -1,0 +1,225 @@
+.file-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  padding: 7px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--tone) 16%, transparent);
+  color: var(--tone);
+}
+/* A file in a chat. */
+.file-card {
+  max-width: 460px;
+  margin-block-start: 10px;
+  padding: 6px;
+  border-radius: var(--radius-large);
+  background: var(--surface);
+  animation: pop-in 300ms var(--ease-spring) backwards;
+}
+.file-card-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 12px 8px 8px;
+  border-radius: 11px;
+  text-align: start;
+}
+.file-card-main:hover {
+  background: var(--raised);
+}
+.file-card-main > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.file-card strong,
+.file-row strong {
+  display: block;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.file-card small,
+.file-row small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.file-card-main > svg {
+  color: var(--muted);
+}
+.file-card-actions {
+  display: flex;
+  gap: 8px;
+  padding: 6px 8px 8px;
+}
+/* The page. */
+.files-page {
+  position: relative;
+}
+.files-search {
+  max-width: 360px;
+  margin-block-end: 16px;
+}
+.file-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.file-list > li {
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius);
+}
+.file-list > li:hover,
+.file-list > li:focus-within {
+  background: var(--surface);
+}
+.file-list > li > .icon-button {
+  margin-inline-end: 8px;
+}
+.file-row {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px;
+  text-align: start;
+  border-radius: inherit;
+}
+.file-row > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.file-row time {
+  color: var(--muted);
+  font-size: 13px;
+}
+.files-none {
+  padding: 40px 0;
+  color: var(--muted);
+  text-align: center;
+}
+.file-pictures h2 {
+  margin-block: 28px 12px;
+  font-size: 17px;
+}
+.file-pictures > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+.file-pictures button {
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+.file-pictures img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 300ms var(--ease-out);
+}
+.file-pictures button:hover img {
+  transform: scale(1.05);
+}
+/* Looking inside. */
+.file-preview-body {
+  max-height: min(62vh, 640px);
+  overflow: auto;
+  border-radius: var(--radius);
+  background: var(--inset);
+}
+.file-preview-body:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.file-preview-body > img {
+  display: block;
+  max-width: 100%;
+  max-height: min(62vh, 640px);
+  margin: 0 auto;
+}
+.file-preview-body > .chat-message-content,
+.file-preview-body > pre,
+.file-preview-body > p {
+  padding: 18px 22px;
+}
+.file-preview-body > pre {
+  font-size: 13px;
+  white-space: pre-wrap;
+}
+.file-preview-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 160px;
+  color: var(--muted);
+}
+.file-preview-body table {
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.file-preview-body > table th,
+.file-preview-body > table td {
+  max-width: 360px;
+  padding: 7px 12px;
+  border-block-end: 1px solid var(--line);
+  border-inline-end: 1px solid var(--line);
+  text-align: start;
+}
+.file-preview-body > table thead th,
+.file-preview-body > table tbody th {
+  position: sticky;
+  background: var(--raised);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: center;
+}
+.file-preview-body > table thead th {
+  top: 0;
+  z-index: 1;
+}
+.file-preview-body > table tbody th {
+  inset-inline-start: 0;
+}
+.file-preview-body > table tr > th:first-child {
+  width: 46px;
+}
+.file-preview-body td[data-number] {
+  text-align: end;
+}
+.file-preview-body > table tbody tr:first-child td {
+  font-weight: 600;
+}
+.file-preview-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-block-start: 16px;
+}
+.file-sheets {
+  display: flex;
+  gap: 4px;
+  margin-inline-end: auto;
+}
+.file-sheets button {
+  padding: 8px 12px;
+  border-radius: var(--radius-small);
+  color: var(--muted);
+}
+.file-sheets button[aria-pressed="true"] {
+  background: var(--raised);
+  color: var(--text);
+}
+.file-picture-prompt {
+  margin-block-start: 12px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}

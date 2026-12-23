@@ -182,3 +182,8 @@ class ExtensionCall(Args):
     connection_id: str = Field(min_length=1, max_length=100)
     tool: str = Field(min_length=1, max_length=200)
     arguments: dict = Field(default_factory=dict)
+
+
+class MemoryText(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    text: str = Field(min_length=2, max_length=300)

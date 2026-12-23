@@ -2,6 +2,7 @@
 
 import gc
 import json
+import re
 import time
 
 from servus.core.config import Cancelled, UserError
@@ -11,6 +12,28 @@ from servus.modules.chat.context import prepare_context
 from servus.modules.chat.memory import hardware_budget, plan_context
 from servus.modules.models.text_imports import check_folder
 from servus.runtime.engines.attention import attention_options, generation_memory_options, memory_attention
+
+TOOL_CALL = re.compile(r"<tool_call>\s*(\{.*?\})\s*</tool_call>", re.S)
+
+
+def split_tool_calls(text):
+    """Separate the common <tool_call>{...}</tool_call> notation from readable text."""
+    calls = []
+    for match in TOOL_CALL.finditer(text):
+        try:
+            value = json.loads(match[1])
+        except ValueError:
+            continue
+        if isinstance(value, dict) and isinstance(value.get("name"), str):
+            arguments = value.get("arguments", value.get("parameters")) or {}
+            calls.append(
+                {
+                    "id": f"call_{len(calls)}",
+                    "name": value["name"],
+                    "arguments": json.dumps(arguments, ensure_ascii=False),
+                }
+            )
+    return TOOL_CALL.sub("", text).strip(), calls
 
 
 class TextEngine:
@@ -26,7 +49,7 @@ class TextEngine:
         key = (record["id"], json.dumps(allocation_options(options), sort_keys=True), policy.level)
         if key != self.context_key or self.loaded_id != record["id"]:
             self.unload()
-            context.update(1, "Calculating context from available memory")
+            context.update(1, "Getting ready")
             import torch
 
             budgets = hardware_budget(options.get("memory_reserve_mb", 1024), policy=policy)
@@ -118,7 +141,7 @@ class TextEngine:
             usage.update(context_plan=plan, context_window=limit)
             on_update("", usage)
             inputs = inputs.to(self.model.device)
-            context.update(5, "Writing reply")
+            context.update(5, "Writing your answer")
             started = time.monotonic()
 
             class Stream(TextStreamer):
@@ -180,18 +203,21 @@ class TextEngine:
                 "This text model or context is too large for the available memory. Try a smaller model or shorter context."
             ) from exc
 
-    def decide(self, record, messages, context):
-        """Produce a bounded tool decision on the same serial GPU worker as ordinary replies."""
+    def converse(self, record, messages, tools, context, on_update):
+        """One assistant turn. The model's own chat template describes the tools to it."""
         import torch
         from transformers import StoppingCriteria, StoppingCriteriaList
 
-        plan = self.plan(record, record.get("context_options"), context)
+        from servus.modules.assistant.context import OUTPUT_RESERVE, fit_conversation
+
+        options = record.get("context_options") or {}
+        plan = self.plan(record, options or None, context)
         self.load(record, context)
-        from servus.modules.assistant.context import OUTPUT_RESERVE, prepare_assistant_context
 
         def render(turns):
             return self.tokenizer.apply_chat_template(
                 turns,
+                tools=tools or None,
                 tokenize=True,
                 add_generation_prompt=True,
                 return_tensors="pt",
@@ -204,8 +230,11 @@ class TextEngine:
             if plan
             else min(int(getattr(self.model.config, "max_position_embeddings", 8192)), 32768)
         )
-        _, inputs, usage = prepare_assistant_context(
-            messages, render, limit, compact=record.get("context_options", {}).get("auto_compact", True)
+        fitted, usage = fit_conversation(
+            messages,
+            lambda turns: render(turns)["input_ids"].shape[-1],
+            limit,
+            compact=options.get("auto_compact", True),
         )
         usage["context_plan"] = plan
 
@@ -213,8 +242,8 @@ class TextEngine:
             def __call__(self, input_ids, scores, **kwargs):
                 return context.cancel.is_set()
 
-        context.update(5, "Choosing the next action", assistant_context=usage)
-        inputs = inputs.to(self.model.device)
+        context.update(5, "Thinking", assistant_context=usage)
+        inputs = render(fitted).to(self.model.device)
         try:
             with torch.inference_mode(), memory_attention(plan):
                 output = self.model.generate(
@@ -226,9 +255,12 @@ class TextEngine:
                     stopping_criteria=StoppingCriteriaList([Stop()]),
                 )
             context.check()
-            return self.tokenizer.decode(output[0, inputs["input_ids"].shape[-1] :], skip_special_tokens=True)
+            text = self.tokenizer.decode(output[0, inputs["input_ids"].shape[-1] :], skip_special_tokens=True)
         except torch.OutOfMemoryError as exc:
             self.unload()
             raise UserError(
                 "The assistant ran out of GPU memory. Use a smaller model or a fresh chat."
             ) from exc
+        content, calls = split_tool_calls(text)
+        on_update(content, {})
+        return {"content": content, **({"tool_calls": calls} if calls else {})}

@@ -111,7 +111,7 @@ export function ChatWorkspacePanel({
             </Select>
           </label>
           <button type="button" className="text-button" onClick={onSetup}>
-            {t("Set up in Projects")}
+            {t("Set up in a project")}
           </button>
         </div>
         {!chat.assistant_enabled && (

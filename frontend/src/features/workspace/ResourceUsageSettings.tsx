@@ -1,5 +1,4 @@
 import { useState, useSyncExternalStore } from "react";
-import { Gauge, LoaderCircle } from "lucide-react";
 import { api, ApiError, errorMessage } from "../../shared/api/client";
 import { createResource } from "../../shared/api/resource";
 import { subscribeChanges } from "../../shared/api/changes";
@@ -40,7 +39,7 @@ const resource = createResource<ResourceStatus | null>(
 );
 
 export function ResourceUsageSettings() {
-  const { data, error, loading } = useSyncExternalStore(
+  const { data, error } = useSyncExternalStore(
     resource.subscribe,
     resource.getSnapshot,
   );
@@ -65,31 +64,15 @@ export function ResourceUsageSettings() {
     }
   }
   return (
-    <section
-      className="app-settings-section resource-settings"
-      data-settings-section="System usage"
-      aria-label={t("System usage")}
-    >
-      <div className="app-settings-heading">
-        <h3>
-          <Gauge size={16} aria-hidden="true" />
-          {t("System usage")}
-        </h3>
-        {(saving || (!data && loading)) && (
-          <LoaderCircle
-            size={15}
-            className="spin"
-            aria-label={!data ? t("Loading…") : t("Saving…")}
-          />
-        )}
-      </div>
+    <section className="resource-settings" aria-label={t("Computer usage")}>
+      <strong>{t("How much of this computer may Servus use?")}</strong>
       <fieldset className="resource-levels" disabled={!data || saving}>
-        <legend className="sr-only">{t("System usage")}</legend>
+        <legend className="sr-only">{t("Computer usage")}</legend>
         {(
           [
-            ["low", t("Low")],
-            ["moderate", t("Moderate")],
-            ["high", t("High")],
+            ["low", t("A little")],
+            ["moderate", t("Balanced")],
+            ["high", t("A lot")],
           ] as const
         ).map(([level, label]) => (
           <label
@@ -113,30 +96,15 @@ export function ResourceUsageSettings() {
           </label>
         ))}
       </fieldset>
-      {data && (
-        <div className="resource-setting-summary" role="status">
-          <span>
-            {t("CPU threads: {used} / {total}", {
-              used: data.cpu_threads,
-              total: data.cpu_total,
-            })}
-          </span>
-          <span>{t("Applies to the next model operation.")}</span>
-        </div>
-      )}
-      <details className="resource-setting-details">
-        <summary>{t("What does this control?")}</summary>
-        <p>
-          {t(
-            "Targets local model memory and CPU threads. Moderate leaves room for other apps. High gives Servus more room.",
-          )}
-        </p>
-        <p>
-          {t(
-            "These are allocation targets, not a hard limit on total app usage. GPU activity can still reach 100%. Manual context bypasses automatic memory planning.",
-          )}
-        </p>
-      </details>
+      <p className="field-hint" role="status">
+        {saving
+          ? t("Saving…")
+          : selected === "low"
+            ? t("Leaves the most room for other programs. Answers are slower.")
+            : selected === "high"
+              ? t("Fastest answers. Other programs may feel slow.")
+              : t("Good answers while you keep working in other programs.")}
+      </p>
       {(failure || error) && (
         <p className="error-inline" role="alert">
           {failure || error}

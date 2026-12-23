@@ -1,5 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
+import { readFileSync } from "node:fs";
 import { test, expect } from "./fixtures";
+
+const localeTexts = (code: string): Record<string, string> =>
+  JSON.parse(readFileSync(`src/shared/i18n/locales/${code}.json`, "utf8"));
 
 test("idle chat uses push updates and responds to changes made elsewhere", async ({
   page,
@@ -19,9 +23,9 @@ test("idle chat uses push updates and responds to changes made elsewhere", async
     if (req.url().includes("/api/text/chats")) requests.push(req.url());
   });
   await page.goto("/");
-  await expect(page.locator(".chat-header-title")).toContainText(
-    "Push test conversation",
-  );
+  await expect(
+    page.getByRole("button", { name: "Rename conversation", exact: true }),
+  ).toContainText("Push test conversation");
   await page.waitForTimeout(700);
   const before = requests.length;
   await page.waitForTimeout(2300);
@@ -31,9 +35,9 @@ test("idle chat uses push updates and responds to changes made elsewhere", async
     data: { title: "Renamed from another window" },
   });
   expect(updated.ok()).toBeTruthy();
-  await expect(page.locator(".chat-header-title")).toContainText(
-    "Renamed from another window",
-  );
+  await expect(
+    page.getByRole("button", { name: "Rename conversation", exact: true }),
+  ).toContainText("Renamed from another window");
   expect(
     requests.slice(before).filter((url) => url.includes("/updates")).length,
   ).toBeGreaterThan(0);
@@ -53,11 +57,13 @@ test("large libraries can search and load another page", async ({
       ),
     );
   await page.goto("/");
+  await page.getByRole("button", { name: "Chat list options" }).click();
+  await page.getByRole("menuitem", { name: "Search chats" }).click();
   await page
     .getByRole("textbox", { name: "Search chats" })
     .fill("Pagination fixture");
   await expect(page.locator(".chat-list-item")).toHaveCount(40);
-  await page.getByRole("button", { name: "Load more conversations" }).click();
+  await page.getByRole("button", { name: "Show older chats" }).click();
   await expect(page.locator(".chat-list-item")).toHaveCount(44);
   await page
     .getByRole("textbox", { name: "Search chats" })
@@ -85,14 +91,21 @@ test("settings language selection persists and preserves unsent draft", async ({
   await expect(
     page.getByRole("textbox", { name: "Üzenet", exact: true }),
   ).toHaveValue("My unchanged English draft — Magyar szöveg");
+  const labels = localeTexts("hu");
   await page.locator(".app-settings-button").click();
+  const translated = page.getByRole("dialog", {
+    name: "Beállítások",
+    exact: true,
+  });
+  await expect(translated).toBeVisible();
   await expect(
-    page.getByRole("dialog", { name: "Beállítások", exact: true }),
+    translated.getByText("Megjelenés", { exact: true }),
   ).toBeVisible();
-  await expect(page.locator(".settings-search")).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: "Megjelenés" })).toBeVisible();
+  await translated
+    .getByRole("button", { name: labels["Voice"], exact: true })
+    .click();
   await expect(
-    page.getByRole("checkbox", { name: "Mikrofon engedélyezése" }),
+    translated.getByRole("switch", { name: labels["Speak instead of typing"] }),
   ).toBeVisible();
 });
 
@@ -123,14 +136,28 @@ for (const locale of [
       "dir",
       ["ar", "ur"].includes(locale) ? "rtl" : "ltr",
     );
+    await page
+      .getByRole("button", {
+        name: localeTexts(locale)["Open menu"],
+        exact: true,
+      })
+      .click();
     await page.locator(".app-settings-button").click();
     await expect(page.getByRole("dialog")).toBeVisible();
+    // The page slides in; what counts is how it fits once it has arrived.
+    await page.getByRole("dialog").evaluate(async (node) => {
+      await Promise.allSettled(
+        node
+          .getAnimations({ subtree: true })
+          .map((animation) => animation.finished),
+      );
+    });
     const overflowing = await page
       .getByRole("dialog")
       .evaluate((node) => node.scrollWidth > node.clientWidth + 1);
     expect(overflowing).toBe(false);
     await expect(
-      page.locator(".app-settings-content .servus-select").first(),
+      page.locator(".settings-content .servus-select").first(),
     ).toBeInViewport();
     if (["hu", "ar", "en"].includes(locale)) {
       await page.emulateMedia({ reducedMotion: "reduce" });

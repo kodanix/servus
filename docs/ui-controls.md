@@ -4,7 +4,7 @@
 
 Servus uses one styled `Select` across selection fields throughout the
 application, including model filters, generation settings, chat settings and
-profiles, training, automation, extensions, Insights and Activity.
+profiles, training, automation, add-ons, Performance and History.
 `SuggestionInput` supplies the same menu style for free-form extension
 collections. Native disclosure markers use one shared chevron style in the
 shared styles.

@@ -16,6 +16,8 @@ import type {
 } from "./types";
 import { groupName, extensionName, extensionDescription } from "./types";
 
+export type ExtensionTab = "skills" | "mcp" | "tools" | "activity";
+
 export function useExtensionsController() {
   const {
     busy,
@@ -25,12 +27,8 @@ export function useExtensionsController() {
   } = useAsyncAction({ onSuccess: () => refresh() });
 
   const [catalog, setCatalog] = useState<Catalog | null>(null),
-    [tab, setTab] = useState("skills"),
-    [query, setQuery] = useState(""),
-    [model, setModel] = useState("all"),
-    [group, setGroup] = useState("all"),
-    [status, setStatus] = useState("all"),
-    [sort, setSort] = useState("name");
+    [tab, setTab] = useState<ExtensionTab>("skills"),
+    [query, setQuery] = useState("");
   const [details, setDetails] = useState<SelectedExtension | null>(null);
   const [deletion, setDeletion] = useState<DeletionPreview | null>(null);
   const [skill, setSkill] = useState<Skill | null>(null),
@@ -54,9 +52,6 @@ export function useExtensionsController() {
   }, [refresh]);
 
   const matches = (item: Skill | Connection) =>
-    (model === "all" || item.model_ids.includes(model)) &&
-    (group === "all" || groupName(item) === group) &&
-    (status === "all" || (status === "enabled") === item.enabled) &&
     (
       item.name +
       " " +
@@ -79,20 +74,11 @@ export function useExtensionsController() {
       ),
     ),
   ].sort();
-  const sorted = (items: (Skill | Connection)[]) =>
-    items
-      .filter(matches)
-      .sort((a, b) =>
-        sort === "updated"
-          ? (b.updated_at || "").localeCompare(a.updated_at || "")
-          : sort === "enabled"
-            ? Number(b.enabled) - Number(a.enabled) ||
-              a.name.localeCompare(b.name)
-            : a.name.localeCompare(b.name),
-      );
   const current =
     tab === "skills" ? catalog?.skills || [] : catalog?.connections || [];
-  const visible = sorted(current);
+  const visible = current
+    .filter(matches)
+    .sort((a, b) => a.name.localeCompare(b.name));
   const selected = details && {
     ...details,
     item:
@@ -101,12 +87,6 @@ export function useExtensionsController() {
         : catalog?.connections
       )?.find((item) => item.id === details.item.id) || details.item,
   };
-  function clearFilters() {
-    setQuery("");
-    setModel("all");
-    setGroup("all");
-    setStatus("all");
-  }
   function enable(kind: ExtensionKind, item: Skill | Connection) {
     void run(async () => {
       await api(
@@ -115,10 +95,9 @@ export function useExtensionsController() {
         "PATCH",
       );
       setNotice(
-        item.name +
-          (item.enabled
-            ? t(" switched off. Settings are kept.")
-            : t(" switched on.")),
+        item.enabled
+          ? t("{name} is off now.", { name: item.name })
+          : t("{name} is on now.", { name: item.name }),
       );
     });
   }
@@ -154,14 +133,6 @@ export function useExtensionsController() {
     setTab,
     query,
     setQuery,
-    model,
-    setModel,
-    group,
-    setGroup,
-    status,
-    setStatus,
-    sort,
-    setSort,
     details,
     setDetails,
     deletion,
@@ -190,7 +161,6 @@ export function useExtensionsController() {
     current,
     visible,
     selected,
-    clearFilters,
     enable,
     remove,
     edit,

@@ -80,9 +80,10 @@ nav:
       - Install, update, uninstall: desktop.md
   - Use Servus:
       - Chat: text.md
+      - Files (Excel, Word, PDF): files.md
       - Documents: documents.md
       - Saved tasks: tasks.md
-      - Projects: projects.md
+      - Pictures and projects: projects.md
       - Voice dictation: dictation.md
       - Assistant: assistant.md
       - Web tools: web-tools.md
@@ -93,18 +94,18 @@ nav:
       - Model database: model-database.md
       - Memory and context: automatic-context.md
       - System usage: resource-usage.md
-      - Insights: insights.md
+      - Performance page: insights.md
       - Performance and languages: performance-localization.md
-      - API providers and containers: providers-workspaces.md
+      - Cloud AI and containers: providers-workspaces.md
   - Your files:
       - Where files live: workspace-files.md
       - Backup and recovery: operations.md
-  - Advanced features:
-      - Skills, tools and MCP: extensions.md
-      - Visual automation: automation.md
-      - Workflow environments: automation-environments.md
-      - Share a workflow: workflow-packages.md
-      - Image LoRA training: training.md
+  - More features:
+      - Add-ons, tools and MCP: extensions.md
+      - Automations: automation.md
+      - Automation environments: automation-environments.md
+      - Share an automation: workflow-packages.md
+      - Train a picture style (LoRA): training.md
       - Personal connections: personal-connections.md
       - Developer projects: developer-projects.md
       - MCP server reference: mcp.md

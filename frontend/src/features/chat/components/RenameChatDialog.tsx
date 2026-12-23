@@ -1,14 +1,14 @@
 import { t } from "../../../shared/i18n";
 import { useState } from "react";
 import { Modal } from "../../../shared/ui/Modal";
-import type { Chat } from "../types";
+import type { Chat, ChatSummary } from "../types";
 
 export function RenameChatDialog({
   chat,
   onSave,
   onClose,
 }: {
-  chat: Chat;
+  chat: Pick<ChatSummary, "title">;
   onSave: (patch: Partial<Chat>) => Promise<void>;
   onClose: () => void;
 }) {

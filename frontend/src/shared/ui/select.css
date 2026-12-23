@@ -12,7 +12,7 @@
   background: var(--surface);
   color: var(--text);
   font: inherit;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 400;
   line-height: 1.5;
   text-align: left;
@@ -75,7 +75,7 @@
     0 16px 44px var(--shadow-color),
     0 3px 8px var(--shadow-color);
   font-family: Inter, system-ui, sans-serif;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 400;
   line-height: 1.5;
   text-align: left;
@@ -132,7 +132,7 @@
   flex-shrink: 0;
   padding: 9px 16px 6px;
   color: var(--text-secondary);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 500;
 }
 .servus-select-empty {

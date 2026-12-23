@@ -7,7 +7,7 @@ from Hugging Face or select a complete local model folder. The repository
 preview shows download size, architecture and the publisher's declared license.
 A private/gated model can use a read token; tokens are held only for that import
 and never written to chats or job records. Optional API connections are managed
-in **Models > Providers**; see
+in **Models > Cloud AI**; see
 [connections and workspaces](providers-workspaces.md).
 
 Fresh desktop installs recommend a Qwen3 GGUF starter based on available
@@ -38,7 +38,7 @@ after a cold start can take longer while weights load.
 
 ## Conversations
 
-To explore the assistant's capabilities, open **Extensions → Chat Tools**. The
+To explore the assistant's capabilities, open **Add-ons → What Servus can do**. The
 searchable directory describes web browsing, file downloads, project/model
 actions, workflows, code and other built-in tools. Enable Assistant in a chat to
 use the tools allowed for that chat; see [Chat Tools](extensions.md#chat-tools).
@@ -49,13 +49,13 @@ long conversations also have an in-chat search with previous/next results and
 Enter/Shift+Enter navigation. Old search responses cannot replace the latest
 results. Search does not change the selected model or draft.
 
-**Settings → System usage** chooses Low, Moderate (default) or High allocation
+**Settings → Performance** chooses Low, Moderate (default) or High allocation
 targets for local models. The next model operation uses the saved choice. See
 [system usage](resource-usage.md).
 
 Conversation lists use indexed search and load 40 chats at a time. Selected
 conversations receive committed changes and message deltas instead of polling
-every 500 ms. **Settings → Application language** changes the interface; **Chat
+every 500 ms. **Settings → General** changes the interface; **Chat
 settings → Model & memory → Measured performance** compares Speed, Balanced and
 Long context configurations. See
 [performance and language settings](performance-localization.md). Dictation uses
@@ -312,7 +312,7 @@ results to that provider. See
 ## Model guidance and extensions
 
 Starter selection chooses Qwen3-0.6B, 1.7B or 4B using the machine's memory. See
-[Insights](insights.md) for the exact rules, pinned revisions, memory guidance,
+[Performance](insights.md) for the exact rules, pinned revisions, memory guidance,
 measured PC benchmark and optional warnings. Setup assigns the Servus guide
 skill; **Enable the Servus guide skill** also attaches it to an already
 installed recommended model.

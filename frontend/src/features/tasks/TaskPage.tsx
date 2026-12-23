@@ -2,10 +2,10 @@ import { getLocale, t } from "../../shared/i18n";
 import { serverText } from "../../shared/i18n/messages";
 import {
   ArrowLeft,
-  ArrowRight,
   BookOpen,
   CheckSquare,
   Clock3,
+  Ellipsis,
   FileText,
   Languages,
   ListChecks,
@@ -14,11 +14,9 @@ import {
   Pin,
   Play,
   Plus,
-  RotateCw,
-  Save,
-  Search,
   Sparkles,
   Table2,
+  Trash2,
   Workflow,
   X,
 } from "lucide-react";
@@ -28,8 +26,14 @@ import { changed, subscribeChanges } from "../../shared/api/changes";
 import type { Project } from "../../shared/api/types";
 
 import { statusLabel } from "../../shared/lib/status";
-import { Modal } from "../../shared/ui/Modal";
+import { rememberedModel, usualModel } from "../../shared/lib/usualModel";
+import { ConfirmDialog } from "../../shared/ui/ConfirmDialog";
+import { Menu } from "../../shared/ui/Menu";
+import { PageHeader } from "../../shared/ui/PageHeader";
+import { SearchField } from "../../shared/ui/SearchField";
 import { Select } from "../../shared/ui/Select";
+import { Tile } from "../../shared/ui/Tile";
+import { projectsApi } from "../projects/api";
 import { uploadDocument } from "../documents/api";
 import { TaskForm } from "./TaskForm";
 import { TaskResult } from "./TaskResults";
@@ -60,6 +64,18 @@ const icons = {
   recurring_report: Clock3,
   workflow: Workflow,
 };
+const tones: Record<TaskKind, string> = {
+  writing: "blue",
+  translation: "orange",
+  document_answer: "teal",
+  document_compare: "teal",
+  notes: "violet",
+  proposal: "orange",
+  table_review: "green",
+  receipt_review: "amber",
+  recurring_report: "violet",
+  workflow: "rose",
+};
 const active = (run: TaskRun) => ["queued", "running"].includes(run.status);
 
 export function TaskPage({
@@ -72,6 +88,7 @@ export function TaskPage({
   const [templates, setTemplates] = useState<TaskTemplate[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
   const [models, setModels] = useState<TaskModel[]>([]);
+  const [usual, setUsual] = useState("");
   const [mcpTools, setMcpTools] = useState<TaskMcpTool[]>([]);
   const [workflows, setWorkflows] = useState<{ id: string; name: string }[]>(
     [],
@@ -94,12 +111,10 @@ export function TaskPage({
   const [selectedRun, setSelectedRun] = useState<TaskRun | null>(null);
   const [comparison, setComparison] = useState<TaskRun | null>(null);
   const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState(initialProjectId || "");
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [remove, setRemove] = useState<SavedTask | null>(null);
-  const [confirmation, setConfirmation] = useState("");
   const [requestedTask] = useState(() =>
     localStorage.getItem("servus.open.task"),
   );
@@ -191,21 +206,39 @@ export function TaskPage({
         undefined,
         controller.signal,
       ),
+      api<{ default_model_id: string | null }>(
+        "/assistant",
+        undefined,
+        undefined,
+        controller.signal,
+      ),
       refreshRuns(),
     ])
-      .then(([nextTemplates, nextProjects, local, remote, nextWorkflows]) => {
+      .then((loaded) => {
+        const [nextTemplates, nextProjects, local, remote] = loaded;
+        const [, , , , nextWorkflows, assistant] = loaded;
         if (controller.signal.aborted) return;
         setTemplates(nextTemplates);
         setProjects(nextProjects);
-        setModels([...local, ...remote]);
+        const available = [...local, ...remote];
+        const usual = usualModel(
+          available,
+          rememberedModel(),
+          assistant.default_model_id,
+        );
+        setModels(available);
+        setUsual(usual);
         setWorkflows(nextWorkflows);
         setDraft((value) => ({
           ...value,
           project_id:
             value.project_id ||
+            nextProjects.find(
+              (project) => !project.archived && project.name === t("My tasks"),
+            )?.id ||
             nextProjects.find((project) => !project.archived)?.id ||
             "",
-          model_id: value.model_id || local[0]?.id || null,
+          model_id: value.model_id || usual || null,
         }));
       })
       .catch((error) => {
@@ -280,9 +313,9 @@ export function TaskPage({
 
   function newTask(kind: TaskKind) {
     setDraft({
-      ...blankTask(filter || draft.project_id, kind),
+      ...blankTask(draft.project_id, kind),
       name: templates.find((item) => item.id === kind)?.name || "",
-      model_id: models[0]?.id || null,
+      model_id: usual || null,
     });
     setSelectedId(null);
     setSelectedRun(null);
@@ -328,11 +361,23 @@ export function TaskPage({
       setBusy(false);
     }
   }
+  /** Results and files live in a project. Nobody has to make one first. */
+  async function taskProject() {
+    if (draft.project_id) return draft.project_id;
+    const created = await projectsApi.create({
+      name: t("My tasks"),
+      parent_folder: null,
+      template_id: "custom",
+    });
+    setProjects((value) => [created, ...value]);
+    setDraft((value) => ({ ...value, project_id: created.id }));
+    return created.id;
+  }
   async function save(runNow = false) {
     await perform(async () => {
       const saved = await api<SavedTask>(
         selectedId ? `/tasks/${selectedId}` : "/tasks",
-        draft,
+        { ...draft, project_id: await taskProject() },
         selectedId ? "PUT" : "POST",
       );
       setSelectedId(saved.id);
@@ -347,14 +392,11 @@ export function TaskPage({
   const template = templates.find((item) => item.id === draft.kind);
   const taskRuns = runs.filter((run) => run.task_id === selectedId);
   const selectedTask = tasks.find((task) => task.id === selectedId);
-  const visibleTasks = tasks.filter(
-    (task) =>
-      (!filter || task.project_id === filter) &&
-      task.name.toLowerCase().includes(query.toLowerCase()),
-  );
+  const visibleTasks = tasks
+    .filter((task) => task.name.toLowerCase().includes(query.toLowerCase()))
+    .sort((a, b) => Number(b.pinned) - Number(a.pinned));
   const canRun =
     !!draft.name.trim() &&
-    !!draft.project_id &&
     draft.enabled &&
     (!template?.requires_model || !!draft.model_id || !!draft.model_ref) &&
     (draft.kind !== "workflow" || !!draft.workflow_id) &&
@@ -375,35 +417,24 @@ export function TaskPage({
 
   return (
     <main className="page tasks-page">
-      <header className="page-heading">
-        <div>
-          <h1>
-            {editing
-              ? draft.name || t("New task")
-              : t("What would you like to do?")}
-          </h1>
-          <p className="muted">
-            {editing
-              ? t(
-                  "Choose inputs once. Keep a repeatable task and review every result.",
-                )
-              : t(
-                  "Turn your documents, ideas and recurring work into useful results.",
-                )}
-          </p>
-        </div>
-        {editing ? (
-          <button className="button" onClick={() => setEditing(false)}>
+      <PageHeader
+        title={editing ? draft.name || t("New task") : t("Tasks")}
+        description={
+          editing
+            ? undefined
+            : t("Save things you do often. Servus can even do them by itself.")
+        }
+      >
+        {editing && (
+          <button
+            className="button secondary"
+            onClick={() => setEditing(false)}
+          >
             <ArrowLeft size={16} />
             {t("All tasks")}
           </button>
-        ) : (
-          <button className="button" onClick={() => newTask("writing")}>
-            <Plus size={16} />
-            {t("New task")}
-          </button>
         )}
-      </header>
+      </PageHeader>
       {error && (
         <div className="task-error" role="alert">
           <span>{error}</span>
@@ -425,20 +456,16 @@ export function TaskPage({
         <>
           <div className={`task-workbench ${selectedRun ? "has-result" : ""}`}>
             <section className="task-editor">
-              <div className="task-editor-heading">
-                <span className="task-eyebrow">
-                  {t(template?.name || "Saved task")}
-                </span>
-                {selectedTask?.next_due_at && (
-                  <span className="muted">
-                    {t("Next: {time}", {
-                      time: new Date(selectedTask.next_due_at).toLocaleString(
-                        getLocale(),
-                      ),
-                    })}
-                  </span>
-                )}
-              </div>
+              {selectedTask?.next_due_at && (
+                <p className="task-next">
+                  <Clock3 size={16} />
+                  {t("Next: {time}", {
+                    time: new Date(selectedTask.next_due_at).toLocaleString(
+                      getLocale(),
+                    ),
+                  })}
+                </p>
+              )}
               <TaskForm
                 {...sourceProps}
                 value={draft}
@@ -446,11 +473,12 @@ export function TaskPage({
                 editing={!!selectedId}
                 onFolder={async (path) => {
                   await perform(async () => {
+                    const project_id = await taskProject();
                     const source = await api<InputGrant>("/tasks/folders", {
-                      project_id: draft.project_id,
+                      project_id,
                       path,
                     });
-                    await refreshSources(draft.project_id);
+                    await refreshSources(project_id);
                     setDraft((value) => ({
                       ...value,
                       input_sources: [
@@ -479,10 +507,8 @@ export function TaskPage({
                 }
                 onUpload={(file) =>
                   void perform(async () => {
-                    const imported = await uploadDocument(
-                      draft.project_id,
-                      file,
-                    );
+                    const project_id = await taskProject();
+                    const imported = await uploadDocument(project_id, file);
                     setDraft((value) => ({
                       ...value,
                       document_ids: [
@@ -490,7 +516,7 @@ export function TaskPage({
                         imported.document.id,
                       ],
                     }));
-                    await refreshSources(draft.project_id);
+                    await refreshSources(project_id);
                   })
                 }
               />
@@ -510,26 +536,22 @@ export function TaskPage({
                   ) : (
                     <Play size={16} />
                   )}
-                  {t("Save and run")}
+                  {t("Start")}
                 </button>
                 <button
                   className="button"
-                  disabled={busy || !draft.name.trim() || !draft.project_id}
+                  disabled={busy || !draft.name.trim()}
                   onClick={() => void save()}
                 >
-                  <Save size={16} />
-                  {t("Save task")}
+                  {t("Save for later")}
                 </button>
                 {selectedTask && (
                   <button
                     className="text-button"
                     disabled={busy}
-                    onClick={() => {
-                      setRemove(selectedTask);
-                      setConfirmation("");
-                    }}
+                    onClick={() => setRemove(selectedTask)}
                   >
-                    {t("Remove saved task")}
+                    {t("Delete")}
                   </button>
                 )}
               </footer>
@@ -652,259 +674,179 @@ export function TaskPage({
         </>
       ) : (
         <>
-          <section aria-label={t("Task templates")} className="task-templates">
+          <section aria-label={t("New task")} className="tile-grid">
             {templates.map((item) => {
               const Icon = icons[item.id];
               return (
-                <button
+                <Tile
                   key={item.id}
+                  icon={<Icon />}
+                  tone={tones[item.id]}
+                  title={t(item.name)}
+                  text={t(item.description)}
                   onClick={() => newTask(item.id)}
-                  className={`task-template task-template-${item.id}`}
-                >
-                  <Icon size={21} />
-                  <strong>{t(item.name)}</strong>
-                  <span>{t(item.description)}</span>
-                  <ArrowRight size={15} className="task-template-arrow" />
-                </button>
+                />
               );
             })}
           </section>
-          <section className="task-library">
-            <header className="task-inline-heading">
-              <h2>{t("Your tasks")}</h2>
-              <div className="task-library-filters">
-                <label className="task-search">
-                  <Search size={15} />
-                  <input
-                    aria-label={t("Search tasks")}
-                    placeholder={t("Search tasks")}
+          {!!tasks.length && (
+            <section className="task-library">
+              <header className="task-inline-heading">
+                <h2>{t("Your tasks")}</h2>
+                {(tasks.length > 5 || query) && (
+                  <SearchField
+                    label={t("Search tasks")}
                     value={query}
-                    onChange={(event) => setQuery(event.target.value)}
+                    onChange={setQuery}
                   />
-                </label>
-                <Select
-                  value={filter}
-                  onValueChange={setFilter}
-                  aria-label={t("Project filter")}
-                >
-                  <option value="">{t("All projects")}</option>
-                  {projects.map((project) => (
-                    <option value={project.id} key={project.id}>
-                      {project.name}
-                    </option>
-                  ))}
-                </Select>
-              </div>
-            </header>
-            {!visibleTasks.length ? (
-              <div className="task-empty">
-                <ListChecks size={28} />
-                <h3>{t("Your useful routines start here")}</h3>
-                <p>
-                  {t(
-                    "Pick a template above, add your inputs and save your first task.",
-                  )}
-                </p>
-                {!projects.some((project) => !project.archived) &&
-                  onNavigate && (
-                    <button
-                      className="button"
-                      onClick={() => onNavigate("projects")}
-                    >
-                      {t("Create a project")}
-                    </button>
-                  )}
-              </div>
-            ) : (
-              <div className="task-cards">
+                )}
+              </header>
+              <ul className="row-list">
                 {visibleTasks.map((task) => {
                   const Icon = icons[task.kind];
                   const recent = runs.find((run) => run.task_id === task.id);
+                  const change = (changes: Partial<TaskDefinition>) =>
+                    void perform(async () => {
+                      await api(
+                        `/tasks/${task.id}`,
+                        { ...taskDefinition(task), ...changes },
+                        "PUT",
+                      );
+                      await refreshRuns();
+                    });
                   return (
-                    <article className="task-card" key={task.id}>
+                    <li key={task.id}>
                       <button
-                        className="task-card-open"
+                        className="row-open"
                         onClick={() => openTask(task)}
                       >
-                        <Icon size={20} />
-                        <div>
+                        <span data-tone={tones[task.kind]}>
+                          <Icon size={22} aria-hidden="true" />
+                        </span>
+                        <span>
                           <strong>{task.name}</strong>
-                          <span>
-                            {
-                              projects.find(
-                                (project) => project.id === task.project_id,
-                              )?.name
-                            }
-                          </span>
-                        </div>
-                        {task.pinned && <Pin size={14} />}
+                          <small>
+                            {recent && active(recent)
+                              ? statusLabel(recent.status)
+                              : task.schedule.enabled && task.next_due_at
+                                ? t("Next: {time}", {
+                                    time: new Date(
+                                      task.next_due_at,
+                                    ).toLocaleString(getLocale()),
+                                  })
+                                : recent
+                                  ? t("Last time: {status}", {
+                                      status: statusLabel(recent.status),
+                                    })
+                                  : t("Not used yet")}
+                          </small>
+                        </span>
+                        {task.pinned && <Pin size={15} aria-hidden="true" />}
                       </button>
-                      <p>
-                        {task.schedule.enabled
-                          ? task.next_due_at
-                            ? t("Next: {time}", {
-                                time: new Date(task.next_due_at).toLocaleString(
-                                  getLocale(),
-                                ),
-                              })
-                            : t("Schedule paused")
-                          : t("Run when you need it")}
-                      </p>
-                      <footer>
-                        {recent ? (
-                          <span
-                            className={`saved-task-status ${recent.status}`}
-                          >
-                            {active(recent) && (
-                              <LoaderCircle size={13} className="spin" />
-                            )}
-                            {statusLabel(recent.status)}
-                          </span>
+                      <button
+                        className="button secondary"
+                        disabled={busy || (!!recent && active(recent))}
+                        aria-label={t("Start {name}", { name: task.name })}
+                        onClick={() =>
+                          void perform(async () => {
+                            const run = await api<TaskRun>(
+                              `/tasks/${task.id}/run`,
+                              {},
+                            );
+                            await refreshRuns();
+                            openTask(task, run.id);
+                          })
+                        }
+                      >
+                        {recent && active(recent) ? (
+                          <LoaderCircle size={16} className="spin" />
                         ) : (
-                          <span className="muted">{t("Ready to run")}</span>
+                          <Play size={16} />
                         )}
-                        <button
-                          className="text-button"
-                          aria-label={
-                            task.pinned ? t("Unpin task") : t("Pin task")
-                          }
-                          onClick={() =>
-                            void perform(async () => {
-                              await api(
-                                `/tasks/${task.id}`,
-                                {
-                                  ...taskDefinition(task),
-                                  pinned: !task.pinned,
-                                },
-                                "PUT",
-                              );
-                              await refreshRuns();
-                            })
-                          }
-                        >
-                          <Pin size={14} />
-                        </button>
-                        {task.schedule.enabled && (
-                          <button
-                            className="text-button"
-                            title={t("Pause schedule")}
-                            onClick={() =>
-                              void perform(async () => {
-                                await api(
-                                  `/tasks/${task.id}`,
-                                  {
-                                    ...taskDefinition(task),
-                                    schedule: {
-                                      ...task.schedule,
-                                      enabled: false,
-                                    },
-                                  },
-                                  "PUT",
-                                );
-                                await refreshRuns();
-                              })
-                            }
-                          >
-                            <Pause size={14} />
-                            {t("Pause")}
-                          </button>
-                        )}
-                        <button
-                          className="text-button"
-                          onClick={() => openTask(task)}
-                        >
-                          {t("Open")}
-                          <ArrowRight size={14} />
-                        </button>
-                      </footer>
-                    </article>
+                        {t("Start")}
+                      </button>
+                      <Menu
+                        className="icon-button"
+                        label={t("Options for {name}", { name: task.name })}
+                        items={[
+                          {
+                            label: task.pinned ? t("Unpin") : t("Pin to top"),
+                            icon: <Pin />,
+                            onSelect: () => change({ pinned: !task.pinned }),
+                          },
+                          task.schedule.enabled && {
+                            label: t("Stop doing it by itself"),
+                            icon: <Pause />,
+                            onSelect: () =>
+                              change({
+                                schedule: { ...task.schedule, enabled: false },
+                              }),
+                          },
+                          {
+                            label: t("Delete"),
+                            icon: <Trash2 />,
+                            danger: true,
+                            onSelect: () => setRemove(task),
+                          },
+                        ]}
+                      >
+                        <Ellipsis size={18} />
+                      </Menu>
+                    </li>
                   );
                 })}
-              </div>
-            )}
-          </section>
+              </ul>
+            </section>
+          )}
           {!!runs.length && (
             <section className="task-recents">
-              <div className="task-inline-heading">
-                <h2>{t("Recent results")}</h2>
+              <h2>{t("Results")}</h2>
+              {runs.slice(0, 6).map((run) => (
                 <button
-                  className="icon-button"
-                  aria-label={t("Refresh tasks")}
-                  onClick={() => void refreshRuns().catch(showError)}
+                  key={run.id}
+                  onClick={() => {
+                    const task = tasks.find((task) => task.id === run.task_id);
+                    if (task) {
+                      openTask(task, run.id);
+                    } else
+                      void api<SavedTask>(`/tasks/${run.task_id}`)
+                        .then((saved) => openTask(saved, run.id))
+                        .catch(showError);
+                  }}
                 >
-                  <RotateCw size={15} />
+                  <span className={`saved-task-status ${run.status}`}>
+                    {statusLabel(run.status)}
+                  </span>
+                  <strong>{run.name}</strong>
+                  <span>
+                    {run.result_preview ||
+                      serverText(run.message || "Preparing result")}
+                  </span>
+                  <time>
+                    {new Date(run.created_at).toLocaleDateString(getLocale())}
+                  </time>
                 </button>
-              </div>
-              {runs
-                .filter((run) => !filter || run.project_id === filter)
-                .slice(0, 6)
-                .map((run) => (
-                  <button
-                    key={run.id}
-                    onClick={() => {
-                      const task = tasks.find(
-                        (task) => task.id === run.task_id,
-                      );
-                      if (task) {
-                        openTask(task, run.id);
-                      } else
-                        void api<SavedTask>(`/tasks/${run.task_id}`)
-                          .then((saved) => openTask(saved, run.id))
-                          .catch(showError);
-                    }}
-                  >
-                    <span className={`saved-task-status ${run.status}`}>
-                      {statusLabel(run.status)}
-                    </span>
-                    <strong>{run.name}</strong>
-                    <span>
-                      {run.result_preview ||
-                        serverText(run.message || "Preparing result")}
-                    </span>
-                    <time>
-                      {new Date(run.created_at).toLocaleDateString(getLocale())}
-                    </time>
-                  </button>
-                ))}
+              ))}
             </section>
           )}
         </>
       )}
       {remove && (
-        <Modal title={t("Remove saved task")} onClose={() => setRemove(null)}>
-          <p>
-            {t(
-              "This removes the saved task and stops its schedule. Past results remain in the project history.",
-            )}
-          </p>
-          <label>
-            {t("Type {name} to confirm", { name: remove.name })}
-            <input
-              value={confirmation}
-              onChange={(event) => setConfirmation(event.target.value)}
-            />
-          </label>
-          <div className="task-editor-actions">
-            <button className="button" onClick={() => setRemove(null)}>
-              {t("Cancel")}
-            </button>
-            <button
-              className="button danger"
-              disabled={busy || confirmation !== remove.name}
-              onClick={() =>
-                void perform(async () => {
-                  await api(`/tasks/${remove.id}/remove`, { confirmation });
-                  setRemove(null);
-                  setEditing(false);
-                  setSelectedId(null);
-                  await refreshRuns();
-                })
-              }
-            >
-              {t("Remove saved task")}
-            </button>
-          </div>
-        </Modal>
+        <ConfirmDialog
+          title={t("Delete “{name}”?", { name: remove.name })}
+          action={t("Delete")}
+          onClose={() => setRemove(null)}
+          onConfirm={async () => {
+            await api(`/tasks/${remove.id}/remove`, {
+              confirmation: remove.name,
+            });
+            setEditing(false);
+            setSelectedId(null);
+            await refreshRuns();
+          }}
+        >
+          {t("It also stops doing it by itself. Past results stay.")}
+        </ConfirmDialog>
       )}
     </main>
   );

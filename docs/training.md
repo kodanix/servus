@@ -1,19 +1,19 @@
-# Training in Servus
+# Train: teach Servus a style, person or thing
 
 [All guides](README.md) · [Home](../README.md)
 
-> [!TIP]
-> Train is an advanced feature. If it is not in the sidebar, turn on
-> **Settings → Show advanced features**.
+Open **More → Train**, choose a folder with 10 to 30 pictures, give it a name and
+press **Start teaching**. It needs an NVIDIA graphics card. The first time, Servus
+downloads extra parts of several GB.
 
-The Train section creates a **LoRA**: a small adapter that teaches an installed
+Train creates a **LoRA**: a small adapter that teaches an installed
 model a style or subject. The original base model is frozen and its files are
 not overwritten. Training and generation run on the same local queue, so they do
 not compete for the GPU.
 
 ## Workflow
 
-1. Open **Train → New run**. Choose an active project and an installed SD 1.x or
+1. Open **More → Train**. Choose an active project and an installed SD 1.x or
    SDXL base model, then name the LoRA.
 2. Add an image folder. Servus copies supported files into the project and
    creates thumbnails. Matching `.txt` files supply captions; a shared caption

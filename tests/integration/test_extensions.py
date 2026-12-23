@@ -276,7 +276,10 @@ def test_starter_setup_uses_hardware_choice_and_binds_guide(client, app, monkeyp
     assert status["default_model_id"] == "small" and status["recommended_context"] == 4096
     setup = client.post("/api/assistant/setup").json()
     assert setup["installed"] and setup["model"]["id"] == "small"
-    assert app.state.extensions.instructions("small")[1][0]["name"] == "Servus guide"
+    guide = next(row for row in app.state.store.list("skill") if row["id"] == "servus-guide")
+    assert guide["model_ids"] == ["small"]
+    # The untouched guide is looked up when needed instead of slowing down every message.
+    assert app.state.extensions.instructions("small") == ("", [])
     assert app.state.extensions.instructions("big") == ("", [])
     chat = client.post("/api/text/chats", json={}).json()
     assert chat["model_id"] == "small" and chat["context_window"] == 4096

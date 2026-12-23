@@ -116,6 +116,9 @@ class ChatResidency:
                 if revision != self.revision or not self.chat_id:
                     return {"superseded": True}
                 chat, model, options = self._selection()
+            if chat.get("assistant_enabled") and self.chats.assistant:
+                # Read the unchanging instructions now, so the first answer starts at once.
+                model = {**model, "warmup": self.chats.assistant.warmup(self.chats.prefix(chat, model))}
             result = self.chats.engine.preload(model, options, context)
             with self.jobs.lock:
                 if revision == self.revision:

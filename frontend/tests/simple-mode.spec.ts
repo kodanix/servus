@@ -1,33 +1,43 @@
+import { goTo } from "./nav-helpers";
 import { test, expect } from "./fixtures";
 
-// A fresh workspace shows only the everyday pages; advanced pages are one setting away.
+// A fresh workspace shows the everyday pages; the rarer ones wait behind "More",
+// and tools for experts are one setting away.
 test.use({ storageState: { cookies: [], origins: [] } });
 
-test("new people see a simple menu and can turn on advanced features", async ({
+test("new people see a simple menu and can turn on expert options", async ({
   page,
 }) => {
   await page.goto("/");
   const menu = page.getByRole("navigation", { name: "Main navigation" });
-  for (const name of ["Chat", "Projects", "Tasks", "Models"])
+  for (const name of ["Chat", "Create", "Files", "Models"])
     await expect(menu.getByRole("button", { name, exact: true })).toBeVisible();
-  for (const name of ["Train", "Automation", "Extensions"])
+  const rarer = ["Tasks", "Automations", "Train", "Add-ons", "Performance"];
+  for (const name of rarer)
     await expect(menu.getByRole("button", { name, exact: true })).toHaveCount(
       0,
     );
+  await menu.getByRole("button", { name: "More", exact: true }).click();
+  for (const name of rarer)
+    await expect(menu.getByRole("button", { name, exact: true })).toBeVisible();
+
+  await goTo(page, "Automations");
+  await expect(
+    page.getByRole("button", { name: /^Write and save/ }),
+  ).toBeVisible();
+  const agents = page.getByRole("button", { name: "Agents", exact: true });
+  await expect(agents).toHaveCount(0);
 
   await page.getByRole("button", { name: "App settings", exact: true }).click();
   await page
     .getByRole("dialog", { name: "Settings", exact: true })
-    .getByRole("checkbox", { name: /Show advanced features/ })
+    .getByRole("switch", { name: "Show expert options" })
     .check();
   await page.keyboard.press("Escape");
-  for (const name of ["Train", "Automation", "Extensions"])
-    await expect(menu.getByRole("button", { name, exact: true })).toBeVisible();
+  await expect(agents).toBeVisible();
 
   await page.reload();
-  await expect(
-    menu.getByRole("button", { name: "Automation", exact: true }),
-  ).toBeVisible();
+  await expect(agents).toBeVisible();
 });
 
 test("an empty workspace offers one clear way to get a model", async ({
@@ -45,7 +55,7 @@ test("an empty workspace offers one clear way to get a model", async ({
     }),
   ).toBeVisible();
   await expect(
-    page.getByText(/Picked for your computer · about/),
+    page.getByText(/Servus needs an AI model, about [\d.,]+ GB/),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "I already have a model", exact: true }),
@@ -56,15 +66,12 @@ test("the Models page offers tested chat models rated for this computer", async 
   page,
 }) => {
   await page.goto("/");
-  await page
-    .getByRole("navigation", { name: "Main navigation" })
-    .getByRole("button", { name: "Models", exact: true })
-    .click();
+  await goTo(page, "Models");
   await expect(
-    page.getByRole("tab", { name: "Chat models", exact: true }),
+    page.getByRole("tab", { name: "Chat", exact: true }),
   ).toHaveAttribute("aria-selected", "true");
   await expect(
-    page.getByRole("tab", { name: "Database", exact: true }),
+    page.getByRole("tab", { name: "Find more", exact: true }),
   ).toHaveCount(0);
   const gallery = page.getByRole("list", { name: "Models you can download" });
   for (const name of [
@@ -82,9 +89,11 @@ test("the Models page offers tested chat models rated for this computer", async 
   await expect(gallery.getByRole("listitem")).toHaveCount(5);
   await expect(gallery.getByText("No content filter")).toHaveCount(5);
 
-  await page.getByRole("tab", { name: "Image models", exact: true }).click();
+  await page.getByRole("tab", { name: "Pictures", exact: true }).click();
   await expect(
-    page.getByRole("button", { name: "Add model", exact: true }),
+    page
+      .getByRole("region", { name: "Recommended picture models" })
+      .getByRole("button", { name: "Use my own model", exact: true }),
   ).toBeVisible();
 });
 
@@ -207,9 +216,12 @@ test("a downloaded chat model can be removed and offered again", async ({
     gallery.getByRole("listitem").filter({ hasText: "Best for your computer" }),
   ).toContainText("No content filter");
 
-  await page
-    .getByRole("button", { name: "Remove Qwen3 0.6B Unfiltered", exact: true })
-    .click();
+  const options = page.getByRole("button", {
+    name: "Options for Qwen3 0.6B Unfiltered",
+    exact: true,
+  });
+  await options.click();
+  await page.getByRole("menuitem", { name: "Remove", exact: true }).click();
   const dialog = page.getByRole("dialog", {
     name: "Remove Qwen3 0.6B Unfiltered?",
   });
@@ -223,22 +235,16 @@ test("a downloaded chat model can be removed and offered again", async ({
   await expect(dialog).toHaveCount(0);
   expect(deleted).toBe("");
 
-  await page
-    .getByRole("button", { name: "Remove Qwen3 0.6B Unfiltered", exact: true })
-    .click();
+  await options.click();
+  await page.getByRole("menuitem", { name: "Remove", exact: true }).click();
   await dialog
     .getByRole("button", { name: "Remove model", exact: true })
     .click();
-  await expect(page.getByRole("status")).toContainText(
+  await expect(page.getByRole("main").getByRole("status")).toContainText(
     "Qwen3 0.6B Unfiltered was removed. 609.82 MB of disk space is free again.",
   );
   expect(deleted).toBe("DELETE");
-  await expect(
-    page.getByRole("button", {
-      name: "Remove Qwen3 0.6B Unfiltered",
-      exact: true,
-    }),
-  ).toHaveCount(0);
+  await expect(options).toHaveCount(0);
   await expect(
     gallery.getByRole("button", {
       name: "Download Qwen3 0.6B Unfiltered",

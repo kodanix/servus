@@ -64,15 +64,12 @@ export function Timeline({
   data,
   label,
   format = (n: number) => n.toLocaleString(getLocale()),
-  allowColumns = false,
 }: {
   data: { date: string; value: number }[];
   label: string;
   format?: (n: number) => string;
-  allowColumns?: boolean;
 }) {
   const [selected, select] = useState<number | null>(null);
-  const [view, setView] = useState<"line" | "columns">("line");
   const id = useId().replaceAll(":", "");
   if (!data.length)
     return (
@@ -90,31 +87,9 @@ export function Timeline({
   const line = data.map((d, i) => `${x(i)},${y(d.value)}`).join(" ");
   return (
     <div className="timeline-chart">
-      {allowColumns && (
-        <div
-          className="chart-view"
-          role="group"
-          aria-label={t("{value0} chart style", { value0: label })}
-        >
-          <button
-            aria-pressed={view === "line"}
-            onClick={() => setView("line")}
-          >
-            {t("Line chart")}
-          </button>
-          <button
-            aria-pressed={view === "columns"}
-            onClick={() => setView("columns")}
-          >
-            {t("Column chart")}
-          </button>
-        </div>
-      )}
       <div className="chart-readout">
         <span>{current.date}</span>
-        <strong>
-          {format(current.value)} {label === "storage" ? "" : label}
-        </strong>
+        <strong>{format(current.value)}</strong>
       </div>
       <svg
         viewBox="0 0 700 175"
@@ -166,44 +141,23 @@ export function Timeline({
             </text>
           </g>
         ))}
-        {view === "line" && data.length > 1 && (
+        {data.length > 1 && (
           <polygon points={`55,150 ${line} 680,150`} fill={`url(#${id})`} />
         )}
-        {view === "line" ? (
-          <polyline
-            className="chart-line"
-            pathLength="1"
-            points={line}
-            fill="none"
-            stroke="var(--accent)"
-            strokeWidth="2.5"
-          />
-        ) : (
-          <g className="chart-columns" key="columns">
-            {data.map((d, i) => (
-              <rect
-                key={d.date}
-                x={x(i) - Math.min(8, 260 / data.length)}
-                y={y(d.value)}
-                width={Math.min(16, 520 / data.length)}
-                height={150 - y(d.value)}
-                rx="2"
-                fill="var(--accent)"
-                opacity={index === i ? 1 : 0.65}
-              >
-                <title>
-                  {d.date}: {format(d.value)} {label}
-                </title>
-              </rect>
-            ))}
-          </g>
-        )}
+        <polyline
+          className="chart-line"
+          pathLength="1"
+          points={line}
+          fill="none"
+          stroke="var(--accent)"
+          strokeWidth="2.5"
+        />
         {data.map((d, i) => (
           <circle
             key={i}
             cx={x(i)}
             cy={y(d.value)}
-            r={view === "columns" ? 0 : index === i ? 5 : 2.5}
+            r={index === i ? 5 : 2.5}
             fill="var(--accent)"
           >
             <title>
@@ -248,66 +202,6 @@ export function Timeline({
           </table>
         </div>
       </details>
-    </div>
-  );
-}
-
-export function OutcomeDistribution({
-  data,
-}: {
-  data: Record<string, number>;
-}) {
-  const items = Object.entries(data).sort(([a], [b]) => a.localeCompare(b));
-  const total = items.reduce((sum, [, value]) => sum + value, 0);
-  const tones: Record<string, string> = {
-    completed: "var(--green)",
-    failed: "var(--orange)",
-    cancelled: "var(--muted)",
-    running: "var(--blue)",
-    queued: "var(--cyan)",
-  };
-  if (!total) return <p className="muted">{t("No recorded jobs yet.")}</p>;
-  return (
-    <div className="outcome-chart">
-      <p>
-        <strong>{total.toLocaleString(getLocale())}</strong>
-        {t(" recorded jobs")}
-      </p>
-      <div
-        className="outcome-track"
-        role="img"
-        aria-label={t("Job outcomes: {value0}", {
-          value0: items.map(([name, value]) => `${name} ${value}`).join(", "),
-        })}
-      >
-        {items.map(([name, value]) => (
-          <span
-            key={name}
-            style={{
-              width: `${(value / total) * 100}%`,
-              background: tones[name] || "var(--violet)",
-            }}
-            title={t("{value0}: {value1}", { value0: name, value1: value })}
-          />
-        ))}
-      </div>
-      <dl className="outcome-legend">
-        {items.map(([name, value]) => (
-          <div key={name}>
-            <dt>
-              <span
-                className="legend-dot"
-                style={{ background: tones[name] || "var(--violet)" }}
-              />
-              {name.replaceAll("_", " ")}
-            </dt>
-            <dd>
-              <strong>{value.toLocaleString(getLocale())}</strong>
-              <span>{formatShare(value, total)}</span>
-            </dd>
-          </div>
-        ))}
-      </dl>
     </div>
   );
 }

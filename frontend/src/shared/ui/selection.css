@@ -14,7 +14,7 @@
 }
 .selection-summary {
   color: var(--accent);
-  font-size: 12px;
+  font-size: 14px;
 }
 .selection-summary .icon-button {
   margin-left: auto;
@@ -25,7 +25,7 @@
 }
 .selection-actions .button {
   padding: 9px 12px;
-  font-size: 11px;
+  font-size: 13px;
 }
 .selection-check {
   position: absolute;
@@ -75,7 +75,7 @@
 .selection-hint {
   display: block;
   margin-top: 10px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
 }
 .project-card.is-selected,
@@ -90,7 +90,7 @@
 .bulk-delete > p {
   color: var(--muted);
   line-height: 1.8;
-  font-size: 12px;
+  font-size: 14px;
 }
 .bulk-review-list {
   margin: 0;
@@ -108,7 +108,7 @@
   gap: 6px;
 }
 .bulk-review-list strong {
-  font-size: 12px;
+  font-size: 14px;
   overflow-wrap: anywhere;
 }
 .bulk-review-list small {
@@ -118,52 +118,12 @@
 }
 .bulk-feedback {
   margin: 14px 0;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.7;
   color: var(--text-secondary);
 }
 .bulk-feedback.error-inline {
   color: var(--accent);
-}
-.collection-tools {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 16px;
-}
-.collection-tools > .search-field {
-  flex: 1 1 180px;
-}
-.collection-tools > .servus-select {
-  flex: 0 1 175px;
-}
-.collection-tools > .button {
-  white-space: nowrap;
-}
-.project-toolbar {
-  flex-wrap: wrap;
-}
-.project-toolbar > .search-field {
-  flex: 1 1 200px;
-}
-.project-toolbar > .servus-select {
-  width: 165px;
-}
-.archived-page-banner {
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 16px;
-  margin: 0 0 20px;
-  display: flex;
-  gap: 15px;
-  align-items: center;
-  flex-wrap: wrap;
-  color: var(--muted);
-  font-size: 12px;
-}
-.workspace-tools {
-  margin-top: 24px;
 }
 @media (max-width: 650px) {
   .selection-bar {
@@ -173,16 +133,9 @@
     gap: 9px;
   }
   .selection-summary .text-button {
-    font-size: 11px;
+    font-size: 13px;
   }
   .selection-actions .button {
     flex: 1 1 auto;
-  }
-  .project-toolbar > .servus-select {
-    flex: 1;
-    min-width: 140px;
-  }
-  .collection-tools > .search-field {
-    flex-basis: 100%;
   }
 }

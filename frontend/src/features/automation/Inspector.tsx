@@ -4,7 +4,7 @@ import {
   contextDefaults,
 } from "../../shared/model/ContextSettings";
 import type { Edge } from "@xyflow/react";
-import { ArrowRight, Trash2, X } from "lucide-react";
+import { ArrowRight, MousePointerClick, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import type { Model, Project } from "../../shared/api/types";
 import { Select } from "../../shared/ui/Select";
@@ -43,18 +43,9 @@ export function Inspector({
   if (!node)
     return (
       <aside className="flow-inspector inspector-empty">
-        <ArrowRight size={26} />
-        <h3>{t("Make it your own")}</h3>
-        <p>
-          {t(
-            "Select a step to edit it. Drag between the dots to connect steps, or use the connection picker here.",
-          )}
-        </p>
-        <p className="field-hint">
-          {t(
-            "Arrows carry models, prompts, or images. Only matching steps can connect.",
-          )}
-        </p>
+        <MousePointerClick size={28} />
+        <h3>{t("Press a step to change it")}</h3>
+        <p>{t("Drag from one dot to another to connect two steps.")}</p>
       </aside>
     );
   const { kind, config: c } = node.data;
@@ -78,7 +69,7 @@ export function Inspector({
   return (
     <aside className="flow-inspector">
       <div className="inspector-heading">
-        <span className="eyebrow">{t("STEP SETTINGS")}</span>
+        <h3>{info.title}</h3>
         <button
           className="icon-button"
           aria-label={t("Remove selected step")}
@@ -87,7 +78,6 @@ export function Inspector({
           <Trash2 size={16} />
         </button>
       </div>
-      <h3>{info.title}</h3>
       <p className="field-hint">{info.description}</p>
       <div className="inspector-fields">
         {(kind === "agent" || kind === "workspace") && (
@@ -99,7 +89,7 @@ export function Inspector({
               {t("Models")}
               <Select
                 multiple
-                aria-label={t("Workflow models")}
+                aria-label={t("Automation models")}
                 placeholder={t("All installed models")}
                 value={Array.isArray(c.ids) ? c.ids : []}
                 onValueChange={(nextValue) => update("ids", nextValue)}
@@ -306,7 +296,7 @@ export function Inspector({
             </label>
             {!textModels.length && (
               <p className="field-hint">
-                {t("Import a chat model from Chat or Models → Database first.")}
+                {t("Get a chat model on the Models page first.")}
               </p>
             )}
             <label>

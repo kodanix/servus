@@ -20,7 +20,7 @@ class WorkflowEnvironments:
         binding = previous.get("environment_binding")
         if binding and not record["dedicated_environment"]:
             raise UserError(
-                "This workflow owns a private workspace. Duplicate it to change its isolation policy."
+                "This automation owns a private workspace. Duplicate it to change its isolation policy."
             )
         if not record["dedicated_environment"]:
             return record
@@ -28,7 +28,7 @@ class WorkflowEnvironments:
             n["config"].get("project_id") for n in record["nodes"] if n["kind"] in PROJECT_NODES
         } - {None, ""}
         if len(project_ids) > 1:
-            raise UserError("A private workflow must use one project for all its outputs.")
+            raise UserError("A private automation must use one project for all its outputs.")
         if binding:
             workspace = self.sandboxes.get(binding["workspace_id"])
             if (
@@ -36,11 +36,11 @@ class WorkflowEnvironments:
                 or workspace["project_id"] != binding["project_id"]
             ):
                 raise UserError(
-                    "The workflow workspace ownership does not match. Restore its project or create a new workflow."
+                    "The automation workspace ownership does not match. Restore its project or create a new automation."
                 )
             if project_ids and project_ids != {binding["project_id"]}:
                 raise UserError(
-                    "This workflow is bound to its project. Duplicate it to choose another project."
+                    "This automation is bound to its project. Duplicate it to choose another project."
                 )
         else:
             project = (
@@ -65,7 +65,7 @@ class WorkflowEnvironments:
                     "",
                     binding["workspace_id"],
                 }:
-                    raise UserError("Code and agent steps must use this workflow's private workspace.")
+                    raise UserError("Code and agent steps must use this automation's private workspace.")
                 config["workspace_id"] = binding["workspace_id"]
         record["environment_binding"] = binding
         return record
@@ -75,7 +75,7 @@ class WorkflowEnvironments:
         if not binding:
             return {
                 "mode": "legacy",
-                "message": "Save with a dedicated environment to isolate this workflow.",
+                "message": "Save with a dedicated environment to isolate this automation.",
             }
         workspace = self.sandboxes.get(binding["workspace_id"])
         project = self.sandboxes.project(binding["project_id"])

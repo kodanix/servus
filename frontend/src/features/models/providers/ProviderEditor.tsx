@@ -23,13 +23,9 @@ export function ProviderEditor({
   onClose,
   onSaved,
 }: Props) {
-  const [name, setName] = useState(connection?.name || "OpenAI");
-  const [kind, setKind] = useState<"openai" | "compatible">(
-    connection?.kind || "openai",
-  );
-  const [endpoint, setEndpoint] = useState(
-    connection?.endpoint || "https://api.openai.com/v1",
-  );
+  const [name, setName] = useState(connection?.name || "");
+  const kind = connection?.kind || "compatible";
+  const [endpoint, setEndpoint] = useState(connection?.endpoint || "");
   const [local, setLocal] = useState(connection?.local_endpoint || false);
   const [key, setKey] = useState("");
   const [storage, setStorage] = useState(systemVault ? "system" : "session");
@@ -76,7 +72,7 @@ export function ProviderEditor({
   }
   return (
     <Modal
-      title={configured ? t("Choose API models") : t("Add API connection")}
+      title={configured ? t("Choose models") : t("Connect another service")}
       onClose={() => !busy && onClose()}
     >
       <form
@@ -86,15 +82,6 @@ export function ProviderEditor({
           void save();
         }}
       >
-        <p className="field-hint">
-          {configured
-            ? t(
-                "Add the models you want in Chat. Model IDs and capabilities depend on your provider account.",
-              )
-            : t(
-                "Connect your own account. Local models remain available without an API key.",
-              )}
-        </p>
         <label>
           {t("Connection name")}
           <input
@@ -108,53 +95,24 @@ export function ProviderEditor({
         {!configured && (
           <>
             <label>
-              {t("Provider")}
-              <Select
-                aria-label={t("API provider")}
-                value={kind}
-                onValueChange={(value) => {
-                  setKind(value as typeof kind);
-                  setName(
-                    value === "openai" ? "OpenAI" : t("My API connection"),
-                  );
-                  setEndpoint(
-                    value === "openai" ? "https://api.openai.com/v1" : "",
-                  );
-                  setLocal(false);
-                }}
-              >
-                <option value="openai">{t("OpenAI")}</option>
-                <option value="compatible">{t("OpenAI-compatible API")}</option>
-              </Select>
+              {t("API base address")}
+              <input
+                aria-label={t("API base address")}
+                type="url"
+                required
+                placeholder="https://your-provider.example/v1"
+                value={endpoint}
+                onChange={(e) => setEndpoint(e.target.value)}
+              />
             </label>
-            {kind === "compatible" && (
-              <>
-                <label>
-                  {t("API base address")}
-                  <input
-                    aria-label={t("API base address")}
-                    type="url"
-                    required
-                    placeholder="https://your-provider.example/v1"
-                    value={endpoint}
-                    onChange={(e) => setEndpoint(e.target.value)}
-                  />
-                </label>
-                <label className="provider-check">
-                  <input
-                    type="checkbox"
-                    checked={local}
-                    onChange={(e) => setLocal(e.target.checked)}
-                  />
-                  {t("Local server on this computer (127.0.0.1 or ::1)")}
-                </label>
-                <p className="field-hint">
-                  {t(
-                    "Compatible connections use the Chat Completions protocol. Only supported models and parameters will work.",
-                  )}
-                </p>
-              </>
-            )}
+            <label className="provider-check">
+              <input
+                type="checkbox"
+                checked={local}
+                onChange={(e) => setLocal(e.target.checked)}
+              />
+              {t("It runs on this computer (127.0.0.1)")}
+            </label>
             <label>
               {t("API key")}
               <input
@@ -202,7 +160,7 @@ export function ProviderEditor({
                   value={modelId}
                   onValueChange={setModelId}
                   suggestions={connection.verified_models || []}
-                  triggerLabel="Show available API models"
+                  triggerLabel={t("Show available models")}
                   emptyLabel={t("Paste the exact model ID from your provider.")}
                   placeholder={t("Choose or paste a model ID")}
                 />
@@ -305,7 +263,7 @@ export function ProviderEditor({
                         patchModel(index, { tools: e.target.checked })
                       }
                     />
-                    {t("Supports tool calls (needed for Assistant mode)")}
+                    {t("Can use tools, such as search and files")}
                   </label>
                   <label className="provider-check">
                     <input
@@ -315,7 +273,7 @@ export function ProviderEditor({
                         patchModel(index, { temperature: e.target.checked })
                       }
                     />
-                    {t("Supports the creativity / temperature parameter")}
+                    {t("Lets you set creativity")}
                   </label>
                   <div className="provider-field-grid">
                     <label>

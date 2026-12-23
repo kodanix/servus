@@ -57,10 +57,10 @@ export function WorkflowEnvironment({
         <p>
           {enabled
             ? t(
-                "This workflow owns a separate code workspace and saves runs in its project. Containers use bounded CPU and memory, without host mounts or network access.",
+                "This automation owns a separate code workspace and saves runs in its project. Containers use bounded CPU and memory, without host mounts or network access.",
               )
             : t(
-                "Enable a dedicated environment to give this workflow its own code workspace. Existing workspace files are not copied.",
+                "Enable a dedicated environment to give this automation its own code workspace. Existing workspace files are not copied.",
               )}
         </p>
         {enabled && (

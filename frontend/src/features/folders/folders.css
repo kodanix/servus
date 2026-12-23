@@ -24,12 +24,12 @@
 }
 .folder-request code,
 .shared-folders code {
-  font-size: 12px;
+  font-size: 14px;
   overflow-wrap: anywhere;
 }
 .folder-request p {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
 }
 .folder-request-actions {
   display: flex;
@@ -40,11 +40,6 @@
 .shared-folders {
   display: grid;
   gap: 8px;
-  padding: 12px 0;
-}
-.shared-folders h3 {
-  margin: 0;
-  font-size: 14px;
 }
 .shared-folders ul {
   display: grid;
@@ -67,7 +62,7 @@
   min-width: 0;
 }
 .shared-folders li em {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text-secondary);
 }
 .shared-folders > .button {

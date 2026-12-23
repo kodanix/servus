@@ -70,7 +70,7 @@ def _pairs(pairs):
 
 def _json(data):
     if len(data) > MAX_JSON:
-        raise UserError("Workflow JSON must be smaller than 2 MiB.")
+        raise UserError("Automation JSON must be smaller than 2 MiB.")
     try:
         value = json.loads(
             data, object_pairs_hook=_pairs, parse_constant=lambda _: (_ for _ in ()).throw(ValueError())
@@ -78,7 +78,7 @@ def _json(data):
         _bounded(value)
         return value
     except (ValueError, UnicodeError, RecursionError) as exc:
-        raise UserError("Choose a valid workflow JSON file with unique field names.") from exc
+        raise UserError("Choose a valid automation JSON file with unique field names.") from exc
 
 
 def _bounded(value, depth=0):
@@ -114,7 +114,7 @@ def validate_package(value):
         _bounded(value)
         package = Package.model_validate(value).model_dump(mode="json", exclude_none=True)
     except (ValidationError, ValueError, RecursionError) as exc:
-        raise UserError("This workflow package has an unsupported version or invalid fields.") from exc
+        raise UserError("This automation package has an unsupported version or invalid fields.") from exc
     dependencies = package["dependencies"]
     if any(not re.fullmatch(r"[a-zA-Z][a-zA-Z0-9_-]*\.[a-zA-Z0-9_.-]+", key) for key in package["metadata"]):
         raise UserError("Optional metadata keys must be namespaced, such as example.notes.")
@@ -146,7 +146,7 @@ def validate_package(value):
             safe_name(file["name"])
     if package["resolution"] == "locked":
         if "lock" not in package or package["lock"]["dependencies"] != dependencies:
-            raise UserError("The immutable dependency lock does not match the workflow requirements.")
+            raise UserError("The immutable dependency lock does not match the automation requirements.")
     elif "lock" in package:
         raise UserError("An unlocked recipe cannot claim a resolved lock.")
     files = package.get("lock", {}).get("files", [])
@@ -216,12 +216,12 @@ def validate_package(value):
     if workflow.get("schema_version", 1) not in {1, 2}:
         raise UserError("This graph version needs a newer Servus release.")
     if not isinstance(workflow.get("nodes"), list) or not 1 <= len(workflow["nodes"]) <= 20:
-        raise UserError("A workflow needs 1–20 steps.")
+        raise UserError("An automation needs 1–20 steps.")
     if not isinstance(workflow.get("edges"), list) or len(workflow["edges"]) > 40:
-        raise UserError("A workflow supports at most 40 arrows.")
+        raise UserError("An automation supports at most 40 arrows.")
     for node in workflow["nodes"]:
         if not isinstance(node, dict):
-            raise UserError("A workflow step must be an object.")
+            raise UserError("An automation step must be an object.")
         config = node.get("config", {})
         if not isinstance(config, dict):
             raise UserError("A step has invalid settings.")
@@ -232,7 +232,7 @@ def validate_package(value):
         _definition_safety(config)
         for key in ("model_ref", "lora_ref", "project_ref", "workspace_ref", "agent_ref"):
             if key in config and (not isinstance(config[key], str) or config[key] not in logical_ids):
-                raise UserError("A workflow step refers to an undeclared resource.")
+                raise UserError("An automation step refers to an undeclared resource.")
         if "model_refs" in config and (
             not isinstance(config["model_refs"], list)
             or any(not isinstance(ref, str) or ref not in logical_ids for ref in config["model_refs"])
@@ -243,14 +243,14 @@ def validate_package(value):
 
 def decode_package(data):
     if len(data) > MAX_UPLOAD:
-        raise UserError("Choose a workflow file smaller than 16 MiB. Weight bundles are not supported yet.")
+        raise UserError("Choose an automation file smaller than 16 MiB. Weight bundles are not supported yet.")
     if not data.startswith(b"PK"):
         value = _json(data)
         if isinstance(value, dict) and value.get("format") != "servus-workflow":
             return value, {}  # Legacy JSON is separately validated by Workflow.
         package = validate_package(value)
         if package.get("lock", {}).get("files"):
-            raise UserError("This workflow includes files. Import its .servusflow bundle instead.")
+            raise UserError("This automation includes files. Import its .servusflow bundle instead.")
         return package, {}
     try:
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
@@ -280,7 +280,7 @@ def decode_package(data):
                 files[name] = value
                 names.add(name.casefold())
     except (zipfile.BadZipFile, RuntimeError, OSError, EOFError) as exc:
-        raise UserError("The workflow bundle is damaged or unsupported.") from exc
+        raise UserError("The automation bundle is damaged or unsupported.") from exc
     if "manifest.json" not in files:
         raise UserError("This bundle has no manifest.json.")
     package = validate_package(_json(files.pop("manifest.json")))

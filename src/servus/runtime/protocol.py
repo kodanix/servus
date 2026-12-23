@@ -9,12 +9,12 @@ from typing import Any, Literal, NamedTuple
 
 from servus.core.config import UserError
 
-Command = Literal["load", "reply", "decide", "generate", "fit", "ping", "hardware-benchmark"]
+Command = Literal["load", "reply", "converse", "generate", "fit", "ping", "hardware-benchmark"]
 Event = Literal["progress", "state", "text", "training", "result", "cancelled", "error"]
 ARGUMENT_COUNTS = {
     "load": 2,
     "reply": 3,
-    "decide": 2,
+    "converse": 3,
     "generate": 2,
     "fit": 4,
     "ping": 0,

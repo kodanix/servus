@@ -279,3 +279,17 @@ def test_trained_lora_rejects_a_different_base_before_loading(app, training_data
         engine.generate(
             training_data[0]["id"], GenerateRequest(model_id="base", lora_id="wrong", prompt="test"), None
         )
+
+
+def test_desktop_app_offers_training_before_its_libraries_are_downloaded(monkeypatch):
+    from servus.modules.training import service
+
+    found = lambda module: None if module == "torch" else object()  # noqa: E731
+    monkeypatch.setattr(service.importlib.util, "find_spec", found)
+    monkeypatch.setattr(service, "device_info", lambda: ("NVIDIA GeForce RTX 4070", 12.0))
+    monkeypatch.delenv("SERVUS_MANAGED_RUNTIME", raising=False)
+    assert not service.capabilities()["ready"]
+    monkeypatch.setenv("SERVUS_MANAGED_RUNTIME", "1")
+    assert service.capabilities()["ready"]
+    monkeypatch.setattr(service, "device_info", lambda: ("CPU", None))
+    assert service.capabilities()["reason"] == service.NEEDS_GPU

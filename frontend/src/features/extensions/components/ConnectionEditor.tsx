@@ -7,6 +7,7 @@ import { Select } from "../../../shared/ui/Select";
 
 import { RefreshCw, Save } from "lucide-react";
 import { api } from "../../../shared/api/client";
+import { SwitchRow } from "../../../shared/ui/SettingRow";
 import { Modal } from "../../../shared/ui/Modal";
 import type { Connection } from "../types";
 import { connectionBody, toggle } from "../types";
@@ -46,9 +47,7 @@ export function ConnectionEditor({
     <>
       {connection && (
         <Modal
-          title={
-            connection.id ? t("Configure MCP server") : t("Add MCP server")
-          }
+          title={connection.id ? t("Change connection") : t("New connection")}
           onClose={() => !busy && setConnection(null)}
           wide
         >
@@ -64,7 +63,7 @@ export function ConnectionEditor({
                   connection.id ? "PUT" : "POST",
                 );
                 setConnection(saved);
-                setNotice(t("MCP configuration saved."));
+                setNotice(t("Connection saved."));
               });
             }}
           >
@@ -81,9 +80,9 @@ export function ConnectionEditor({
                 />
               </label>
               <label>
-                {t("Transport")}
+                {t("How to reach it")}
                 <Select
-                  aria-label={t("Transport")}
+                  aria-label={t("How to reach it")}
                   value={connection.transport}
                   onValueChange={(nextValue) =>
                     setConnection({
@@ -96,10 +95,12 @@ export function ConnectionEditor({
                     })
                   }
                 >
-                  <option value="http">{t("Streamable HTTP")}</option>
-                  <option value="stdio">{t("Local command · stdio")}</option>
+                  <option value="http">{t("By address (URL)")}</option>
+                  <option value="stdio">
+                    {t("Start a program on this computer")}
+                  </option>
                   <option value="sandbox">
-                    {t("Isolated workspace · stdio")}
+                    {t("Start a program in a project")}
                   </option>
                 </Select>
               </label>
@@ -114,16 +115,10 @@ export function ConnectionEditor({
                 }
               />
             </label>
-            <OrganizationFields
-              key={connection.id || "new"}
-              item={connection}
-              groups={groups.filter((g) => g !== "Ungrouped")}
-              onChange={(change) => setConnection({ ...connection, ...change })}
-            />
             {connection.transport === "http" ? (
               <>
                 <label>
-                  {t("Server URL")}
+                  {t("Address")}
                   <input
                     aria-label={t("MCP server URL")}
                     required
@@ -139,7 +134,7 @@ export function ConnectionEditor({
                   />
                 </label>
                 <label>
-                  {t("Token environment variable (optional)")}
+                  {t("Name of the variable with the key (optional)")}
                   <input
                     placeholder={t("MY_MCP_TOKEN")}
                     value={connection.token_env}
@@ -193,7 +188,7 @@ export function ConnectionEditor({
                   </label>
                 )}
                 <label>
-                  {t("Executable")}
+                  {t("Program")}
                   <input
                     aria-label={t("MCP executable")}
                     required
@@ -214,7 +209,7 @@ export function ConnectionEditor({
                   />
                 </label>
                 <label>
-                  {t("Arguments · one per line")}
+                  {t("Extra words for the program, one per line")}
                   <textarea
                     aria-label={t("MCP command arguments")}
                     value={connection.args.join("\n")}
@@ -230,7 +225,7 @@ export function ConnectionEditor({
                 </label>
                 {connection.transport !== "sandbox" && (
                   <label>
-                    {t("Working directory (optional)")}
+                    {t("Folder to start in (optional)")}
                     <input
                       value={connection.cwd || ""}
                       onChange={(e) =>
@@ -249,17 +244,8 @@ export function ConnectionEditor({
                 </p>
               </>
             )}
-            <ModelBindings
-              models={(catalog?.models || []).filter(
-                (m) => m.type === "text_model" || m.type === "provider",
-              )}
-              value={connection.model_ids}
-              onChange={(ids) =>
-                setConnection({ ...connection, model_ids: ids })
-              }
-            />
             <div className="tool-discovery-heading">
-              <h3>{t("Allowed tools")}</h3>
+              <h3>{t("What Servus may do with it")}</h3>
               <button
                 type="button"
                 className="button secondary"
@@ -281,12 +267,12 @@ export function ConnectionEditor({
                 }
               >
                 <RefreshCw size={15} />
-                {t("Discover tools")}
+                {t("Look what it can do")}
               </button>
             </div>
             {!connection.id && (
               <p className="field-hint">
-                {t("Save the connection first, then discover its tools.")}
+                {t("Save first. Then Servus looks what it can do.")}
               </p>
             )}
             <div className="external-tools">
@@ -297,7 +283,7 @@ export function ConnectionEditor({
                     <small>
                       {tool.annotations?.readOnlyHint
                         ? t("Read only")
-                        : t("Can change data")}
+                        : t("Can make changes")}
                     </small>
                   </summary>
                   <p>{tool.description}</p>
@@ -316,7 +302,7 @@ export function ConnectionEditor({
                           })
                         }
                       />
-                      {t("Allow this tool")}
+                      {t("Allow")}
                     </label>
                     <label className="check-label">
                       <input
@@ -334,26 +320,45 @@ export function ConnectionEditor({
                           })
                         }
                       />
-                      {t("Ask before running")}
+                      {t("Ask me every time")}
                     </label>
                   </div>
                   <pre>{JSON.stringify(tool.inputSchema, null, 2)}</pre>
                 </details>
               ))}
             </div>
-            <label className="check-label">
-              <input
-                type="checkbox"
-                checked={connection.enabled}
-                onChange={(e) =>
-                  setConnection({ ...connection, enabled: e.target.checked })
-                }
-              />
-              {t("Enable allowed tools for assigned models")}
-            </label>
-            <details className="readable-config">
-              <summary>{t("Human-readable configuration")}</summary>
-              <pre>{JSON.stringify(connectionBody(connection), null, 2)}</pre>
+            <SwitchRow
+              title={t("Use this connection")}
+              checked={connection.enabled}
+              onChange={(enabled) => setConnection({ ...connection, enabled })}
+            />
+            <details className="extension-more">
+              <summary>{t("More options")}</summary>
+              <div className="extension-form">
+                <ModelBindings
+                  models={(catalog?.models || []).filter(
+                    (m) => m.type === "text_model" || m.type === "provider",
+                  )}
+                  value={connection.model_ids}
+                  onChange={(ids) =>
+                    setConnection({ ...connection, model_ids: ids })
+                  }
+                />
+                <OrganizationFields
+                  key={connection.id || "new"}
+                  item={connection}
+                  groups={groups.filter((g) => g !== "Ungrouped")}
+                  onChange={(change) =>
+                    setConnection({ ...connection, ...change })
+                  }
+                />
+                <details className="readable-config">
+                  <summary>{t("Technical details")}</summary>
+                  <pre>
+                    {JSON.stringify(connectionBody(connection), null, 2)}
+                  </pre>
+                </details>
+              </div>
             </details>
             {error && (
               <p className="error-inline" role="alert">
@@ -371,7 +376,7 @@ export function ConnectionEditor({
               </button>
               <button className="button primary" disabled={busy}>
                 <Save size={15} />
-                {t("Save connection")}
+                {t("Save")}
               </button>
             </div>
           </form>

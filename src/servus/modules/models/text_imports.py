@@ -1,7 +1,6 @@
 """Import complete, built-in Transformers chat models without remote Python code."""
 
 import json
-import shutil
 from pathlib import Path, PurePosixPath
 
 from huggingface_hub import HfApi, hf_hub_download
@@ -10,6 +9,7 @@ from huggingface_hub.errors import HfHubHTTPError
 from servus.core.config import UserError
 from servus.core.identity import now, uid
 from servus.core.ports import Catalogue, ModelDownloader
+from servus.infrastructure.huggingface.downloads import require_space
 from servus.infrastructure.huggingface.source import parse_source
 from servus.modules.models import gguf
 
@@ -325,18 +325,7 @@ class TextModels:
             self.ensure_gguf_runtime(context)
         folder = self.root / (info["id"].replace("/", "--") + "--" + info["revision"][:12])
         folder.mkdir(exist_ok=True)
-        needed = sum(
-            max(
-                0,
-                info["file_sizes"][name]
-                - ((folder / name).stat().st_size if (folder / name).is_file() else 0),
-            )
-            for name in info["files"]
-        )
-        if shutil.disk_usage(folder).free < needed + 1024**3:
-            raise UserError(
-                "Not enough disk space for this model. Keep at least 1 GB free after the download."
-            )
+        require_space(folder, info["files"], info["file_sizes"])
         self.downloader.download(
             info["id"], info["revision"], info["files"], info["file_sizes"], folder, request.token, context
         )

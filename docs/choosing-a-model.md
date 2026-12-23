@@ -12,7 +12,7 @@ replies.
 
 ## The models Servus offers
 
-Open **Models → Chat models**. Every model in this list is free, needs no
+Open **Models → Chat**. Every model in this list is free, needs no
 account and has been tested with Servus. Each one downloads with a single
 click, and the one marked **Best for your computer** is the smartest that runs
 well on it.
@@ -78,7 +78,7 @@ the processor, so choose a model marked **Runs well on this computer**.
 
 - **Replies feel slow?** Switch to a smaller model.
 - **Answers are too simple or wrong?** Try the next bigger model.
-- **Laptop gets hot or everything else slows down?** Open **Settings → System
+- **Laptop gets hot or everything else slows down?** Open **Settings →
   usage** and choose **Low**, or use a smaller model.
 - **Short on disk space?** Models are the largest files Servus stores. Check
   the download size before adding one, and remove models you no longer use.
@@ -88,7 +88,7 @@ menu under the message box in **Chat**.
 
 ## Removing a model
 
-Open **Models → Chat models** and press **Remove** next to a model under **On
+Open **Models → Chat** and press **Remove** next to a model under **On
 this computer**. Servus tells you how much disk space you get back before
 anything is deleted. A removed model appears again under **Free models you can
 add**, so you can download it later if you change your mind.
@@ -102,7 +102,7 @@ list; Servus does not delete files it did not download.
 Thousands of free models are shared on [Hugging Face](https://huggingface.co/).
 Servus can use many of them:
 
-1. Open **Models → Chat models** and press **Add another model**.
+1. Open **Models** and press **Use my own model**.
 2. Paste the model's name or link, for example `Qwen/Qwen3-4B-GGUF`, and press
    **Inspect model**.
 3. Pick one file. If you are unsure, a file with `Q4_K_M` in its name is a
@@ -116,14 +116,14 @@ use **Local file or folder** in the same window.
 ## Using an online AI service instead
 
 If you have an account with a hosted AI provider, you can connect it under
-**Models → Providers** and choose it in Chat like any other model. Your messages
+**Models → Cloud AI** and choose it in Chat like any other model. Your messages
 in those chats are then sent to that provider. See
 [API providers](providers-workspaces.md).
 
 ## Image models
 
 Servus can also create pictures with Stable Diffusion and FLUX.1 models. These
-are added under **Models → Image models** and generally need a capable graphics
+are added under **Models → Pictures** and generally need a capable graphics
 card. See [Projects and templates](projects.md).
 
 ## Related guides

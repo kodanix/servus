@@ -1,5 +1,4 @@
 export type WorkspacePage =
-  | "activity"
   | "projects"
   | "studio"
   | "models"
@@ -8,4 +7,5 @@ export type WorkspacePage =
   | "text"
   | "insights"
   | "extensions"
-  | "tasks";
+  | "tasks"
+  | "files";

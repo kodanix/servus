@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from servus.core.config import UserError
-from servus.modules.assistant.session import parse_decision
+from servus.modules.assistant.session import spoken_call
 from servus.modules.assistant.tools import size_display
 from servus.modules.images.repository import ImageRepository
 
@@ -36,14 +36,23 @@ def finish(client, chat_id):
 
 
 class Decisions:
+    """A model that answers with prepared turns: a tool call, an answer, or raw text."""
+
     def __init__(self, *choices):
         self.choices = list(choices)
-        self.messages = []
+        self.messages, self.tools = [], []
 
-    def decide(self, model, messages, context):
+    def converse(self, model, messages, tools, context, on_update):
         self.messages.append(messages)
+        self.tools.append([tool["function"]["name"] for tool in tools])
         choice = self.choices.pop(0)
-        return choice if isinstance(choice, str) else json.dumps(choice)
+        if isinstance(choice, str):
+            return {"content": choice}
+        if "answer" in choice:
+            on_update(choice["answer"], {})
+            return {"content": choice["answer"]}
+        call = {"id": "", "name": choice["tool"], "arguments": json.dumps(choice["arguments"])}
+        return {"content": "", "tool_calls": [call]}
 
 
 def test_default_budget_can_finish_work_beyond_the_old_twelve_step_limit(client, app, monkeypatch):
@@ -60,7 +69,9 @@ def test_default_budget_can_finish_work_beyond_the_old_twelve_step_limit(client,
     result = finish(client, chat["id"])["messages"][-1]
     assert result["status"] == "completed" and result["finish_reason"] == "stop"
     assert len(result["actions"]) == 14
-    assert "32 decisions remain" in engine.messages[0][0]["content"]
+    # The instructions never change between steps, so the engine reads them only once.
+    assert len({json.dumps(messages[0]) for messages in engine.messages}) == 1
+    assert len({json.dumps(tools) for tools in engine.tools}) == 1
 
 
 @pytest.mark.parametrize(
@@ -82,7 +93,7 @@ def test_last_decision_summarizes_without_dispatching_an_extra_mutation(client, 
     assert result["status"] == "completed" and result["finish_reason"] == "step_limit"
     assert result["step_limit"] == 1 and result["content"]
     assert len(app.state.store.list("project")) == 1 and len(result["actions"]) == 1
-    assert "No tool calls remain" in engine.messages[-1][0]["content"]
+    assert engine.tools[-1] == [] and "step limit" in engine.messages[-1][-1]["content"]
     job = app.state.store.get("job", result["job_id"])
     assert job["payload"]["settings"]["assistant_max_steps"] == 1
     assert (
@@ -113,7 +124,7 @@ def test_assistant_limits_are_user_owned_validated_and_copied(client, app):
 
 def test_context_accounting_survives_child_job_and_chat_reload(client, app):
     class MeasuredDecision:
-        def decide(self, model, messages, context):
+        def converse(self, model, messages, tools, context, on_update):
             context.update(
                 5,
                 "Choosing",
@@ -127,7 +138,7 @@ def test_context_accounting_survives_child_job_and_chat_reload(client, app):
                     "context_sources": [],
                 },
             )
-            return '{"answer":"Budget fits."}'
+            return {"content": "Budget fits."}
 
     chat = create_chat(client, app, True)
     app.state.chats.assistant.engine = MeasuredDecision()
@@ -202,7 +213,8 @@ def test_enabling_assistant_removes_only_old_factory_capability_claim(client, ap
     assert result["messages"][-1]["actions"][0]["status"] == "completed"
     assert result["system_prompt"] == legacy  # Reading old instructions never rewrites user data.
     prompt = engine.messages[0][0]["content"]
-    assert "You are Servus, an AI agent" in prompt and DEFAULT_INSTRUCTIONS in prompt
+    # Factory instructions add nothing; only what the person wrote is sent along.
+    assert "You are Servus" in prompt and DEFAULT_INSTRUCTIONS not in prompt
     assert "You have no web access or tools" not in prompt
 
 
@@ -219,7 +231,8 @@ def test_assistant_receives_bound_workspace_id(client, app):
     client.post(f"/api/text/chats/{chat['id']}/messages", json={"content": "Which workspace is selected?"})
     result = finish(client, chat["id"])
     assert result["messages"][-1]["status"] == "completed"
-    assert f"USER-SELECTED ISOLATED WORKSPACE: {workspace['id']}" in engine.messages[0][0]["content"]
+    assert "workspace_run" in engine.tools[0]
+    assert f"A code workspace is connected: {workspace['id']}" in engine.messages[0][0]["content"]
 
 
 def test_assistant_waits_for_import_job_without_deadlocking_gpu_worker(client, app, monkeypatch):
@@ -253,7 +266,7 @@ def test_switching_off_stops_parent_and_child_without_later_actions(client, app)
     started = threading.Event()
 
     class Slow:
-        def decide(self, model, messages, context):
+        def converse(self, model, messages, tools, context, on_update):
             started.set()
             while not context.cancel.wait(0.01):
                 pass
@@ -364,9 +377,10 @@ def test_invalid_decisions_retry_without_executing_and_private_chats_stay_out(cl
     app.state.chats.persist(secret)
     chat = create_chat(client, app, True)
     engine = Decisions(
-        "not json",
+        "",
         {"tool": "create_project", "arguments": {"name": "Valid", "unknown": True}},
         {"answer": "Could not create it."},
+        {"answer": "It did not work: the name was refused."},
     )
     app.state.chats.assistant.engine = engine
     client.post(f"/api/text/chats/{chat['id']}/messages", json={"content": "Try an action"})
@@ -376,9 +390,75 @@ def test_invalid_decisions_retry_without_executing_and_private_chats_stay_out(cl
     assert "takes exactly these arguments: name (required)" in result["actions"][0]["error"]
     assert app.state.store.list("project") == []
     assert "SECRET-DO-NOT-INCLUDE" not in json.dumps(engine.messages)
-    for raw in ["[]", '{"tool":"x","arguments":{},"confirm":true}', '{"answer":4}']:
-        with pytest.raises(UserError):
-            parse_decision(raw)
+
+
+def test_a_tool_call_written_as_plain_text_still_runs(client, app):
+    known = {"list_library"}
+    call = '{"name": "list_library", "arguments": {"kind": "projects"}}'
+    for text in (call, f"```json\n{call}\n```", f"<tool_call>\n{call}\n</tool_call>"):
+        assert spoken_call(text, known)["name"] == "list_library"
+    for text in (
+        "Hello",
+        "{}",
+        "[]",
+        '{"name": "other", "arguments": {}}',
+        '{"name": "list_library"}',
+        "{bad",
+    ):
+        assert spoken_call(text, known) is None
+    chat = create_chat(client, app, True)
+    app.state.chats.assistant.engine = Decisions(call, {"answer": "You have none."})
+    client.post(f"/api/text/chats/{chat['id']}/messages", json={"content": "Which projects do I have?"})
+    result = finish(client, chat["id"])["messages"][-1]
+    assert result["content"] == "You have none." and result["actions"][0]["result"] == {"projects": []}
+
+
+def test_a_run_of_failures_ends_with_an_honest_answer_instead_of_an_error(client, app):
+    chat = create_chat(client, app, True)
+    engine = Decisions(
+        *[{"tool": "read_file", "arguments": {"name": f"missing-{n}.xlsx"}} for n in range(5)],
+        {"answer": "I could not find that file."},
+    )
+    app.state.chats.assistant.engine = engine
+    client.post(f"/api/text/chats/{chat['id']}/messages", json={"content": "Read my table"})
+    result = finish(client, chat["id"])["messages"][-1]
+    assert result["status"] == "completed" and result["content"] == "I could not find that file."
+    assert [action["status"] for action in result["actions"]] == ["failed"] * 5
+
+
+def test_follow_ups_see_what_was_made_before(client, app):
+    chat = create_chat(client, app, True)
+    engine = Decisions(
+        {
+            "tool": "create_spreadsheet",
+            "arguments": {
+                "name": "Budget",
+                "columns": ["What", "Cost"],
+                "rows": [["Rent", 500], ["Food", 300]],
+            },
+        },
+        {"answer": "Made it."},
+        {"tool": "edit_spreadsheet", "arguments": {"name": "budget", "cells": {"Food": 350}}},
+        {"answer": "Changed."},
+    )
+    app.state.chats.assistant.engine = engine
+    url = f"/api/text/chats/{chat['id']}/messages"
+    client.post(url, json={"content": "Make my budget"})
+    first = finish(client, chat["id"])["messages"][-1]
+    assert first["actions"][0]["result"]["file"]["name"] == "Budget.xlsx"
+    client.post(url, json={"content": "Food is 350"})
+    second = finish(client, chat["id"])["messages"][-1]
+    assert second["actions"][0]["result"]["now"][0]["rows"][2] == ["Food", "350"]
+    earlier = engine.messages[2]
+    assert [message["role"] for message in earlier] == [
+        "system",
+        "user",
+        "assistant",
+        "tool",
+        "assistant",
+        "user",
+    ]
+    assert "Budget.xlsx" in earlier[3]["content"]
 
 
 def mcp(client, token, method, params=None, extra=None):
@@ -454,3 +534,30 @@ def test_mcp_real_wire_auth_discovery_tools_resources_prompts_and_rotation(clien
     assert mcp(client, token, "tools/list").status_code == 401
     client.put("/api/assistant/mcp", json={"enabled": False})
     assert mcp(client, token, "tools/list").status_code == 403
+
+
+def test_a_model_that_only_claims_the_work_is_reminded_once(client, app):
+    chat = create_chat(client, app, True)
+    engine = Decisions(
+        {"answer": "I will remember that."},
+        {"tool": "remember", "arguments": {"fact": "The user is called Sam"}},
+        {"answer": "Noted, Sam."},
+    )
+    app.state.chats.assistant.engine = engine
+    client.post(f"/api/text/chats/{chat['id']}/messages", json={"content": "Remember that my name is Sam"})
+    result = finish(client, chat["id"])["messages"][-1]
+    assert result["content"] == "Noted, Sam." and result["actions"][0]["status"] == "completed"
+    assert "remember tool" in engine.messages[1][-1]["content"]
+
+
+def test_a_model_that_gives_up_after_a_failure_is_reminded_once(client, app):
+    chat = create_chat(client, app, True)
+    engine = Decisions(
+        {"tool": "calculate", "arguments": {"expression": "import os"}},
+        {"answer": "I will try again, please wait."},
+        {"answer": "I could not calculate that."},
+    )
+    app.state.chats.assistant.engine = engine
+    client.post(f"/api/text/chats/{chat['id']}/messages", json={"content": "Work this out"})
+    result = finish(client, chat["id"])["messages"][-1]
+    assert result["content"] == "I could not calculate that." and not engine.choices

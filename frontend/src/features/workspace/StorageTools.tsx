@@ -1,13 +1,8 @@
 import { getLocale, t } from "../../shared/i18n";
 
-import {
-  ArchiveRestore,
-  Copy,
-  DatabaseBackup,
-  FolderInput,
-  Trash2,
-} from "lucide-react";
+import { Copy, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
+import "./operations.css";
 import { api, errorMessage } from "../../shared/api/client";
 import { formatBytes as size } from "../../shared/lib/format";
 import { Modal } from "../../shared/ui/Modal";
@@ -42,6 +37,7 @@ type Preview = {
   note: string;
 };
 
+/** Backups, and moving the models to another drive. */
 export function StorageTools() {
   const [state, setState] = useState<State | null>(null),
     [error, setError] = useState(""),
@@ -78,11 +74,7 @@ export function StorageTools() {
     setBusy(true);
     try {
       await api(path, body);
-      setNotice(
-        t(
-          "Task started. Progress appears in the task banner. Finished backups and moves appear below.",
-        ),
-      );
+      setNotice(t("Started. It appears below when it is done."));
       setPreview(null);
       setCleanup(null);
     } catch (e) {
@@ -117,125 +109,115 @@ export function StorageTools() {
       {state?.maintenance && (
         <p className="ops-notice">
           {t(
-            "Storage maintenance is running. Editing is temporarily paused to keep files consistent.",
+            "Servus is copying files. You can change things again when it is done.",
           )}
         </p>
       )}
-      <div className="ops-grid">
-        <section className="ops-card">
-          <DatabaseBackup size={24} />
-          <h2>{t("Back up your workspace")}</h2>
-          <p>
-            {t(
-              "Keep projects, images, chats, profiles, settings and extension definitions in one portable ZIP.",
-            )}
-          </p>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              void run("/backups", {
-                destination: backupDir,
-                include_models: includeModels,
-              });
-            }}
-          >
-            <label>
-              {t("Backup folder")}
-              <div className="ops-path">
-                <input
-                  aria-label={t("Backup folder")}
-                  required
-                  value={backupDir}
-                  onChange={(e) => setBackupDir(e.target.value)}
-                  placeholder={t("D:\\Backups")}
-                />
-                <button
-                  type="button"
-                  className="button secondary"
-                  disabled={locked}
-                  onClick={() => void pick(setBackupDir)}
-                >
-                  {t("Browse")}
-                </button>
-              </div>
-            </label>
-            <label className="ops-check">
-              <input
-                type="checkbox"
-                checked={includeModels}
-                onChange={(e) => setIncludeModels(e.target.checked)}
-              />
-              {t("Include model weights")}
-            </label>
-            <p className="field-hint">
-              {t(
-                "Off by default. Without weights, restored models reference their existing locations. Training files inside projects are always included. Backups contain private chats and configuration.",
-              )}
-            </p>
-            <button className="button primary" disabled={locked}>
-              {t("Create backup")}
-            </button>
-          </form>
-        </section>
-        <section className="ops-card">
-          <ArchiveRestore size={24} />
-          <h2>{t("Restore a backup")}</h2>
-          <p>
-            {t(
-              "Restore into a new folder, verify every file, and rebuild saved paths. Your current workspace stays available.",
-            )}
-          </p>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              void run("/backups/restore", {
-                source: restoreSource,
-                destination: restoreDir,
-              });
-            }}
-          >
-            <label>
-              {t("Backup ZIP path")}
-              <input
-                aria-label={t("Backup ZIP path")}
-                required
-                value={restoreSource}
-                onChange={(e) => setRestoreSource(e.target.value)}
-              />
-            </label>
-            <label>
-              {t("New workspace folder")}
-              <input
-                aria-label={t("Restore folder")}
-                required
-                value={restoreDir}
-                onChange={(e) => setRestoreDir(e.target.value)}
-                placeholder={t("D:\\Servus-Restored")}
-              />
-            </label>
-            <p className="field-hint">
-              {t(
-                "The folder must not exist. When finished, use its Start-Restored-Servus launcher (.cmd on Windows, .sh on Linux). It opens the restored workspace with this Servus installation.",
-              )}
-            </p>
-            <button className="button secondary" disabled={locked}>
-              {t("Restore to new folder")}
-            </button>
-          </form>
-        </section>
-      </div>
       <section className="ops-card">
-        <FolderInput size={24} />
-        <h2>{t("Move the model library")}</h2>
+        <h4>{t("Make a backup")}</h4>
         <p>
           {t(
-            "Move managed image and text models together. Imports that reference your own external folders stay in place.",
+            "Saves your chats, projects, pictures and settings in one ZIP file.",
+          )}
+        </p>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void run("/backups", {
+              destination: backupDir,
+              include_models: includeModels,
+            });
+          }}
+        >
+          <label>
+            {t("Backup folder")}
+            <div className="ops-path">
+              <input
+                aria-label={t("Backup folder")}
+                required
+                value={backupDir}
+                onChange={(e) => setBackupDir(e.target.value)}
+                placeholder={t("D:\\Backups")}
+              />
+              <button
+                type="button"
+                className="button secondary"
+                disabled={locked}
+                onClick={() => void pick(setBackupDir)}
+              >
+                {t("Browse")}
+              </button>
+            </div>
+          </label>
+          <label className="ops-check">
+            <input
+              type="checkbox"
+              checked={includeModels}
+              onChange={(e) => setIncludeModels(e.target.checked)}
+            />
+            {t("Also save the models (very large)")}
+          </label>
+          <button className="button primary" disabled={locked}>
+            {t("Create backup")}
+          </button>
+        </form>
+      </section>
+      <section className="ops-card">
+        <h4>{t("Restore a backup")}</h4>
+        <p>
+          {t(
+            "Opens a backup in a new folder. What you have now stays untouched.",
+          )}
+        </p>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void run("/backups/restore", {
+              source: restoreSource,
+              destination: restoreDir,
+            });
+          }}
+        >
+          <label>
+            {t("Backup file")}
+            <input
+              aria-label={t("Backup file")}
+              required
+              value={restoreSource}
+              onChange={(e) => setRestoreSource(e.target.value)}
+            />
+          </label>
+          <label>
+            {t("New folder")}
+            <input
+              aria-label={t("Restore folder")}
+              required
+              value={restoreDir}
+              onChange={(e) => setRestoreDir(e.target.value)}
+              placeholder={t("D:\\Servus-Restored")}
+            />
+          </label>
+          <p className="field-hint">
+            {t(
+              "When it is done, open “Start-Restored-Servus” in the new folder.",
+            )}
+          </p>
+          <button className="button secondary" disabled={locked}>
+            {t("Restore")}
+          </button>
+        </form>
+      </section>
+      <section className="ops-card">
+        <h4>{t("Move your models to another drive")}</h4>
+        <p>
+          {t(
+            "Useful when this drive is getting full. Servus copies and checks everything before it switches.",
           )}
         </p>
         <dl className="ops-paths">
-          <dt>{t("Image models")}</dt>
+          <dt>{t("Picture models")}</dt>
           <dd>{state?.image_root}</dd>
-          <dt>{t("Text models")}</dt>
+          <dt>{t("Chat models")}</dt>
           <dd>{state?.text_root}</dd>
         </dl>
         <form
@@ -258,10 +240,10 @@ export function StorageTools() {
           }}
         >
           <label>
-            {t("New library folder")}
+            {t("New folder for models")}
             <input
               required
-              aria-label={t("New library folder")}
+              aria-label={t("New folder for models")}
               value={moveDir}
               onChange={(e) => setMoveDir(e.target.value)}
               placeholder={t("D:\\Servus-Models")}
@@ -298,28 +280,26 @@ export function StorageTools() {
           ))}
       </section>
       <section className="ops-card">
-        <h2>{t("Saved backups")}</h2>
-        {!state?.backups.length && <p>{t("No backups created yet.")}</p>}
+        <h4>{t("Your backups")}</h4>
+        {!state?.backups.length && <p>{t("No backups yet.")}</p>}
         {state?.backups.map((b) => (
           <div className="ops-history" key={b.id}>
             <div>
               <strong>
-                {new Date(b.created_at).toLocaleString(getLocale())} ·{" "}
-                {size(b.size_bytes)}
+                {new Date(b.created_at).toLocaleString(getLocale())}
               </strong>
               <small>{b.path}</small>
-              <span>
-                {b.include_models
-                  ? t("Includes model weights")
-                  : t("Existing model references")}
-              </span>
+              <small>
+                {size(b.size_bytes)}
+                {b.include_models && `, ${t("with models")}`}
+              </small>
             </div>
             <div className="ops-actions">
               <button
                 className="button secondary"
                 onClick={() => setRestoreSource(b.path)}
               >
-                {t("Use for restore")}
+                {t("Restore this")}
               </button>
               <button
                 className="icon-button"

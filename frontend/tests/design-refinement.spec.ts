@@ -2,6 +2,7 @@ import { chatResponse } from "./chat-helpers";
 import { readFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
 import { test, expect, type Page } from "./fixtures";
+import { goTo } from "./nav-helpers";
 import { chooseOption } from "./select-helper";
 
 const headers = { "X-Servus-Client": "1" };
@@ -14,6 +15,26 @@ async function start(page: Page, section = "projects") {
   await expect(
     page.getByRole("button", { name: "App settings", exact: true }),
   ).toBeVisible();
+}
+/** On a phone the settings are in the menu, which opens over the page. */
+async function settingsReachable(page: Page) {
+  const menu = page.getByRole("button", { name: "Open menu", exact: true });
+  const settings = page.getByRole("button", {
+    name: "App settings",
+    exact: true,
+  });
+  const drawer = await menu.isVisible();
+  if (drawer) {
+    await expect(settings).toBeHidden();
+    await menu.click();
+  }
+  await expect(settings).toBeInViewport({ ratio: 1 });
+  if (drawer) {
+    await page
+      .locator(".sidebar-backdrop")
+      .click({ position: { x: page.viewportSize()!.width - 5, y: 400 } });
+    await expect(settings).toBeHidden();
+  }
 }
 async function noOverflow(page: Page) {
   expect(
@@ -52,6 +73,8 @@ test("appearance persists, syncs between windows, follows the system only when s
   await page.getByRole("button", { name: "App settings", exact: true }).click();
   const other = await context.newPage();
   await other.goto("/");
+  // A window behind another one draws no frames, so its list never settles.
+  await page.bringToFront();
   await chooseOption(appearance, "dark");
   await expect(other.locator("html")).toHaveAttribute("data-theme", "dark");
   await chooseOption(appearance, "system");
@@ -86,9 +109,7 @@ test("projects scale with the window, appearance remains reachable, and project 
           (el) => getComputedStyle(el).gridTemplateColumns.split(" ").length,
         ),
     );
-    await expect(
-      page.getByRole("button", { name: "App settings", exact: true }),
-    ).toBeVisible();
+    await settingsReachable(page);
   }
   expect(counts[0]).toBeGreaterThan(counts[1]);
   expect(counts[1]).toBeGreaterThan(counts[2]);
@@ -124,36 +145,26 @@ for (const theme of ["dark", "light"]) {
     const failures: unknown[] = [];
     for (const name of [
       "Chat",
-      "Projects",
-      "Train",
-      "Automation",
+      "Create",
+      "Files",
       "Models",
-      "Insights",
-      "Extensions",
+      "Tasks",
+      "Automations",
+      "Train",
+      "Add-ons",
+      "Performance",
     ]) {
-      await page
-        .locator(".sidebar")
-        .getByRole("button", { name, exact: true })
-        .click();
+      await goTo(page, name);
       await expect(page.locator("main")).toBeVisible();
       if (name === "Chat")
         await expect(page.getByLabel("Message", { exact: true })).toBeVisible();
       else
         await expect(
-          page
-            .getByRole("heading", {
-              name:
-                (
-                  {
-                    Projects: "Your projects",
-                    Train: "Train your models",
-                    Models: "Your models",
-                    Automation: "Automation BETA",
-                  } as Record<string, string>
-                )[name] || name,
-              exact: true,
-            })
-            .first(),
+          page.getByRole("heading", {
+            level: 1,
+            name: name === "Create" ? "What do you want to make?" : name,
+            exact: true,
+          }),
         ).toBeVisible();
       const result = await new AxeBuilder({ page })
         .withRules([
@@ -175,9 +186,7 @@ for (const theme of ["dark", "light"]) {
       );
       await page.setViewportSize({ width: 390, height: 844 });
       await noOverflow(page);
-      await expect(
-        page.getByRole("button", { name: "App settings", exact: true }),
-      ).toBeVisible();
+      await settingsReachable(page);
       await page.setViewportSize({ width: 1440, height: 1000 });
     }
     expect(failures).toEqual([]);
@@ -308,7 +317,7 @@ test("code and full reply copy exactly, snippets download, and clipboard failure
   await noOverflow(page);
 });
 
-test("statistics have distinct icons, keyboard chart exploration, data tables, and reduced motion", async ({
+test("statistics have keyboard chart exploration, data tables, and reduced motion", async ({
   page,
 }) => {
   await page.route("**/api/insights/usage", (route) =>
@@ -334,52 +343,29 @@ test("statistics have distinct icons, keyboard chart exploration, data tables, a
   );
   await page.emulateMedia({ reducedMotion: "reduce" });
   await start(page, "insights");
-  await expect(page.locator(".stat-card .feature-icon")).toHaveCount(4);
-  const slider = page.getByRole("slider", { name: "Explore creations" });
+  const counts = page.locator(".made-counts > div");
+  await expect(counts).toHaveText(["Answers16", "Pictures19", "Chats5"]);
+  const slider = page.getByRole("slider", {
+    name: "Explore Answers and pictures per day",
+  });
   await slider.focus();
   await slider.press("Home");
-  await expect(slider).toHaveAttribute(
-    "aria-valuetext",
-    "2026-11-17: 3 creations",
-  );
-  await page.getByRole("button", { name: "Column chart", exact: true }).click();
-  await expect(page.locator(".chart-columns rect")).toHaveCount(2);
-  await expect(slider).toHaveAttribute(
-    "aria-valuetext",
-    "2026-11-17: 3 creations",
-  );
-  await expect(
-    page.getByRole("img", {
-      name: "Job outcomes: cancelled 1, completed 8, failed 1",
-      exact: true,
-    }),
-  ).toBeVisible();
-  await expect(page.locator(".outcome-legend")).toContainText("80%");
+  await expect(slider).toHaveAttribute("aria-valuetext", /^2026-11-17: 3 /);
+  await slider.press("ArrowRight");
+  await expect(slider).toHaveAttribute("aria-valuetext", /^2026-11-18: 6 /);
   await page.getByText("View data", { exact: true }).first().click();
   await expect(
-    page.getByRole("table", { name: "creations data" }),
+    page.getByRole("table", { name: "Answers and pictures per day data" }),
   ).toContainText("2026-11-17");
-  expect(
-    await page
-      .locator(".stat-value")
-      .first()
-      .evaluate((el) => getComputedStyle(el).animationName),
-  ).toBe("none");
+  const line = page.locator(".chart-line").first();
+  expect(await line.evaluate((el) => getComputedStyle(el).animationName)).toBe(
+    "none",
+  );
   await page.emulateMedia({ reducedMotion: "no-preference" });
   expect(
-    await page
-      .locator(".stat-value")
-      .first()
-      .evaluate((el) => getComputedStyle(el).animationDuration),
-  ).toBe("0.44s");
-  await page.getByRole("button", { name: "Line chart", exact: true }).click();
-  expect(
-    await page
-      .locator(".chart-line")
-      .first()
-      .evaluate((el) => getComputedStyle(el).animationDuration),
+    await line.evaluate((el) => getComputedStyle(el).animationDuration),
   ).toBe("0.6s");
-  await page.getByRole("button", { name: /^View storage:/ }).click();
+  await page.getByRole("tab", { name: "Storage", exact: true }).click();
   await expect(
     page.getByRole("tab", { name: "Storage", exact: true }),
   ).toHaveAttribute("aria-selected", "true");
@@ -440,6 +426,7 @@ test("model preparation stays compact, task details are optional, and cancellati
     .fill("I can write while loading");
   await page.setViewportSize({ width: 320, height: 844 });
   await noOverflow(page);
+  await page.getByRole("button", { name: "Open menu", exact: true }).click();
   await page
     .getByRole("button", { name: "Tasks in progress", exact: true })
     .click();

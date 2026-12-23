@@ -164,7 +164,7 @@ class Automations:
                 "This beta supports at most 40 generated images per run. Reduce prompts, image counts or branches."
             )
         if text_count > 40 or file_count > 80:
-            raise UserError("Keep a workflow to at most 40 text replies and 80 text files.")
+            raise UserError("Keep an automation to at most 40 text replies and 80 text files.")
         if len(projects) > 1:
             raise UserError("Use the same project in every generation and save step in this beta.")
         groups = {}
@@ -198,7 +198,7 @@ class Automations:
                 from servus.modules.chat.memory import model_limits
 
                 if config["context_window"] > model_limits(model)[0]:
-                    raise UserError("The workflow context exceeds this model's declared limit.")
+                    raise UserError("The automation context exceeds this model's declared limit.")
             return model
         if not config["model_id"]:
             raise UserError("Write with a model: choose an installed text model.")
@@ -283,7 +283,7 @@ class Automations:
         with self.jobs.lock:
             record = self.store.get("workflow", workflow_id)
             if record.get("archived"):
-                raise UserError("This workflow is archived. Create a new copy to run it.")
+                raise UserError("This automation is archived. Create a new copy to run it.")
             if self.validate_prepared:
                 self.validate_prepared(record)
             workflow = Workflow.model_validate(snapshot) if snapshot else self.definition(record)
@@ -319,7 +319,7 @@ class Automations:
                 "created_at": now(),
                 "status": "queued",
                 "progress": 0,
-                "message": "Waiting to start the workflow",
+                "message": "Waiting to start the automation",
                 "output_ids": [],
                 "model_ids": [],
                 "text_results": [],
@@ -375,7 +375,7 @@ class Automations:
             run = self._recover_child_checkpoints(run)
             workflow = self.store.get("workflow", run["workflow_id"])
             if workflow.get("archived"):
-                raise UserError("This workflow is archived.")
+                raise UserError("This automation is archived.")
             if self.validate_prepared:
                 self.validate_prepared(workflow)
             self.preview(Workflow.model_validate(run["workflow"]))
@@ -427,7 +427,7 @@ class Automations:
             external = child.get("lane") in {"provider", "container"}
             if child["status"] in {"queued", "running", "reconciling", "outcome_unknown"}:
                 raise UserError(
-                    "A previous child task is still running or has an unknown outcome. Review it before retrying this workflow."
+                    "A previous child task is still running or has an unknown outcome. Review it before retrying this automation."
                 )
             if child["status"] == "completed":
                 payload = child.get("payload", {})
@@ -537,7 +537,7 @@ class Automations:
                 progress=100,
                 active_node=None,
                 finished_at=now(),
-                message="Workflow completed",
+                message="Automation completed",
             )
             return {
                 "automation_run_id": run_id,
@@ -559,7 +559,7 @@ class Automations:
                 if cancelled
                 else str(exc)
                 if isinstance(exc, UserError)
-                else "This workflow could not finish. Details are in data/servus.log."
+                else "This automation could not finish. Details are in data/servus.log."
             )
             if not cancelled:
                 logger.exception("Automation %s failed", run_id)
@@ -585,7 +585,7 @@ class Automations:
     def cancel(self, run_id):
         run = self.get_run(run_id)
         if run["status"] not in {"queued", "running"}:
-            raise UserError("This workflow has already finished.")
+            raise UserError("This automation has already finished.")
         return self.jobs.cancel(run["job_id"])
 
     def wait_child(self, job_id, context):
@@ -606,9 +606,9 @@ class Automations:
                 if job["status"] in {"failed", "cancelled"}:
                     if job["status"] == "cancelled":
                         raise Cancelled()
-                    raise UserError(job.get("message", "A workflow step failed."))
+                    raise UserError(job.get("message", "An automation step failed."))
                 time.sleep(0.05)
-            raise UserError("The workflow step exceeded its wait limit.")
+            raise UserError("The automation step exceeded its wait limit.")
         except (Cancelled, UserError):
             self.jobs.cancel(job_id)
             raise

@@ -30,7 +30,7 @@ async function untranslated(page: Page, translations: Record<string, string>) {
       if (
         !parent ||
         parent.closest(
-          "pre,code,textarea,input,script,style,.chat-message-content,.chat-list-item,.chat-header-title",
+          "pre,code,textarea,input,script,style,.chat-message-content,.chat-list-item,.chat-rename-title",
         )
       )
         continue;
@@ -74,6 +74,10 @@ for (const language of codes)
           events: [],
         },
       }),
+    );
+    // Automations carry the name a person gave them, in whatever language that was.
+    await page.route("**/api/automations", (route) =>
+      route.fulfill({ json: [] }),
     );
     await page.route("**/api/projects", (route) =>
       route.fulfill({
@@ -156,6 +160,7 @@ for (const language of codes)
     for (const section of [
       "text",
       "projects",
+      "files",
       "tasks",
       "train",
       "automation",
@@ -171,9 +176,7 @@ for (const language of codes)
       await page.reload();
       await expect(page.locator("main").first()).toBeVisible();
       await expect(page.locator("html")).toHaveAttribute("lang", language);
-      await expect(page).toHaveTitle(
-        translations["Servus — your local model workspace"],
-      );
+      await expect(page).toHaveTitle("Servus");
       await page.waitForTimeout(180);
       const leaks = await untranslated(page, translations);
       if (leaks.length) failures[section] = leaks;
@@ -183,17 +186,18 @@ for (const language of codes)
         ),
       ).toBe(false);
       if (section === "projects") {
-        await expect(page.locator(".project-card-template")).toHaveText(
-          translations["Text to image"],
-        );
+        // The number itself is written the way each language writes it.
+        for (const part of translations["{count} pictures"].split("{count}"))
+          await expect(page.locator(".project-card-details")).toContainText(
+            part.trim(),
+          );
         await expect(page.locator("main")).toContainText(
           "My unchanged project",
         );
         await page
-          .locator("main")
-          .getByRole("button", {
-            name: translations["New project"],
-            exact: true,
+          .locator("main .tile")
+          .filter({
+            has: page.getByText(translations["New project"], { exact: true }),
           })
           .click();
         await expect(
@@ -208,7 +212,7 @@ for (const language of codes)
       }
       if (section === "models") {
         await page
-          .getByRole("tab", { name: translations["Database"], exact: true })
+          .getByRole("tab", { name: translations["Find more"], exact: true })
           .click();
         await expect(page.locator(".catalog-filters").first()).toBeVisible();
         await expect(page.locator(".catalog-card .catalog-task")).toContainText(
@@ -226,12 +230,23 @@ for (const language of codes)
         if (detailLeaks.length) failures["model details"] = detailLeaks;
       }
       if (section === "insights") {
-        await page
-          .getByRole("tab", { name: translations["Hardware"], exact: true })
-          .click();
-        await expect(page.locator(".profile-grid")).toBeVisible();
-        const leaks = await untranslated(page, translations);
-        if (leaks.length) failures["hardware guidance"] = leaks;
+        for (const [tab, id] of [
+          ["Storage", "storage"],
+          ["Speed test", "speed"],
+          ["History", "history"],
+        ]) {
+          await page
+            .getByRole("tab", { name: translations[tab], exact: true })
+            .click();
+          await expect(page.locator(`#insights-panel-${id}`)).not.toBeEmpty();
+          // The list of files arrives when the storage scan is done.
+          if (id === "storage")
+            await expect(
+              page.locator(".insight-table tbody tr").first(),
+            ).toBeVisible();
+          const leaks = await untranslated(page, translations);
+          if (leaks.length) failures[`performance: ${tab}`] = leaks;
+        }
       }
       if (section === "extensions" && ["hu", "ar"].includes(language))
         await page.screenshot({
@@ -239,13 +254,15 @@ for (const language of codes)
         });
       if (section === "extensions") {
         await expect(
-          page.getByRole("heading", {
-            name: translations["Servus guide"],
-            exact: true,
-          }),
+          page
+            .locator(".row-list")
+            .getByText(translations["Servus guide"], { exact: true }),
         ).toBeVisible();
         await page
-          .getByRole("tab", { name: translations["Chat Tools"], exact: true })
+          .getByRole("tab", {
+            name: translations["What Servus can do"],
+            exact: true,
+          })
           .click();
         await expect(page.locator('[data-tool="web_search"]')).toBeVisible();
         const leaks = await untranslated(page, translations);

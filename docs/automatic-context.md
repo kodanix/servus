@@ -9,7 +9,7 @@ model shows its current allocation instead of subtracting its resident weights
 twice. Changing allocation settings reloads the model on its next use. Unloading
 and reloading recalculates against current free memory.
 
-**Settings → System usage** applies a shared Low (40%), Moderate (65%, default)
+**Settings → Performance** applies a shared Low (40%), Moderate (65%, default)
 or High (90%) memory target and CPU thread budget. Context planning observes
 this target as well as currently available memory. Per-model controls remain
 available. See [system usage](resource-usage.md) for runtime coverage and the

@@ -1,6 +1,14 @@
 from fastapi import APIRouter
 
-from servus.modules.providers.schemas import ConfirmDelete, Connection, CreateConnection, Enabled, ReplaceKey
+from servus.modules.providers.schemas import (
+    ConfirmDelete,
+    Connection,
+    ConnectService,
+    CreateConnection,
+    Enabled,
+    ReplaceKey,
+)
+from servus.modules.providers.services import SERVICES
 
 
 def providers_router(providers):
@@ -9,6 +17,14 @@ def providers_router(providers):
     @router.get("")
     def list_connections():
         return {"connections": providers.list(), "vault": providers.vault.status()}
+
+    @router.get("/services")
+    def services():
+        return SERVICES
+
+    @router.post("/connect", status_code=201)
+    def connect(request: ConnectService):
+        return providers.connect(request)
 
     @router.get("/models")
     def models():

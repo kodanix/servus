@@ -1,3 +1,4 @@
+import { goTo } from "./nav-helpers";
 import { chooseOption } from "./select-helper";
 import { test, expect, venvPython } from "./fixtures";
 import { execFileSync } from "node:child_process";
@@ -9,10 +10,11 @@ test("visual workflow connects, saves, previews, runs and exports", async ({
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
-  await page.getByRole("button", { name: /^Automation/ }).click();
+  await goTo(page, "Automations");
+  await page.getByRole("button", { name: /^Organize my models/ }).click();
   await expect(page.locator(".flow-step")).toHaveCount(3);
   await expect(page.locator(".react-flow__edge")).toHaveCount(2);
-  await page.getByLabel("Workflow name").fill("My organization workflow");
+  await page.getByLabel("Automation name").fill("My organization workflow");
   await page
     .locator(".react-flow__node")
     .filter({ hasText: "Group models" })
@@ -36,7 +38,7 @@ test("visual workflow connects, saves, previews, runs and exports", async ({
   await page.getByRole("button", { name: "Connect step", exact: true }).click();
   await expect(page.locator(".react-flow__edge")).toHaveCount(3);
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.locator(".draft-label")).toHaveText("Saved locally");
+  await expect(page.locator(".flow-title small")).toHaveText("Saved");
   const workflows = await (await page.request.get("/api/automations")).json();
   const saved = workflows.find(
     (w: { name: string }) => w.name === "My organization workflow",
@@ -47,6 +49,12 @@ test("visual workflow connects, saves, previews, runs and exports", async ({
   ).json();
   expect(environment.mode).toBe("dedicated");
   expect(environment.capabilities.network_in_container).toBe(false);
+  const flowMenu = page.locator(".flow-bar").getByRole("button", {
+    name: "More",
+    exact: true,
+  });
+  await flowMenu.click();
+  await page.getByRole("menuitem", { name: "Where it runs" }).click();
   await page.locator(".flow-environment summary").click();
   await expect(page.locator(".flow-environment")).toContainText(
     "Email connectors, desktop widgets and GPU video runtimes are not available yet",
@@ -54,28 +62,29 @@ test("visual workflow connects, saves, previews, runs and exports", async ({
   await page.screenshot({
     path: "../artifacts/workflow-private-environment.png",
   });
-  await page.locator(".flow-environment summary").click();
-  await page.getByRole("button", { name: "Preview & run" }).click();
-  await expect(
-    page.getByRole("dialog", { name: "Ready to run?" }),
-  ).toBeVisible();
-  await page.getByRole("button", { name: "Run workflow", exact: true }).click();
+  await page.getByRole("button", { name: "Close dialog" }).click();
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+  const review = page.getByRole("dialog", { name: "Ready to start?" });
+  await expect(review).toBeVisible();
+  await review.getByRole("button", { name: "Start", exact: true }).click();
   await expect(page.locator(".flow-current-run .run-status")).toHaveText(
-    "completed",
+    "Done",
   );
   await expect(page.locator(".flow-step.completed")).toHaveCount(4);
-  await page.getByRole("button", { name: "View results" }).click();
+  await page.getByRole("button", { name: "Show results" }).click();
   await expect(page.locator(".run-details")).toContainText(
-    "Workflow completed",
+    "Automation completed",
   );
   await page.reload();
-  await page.getByRole("button", { name: /^Automation/ }).click();
-  await expect(page.getByLabel("Workflow name")).toHaveValue(
+  await goTo(page, "Automations");
+  await page.getByRole("button", { name: /^My organization workflow/ }).click();
+  await expect(page.getByLabel("Automation name")).toHaveValue(
     "My organization workflow",
   );
   await expect(page.locator(".flow-step")).toHaveCount(4);
   const downloaded = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Export workflow JSON" }).click();
+  await flowMenu.click();
+  await page.getByRole("menuitem", { name: "Save as a file" }).click();
   await page.getByText("Legacy format", { exact: true }).click();
   await page.getByRole("button", { name: "Download legacy JSON" }).click();
   expect((await downloaded).suggestedFilename()).toBe("servus-workflow.json");
@@ -86,13 +95,14 @@ test("dragging an arrow connects handles and rejects incomplete graph", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: /^Automation/ }).click();
+  await goTo(page, "Automations");
+  await page.getByRole("button", { name: /^Organize my models/ }).click();
   const node = page.locator('.react-flow__node[data-id="step2"]');
   await expect(page.locator(".react-flow__edge")).toHaveCount(2);
   await node.click();
   await page.getByRole("button", { name: "Disconnect Group models" }).click();
   await expect(page.locator(".react-flow__edge")).toHaveCount(1);
-  await page.getByRole("button", { name: "Preview & run" }).click();
+  await page.getByRole("button", { name: "Start", exact: true }).click();
   await expect(page.getByRole("alert")).toContainText("disconnected");
   const source = await node.locator(".react-flow__handle-right").boundingBox();
   const target = await page
@@ -124,7 +134,7 @@ test("dragging an arrow connects handles and rejects incomplete graph", async ({
   ).toBeGreaterThan(100);
 });
 
-test("smart collections and custom labels persist, and mobile layout fits", async ({
+test("custom labels and collections persist, and mobile layout fits", async ({
   page,
 }) => {
   const system = await (await page.request.get("/api/system")).json();
@@ -150,38 +160,47 @@ store.close()
     { windowsHide: true },
   );
   await page.goto("/");
-  await page.getByRole("button", { name: /^Models/ }).click();
-  await page
-    .getByRole("button", { name: "Organize Collection fixture", exact: true })
-    .click();
+  await goTo(page, "Models");
+  const modelOption = async (name: string) => {
+    await page
+      .getByRole("button", { name: "Options for Collection fixture" })
+      .click();
+    await page.getByRole("menuitem", { name, exact: true }).click();
+  };
+  await modelOption("Labels and collections");
   await page
     .getByLabel("Custom labels", { exact: true })
     .fill("photography, portraits");
   await page.getByLabel("Collections", { exact: true }).fill("My studio");
   await page.getByRole("button", { name: "Save organization" }).click();
-  const collections = page.getByRole("region", { name: "Smart collections" });
-  await collections.getByRole("button", { name: "Style", exact: true }).click();
-  await collections.getByRole("button", { name: /^Photography/ }).click();
   await expect(page.locator(".model-row")).toHaveCount(1);
   await expect(page.locator(".model-row")).toContainText("Collection fixture");
-  await page
-    .getByRole("button", { name: "Refresh labels for Collection fixture" })
-    .click();
+  await expect(page.locator(".model-label.custom")).toHaveCount(2);
+  const refreshed = page.waitForResponse("**/api/models/groups-test/labels");
+  await modelOption("Read labels again");
+  expect((await refreshed).ok()).toBe(true);
   await page.reload();
-  await page.getByRole("button", { name: /^Models/ }).click();
-  await collections
-    .getByRole("button", { name: "My collections", exact: true })
-    .click();
-  await collections.getByRole("button", { name: /^My studio/ }).click();
+  await goTo(page, "Models");
   await expect(page.locator(".model-label.custom")).toContainText([
     "photography",
     "portraits",
   ]);
+  await modelOption("Labels and collections");
+  await expect(page.getByLabel("Collections", { exact: true })).toHaveValue(
+    "My studio",
+  );
+  await page.getByRole("button", { name: "Close dialog" }).click();
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole("button", { name: /^Automation/ }).click();
-  await expect(page.getByRole("heading", { name: /Automation/ })).toBeVisible();
+  await goTo(page, "Automations");
   await expect(
-    page.getByRole("button", { name: "Preview & run" }),
+    page.getByRole("heading", { name: "Automations", exact: true }),
+  ).toBeVisible();
+  await page
+    .getByRole("region", { name: "New automation" })
+    .getByRole("button", { name: /^Organize my models/ })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Start", exact: true }),
   ).toBeVisible();
   await expect
     .poll(() =>
@@ -193,7 +212,7 @@ store.close()
   await page.locator('.react-flow__node[data-id="step3"]').click();
   await page.getByLabel("Style", { exact: true }).uncheck();
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.locator(".draft-label")).toHaveText("Saved locally");
+  await expect(page.locator(".flow-title small")).toHaveText("Saved");
   const saved = await (await page.request.get("/api/automations")).json();
   expect(
     saved.some(
@@ -210,16 +229,15 @@ test("prompt template validates choices and imports exported workflows", async (
 }) => {
   page.on("dialog", (dialog) => dialog.accept());
   await page.goto("/");
-  await page.getByRole("button", { name: /^Automation/ }).click();
-  await page.getByRole("button", { name: "New workflow", exact: true }).click();
-  await page.getByRole("button", { name: /Generate a batch/ }).click();
+  await goTo(page, "Automations");
+  await page.getByRole("button", { name: /^Many pictures at once/ }).click();
   await page.locator('.react-flow__node[data-id="step1"]').click();
   await page
     .getByLabel("Prompts", { exact: true })
     .fill("A tiny orange boat\nA blue mountain");
   await page.locator('.react-flow__node[data-id="step2"]').click();
   await chooseOption(page.getByLabel("Save in project"), "");
-  await page.getByRole("button", { name: "Preview & run" }).click();
+  await page.getByRole("button", { name: "Start", exact: true }).click();
   await expect(page.getByRole("alert")).toContainText("choose a project");
   const imported = {
     name: "Imported workflow",
@@ -230,12 +248,12 @@ test("prompt template validates choices and imports exported workflows", async (
     ],
     edges: [{ id: "arrow", source: "library", target: "labels" }],
   };
-  await page.getByLabel("Workflow JSON file").setInputFiles({
+  await page.getByLabel("Automation file").setInputFiles({
     name: "workflow.json",
     mimeType: "application/json",
     buffer: Buffer.from(JSON.stringify(imported)),
   });
-  await expect(page.getByLabel("Workflow name")).toHaveValue(
+  await expect(page.getByLabel("Automation name")).toHaveValue(
     "Imported workflow",
   );
   await expect(page.locator(".flow-step")).toHaveCount(2);
@@ -243,4 +261,30 @@ test("prompt template validates choices and imports exported workflows", async (
   expect(
     saved.some((w: { name: string }) => w.name === "Imported workflow"),
   ).toBe(true);
+});
+
+test("unsaved work stays reachable and is not replaced without a question", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 780 });
+  await page.goto("/");
+  await goTo(page, "Automations");
+  await page.getByRole("button", { name: /^Write and save/ }).click();
+  await page.getByLabel("Automation name").fill("My half-finished plan");
+  await page.getByRole("button", { name: "All automations" }).click();
+  const draft = page.getByRole("button", { name: /My half-finished plan/ });
+  await expect(draft).toBeVisible();
+  await page.reload();
+  await goTo(page, "Automations");
+  let asked = "";
+  page.once("dialog", (dialog) => {
+    asked = dialog.message();
+    void dialog.dismiss();
+  });
+  await page.getByRole("button", { name: /^Start empty/ }).click();
+  expect(asked).toContain("without saving");
+  await draft.click();
+  await expect(page.getByLabel("Automation name")).toHaveValue(
+    "My half-finished plan",
+  );
 });

@@ -66,13 +66,26 @@ function clipboardWrite(
     return false;
   }
 }
-function microphoneRequest(permission, contents, trustedContents, origin, details) {
-  return permission === "media" &&
-    clipboardWrite("clipboard-sanitized-write", contents, trustedContents, origin) &&
+function microphoneRequest(
+  permission,
+  contents,
+  trustedContents,
+  origin,
+  details,
+) {
+  return (
+    permission === "media" &&
+    clipboardWrite(
+      "clipboard-sanitized-write",
+      contents,
+      trustedContents,
+      origin,
+    ) &&
     details.isMainFrame !== false &&
     (Array.isArray(details.mediaTypes)
       ? details.mediaTypes.length === 1 && details.mediaTypes[0] === "audio"
-      : details.mediaType === "audio");
+      : details.mediaType === "audio")
+  );
 }
 module.exports = {
   dataRoot,

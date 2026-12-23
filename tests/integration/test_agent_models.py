@@ -1,5 +1,6 @@
 """The agent finds and downloads Hugging Face models without the person choosing files or types."""
 
+import time
 from types import SimpleNamespace
 
 import pytest
@@ -8,6 +9,7 @@ from servus.core.config import UserError
 from servus.modules.assistant import tools as module
 from servus.modules.assistant.schemas import ModelImport, ModelSearch
 from servus.modules.chat.service import Chats
+from servus.modules.models import gguf
 
 GIB = 1024**3
 ACTOR = {"source": "assistant", "chat_id": "c"}
@@ -47,7 +49,7 @@ def test_search_uses_keywords_and_prefers_models_this_computer_can_run(app, monk
     )
     computer(app, monkeypatch, ram=16)
     tools = app.state.app_tools
-    result = tools.search(ModelSearch(query="Find a good small coding model on Hugging Face"), ACTOR)
+    result = tools.search(ModelSearch(query="Find a good coding model on Hugging Face"), ACTOR)
     # The sentence became keywords, the type was worked out, and the giant model is left out.
     assert all("coder" in query and "good" not in query for query in asked)
     assert [row["id"] for row in result["results"]] == [
@@ -55,6 +57,9 @@ def test_search_uses_keywords_and_prefers_models_this_computer_can_run(app, monk
         "maker/Coder-1.5B-GGUF",
     ]
     assert result["results"][0]["size"] == "7B" and 'type "text"' in result["next"]
+    # "Small" is a wish, not a word to look for.
+    small = tools.search(ModelSearch(query="small coding model"), ACTOR)
+    assert [row["id"] for row in small["results"]] == ["maker/Coder-1.5B-GGUF"]
     # A strong graphics card may take the big one too.
     computer(app, monkeypatch, ram=32, vram=24)
     strong = tools.search(ModelSearch(query="coding model"), ACTOR)
@@ -107,3 +112,52 @@ def test_updating_turns_every_existing_chat_into_an_agent(client, app):
     client.patch(f"/api/text/chats/{quiet['id']}", json={"assistant_enabled": False})
     Chats(store, app.state.jobs, app.state.chats.engine)
     assert client.get(f"/api/text/chats/{quiet['id']}").json()["assistant_enabled"] is False
+
+
+def download(app, what, monkeypatch, choice=lambda source: "file.gguf"):
+    tools = app.state.app_tools
+    imported = []
+
+    def import_hub(request, context):
+        imported.append(request.source)
+        return {"id": "1", "name": "Model"}
+
+    monkeypatch.setattr(tools, "gguf_choice", choice)
+    monkeypatch.setattr(tools.text_models, "import_hub", import_hub)
+    # The tool answers with a job, which the assistant then waits for.
+    request = tools.tools["download_model"].schema(what=what)
+    job = tools.tools["download_model"].handler(request, ACTOR)
+    deadline = time.monotonic() + 10
+    while app.state.jobs.outcome(job["id"])["status"] != "completed" and time.monotonic() < deadline:
+        time.sleep(0.02)
+    return imported
+
+
+def test_only_a_model_that_fits_the_request_is_downloaded(app, monkeypatch):
+    hub(monkeypatch, {"maker/Coder-3B-abliterated-GGUF": 50, "other/Story-abliterated-GGUF": 900})
+    computer(app, monkeypatch, ram=16)
+    assert download(app, "small coding model", monkeypatch) == ["maker/Coder-3B-abliterated-GGUF"]
+    # Search also returns distant relatives. Those are named, never downloaded in place of the request.
+    with pytest.raises(UserError, match="Nothing on Hugging Face is named like “chemistry”") as refused:
+        download(app, "chemistry", monkeypatch)
+    assert "The closest are: maker/Coder-3B-abliterated-GGUF" in str(refused.value)
+
+
+def test_whisper_sets_up_voice_typing(app, monkeypatch):
+    installed = []
+    monkeypatch.setattr(app.state.dictation, "ready", lambda: False)
+    monkeypatch.setattr(app.state.dictation, "install", lambda context: installed.append(True))
+    assert download(app, "small whisper model", monkeypatch) == []
+    assert installed == [True]
+
+
+def test_parts_and_other_kinds_of_models_are_not_offered_for_chat():
+    for name in (
+        "mtp-Qwen-Q4_0.gguf",
+        "whisper-large-v3-Q4_K_M.gguf",
+        "nomic-embed-text.gguf",
+        "x-draft.gguf",
+    ):
+        assert gguf.exclusion(name), name
+    for name in ("Qwen3-1.7B-Q8_0.gguf", "clipper-7b.gguf", "Embedded-Coder-Q4.gguf"):
+        assert not gguf.exclusion(name), name

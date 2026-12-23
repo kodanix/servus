@@ -15,7 +15,13 @@ function apply() {
   document.documentElement.dataset.theme = resolved;
   document
     .querySelector('meta[name="theme-color"]')
-    ?.setAttribute("content", resolved === "light" ? "#d7e0eb" : "#0b1220");
+    ?.setAttribute(
+      "content",
+      getComputedStyle(document.documentElement)
+        .getPropertyValue("--frame")
+        .trim(),
+    );
+  void window.servusDesktop?.setFrame?.(resolved).catch(() => {});
   listeners.forEach((listener) => listener());
 }
 export function initializeTheme() {

@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 
-from servus.modules.assistant.schemas import Decision, MCPUpdate
+from servus.modules.assistant.image_setup import starter_choices
+from servus.modules.assistant.schemas import Decision, MCPUpdate, MemoryText
 from servus.modules.chat.schemas import HubModel
 from servus.runtime.recovery import import_payload
 
@@ -49,6 +50,11 @@ def assistant_router(tools, settings, text_models, jobs, extensions=None):
                 payload=import_payload(request, starter=True),
             )
 
+    @router.get("/picture-models")
+    def picture_models():
+        gpu = (tools.insights.hardware.profile().get("gpu") or {}).get("total_bytes")
+        return starter_choices(gpu, tools.store.list("model"))
+
     @router.get("/tools")
     def catalogue():
         return tools.definitions()
@@ -76,5 +82,23 @@ def assistant_router(tools, settings, text_models, jobs, extensions=None):
     @router.post("/approvals/{approval_id}/reject")
     def reject(approval_id: str):
         return tools.reject_deletion(approval_id)
+
+    return router
+
+
+def memory_router(memories):
+    router = APIRouter(prefix="/api/memories")
+
+    @router.get("")
+    def listed():
+        return memories.list()
+
+    @router.post("", status_code=201)
+    def add(request: MemoryText):
+        return memories.add(request.text)
+
+    @router.delete("/{memory_id}")
+    def remove(memory_id: str):
+        return memories.remove(memory_id)
 
     return router

@@ -5,16 +5,18 @@ import {
   type DictationHandle,
 } from "../../dictation/DictationControl";
 import { languageName, useDictationPreference } from "../../dictation/state";
+import { FILE_TYPES } from "../../files/api";
+import { FileIcon, kindOfName } from "../../files/FileIcon";
+import type { FileKind } from "../../files/api";
+import { isImage } from "../useAttachments";
 import { ImageDraft } from "./ChatImages";
 import { useAdvancedFeatures } from "../../../shared/lib/advancedFeatures";
 import { friendlyModelName } from "../../../shared/lib/modelNames";
 import {
   Archive,
   ArrowUp,
-  Box,
   LoaderCircle,
   Plus,
-  Paperclip,
   RotateCcw,
   Square,
   X,
@@ -24,55 +26,32 @@ import { useRuntime } from "../../../shared/api/resources";
 import { Select } from "../../../shared/ui/Select";
 
 import type { ChatController } from "../useChatController";
-type Props = Pick<
-  ChatController,
-  | "images"
-  | "addImages"
-  | "removeImage"
-  | "models"
-  | "chat"
-  | "setArchived"
-  | "setDialog"
-  | "busy"
-  | "loading"
-  | "error"
-  | "setError"
-  | "composerRef"
-  | "message"
-  | "reply"
-  | "modelId"
-  | "refresh"
-  | "setDraft"
-  | "perform"
-  | "saveChat"
-  | "chooseModel"
-  | "send"
->;
 export function ChatComposer({
-  images,
-  addImages,
-  removeImage,
-  models,
-  chat,
-  setArchived,
-  setDialog,
-  busy: chatBusy,
-  loading,
-  error,
-  setError,
-  composerRef,
-  message,
-  reply,
-  modelId,
-  refresh,
-  setDraft,
-  perform,
-  saveChat,
-  chooseModel,
-  send,
-}: Props) {
+  controller: {
+    attachments,
+    models,
+    chat,
+    busy: chatBusy,
+    loading,
+    error,
+    setError,
+    composerRef,
+    message,
+    reply,
+    modelId,
+    refresh,
+    setDraft,
+    perform,
+    saveChat,
+    chooseModel,
+    send,
+    onNavigate,
+  },
+}: {
+  controller: ChatController;
+}) {
   const advanced = useAdvancedFeatures();
-  const imageInput = useRef<HTMLInputElement>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
   const { pinned } = useDictationPreference();
   const [dictatedLanguage, setDictatedLanguage] = useState("");
   const [dictating, setDictating] = useState(false);
@@ -175,12 +154,7 @@ export function ChatComposer({
             <button
               className="button secondary"
               disabled={busy}
-              onClick={() =>
-                void perform(async () => {
-                  await saveChat({ archived: false });
-                  setArchived(false);
-                })
-              }
+              onClick={() => void perform(() => saveChat({ archived: false }))}
             >
               <RotateCcw size={14} />
               {t("Restore chat")}
@@ -194,21 +168,42 @@ export function ChatComposer({
               void submit();
             }}
           >
-            {!!images.length && (
-              <div className="chat-image-drafts">
-                {images.map((file, index) => (
-                  <ImageDraft
-                    key={`${file.name}-${index}`}
-                    file={file}
+            {(!!attachments.files.length || !!attachments.saved.length) && (
+              <div className="chat-drafts">
+                {attachments.saved.map((file) => (
+                  <FileDraft
+                    key={file.id}
+                    name={file.name}
+                    kind={file.kind}
                     disabled={busy}
-                    onRemove={() => removeImage(index)}
+                    onRemove={() => attachments.removeSaved(file.id)}
                   />
                 ))}
-                <p className="field-hint">
-                  {t(
-                    "Reads text in screenshots locally. Visual details are not interpreted.",
-                  )}
-                </p>
+                {attachments.files.map((file, index) =>
+                  isImage(file) ? (
+                    <ImageDraft
+                      key={`${file.name}-${index}`}
+                      file={file}
+                      disabled={busy}
+                      onRemove={() => attachments.remove(index)}
+                    />
+                  ) : (
+                    <FileDraft
+                      key={`${file.name}-${index}`}
+                      name={file.name}
+                      kind={kindOfName(file.name)}
+                      disabled={busy}
+                      onRemove={() => attachments.remove(index)}
+                    />
+                  ),
+                )}
+                {attachments.files.some(isImage) && (
+                  <p className="field-hint">
+                    {t(
+                      "Servus reads the text in pictures, not what they show.",
+                    )}
+                  </p>
+                )}
               </div>
             )}
             <textarea
@@ -221,10 +216,8 @@ export function ChatComposer({
               disabled={busy || loading}
               placeholder={
                 models.length
-                  ? (chat?.assistant_enabled ?? true)
-                    ? t("Ask Servus to help or take an action…")
-                    : t("Message your model (chat only)…")
-                  : t("Download a model to start chatting…")
+                  ? t("Ask for anything")
+                  : t("Get a model first, then write here")
               }
               onChange={(e) => {
                 speechDraft.current = null;
@@ -237,12 +230,10 @@ export function ChatComposer({
                 setDraft(e.target.value);
               }}
               onPaste={(e) => {
-                const files = Array.from(e.clipboardData.files).filter((file) =>
-                  file.type.startsWith("image/"),
-                );
+                const files = Array.from(e.clipboardData.files);
                 if (files.length) {
                   e.preventDefault();
-                  addImages(files);
+                  attachments.add(files);
                 }
               }}
               onKeyDown={(e) => {
@@ -258,55 +249,49 @@ export function ChatComposer({
             />
             <div className="composer-toolbar">
               <input
-                ref={imageInput}
+                ref={fileInput}
                 type="file"
                 hidden
                 multiple
-                accept="image/png,image/jpeg,image/webp"
-                aria-label={t("Screenshot attachments")}
+                accept={FILE_TYPES}
+                aria-label={t("Files to attach")}
                 onChange={(e) => {
-                  addImages(Array.from(e.target.files || []));
+                  attachments.add(Array.from(e.target.files || []));
                   e.target.value = "";
                 }}
               />
               <button
                 type="button"
-                className="icon-button"
-                aria-label={t("Attach screenshots")}
-                title={t("Attach screenshots · reads text locally")}
-                disabled={busy || loading || images.length >= 4}
-                onClick={() => imageInput.current?.click()}
+                className="icon-button composer-add"
+                aria-label={t("Add files or pictures")}
+                title={t("Add files or pictures")}
+                disabled={busy || loading}
+                onClick={() => fileInput.current?.click()}
               >
-                <Paperclip size={17} />
+                <Plus size={20} />
               </button>
               <div className="composer-model">
-                {preparingModel ? (
-                  <span
+                {preparingModel && (
+                  <LoaderCircle
+                    size={15}
+                    className="spin"
                     role="status"
                     aria-label={t("Loading selected model")}
-                    title={t("Loading selected model")}
-                  >
-                    <LoaderCircle
-                      size={14}
-                      className="spin"
-                      aria-hidden="true"
-                    />
-                  </span>
-                ) : (
-                  <Box size={14} />
+                  />
                 )}
                 <Select
                   aria-label={t("Chat model")}
                   value={modelId}
-                  disabled={!!reply || busy || loading || !models.length}
-                  onValueChange={(nextValue) =>
-                    void perform(() => chooseModel(nextValue))
-                  }
+                  disabled={!!reply || busy || loading}
+                  onValueChange={(nextValue) => {
+                    if (nextValue === "more") onNavigate("models");
+                    else void perform(() => chooseModel(nextValue));
+                  }}
                 >
                   <option value="" disabled>
-                    {t("Choose text model")}
+                    {t("Choose a model")}
                   </option>
-                  <optgroup label={t("Local models")}>
+                  <optgroup label={t("On this computer")}>
                     {models
                       .filter((m) => m.execution !== "provider")
                       .map((m) => (
@@ -315,27 +300,23 @@ export function ChatComposer({
                         </option>
                       ))}
                   </optgroup>
-                  <optgroup label={t("API connections")}>
+                  <optgroup label={t("Cloud AI")}>
                     {models
                       .filter((m) => m.execution === "provider")
                       .map((m) => (
                         <option key={m.id} value={m.id} disabled={!m.has_key}>
-                          {m.name} · {m.provider_name}
-                          {!m.has_key ? t(" · reconnect key") : ""}
+                          {t("{model} from {service}", {
+                            model: m.name,
+                            service: m.provider_name || "",
+                          })}
+                          {!m.has_key ? t(" (key missing)") : ""}
                         </option>
                       ))}
                   </optgroup>
+                  <optgroup label={t("More")}>
+                    <option value="more">{t("Get more models")}</option>
+                  </optgroup>
                 </Select>
-                <button
-                  type="button"
-                  className="icon-button"
-                  aria-label={t("Import or choose text model")}
-                  title={t("Add or choose a chat model")}
-                  disabled={!!reply || busy}
-                  onClick={() => setDialog("models")}
-                >
-                  <Plus size={15} />
-                </button>
               </div>
               {pinned && (
                 <DictationControl
@@ -411,7 +392,10 @@ export function ChatComposer({
                   aria-label={t("Send message")}
                   title={t("Send message")}
                   disabled={
-                    (!message.trim() && !images.length && !dictating) ||
+                    (!message.trim() &&
+                      !attachments.files.length &&
+                      !attachments.saved.length &&
+                      !dictating) ||
                     !modelId ||
                     busy ||
                     loading ||
@@ -431,9 +415,9 @@ export function ChatComposer({
         )}
         {dictatedLanguage && (
           <p className="dictation-note">
-            {t("Dictated · ")}
-            {dictatedLanguage}
-            {t(" · review before sending")}
+            {t("Dictated in {language}. Check it before sending.", {
+              language: dictatedLanguage,
+            })}
           </p>
         )}
         {!dictating && dictationUndo && message === dictationUndo.next && (
@@ -449,29 +433,48 @@ export function ChatComposer({
             <RotateCcw size={12} /> {t("Undo dictation")}
           </button>
         )}
-        {selectedModel?.execution === "provider" && (
-          <p className="chat-provider-notice">
-            {t(
-              "Messages, selected shared context and authorized tool results are sent to ",
-            )}
-            <strong>{selectedModel.provider_name}</strong>
-            {t(". API usage may be billed.")}{" "}
-            {selectedModel.has_key
-              ? ""
-              : t("Reconnect this provider in Models > Providers.")}
-          </p>
-        )}
-        <div className="composer-footnote">
-          <span>
-            {reply
-              ? selectedModel?.execution === "provider"
-                ? t("Provider is replying · stopping may not stop billing")
-                : t("Working on your machine · you can switch chats")
-              : modelHint}
-          </span>
-          <span>{t("Models can make mistakes.")}</span>
-        </div>
+        <p className="composer-footnote">
+          {modelHint ||
+            (selectedModel?.execution === "provider"
+              ? selectedModel.has_key
+                ? t(
+                    "What you write goes to {service}, which may charge for it.",
+                    { service: selectedModel.provider_name || "" },
+                  )
+                : t(
+                    "The key for this service is missing. Add it under Models, Cloud AI.",
+                  )
+              : t("AI can make mistakes. Check what matters."))}
+        </p>
       </div>
     </>
+  );
+}
+
+function FileDraft({
+  name,
+  kind,
+  disabled,
+  onRemove,
+}: {
+  name: string;
+  kind: FileKind;
+  disabled: boolean;
+  onRemove: () => void;
+}) {
+  return (
+    <div className="chat-file-draft">
+      <FileIcon kind={kind} size={18} />
+      <span title={name}>{name}</span>
+      <button
+        className="icon-button"
+        type="button"
+        disabled={disabled}
+        aria-label={t("Remove {value0}", { value0: name })}
+        onClick={onRemove}
+      >
+        <X size={15} />
+      </button>
+    </div>
   );
 }

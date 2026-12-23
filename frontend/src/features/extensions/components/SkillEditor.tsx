@@ -3,6 +3,7 @@ import { ExtensionPath, ModelBindings } from "./ModelBindings";
 
 import { Save } from "lucide-react";
 import { api } from "../../../shared/api/client";
+import { SwitchRow } from "../../../shared/ui/SettingRow";
 import { Modal } from "../../../shared/ui/Modal";
 
 import { skillBody, extensionReadiness } from "../types";
@@ -38,12 +39,11 @@ export function SkillEditor({
     <>
       {skill && (
         <Modal
-          title={skill.id ? t("Configure skill") : t("New skill")}
+          title={skill.id ? t("Change skill") : t("New skill")}
           onClose={() => !busy && setSkill(null)}
-          wide
         >
           <form
-            className="extension-form skill-configuration"
+            className="extension-form"
             onSubmit={(e) => {
               e.preventDefault();
               void run(async () => {
@@ -53,34 +53,48 @@ export function SkillEditor({
                   skill.id ? "PUT" : "POST",
                 );
                 setSkill(null);
-                setNotice(
-                  t("Skill saved. {value0}", {
-                    value0: readiness?.detail || "",
-                  }),
-                );
+                setNotice(t("Skill saved."));
               });
             }}
           >
-            <p className="muted extension-editor-intro">
-              {t(
-                "Write how the model should help, then choose where these instructions apply.",
-              )}
-            </p>
-            <div className="skill-editor-layout">
-              <section className="form-stack" aria-label={t("Skill details")}>
+            <label>
+              {t("Name")}
+              <input
+                required
+                autoFocus={!skill.id}
+                maxLength={80}
+                placeholder={t("For example: My writing style")}
+                value={skill.name}
+                onChange={(e) => setSkill({ ...skill, name: e.target.value })}
+              />
+            </label>
+            <label>
+              {t("What should Servus do?")}
+              <textarea
+                aria-label={t("What should Servus do?")}
+                className="skill-editor"
+                required
+                maxLength={24000}
+                placeholder={t(
+                  "Write it like you would tell a friend. For example: Keep answers short. Always end emails with “Kind regards, Anna”.",
+                )}
+                value={skill.content}
+                onChange={(e) =>
+                  setSkill({ ...skill, content: e.target.value })
+                }
+              />
+            </label>
+            <SwitchRow
+              title={t("Use this skill")}
+              text={readiness?.detail}
+              checked={skill.enabled}
+              onChange={(enabled) => setSkill({ ...skill, enabled })}
+            />
+            <details className="extension-more">
+              <summary>{t("More options")}</summary>
+              <div className="extension-form">
                 <label>
-                  {t("Name")}
-                  <input
-                    required
-                    maxLength={80}
-                    value={skill.name}
-                    onChange={(e) =>
-                      setSkill({ ...skill, name: e.target.value })
-                    }
-                  />
-                </label>
-                <label>
-                  {t("Description")}
+                  {t("Short description")}
                   <input
                     maxLength={500}
                     value={skill.description}
@@ -89,66 +103,29 @@ export function SkillEditor({
                     }
                   />
                 </label>
+                <ModelBindings
+                  models={catalog?.models || []}
+                  value={skill.model_ids}
+                  onChange={(ids) => setSkill({ ...skill, model_ids: ids })}
+                />
                 <OrganizationFields
                   key={skill.id || "new"}
                   item={skill}
                   groups={groups.filter((g) => g !== "Ungrouped")}
                   onChange={(change) => setSkill({ ...skill, ...change })}
                 />
-                <label>
-                  {t("Instructions · Markdown")}
-                  <textarea
-                    aria-label={t("Skill instructions")}
-                    className="skill-editor"
-                    required
-                    maxLength={24000}
-                    value={skill.content}
-                    onChange={(e) =>
-                      setSkill({ ...skill, content: e.target.value })
-                    }
-                  />
-                </label>
-              </section>
-              <aside
-                className="skill-assignment-panel"
-                aria-label={t("Skill activation")}
-              >
-                <h3>{t("Use this skill")}</h3>
-                <p className="field-hint">
-                  {t(
-                    "Assignments apply to future replies. Chat profiles can select a smaller set of skills.",
-                  )}
-                </p>
-                <ModelBindings
-                  models={catalog?.models || []}
-                  value={skill.model_ids}
-                  onChange={(ids) => setSkill({ ...skill, model_ids: ids })}
-                />
-                <label className="check-label">
-                  <input
-                    type="checkbox"
-                    checked={skill.enabled}
-                    onChange={(e) =>
-                      setSkill({ ...skill, enabled: e.target.checked })
-                    }
-                  />
-                  {t("Enable this skill for assigned models")}
-                </label>
-                <p className="skill-activation-summary" role="status">
-                  {readiness?.label}: {readiness?.detail}
-                </p>
-              </aside>
-            </div>
-            <ExtensionPath path={skill.path} />
-            {skill.source && (
-              <p className="path-note">
-                {t("Source: ")}
-                {skill.source}
-                {skill.revision
-                  ? t(" · commit {value0}", { value0: skill.revision })
-                  : ""}
-              </p>
-            )}
+                <ExtensionPath path={skill.path} />
+                {skill.source && (
+                  <p className="path-note">
+                    {t("Source: ")}
+                    {skill.source}
+                    {skill.revision
+                      ? t(" (version {value0})", { value0: skill.revision })
+                      : ""}
+                  </p>
+                )}
+              </div>
+            </details>
             {error && (
               <p className="error-inline" role="alert">
                 {error}
@@ -165,7 +142,7 @@ export function SkillEditor({
               </button>
               <button className="button primary" disabled={busy}>
                 <Save size={15} />
-                {t("Save skill")}
+                {t("Save")}
               </button>
             </div>
           </form>

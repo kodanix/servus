@@ -27,14 +27,14 @@ class LocalTextEngine:
     def preload(self, record, options, context):
         engine = self.select(record)
         if engine is self.gguf:
-            engine.load(record, context, options)
+            engine.warm(record, options, context)
         else:
             engine.plan(record, options, context)
             engine.load(record, context)
         return {"model_id": record["id"]}
 
-    def decide(self, record, *args):
-        return self.select(record).decide(record, *args)
+    def converse(self, record, *args):
+        return self.select(record).converse(record, *args)
 
     def unload(self):
         self.transformers.unload()

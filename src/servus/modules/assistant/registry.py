@@ -96,7 +96,7 @@ def register_models(tools):
     )
     tools.add(
         "import_model",
-        "Download a model from Hugging Face into Servus and wait until it is ready. Only \"source\" is needed; the right file is chosen automatically.",
+        'Download a model from Hugging Face into Servus and wait until it is ready. Only "source" is needed; the right file is chosen automatically.',
         s.ModelImport,
         tools.import_hub,
         mutates=True,
@@ -204,7 +204,7 @@ def register_automation(tools):
         record = tools.store.get("workflow", request.workflow_id)
         info = tools.automations.environments.describe(record)
         if info["mode"] != "dedicated":
-            raise UserError("Save this workflow with dedicated_environment=true first.")
+            raise UserError("Save this automation with dedicated_environment=true first.")
         tools.chats.configure_next_reply(
             actor["chat_id"], {"workspace_id": info["workspace_id"], "web_project_id": info["project_id"]}
         )

@@ -1,7 +1,18 @@
-import { test, expect, venvPython } from "./fixtures";
+import { goTo } from "./nav-helpers";
+import { test, expect, venvPython, type Page } from "./fixtures";
 import { execFileSync } from "node:child_process";
 
 const headers = { "X-Servus-Client": "1" };
+
+async function showArchived(page: Page) {
+  await page
+    .getByRole("button", { name: "Project list options", exact: true })
+    .click();
+  await page.getByRole("menuitem", { name: "Archived projects" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Archived projects", exact: true }),
+  ).toBeVisible();
+}
 
 for (const archived of [false, true]) {
   test(`permanent deletion of an ${archived ? "archived" : "active"} project keeps its model`, async ({
@@ -49,15 +60,13 @@ store.close()
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto("/");
-    await page.getByRole("button", { name: /^Projects/ }).click();
+    await goTo(page, "Create");
     if (archived) {
-      await page.getByRole("button", { name: /^Archived/ }).click();
+      await showArchived(page);
       await page
-        .getByRole("button", {
-          name: `Settings for ${project.name}`,
-          exact: true,
-        })
+        .getByRole("button", { name: `Options for ${project.name}` })
         .click();
+      await page.getByRole("menuitem", { name: "Settings" }).click();
     } else {
       await page
         .getByRole("button", { name: `Open ${project.name}`, exact: true })
@@ -176,7 +185,7 @@ test("restore and open retains all generation parameters and the latest unsaved 
     data: draft,
   });
   await page.goto("/");
-  await page.getByRole("button", { name: /^Projects/ }).click();
+  await goTo(page, "Create");
   await page
     .getByRole("button", { name: "Open Restore full setup", exact: true })
     .click();
@@ -188,27 +197,22 @@ test("restore and open retains all generation parameters and the latest unsaved 
   await page
     .getByRole("button", { name: "Archive project", exact: true })
     .click();
-  await page.getByRole("button", { name: /^Archived/ }).click();
-  await expect(
-    page.getByText("Archived projects keep their files and saved settings.", {
-      exact: false,
-    }),
-  ).toBeVisible();
+  await showArchived(page);
   await page
-    .getByRole("button", {
-      name: "Restore and open Restore full setup",
-      exact: true,
-    })
+    .getByRole("button", { name: "Options for Restore full setup" })
     .click();
+  await page.getByRole("menuitem", { name: "Restore and open" }).click();
   await expect(page.locator("#prompt")).toHaveValue("The very latest idea");
   await expect(
     page.getByRole("combobox", { name: "Quality", exact: true }),
   ).toHaveText("Best quality");
   await expect(
-    page.getByRole("combobox", { name: "Images", exact: true }),
-  ).toHaveText("3 images");
+    page
+      .getByRole("group", { name: "How many?" })
+      .getByRole("button", { name: "3", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
   await expect(
-    page.getByRole("button", { name: "Portrait", exact: true }),
+    page.getByRole("button", { name: "Tall", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
   const restored = (
     await (await page.request.get("/api/projects")).json()

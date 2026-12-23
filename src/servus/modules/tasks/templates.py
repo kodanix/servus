@@ -84,9 +84,9 @@ TEMPLATES = [
     },
     {
         "id": "workflow",
-        "name": "Run a workflow",
-        "description": "Reuse a saved automation without opening the graph editor.",
-        "input_label": "Saved workflow inputs",
+        "name": "Run an automation",
+        "description": "Run one of your saved automations.",
+        "input_label": "Saved automation inputs",
         "requires_model": False,
         "requires_documents": False,
         "instructions": "Runs the selected saved workflow snapshot with its existing permissions and project ownership.",

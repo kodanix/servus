@@ -11,6 +11,7 @@ import {
 } from "@xyflow/react";
 import { Plus, X } from "lucide-react";
 import { Inspector } from "../Inspector";
+import { useTheme } from "../../../shared/theme/theme";
 import { catalog } from "../catalog";
 import type { FlowNode, Kind } from "../types";
 import type { AutomationPageController } from "../useAutomationController";
@@ -55,10 +56,11 @@ export function WorkflowCanvas({
   projects,
   onNewProject,
 }: Props) {
+  const { theme } = useTheme();
   return (
     <>
       <div className="flow-workspace">
-        <div className="flow-canvas" aria-label={t("Workflow canvas")}>
+        <div className="flow-canvas" aria-label={t("Automation canvas")}>
           <div className="flow-canvas-tools">
             <button
               className="button secondary"
@@ -68,17 +70,11 @@ export function WorkflowCanvas({
               <Plus size={16} />
               {t("Add step")}
             </button>
-            <span>
-              {graph.nodes.length}
-              {t(" steps · ")}
-              {graph.edges.length}
-              {t(" connections")}
-            </span>
           </div>
           {palette && (
             <div className="step-palette">
               <div className="inspector-heading">
-                <span className="eyebrow">{t("CHOOSE A STEP")}</span>
+                <h3>{t("Add a step")}</h3>
                 <button
                   className="icon-button"
                   aria-label={t("Close step picker")}
@@ -103,15 +99,9 @@ export function WorkflowCanvas({
                     <span>
                       <strong>{item.title}</strong>
                       <small>
-                        {item.input
-                          ? t("{value0} → {value1}", {
-                              value0: item.input,
-                              value1: item.output,
-                            })
-                          : t("Starting point")}
+                        {item.input ? item.description : t("Goes first")}
                       </small>
                     </span>
-                    <Plus size={14} />
                   </button>
                 );
               })}
@@ -126,12 +116,17 @@ export function WorkflowCanvas({
             edges={graph.edges}
             nodeTypes={nodeTypes}
             defaultEdgeOptions={edgeDefaults}
-            colorMode="dark"
+            colorMode={theme}
             fitView
             fitViewOptions={{ padding: 0.16 }}
             minZoom={0.2}
             maxZoom={1.5}
-            onNodesChange={(changes) =>
+            onNodesChange={(changes) => {
+              // The keyboard selects a step without a click.
+              const picked = changes.find(
+                (change) => change.type === "select" && change.selected,
+              );
+              if (picked && "id" in picked) setSelected(picked.id);
               setGraph((g) => {
                 const nodes = applyNodeChanges(changes, g.nodes);
                 return {
@@ -142,8 +137,8 @@ export function WorkflowCanvas({
                       nodes.some((n) => n.id === e.target),
                   ),
                 };
-              })
-            }
+              });
+            }}
             onEdgesChange={(changes) =>
               setGraph((g) => ({
                 ...g,
@@ -161,16 +156,11 @@ export function WorkflowCanvas({
             onConnect={(c: Connection) => connect(c.source, c.target)}
             isValidConnection={(c) => canConnect(c.source, c.target)}
             deleteKeyCode={["Backspace", "Delete"]}
-            aria-label={t("Automation workflow editor")}
+            aria-label={t("Automation editor")}
           >
             <Background color="var(--line)" gap={22} size={1.4} />
             <Controls showInteractive={false} />
           </ReactFlow>
-          <div className="flow-canvas-hint">
-            {t(
-              "Drag steps to arrange · Connect the dots · Select an arrow to delete it",
-            )}
-          </div>
         </div>
         <Inspector
           key={selected || "empty"}

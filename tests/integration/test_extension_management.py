@@ -94,7 +94,7 @@ def test_delete_bundled_guide_stays_deleted_until_explicit_starter_setup(client,
     assert not any(s["id"] == "servus-guide" for s in app.state.store.list("skill"))
     text_model(app)
     restored_service.starter_skill("fixture")
-    assert restored_service.instructions("fixture")[1][0]["name"] == "Servus guide"
+    assert app.state.store.get("skill", "servus-guide")["model_ids"] == ["fixture"]
 
 
 @pytest.mark.parametrize("enabled", [True, False])

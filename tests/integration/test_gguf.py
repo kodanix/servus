@@ -75,7 +75,7 @@ def test_stream_reports_real_progress_without_exposing_reasoning(monkeypatch):
         {"prompt_progress": {"processed": 1024, "total": 1024}},
         {"choices": [{"delta": {"reasoning_content": "private reasoning"}}]},
         {"choices": []},
-        {"choices": [{"delta": {"content": '{"final":"Hello"}'}}]},
+        {"choices": [{"delta": {"content": "Hello"}}]},
         {
             "choices": [],
             "usage": {
@@ -99,11 +99,11 @@ def test_stream_reports_real_progress_without_exposing_reasoning(monkeypatch):
     engine = gguf.GgufEngine.__new__(gguf.GgufEngine)
     with httpx.Client(base_url="http://fixture", transport=httpx.MockTransport(request)) as client:
         engine.server = SimpleNamespace(client=client, check=lambda r: r.raise_for_status())
-        result = engine.generate([], 128, 0, context, lambda c, u: output.append(c), {}, decision=True)
+        result = engine.generate([], 128, 0, context, lambda c, u: output.append(c), {})
     assert sent["return_progress"] is True and sent["reasoning_budget"] == 0
     assert sent["cache_prompt"] is True
     assert result["prompt_cached_tokens"] == 256 and result["prompt_processed_tokens"] == 1024
-    assert result["content"] == '{"final":"Hello"}' and result["input_tokens"] == 1024
+    assert result["content"] == "Hello" and result["input_tokens"] == 1024
     assert len(progress) == 6  # Start, three distinct prefill counts, two output chunks.
     assert "private reasoning" not in str(progress) + str(output) + str(result)
     assert all(change["inference_activity"] for _, change in progress)

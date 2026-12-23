@@ -1,15 +1,11 @@
 import { t } from "../../shared/i18n";
 import {
-  ArrowRight,
-  Check,
+  ArrowDownWideNarrow,
   CheckSquare,
   Download,
-  Folder,
-  FolderOpen,
+  Ellipsis,
   Images,
   LoaderCircle,
-  Search,
-  Settings2,
   Star,
   Trash2,
 } from "lucide-react";
@@ -26,11 +22,36 @@ import type {
 import { imageUrl } from "../../shared/api/types";
 import { useSelection } from "../../shared/hooks/useSelection";
 import { BulkDelete } from "../../shared/ui/BulkDelete";
-import { Select } from "../../shared/ui/Select";
+import { EmptyState } from "../../shared/ui/EmptyState";
+import { Menu } from "../../shared/ui/Menu";
+import { SearchField } from "../../shared/ui/SearchField";
 import { SelectionBar, SelectionCheck } from "../../shared/ui/SelectionBar";
 import { HardwareHints } from "../insights/HardwareHints";
+import { PictureModelGallery } from "../models/PictureModelGallery";
 import { Composer } from "./components/Composer";
 import { useImageActions, type ImageAction } from "./hooks/useImageActions";
+const sorts = [
+  ["newest", () => t("Newest first")],
+  ["oldest", () => t("Oldest first")],
+  ["size", () => t("Largest first")],
+] as const;
+
+/** Short titles for prompts that show what a good description looks like. */
+const ideas = () => [
+  [
+    t("Cabin by a lake"),
+    "A small cedar cabin beside a still alpine lake at blue hour, warm amber windows, misty mountains, cinematic landscape photography, intricate natural details",
+  ],
+  [
+    t("Poppy in a vase"),
+    "A handmade cobalt blue ceramic vase with a single orange poppy, warm morning sunlight, soft shadows, linen tablecloth, editorial still life photography",
+  ],
+  [
+    t("Floating observatory"),
+    "A tiny orange observatory on a floating island above a sea of clouds, deep blue twilight sky, whimsical architectural illustration, detailed, atmospheric",
+  ],
+];
+
 export function Studio({
   project,
   outputs,
@@ -43,9 +64,8 @@ export function Studio({
   setDraft,
   setPreview,
   generate,
-  openFolder,
   onAddModel,
-  onManage,
+  onModelsChanged,
   onFavorite,
   favoriteBusy,
   onBulkImages,
@@ -61,9 +81,8 @@ export function Studio({
   setDraft: Dispatch<SetStateAction<Generation>>;
   setPreview: (output: Output) => void;
   generate: () => void;
-  openFolder: () => void;
   onAddModel: () => void;
-  onManage: () => void;
+  onModelsChanged: () => void;
   onFavorite: (output: Output) => void;
   favoriteBusy: Set<string>;
   onBulkImages: (action: ImageAction, ids: string[]) => Promise<string>;
@@ -98,97 +117,48 @@ export function Studio({
   return (
     <main className="studio-page">
       <HardwareHints modelId={draft.model_id} kind="image" />
-      <div className="studio-heading">
-        <div>
-          <h1>{project.name}</h1>
-        </div>
-        <div className="heading-actions">
-          <button
-            className="icon-button"
-            onClick={onManage}
-            aria-label={t("Project settings")}
-          >
-            <Settings2 size={18} />
-          </button>
-          <button className="button secondary small" onClick={openFolder}>
-            <FolderOpen size={16} />
-            <span>{t("Open folder")}</span>
-          </button>
-        </div>
-      </div>
       <div className="studio-layout">
-        <section className="gallery" aria-label={t("Generated images")}>
-          <div className="section-heading">
-            <h2>
-              {t("Your images ")}
-              <span>{outputs.length}</span>
-            </h2>
-            <span className="gallery-saved">
-              <Check size={13} />
-              {t("Saved locally")}
-            </span>
-          </div>
-          {!!outputs.length && (
-            <div
-              className="view-tabs gallery-tabs"
-              aria-label={t("Image views")}
-            >
+        <section className="gallery" aria-label={t("Your pictures")}>
+          {outputs.length > 1 && (
+            <div className="gallery-toolbar">
+              <SearchField
+                label={t("Search pictures")}
+                placeholder={t("Find a picture…")}
+                value={query}
+                onChange={setQuery}
+              />
               <button
-                aria-pressed={!favoritesOnly}
-                disabled={busy}
-                onClick={() => setFavoritesOnly(false)}
-              >
-                {t("All images ")}
-                <span>{outputs.length}</span>
-              </button>
-              <button
+                className="chip"
                 aria-pressed={favoritesOnly}
                 disabled={busy}
-                onClick={() => setFavoritesOnly(true)}
+                onClick={() => setFavoritesOnly(!favoritesOnly)}
               >
-                <Star size={14} />
-                {t("Favorites")}{" "}
-                <span>
-                  {outputs.filter((output) => output.favorite).length}
-                </span>
+                <Star size={15} />
+                {t("Favorites")}
               </button>
-            </div>
-          )}
-          {!!outputs.length && (
-            <div className="collection-tools">
-              <label className="search-field">
-                <Search size={16} />
-                <input
-                  aria-label={t("Search images")}
-                  placeholder={t("Search prompts, models or filenames…")}
-                  value={query}
-                  disabled={busy}
-                  onChange={(e) => setQuery(e.target.value)}
-                />
-              </label>
-              <Select
-                aria-label={t("Sort images")}
-                disabled={busy}
-                value={sort}
-                onValueChange={(value) => {
-                  setSort(value);
-                  localStorage.setItem("servus.images.sort", value);
-                }}
+              <Menu
+                className="icon-button"
+                label={t("Picture list options")}
+                items={[
+                  ...sorts.map(([id, label]) => ({
+                    label: label(),
+                    icon: <ArrowDownWideNarrow />,
+                    disabled: sort === id,
+                    onSelect: () => {
+                      setSort(id);
+                      localStorage.setItem("servus.images.sort", id);
+                    },
+                  })),
+                  {
+                    label: t("Select pictures"),
+                    icon: <CheckSquare />,
+                    disabled: busy || !visible.length || selection.selecting,
+                    onSelect: selection.start,
+                  },
+                ]}
               >
-                <option value="newest">{t("Newest first")}</option>
-                <option value="oldest">{t("Oldest first")}</option>
-                <option value="size">{t("Largest dimensions")}</option>
-              </Select>
-              {!selection.selecting && (
-                <button
-                  className="button secondary"
-                  disabled={busy || !visible.length}
-                  onClick={selection.start}
-                >
-                  <CheckSquare size={16} />
-                  {t("Select images")}
-                </button>
-              )}
+                <Ellipsis size={19} />
+              </Menu>
             </div>
           )}
           {selection.selecting && (
@@ -249,18 +219,15 @@ export function Studio({
               <p>{t("Opening project…")}</p>
             </div>
           ) : (favoritesOnly || query) && !visible.length ? (
-            <div className="filter-empty">
-              <Star size={30} />
-              <h2>
-                {query
-                  ? t("No images match your search")
-                  : t("Keep your best ideas close.")}
-              </h2>
-              <p>
-                {query
-                  ? t("Try another prompt, model or filename.")
-                  : t("Star an image to find it here.")}
-              </p>
+            <EmptyState
+              icon={<Star size={30} />}
+              title={query ? t("No picture found") : t("No favorites yet")}
+              text={
+                query
+                  ? t("Try other words.")
+                  : t("Press the star on a picture to keep it here.")
+              }
+            >
               <button
                 className="button secondary"
                 onClick={() => {
@@ -268,15 +235,15 @@ export function Studio({
                   setQuery("");
                 }}
               >
-                {t("Show all images")}
+                {t("Show all pictures")}
               </button>
-            </div>
+            </EmptyState>
           ) : outputs.length ? (
             <div className="image-grid">
               {currentJob && (
                 <div className="generating-card">
                   <LoaderCircle className="spin" size={26} />
-                  <strong>{t("Something’s taking shape.")}</strong>
+                  <strong>{t("Making your picture…")}</strong>
                   <span>{Math.round(currentJob.progress)}%</span>
                 </div>
               )}
@@ -309,15 +276,7 @@ export function Studio({
                       alt={output.prompt}
                       loading="lazy"
                     />
-                    <div className="image-card-caption">
-                      <span>{output.prompt}</span>
-                      <span>
-                        {output.settings.width} × {output.settings.height}
-                      </span>
-                    </div>
-                    <span className="image-view">
-                      <ArrowRight size={17} />
-                    </span>
+                    <span className="image-card-caption">{output.prompt}</span>
                   </button>
                   <button
                     className={`favorite-button ${output.favorite ? "is-favorite" : ""}`}
@@ -338,62 +297,42 @@ export function Studio({
                 </div>
               ))}
             </div>
-          ) : (
-            <div
-              className={`gallery-empty ${currentJob ? "is-generating" : ""}`}
-            >
-              <div className="empty-canvas-icon">
-                {currentJob ? (
-                  <LoaderCircle size={36} className="spin" />
-                ) : (
-                  <Images size={38} strokeWidth={1.2} />
+          ) : currentJob ? (
+            <EmptyState
+              icon={<LoaderCircle size={30} className="spin" />}
+              title={t("Making your picture…")}
+              text={`${Math.round(currentJob.progress)}%`}
+            />
+          ) : !models.some((model) => model.kind === "model") ? (
+            <div className="studio-models">
+              <h2>{t("First, get a picture model")}</h2>
+              <p className="muted">
+                {t(
+                  "It draws your pictures on this computer. One download, then it works offline.",
                 )}
-              </div>
-              <h2>
-                {currentJob
-                  ? t("Your idea is taking shape.")
-                  : t("A blank canvas. All yours.")}
-              </h2>
-              <p>
-                {currentJob
-                  ? currentJob.message
-                  : t("Describe your first image in the prompt box.")}
               </p>
-              {!currentJob && (
-                <div className="prompt-starters">
-                  <span>{t("NEED A STARTING POINT?")}</span>
-                  {[
-                    [
-                      t("An alpine retreat"),
-                      "A small cedar cabin beside a still alpine lake at blue hour, warm amber windows, misty mountains, cinematic landscape photography, intricate natural details",
-                    ],
-                    [
-                      t("A quiet still life"),
-                      "A handmade cobalt blue ceramic vase with a single orange poppy, warm morning sunlight, soft shadows, linen tablecloth, editorial still life photography",
-                    ],
-                    [
-                      t("Somewhere unexpected"),
-                      "A tiny orange observatory on a floating island above a sea of clouds, deep blue twilight sky, whimsical architectural illustration, detailed, atmospheric",
-                    ],
-                  ].map(([title, prompt]) => (
-                    <button
-                      key={title}
-                      onClick={() =>
-                        setDraft((value) => ({ ...value, prompt }))
-                      }
-                    >
-                      {title}
-                      <ArrowRight size={13} />
-                    </button>
-                  ))}
-                </div>
-              )}
+              <PictureModelGallery onInstalled={onModelsChanged} />
+              <button className="text-button" onClick={onAddModel}>
+                {t("I have my own model")}
+              </button>
             </div>
+          ) : (
+            <EmptyState
+              icon={<Images size={32} />}
+              title={t("Your pictures will appear here")}
+              text={t("Describe one, or start with an idea.")}
+            >
+              {ideas().map(([title, prompt]) => (
+                <button
+                  key={title}
+                  className="chip"
+                  onClick={() => setDraft((value) => ({ ...value, prompt }))}
+                >
+                  {title}
+                </button>
+              ))}
+            </EmptyState>
           )}
-          <div className="gallery-folder" title={project.folder}>
-            <Folder size={13} />
-            <span>{project.folder}</span>
-          </div>
         </section>
         <Composer
           value={draft}
@@ -402,7 +341,7 @@ export function Studio({
           ready={!!system?.runtime_ready}
           onChange={setDraft}
           onGenerate={generate}
-          onAddModel={() => onAddModel()}
+          onAddModel={onAddModel}
         />
       </div>
       {actions.deleting && (

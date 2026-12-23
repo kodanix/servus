@@ -1,3 +1,4 @@
+import { goTo } from "./nav-helpers";
 import { chatResponse } from "./chat-helpers";
 import { openChatSettings } from "./chat-helpers";
 import { test, expect, venvPython } from "./fixtures";
@@ -344,8 +345,9 @@ test("GGUF import selects one pinned quantization and fits narrow screens", asyn
     await route.fulfill({ status: 202, json: { id: "gguf-job" } });
   });
   await page.goto("/");
-  await page
-    .getByRole("button", { name: "Import or choose text model" })
+  const settings = await openChatSettings(page, "Model & memory");
+  await settings
+    .getByRole("button", { name: "Text models", exact: true })
     .click();
   await page.getByLabel("Text model repository").fill("huihui-ai/example-GGUF");
   await page
@@ -426,12 +428,12 @@ test("screenshots upload into the chat, remain visible and fit a narrow composer
   });
   await page.goto("/");
   await expect(
-    page.getByRole("button", { name: "Attach screenshots" }),
+    page.getByRole("button", { name: "Add files or pictures" }),
   ).toBeVisible();
   const image = await page.screenshot({
     clip: { x: 0, y: 0, width: 400, height: 200 },
   });
-  await page.getByLabel("Screenshot attachments").setInputFiles({
+  await page.getByLabel("Files to attach").setInputFiles({
     name: "screen.png",
     mimeType: "image/png",
     buffer: image,
@@ -440,7 +442,7 @@ test("screenshots upload into the chat, remain visible and fit a narrow composer
     page.getByRole("button", { name: "Remove screen.png" }),
   ).toBeVisible();
   await expect(
-    page.getByText("Reads text in screenshots locally.", { exact: false }),
+    page.getByText("Servus reads the text in pictures, not what they show."),
   ).toBeVisible();
   await page.setViewportSize({ width: 320, height: 740 });
   await expect(
@@ -456,7 +458,7 @@ test("screenshots upload into the chat, remain visible and fit a narrow composer
     timeout: 20000,
   });
   await expect(page.getByRole("article")).toContainText(
-    "Read the text in these screenshots.",
+    "What does this picture say?",
   );
   await expect(
     page.getByRole("button", { name: "Remove screen.png" }),
@@ -552,17 +554,12 @@ test("web tools have a project choice, readable sources and file results", async
     }),
   );
   await page.reload();
-  await page
-    .locator(".assistant-action summary")
-    .filter({ hasText: "Search the public web" })
-    .click();
+  const steps = page.getByRole("group", { name: "What the assistant did" });
+  await steps.getByRole("button", { name: "All 2 steps" }).click();
+  await expect(steps.getByText("Searched the web")).toBeVisible();
   await expect(
     page.getByRole("link", { name: "Python official site" }),
   ).toHaveAttribute("href", "https://www.python.org/");
-  await page
-    .locator(".assistant-action summary")
-    .filter({ hasText: "Download into this project" })
-    .click();
   await expect(
     page.getByRole("link", { name: /reference.txt/ }),
   ).toHaveAttribute("href", `/api/web/files/${fileId}/content`);
@@ -633,17 +630,18 @@ test("chat creation, explicit context, settings, archive and reload persist", as
 }, testInfo) => {
   const sourceTitle = `Reference notebook ${testInfo.repeatEachIndex}`;
   const chatTitle = `My writing chat ${testInfo.repeatEachIndex}`;
+  await page.goto("/");
+  await goTo(page, "Chat");
+  await page.getByRole("button", { name: "New chat", exact: true }).click();
+  // "New chat" opens an empty chat again if there is one, so the source comes after it.
   const source = await (
     await page.request.post("/api/text/chats", {
       headers,
       data: { title: sourceTitle, model_id: modelId },
     })
   ).json();
-  await page.goto("/");
-  await page.getByRole("button", { name: "Chat", exact: true }).click();
-  await page.getByRole("button", { name: "New chat", exact: true }).click();
   await expect(
-    page.getByRole("button", { name: /Isolated.*Chat context/ }),
+    page.getByRole("button", { name: "Other chats", exact: true }),
   ).toBeVisible();
   await page
     .getByRole("button", { name: "Chat settings", exact: true })
@@ -652,8 +650,8 @@ test("chat creation, explicit context, settings, archive and reload persist", as
   await page.getByLabel("Chat instructions").fill("Use short paragraphs.");
   await page.getByRole("button", { name: "Save settings" }).click();
   await expect(page.getByRole("dialog")).not.toBeVisible();
-  await expect(page.locator(".chat-header-title")).toContainText(chatTitle);
-  await page.getByRole("button", { name: /Chat context/ }).click();
+  await expect(page.locator(".chat-rename-title")).toContainText(chatTitle);
+  await page.getByRole("button", { name: "Other chats", exact: true }).click();
   await page
     .getByRole("dialog")
     .getByRole("checkbox", { name: `${sourceTitle} 0 messages`, exact: true })
@@ -661,7 +659,7 @@ test("chat creation, explicit context, settings, archive and reload persist", as
   await page.getByRole("button", { name: "Save context" }).click();
   await expect(page.getByRole("dialog")).not.toBeVisible();
   await expect(
-    page.getByRole("button", { name: /1 shared chat/ }),
+    page.getByRole("button", { name: /^Other chats: 1/ }),
   ).toBeVisible();
   const id = await page.evaluate(() => localStorage.getItem("servus.chat"));
   const chat = await (await page.request.get(`/api/text/chats/${id}`)).json();
@@ -679,13 +677,12 @@ test("chat creation, explicit context, settings, archive and reload persist", as
     "A draft worth keeping",
   );
   await expect(
-    page.getByRole("button", { name: /1 shared chat/ }),
+    page.getByRole("button", { name: /^Other chats: 1/ }),
   ).toBeVisible();
   await openChatSettings(page);
   await page.getByRole("button", { name: "Archive chat", exact: true }).click();
-  await page
-    .getByRole("button", { name: "Archived chats", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Chat list options" }).click();
+  await page.getByRole("menuitem", { name: "Archived chats" }).click();
   await page.locator(".chat-list-item").filter({ hasText: chatTitle }).click();
   await expect(page.locator(".archived-chat-banner")).toContainText(
     "messages are saved",
@@ -695,11 +692,13 @@ test("chat creation, explicit context, settings, archive and reload persist", as
     .getByRole("button", { name: "Restore chat" })
     .click();
   await expect(page.getByLabel("Message", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: /Chat context/ }).click();
+  await page.getByRole("button", { name: /^Other chats: 1/ }).click();
   await page.getByRole("button", { name: "Clear selection" }).click();
   await page.getByRole("button", { name: "Save context" }).click();
   await expect(page.getByRole("dialog")).not.toBeVisible();
-  await expect(page.getByRole("button", { name: /Isolated/ })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Other chats", exact: true }),
+  ).toBeVisible();
 });
 
 test("sending, streamed text, safe markdown and stopping work in the conversation", async ({
@@ -765,7 +764,7 @@ test("sending, streamed text, safe markdown and stopping work in the conversatio
     await route.fulfill({ json: { status: "cancelled" } });
   });
   await page.goto("/");
-  await page.getByRole("button", { name: "Chat", exact: true }).click();
+  await goTo(page, "Chat");
   await page
     .locator(".chat-list-item")
     .filter({ hasText: "Streaming check" })
@@ -800,8 +799,8 @@ test("sending, streamed text, safe markdown and stopping work in the conversatio
   ).toBeDisabled();
   await settings.getByRole("tab", { name: "Model & memory" }).click();
   await expect(
-    settings.getByRole("region", { name: "Model memory" }),
-  ).toBeVisible();
+    settings.getByRole("combobox", { name: "Context sizing" }),
+  ).toBeDisabled();
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Stop reply" }).click();
   await expect(
@@ -818,9 +817,10 @@ test("text import preview is actionable and model use updates the chat", async (
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Chat", exact: true }).click();
-  await page
-    .getByRole("button", { name: "Import or choose text model", exact: true })
+  await goTo(page, "Chat");
+  const settings = await openChatSettings(page, "Model & memory");
+  await settings
+    .getByRole("button", { name: "Text models", exact: true })
     .click();
   await page
     .getByLabel("Text model repository")
@@ -858,8 +858,8 @@ test("mobile chat navigation, context controls and composer fit", async ({
   ).json();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await page.getByRole("button", { name: "Chat", exact: true }).click();
-  await page.getByRole("button", { name: "Show chats", exact: true }).click();
+  await goTo(page, "Chat");
+  await page.getByRole("button", { name: "Open menu", exact: true }).click();
   await page
     .locator(".chat-list-item")
     .filter({ hasText: "Mobile conversation" })
@@ -870,7 +870,11 @@ test("mobile chat navigation, context controls and composer fit", async ({
       page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
     )
     .toBe(true);
-  await page.getByRole("button", { name: /Chat context/ }).click();
+  await page
+    .getByRole("button", {
+      name: "Choose which other chats this conversation can see",
+    })
+    .click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.getByRole("button", { name: "Save context" }).click();
   await page
@@ -885,18 +889,15 @@ test("mobile chat navigation, context controls and composer fit", async ({
   const box = await page
     .getByRole("button", { name: "Send message" })
     .boundingBox();
-  expect(box!.y + box!.height).toBeLessThan(780);
+  expect(box!.y + box!.height).toBeLessThan(844);
 });
 
-test("conversation space, collapsible list and keyboard settings keep chat readable", async ({
+test("conversation space, chat drawer and keyboard settings keep chat readable", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await openReadingFixture(page);
   const conversation = page.getByRole("region", { name: "Chat conversation" });
-  await expect(
-    conversation.getByRole("region", { name: "Model memory" }),
-  ).toHaveCount(0);
   await expect(conversation.locator(".chat-workspace-panel")).toHaveCount(0);
   expect(
     await page
@@ -907,30 +908,35 @@ test("conversation space, collapsible list and keyboard settings keep chat reada
   ).toBeGreaterThan(0.7);
   await expect(page.locator(".chat-message-content").first()).toHaveCSS(
     "font-size",
-    "16px",
+    "15px",
   );
   await page.locator(".chat-scroll").evaluate((el) => {
     el.scrollTop = 0;
   });
   await page.screenshot({ path: "../artifacts/chat-clean-desktop.png" });
 
-  const width = (await conversation.boundingBox())!.width;
-  await page.getByRole("button", { name: "Close chats", exact: true }).click();
-  await expect(
-    page.getByRole("complementary", { name: "Conversations" }),
-  ).toBeHidden();
-  await expect(
-    page.getByRole("button", { name: "Show chats", exact: true }),
-  ).toBeFocused();
-  expect((await conversation.boundingBox())!.width).toBeGreaterThan(
-    width + 200,
-  );
+  // On a phone the list leaves the whole width to the conversation until it is asked for.
+  await page.setViewportSize({ width: 390, height: 844 });
+  const list = page.getByRole("region", { name: "Conversations" });
+  await expect(list).toBeHidden();
+  await expect
+    .poll(async () => (await conversation.boundingBox())!.width)
+    .toBe(390);
   await page
-    .getByRole("button", { name: "Show chats", exact: true })
+    .getByRole("button", { name: "Open menu", exact: true })
     .press("Enter");
+  await expect(list).toBeVisible();
+  await list.getByRole("button", { name: "Chat list options" }).press("Enter");
+  await page.getByRole("menuitem", { name: "Search chats" }).press("Enter");
   await expect(
-    page.getByRole("textbox", { name: "Search chats", exact: true }),
-  ).toBeFocused();
+    list.getByRole("textbox", { name: "Search chats", exact: true }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Close menu", exact: true })
+    .click({ position: { x: 380, y: 400 } });
+  await expect(list).toBeHidden();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(list).toBeVisible();
 
   const dialog = await openChatSettings(page);
   await dialog
@@ -946,12 +952,9 @@ test("conversation space, collapsible list and keyboard settings keep chat reada
   ).toBeVisible();
   await page.keyboard.press("End");
   await expect(
-    dialog.getByRole("region", { name: "Model memory" }),
+    dialog.getByRole("combobox", { name: "Context sizing" }),
   ).toBeVisible();
-  await expect(dialog.getByLabel("Automatic model unloading")).toBeVisible();
   await page.screenshot({ path: "../artifacts/chat-clean-settings.png" });
-  await dialog.getByLabel("Automatic model unloading").scrollIntoViewIfNeeded();
-  await page.screenshot({ path: "../artifacts/chat-keep-loaded-settings.png" });
   await page.keyboard.press("Home");
   await expect(dialog.getByLabel("Chat instructions")).toHaveValue(
     "Keep this draft while I check other settings.",
@@ -997,9 +1000,7 @@ test("phone and short laptop layouts keep messages and a growing composer in vie
     const send = await page
       .getByRole("button", { name: "Send message" })
       .boundingBox();
-    expect(send!.y + send!.height).toBeLessThan(
-      viewport.height - (viewport.width < 651 ? 64 : 0),
-    );
+    expect(send!.y + send!.height).toBeLessThan(viewport.height);
     await message.fill("");
     await expect
       .poll(async () => (await message.boundingBox())!.height)

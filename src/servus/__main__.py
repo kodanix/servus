@@ -13,6 +13,7 @@ from servus import __version__
 from servus.app.factory import create_app
 from servus.core.config import Settings
 from servus.infrastructure.desktop.upgrades import prepare_upgrade
+from servus.infrastructure.web.trust import use_computer_certificates
 
 
 def main():
@@ -23,6 +24,7 @@ def main():
     settings = Settings()
     settings.prepare()
     prepare_upgrade(settings, __version__)
+    use_computer_certificates(settings.data_dir)
     handler = RotatingFileHandler(
         settings.data_dir / "servus.log", maxBytes=2_000_000, backupCount=2, encoding="utf-8"
     )

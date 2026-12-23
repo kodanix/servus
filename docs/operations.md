@@ -3,7 +3,7 @@
 [All guides](README.md) · [Home](../README.md)
 
 Servus includes local runtime controls and workspace maintenance. Activity is
-archived from the main navigation; open it through Insights > Workspace tools >
+archived from the main navigation; open it through Performance >
 Archived pages. Everything remains local; no hosted service or account is
 required.
 
@@ -21,7 +21,7 @@ required.
   sharing the same model/allocation reuse it. Manual unload/reset suspends
   preparation until another explicit chat interaction; API chats do not invoke
   their provider just by opening.
-- **Model memory**, in Chat and Insights > Workspace tools, reports the loaded
+- **Model memory**, in **Settings → Performance**, reports the loaded
   model, process RAM and sampled GPU allocation. RAM includes the whole worker;
   GPU allocation is not an exclusive measurement of model weights. **When idle →
   Keep loaded (default)** keeps the current model ready between messages while
@@ -47,7 +47,7 @@ required.
 
 ## Measured performance
 
-**Insights → Hardware → Model benchmark** runs a fixed, short prompt against an
+**More → Performance → Speed test** runs a fixed, short prompt against an
 installed text model. It records the exact model/revision, context limit, token
 cap, cold/warm state and hardware information. It does not create a chat or call
 tools.
@@ -92,7 +92,7 @@ replay filesystem maintenance.
 
 ## Backups and restoration
 
-**Insights > Workspace tools**, under **Back up your workspace**, creates ZIP
+**Settings → Storage**, under **Back up your workspace**, creates ZIP
 backups in an existing folder outside the active library. The archive contains
 catalogue records, project files and images, chats, profiles, benchmarks,
 workflows and human-readable extension definitions. Model weights are optional

@@ -2,8 +2,10 @@
 
 import os
 import secrets
+import signal
 import socket
 import subprocess
+import sys
 import time
 
 import httpx
@@ -71,6 +73,27 @@ def windows_job(process):
     return lambda: api.CloseHandle(handle)
 
 
+def end_with_parent():
+    """On Linux, let the kernel stop the engine when its owner ends, however that happens.
+
+    Without this, an engine keeps gigabytes of memory after Servus was closed by force.
+    Windows gets the same from windows_job.
+    """
+    if not sys.platform.startswith("linux"):
+        return None
+    import ctypes
+
+    # Looked up before the new process exists: only the call itself is safe in between.
+    prctl, owner = ctypes.CDLL(None).prctl, os.getpid()
+
+    def prepare():
+        prctl(1, signal.SIGKILL)  # PR_SET_PDEATHSIG
+        if os.getppid() != owner:
+            os._exit(1)
+
+    return prepare
+
+
 class LlamaServer:
     def __init__(self, data_dir):
         self.data_dir = data_dir
@@ -136,6 +159,17 @@ class LlamaServer:
             "--chat-template-kwargs",
             '{"enable_thinking":false}',
             "--no-slots",
+            # Keeps a few recent conversations ready without taking gigabytes of memory.
+            "--cache-ram",
+            "1024",
+            # Repeated text, such as the cells of a table being changed, is predicted from the
+            # conversation itself and only verified. Results are the same, up to three times faster.
+            "--spec-type",
+            "ngram-simple",
+            "--spec-ngram-simple-size-n",
+            "6",
+            "--spec-ngram-simple-size-m",
+            "16",
         ]
         if config["threads"]:
             args += ["--threads", str(config["threads"]), "--threads-batch", str(config["threads"])]
@@ -151,6 +185,7 @@ class LlamaServer:
                 stdout=self.log,
                 stderr=subprocess.STDOUT,
                 creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
+                preexec_fn=end_with_parent(),
             )
             self.close_job = windows_job(self.process)
             self.client = httpx.Client(

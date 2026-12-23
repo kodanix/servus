@@ -1,8 +1,4 @@
 .tasks-page {
-  max-width: 1640px;
-  width: 100%;
-  margin: 0 auto;
-  min-width: 0;
   overflow-wrap: anywhere;
 }
 .tasks-page h2 {
@@ -47,7 +43,6 @@
   color: var(--text);
   padding: 20px;
   min-height: 160px;
-  border: 1px solid var(--line);
   border-radius: 15px;
   display: flex;
   flex-direction: column;
@@ -82,13 +77,13 @@
   color: var(--violet);
 }
 .task-template strong {
-  font-size: 14px;
+  font-size: 15px;
   padding-inline-end: 14px;
 }
 .task-template span {
   color: var(--muted);
   line-height: 1.5;
-  font-size: 12px;
+  font-size: 14px;
 }
 .task-template-arrow {
   position: absolute;
@@ -132,7 +127,6 @@
   gap: 14px;
 }
 .task-card {
-  border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--surface);
   padding: 17px;
@@ -167,7 +161,7 @@
 .task-card-open span,
 .task-card p {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 .task-card p {
   margin: 20px 0;
@@ -185,7 +179,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 11px;
+  font-size: 13px;
   text-transform: capitalize;
   color: var(--muted);
   white-space: nowrap;
@@ -206,9 +200,7 @@
 }
 .task-recents > button {
   width: 100%;
-  background: transparent;
-  border: none;
-  border-top: 1px solid var(--line);
+  border-radius: var(--radius);
   display: grid;
   grid-template-columns: 90px minmax(100px, 1fr) minmax(120px, 2fr) auto;
   align-items: center;
@@ -228,7 +220,7 @@
 }
 .task-recents time {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 .task-workbench {
   display: grid;
@@ -245,7 +237,6 @@
 }
 .task-editor {
   background: var(--surface);
-  border: 1px solid var(--line);
   border-radius: 16px;
   padding: 23px;
 }
@@ -257,8 +248,7 @@
   margin-bottom: 20px;
 }
 .task-eyebrow {
-  font-size: 11px;
-  text-transform: uppercase;
+  font-size: 13px;
   letter-spacing: 0.08em;
   color: var(--blue);
   font-weight: 600;
@@ -267,19 +257,16 @@
   display: grid;
   gap: 20px;
 }
-.task-form label,
-.tasks-page .modal label {
+.task-form label:not(.setting-row, .button, .task-check) {
   display: grid;
   gap: 8px;
-  color: var(--text-secondary);
-  font-size: 12px;
 }
 .task-form textarea {
   resize: vertical;
   min-height: 88px;
   line-height: 1.65;
 }
-.task-form input:not([type="checkbox"]),
+.task-form input:not([type="checkbox"], [type="file"]),
 .task-form textarea,
 .task-form .servus-select {
   width: 100%;
@@ -291,7 +278,7 @@
   gap: 14px;
 }
 .task-form .muted {
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.5;
   margin: 2px 0;
 }
@@ -304,19 +291,19 @@
   gap: 9px;
   align-items: center;
   cursor: pointer;
-  font-size: 12px;
+  font-size: 14px;
   padding: 3px 0;
   color: var(--text-secondary);
 }
 .task-disclosure > summary > span {
   margin-inline-start: auto;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 .task-disclosure > summary::after {
   content: "+";
   color: var(--muted);
-  font-size: 15px;
+  font-size: 16px;
 }
 .task-disclosure[open] > summary::after {
   content: "−";
@@ -345,7 +332,7 @@
 .task-check small {
   display: block;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   margin-top: 4px;
 }
 .task-source-options {
@@ -397,12 +384,12 @@
 .task-mcp-input summary {
   color: var(--muted);
   cursor: pointer;
-  font-size: 11px;
+  font-size: 13px;
 }
 .task-mcp-input pre {
   overflow: auto;
   max-height: 180px;
-  font-size: 11px;
+  font-size: 13px;
   white-space: pre-wrap;
 }
 .task-editor-actions {
@@ -422,7 +409,6 @@
 }
 .task-result {
   padding: 20px;
-  border: 1px solid var(--line);
   border-radius: 15px;
   background: var(--surface);
   min-width: 0;
@@ -440,7 +426,7 @@
 }
 .task-result time {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
   margin-top: 7px;
 }
@@ -475,7 +461,7 @@
 }
 .task-result-content table {
   display: block;
-  font-size: 11px;
+  font-size: 13px;
   border-collapse: collapse;
 }
 .task-result-content th,
@@ -499,7 +485,7 @@
   padding-top: 17px;
   margin-top: 18px;
   border-top: 1px solid var(--line);
-  font-size: 11px;
+  font-size: 13px;
 }
 .task-result-sources summary {
   cursor: pointer;
@@ -546,7 +532,7 @@
     min-height: 170px;
   }
   .task-template span {
-    font-size: 11px;
+    font-size: 13px;
   }
   .task-fields,
   .task-comparison > div {
@@ -590,4 +576,36 @@
   .task-template:hover {
     transform: none;
   }
+}
+
+.task-library {
+  margin-block-start: 34px;
+}
+.task-next {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-block-end: 16px;
+  color: var(--text-secondary);
+}
+.task-sources {
+  display: grid;
+  gap: 12px;
+}
+.task-source-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.task-schedule {
+  border-block: 1px solid var(--line);
+}
+.task-schedule > .task-fields {
+  padding-block: 4px 18px;
+  animation: message-in var(--motion-enter) var(--ease-out);
+}
+.task-more {
+  display: grid;
+  gap: 16px;
+  padding-block-start: 16px;
 }

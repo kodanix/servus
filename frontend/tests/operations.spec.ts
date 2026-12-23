@@ -1,3 +1,4 @@
+import { goTo } from "./nav-helpers";
 import { openChatSettings } from "./chat-helpers";
 import { chooseOption } from "./select-helper";
 import { test, expect, venvPython } from "./fixtures";
@@ -31,40 +32,42 @@ s.close()
   return system;
 }
 
-async function openArchivedActivity(page: import("@playwright/test").Page) {
-  await page.getByRole("button", { name: "Insights", exact: true }).click();
-  await page.getByRole("tab", { name: "Workspace tools" }).click();
-  await page.getByText("Archived pages", { exact: true }).click();
-  await page.getByRole("button", { name: "Open archived Activity" }).click();
-  await expect(
-    page.getByRole("heading", { name: "Activity (archived)" }),
-  ).toBeVisible();
+async function openSettings(
+  page: import("@playwright/test").Page,
+  section: "Performance" | "Storage",
+) {
+  await page.getByRole("button", { name: "App settings", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Settings", exact: true });
+  await dialog.getByRole("button", { name: section, exact: true }).click();
+  return dialog;
 }
 
-test("Activity filters, model memory controls and storage forms work on desktop and mobile", async ({
+test("History filters, model memory controls and storage forms work on desktop and mobile", async ({
   page,
 }) => {
   await fixture(page);
   await page.goto("/");
-  await openArchivedActivity(page);
-  await chooseOption(page.getByLabel("Filter activity"), "failed");
-  await expect(
-    page.getByText("Interrupted fixture reply", { exact: true }),
-  ).toBeVisible();
-  await expect(page.getByLabel("Automatic model unloading")).toContainText(
-    "Keep loaded (default)",
-  );
-  await chooseOption(page.getByLabel("Automatic model unloading"), "5");
+  await goTo(page, "Performance");
+  await page.getByRole("tab", { name: "History", exact: true }).click();
+  const interrupted = page.getByText("Interrupted fixture reply", {
+    exact: true,
+  });
+  await page.getByRole("button", { name: "Did not work", exact: true }).click();
+  await expect(interrupted).toBeVisible();
+  await page.getByRole("button", { name: "Downloads", exact: true }).click();
+  await expect(interrupted).toHaveCount(0);
+  await openSettings(page, "Performance");
+  const sleep = page.getByRole("combobox", { name: "Sleep when not used" });
+  await expect(sleep).toContainText("Never");
+  await chooseOption(sleep, "5");
   await expect
     .poll(
       async () =>
         (await (await page.request.get("/api/runtime")).json()).idle_minutes,
     )
     .toBe(5);
-  await expect(
-    page.getByText("The model unloads after 5 idle minutes.", { exact: false }),
-  ).toBeVisible();
-  await chooseOption(page.getByLabel("Automatic model unloading"), "0");
+  await expect(sleep).toContainText("After 5 minutes");
+  await chooseOption(sleep, "0");
   await expect
     .poll(
       async () =>
@@ -72,21 +75,11 @@ test("Activity filters, model memory controls and storage forms work on desktop 
     )
     .toBe(0);
   await page.reload();
-  await openArchivedActivity(page);
-  await expect(page.getByLabel("Automatic model unloading")).toContainText(
-    "Keep loaded (default)",
-  );
+  const settings = await openSettings(page, "Performance");
+  await expect(sleep).toContainText("Never");
+  await settings.getByRole("button", { name: "Storage", exact: true }).click();
   await expect(
-    page.getByText(
-      "The last chat you send a message in keeps its model ready",
-      {
-        exact: false,
-      },
-    ),
-  ).toBeVisible();
-  await page.getByRole("tab", { name: "Backups & storage" }).click();
-  await expect(
-    page.getByRole("heading", { name: "Move the model library" }),
+    page.getByRole("heading", { name: "Move your models to another drive" }),
   ).toBeVisible();
   await page
     .getByLabel("Backup folder", { exact: true })
@@ -127,6 +120,7 @@ test("save and apply a model profile, duplicate chat, and inspect benchmark cont
     localStorage.setItem("servus.page", "text");
   }, chat.id);
   await page.goto("/");
+  await openChatSettings(page, "Model & memory");
   await page
     .getByRole("button", { name: "Model profiles", exact: true })
     .click();
@@ -143,18 +137,16 @@ test("save and apply a model profile, duplicate chat, and inspect benchmark cont
     .toBe("Explain code clearly.");
   await openChatSettings(page);
   await page.getByRole("button", { name: "Duplicate conversation" }).click();
-  await expect(page.locator(".chat-header-title")).toContainText(
-    "Copy: Profile fixture",
-  );
-  await page.getByRole("button", { name: "Insights", exact: true }).click();
-  await page.getByRole("tab", { name: "Hardware", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "Model benchmark" }),
-  ).toBeVisible();
-  await chooseOption(page.getByLabel("Benchmark model"), "ops-model");
+    page.getByRole("button", { name: "Rename conversation", exact: true }),
+  ).toContainText("Copy: Profile fixture");
+  await goTo(page, "Performance");
+  await page.getByRole("tab", { name: "Speed test", exact: true }).click();
+  const speed = page.getByRole("region", { name: "How fast is my model?" });
+  await chooseOption(speed.getByLabel("Model to test"), "ops-model");
   await expect(
-    page.getByRole("checkbox", { name: "Measure a cold start" }),
-  ).toBeChecked();
+    speed.getByRole("button", { name: "Test speed", exact: true }),
+  ).toBeEnabled();
   await page.screenshot({
     path: "../artifacts/operations-benchmark-desktop.png",
     fullPage: true,
@@ -169,25 +161,21 @@ test("backup and restore through the interface preserves the active workspace", 
   const backupDir = path.join(root, "backups-ui");
   fs.mkdirSync(backupDir, { recursive: true });
   await page.goto("/");
-  await page.getByRole("button", { name: "Insights", exact: true }).click();
-  await page.getByRole("tab", { name: "Workspace tools" }).click();
-  await page.getByText("Archived pages", { exact: true }).click();
-  await page.getByRole("button", { name: "Open archived Activity" }).click();
-  await page.getByRole("tab", { name: "Backups & storage" }).click();
+  await openSettings(page, "Storage");
   await page.getByLabel("Backup folder", { exact: true }).fill(backupDir);
   await page
     .getByRole("button", { name: "Create backup", exact: true })
     .click();
   await expect(
-    page.getByRole("button", { name: "Use for restore" }).first(),
+    page.getByRole("button", { name: "Restore this" }).first(),
   ).toBeVisible({ timeout: 15000 });
-  await page.getByRole("button", { name: "Use for restore" }).first().click();
-  await expect(page.getByLabel("Backup ZIP path")).toHaveValue(
+  await page.getByRole("button", { name: "Restore this" }).first().click();
+  await expect(page.getByLabel("Backup file")).toHaveValue(
     /servus-backup.*\.zip/,
   );
   const destination = path.join(root, "restore-ui");
   await page.getByLabel("Restore folder").fill(destination);
-  await page.getByRole("button", { name: "Restore to new folder" }).click();
+  await page.getByRole("button", { name: "Restore", exact: true }).click();
   await expect
     .poll(
       () => fs.existsSync(path.join(destination, "Start-Restored-Servus.cmd")),
@@ -235,17 +223,19 @@ s.persist('chat',c,Path(c['folder'])/'chat.json'); s.close()
   }, chat.id);
   await page.goto("/");
   await expect(
-    page.getByRole("button", { name: "Regenerate in a branch" }),
+    page.getByRole("button", { name: "Answer again", exact: true }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Edit & retry" }).click();
+  await page
+    .getByRole("button", { name: "Edit and send again", exact: true })
+    .click();
   await expect(page.getByLabel("Edit message")).toHaveValue(
     "Original question",
   );
   await page.getByRole("button", { name: "Close dialog" }).click();
   await page.getByRole("button", { name: "Branch from here" }).last().click();
-  await expect(page.locator(".chat-header-title")).toContainText(
-    "Branch: Branch fixture",
-  );
+  await expect(
+    page.getByRole("button", { name: "Rename conversation", exact: true }),
+  ).toContainText("Branch: Branch fixture");
   const original = await (
     await page.request.get(`/api/text/chats/${chat.id}`)
   ).json();

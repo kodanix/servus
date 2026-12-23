@@ -48,6 +48,11 @@ class CreateConnection(Connection):
     storage: Literal["system", "session"] = "system"
 
 
+class ConnectService(Strict):
+    service: str = Field(min_length=1, max_length=40)
+    api_key: str = Field(default="", max_length=4096, repr=False)
+
+
 class ReplaceKey(Strict):
     api_key: str = Field(min_length=1, max_length=4096, repr=False)
     storage: Literal["system", "session"] = "system"

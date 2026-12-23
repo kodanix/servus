@@ -82,17 +82,15 @@ test("desktop quick capture keeps the draft, never starts speech, and reports sh
   await page.getByRole("button", { name: "App settings", exact: true }).click();
   const settings = page.getByRole("dialog", { name: "Settings", exact: true });
   await expect(settings.getByRole("searchbox")).toHaveCount(0);
-  const toggle = settings.getByRole("checkbox", {
-    name: "Open Chat with a global shortcut",
+  const toggle = settings.getByRole("switch", {
+    name: "Open Servus with a shortcut",
     exact: true,
   });
   await expect(toggle).not.toBeChecked();
   await toggle.check();
-  await expect(
-    settings.getByText("Shortcut is ready.", { exact: true }),
-  ).toBeVisible();
+  await expect(toggle).toBeChecked();
   await settings
-    .getByRole("combobox", { name: "Quick capture shortcut", exact: true })
+    .getByRole("combobox", { name: "Shortcut", exact: true })
     .click();
   await page
     .getByRole("option", { name: "Ctrl + Shift + S", exact: true })

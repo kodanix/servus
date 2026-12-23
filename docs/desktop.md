@@ -26,18 +26,15 @@ third-party runtimes keep their own licenses.
    software installer. Advanced users can use
    `sudo apt install ./Servus-VERSION-linux-x64.deb`.
 3. Open **Servus** from the Start menu or app launcher.
-4. Choose **Download and set up**. Servus recommends a pinned official Qwen GGUF
-   model based on memory, downloads its runtime, and checks a real reply. A
-   smaller download and **I'll bring my own model** are available.
-5. Choose **Start chatting**. Assistant tools start off. Enable them per chat
-   when wanted.
+4. Press **Download and start**. Servus picks a pinned Qwen3 model without a
+   content filter that suits your memory, downloads the chat engine, and checks a
+   real reply. You can take the smaller model, or skip this and use your own model
+   or API key.
+5. Press **Start chatting**.
 
-The welcome screen separates **Choose a model**, **Download & check**, and
-**Start chatting**. It shows the selected model's download size, the lighter
-alternative, and expandable storage details. A failed initial setup request
-offers **Try again**; retrying that request does not start a download. Download
-failures have a separate **Retry setup** action, and active setup can be
-cancelled.
+Servus opens with a small window while it gets ready, then shows the main window.
+If something goes wrong there, it offers **Try again** and **Show the log files**.
+A failed download can be started again, and a running one can be cancelled.
 
 The installer bundles Python, the interface, application dependencies, and the
 browser used by agent tools. No Python, Node.js, terminal, Git, or API account
@@ -60,7 +57,7 @@ use NVIDIA through its optional runtime.
 
 ## Quick capture and local folders
 
-**Settings → Quick capture** can enable a global shortcut to bring the existing
+**Settings → General** can enable a global shortcut to bring the existing
 Servus window to Chat and focus its composer. It starts off; the suggested
 shortcut is **Ctrl+Alt+Space**, with two alternatives if another app uses it.
 Servus must already be running. Existing drafts remain intact, and quick capture
@@ -93,13 +90,13 @@ stealing the composer focus.
 
 ## Updates and installed versions
 
-Open **Settings → About & updates** for the installed version, **Check for
+Open **Settings → Updates** for the installed version, **Check for
 updates**, download progress and **Restart and update**. Automatic
 checking/downloading is on by default and can be disabled. A downloaded update
 installs silently, without an installer window: choose **Restart and update**
 and Servus reopens on the new version, or simply close Servus while idle and the
 next start is already updated.
-Active downloads, model runs, and workflows prevent the update restart. Linux
+Active downloads, model runs, and automations prevent the update restart. Linux
 package updates may ask for the OS administrator password.
 
 Updates trust only `kodanix/Servus` release manifests signed by the public
@@ -117,8 +114,8 @@ newer Servus version.
 
 Before a new desktop version opens the catalogue, Servus saves a SQLite snapshot
 under `data/backups/before-VERSION-TIMESTAMP/`. This is a catalogue snapshot,
-not a full project backup or automatic rollback. Use **Insights → Workspace
-tools → Backup** for complete user-managed backups.
+not a full project backup or automatic rollback. Use **Settings → Storage → Make a
+backup** for complete user-managed backups.
 
 ## Storage and uninstall
 

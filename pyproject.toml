@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "servus-runner"
-version = "0.24.0"
+version = "0.25.0"
 description = "A small local workspace for image models and text conversations."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
@@ -29,6 +29,8 @@ dependencies = [
   "faster-whisper==1.2.1",
   "pypdf==7.1.1",
   "openpyxl==3.1.5",
+  "python-docx==1.2.0",
+  "python-pptx==1.0.2",
   "reportlab==5.1.0",
   "tzdata==2025.3",
 ]

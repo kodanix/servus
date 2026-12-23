@@ -1,9 +1,22 @@
-import { chooseOption } from "./select-helper";
-import { test, expect } from "./fixtures";
+import { goTo } from "./nav-helpers";
+import { test, expect, type Page } from "./fixtures";
 import { readFileSync, existsSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 const headers = { "X-Servus-Client": "1" };
+
+/** One skill or connection in the list. */
+const rowOf = (page: Page, name: string) =>
+  page.getByRole("listitem").filter({
+    has: page.getByRole("switch", { name: `Use ${name}`, exact: true }),
+  });
+
+async function choose(page: Page, name: string, action: string) {
+  await rowOf(page, name)
+    .getByRole("button", { name: `Options for ${name}`, exact: true })
+    .click();
+  await page.getByRole("menuitem", { name: action, exact: true }).click();
+}
 
 test("collections, tags, readable instructions, switches and confirmed skill deletion", async ({
   page,
@@ -21,39 +34,30 @@ test("collections, tags, readable instructions, switches and confirmed skill del
     })
   ).json();
   const route = "/api/extensions/skills/" + item.id;
+  // The list has a search box once it is long enough to need one.
+  for (let index = 1; index <= 7; index++)
+    await page.request.post("/api/extensions/skills", {
+      headers,
+      data: { name: `Filler skill ${index}`, content: "Be brief." },
+    });
   await page.goto("/");
-  await page.getByRole("button", { name: "Extensions", exact: true }).click();
-  await page.getByRole("button", { name: "Filters", exact: true }).click();
-  await chooseOption(
-    page.getByLabel("Filter extensions by collection"),
-    "Writing",
-  );
-  await page.getByLabel("Search extensions").fill("drafts");
-  const card = page.getByRole("article", {
-    name: "Collection helper",
-    exact: true,
-  });
-  await expect(card).toBeVisible();
-  const toggle = card.getByRole("switch", { name: "Enable Collection helper" });
+  await goTo(page, "Add-ons");
+  const search = page.getByRole("textbox", { name: "Search add-ons" });
+  const card = rowOf(page, "Collection helper");
+  const filler = rowOf(page, "Filler skill 1");
+  await expect(filler).toBeVisible();
+  for (const words of ["drafts", "Writing"]) {
+    await search.fill(words);
+    await expect(filler).toHaveCount(0);
+    await expect(card).toBeVisible();
+  }
+  const toggle = card.getByRole("switch");
   await expect(toggle).not.toBeChecked();
   await toggle.click();
   await expect(toggle).toBeChecked();
   await page.reload();
-  await expect(
-    page
-      .getByRole("article", { name: "Collection helper", exact: true })
-      .getByRole("switch"),
-  ).toBeChecked();
-  await page.getByRole("button", { name: "Filters", exact: true }).click();
-  await chooseOption(
-    page.getByLabel("Filter extensions by status"),
-    "disabled",
-  );
-  await expect(card).toHaveCount(0);
-  await page
-    .getByRole("button", { name: "Clear filters", exact: true })
-    .click();
-  await card.getByRole("button", { name: "Details", exact: true }).click();
+  await expect(toggle).toBeChecked();
+  await choose(page, "Collection helper", "Details");
   const details = page.getByRole("dialog", {
     name: "Collection helper",
     exact: true,
@@ -67,7 +71,7 @@ test("collections, tags, readable instructions, switches and confirmed skill del
   expect(
     await page.evaluate(() => (window as unknown as { bad?: boolean }).bad),
   ).toBeUndefined();
-  await expect(details).toContainText("No models assigned");
+  await expect(details).toContainText("No model yet");
   const download = page.waitForEvent("download");
   await details.getByRole("button", { name: "Export SKILL.md" }).click();
   const exported = await download;
@@ -77,21 +81,24 @@ test("collections, tags, readable instructions, switches and confirmed skill del
   );
   await details.getByRole("button", { name: "Configure", exact: true }).click();
   const editor = page.getByRole("dialog", {
-    name: "Configure skill",
+    name: "Change skill",
     exact: true,
   });
+  await editor.getByText("More options", { exact: true }).click();
   await editor.getByLabel("Extension collection").fill("Research");
   await editor.getByLabel("Extension tags").fill("notes, clear");
-  await editor.getByRole("button", { name: "Save skill", exact: true }).click();
-  await expect(
-    page.getByRole("region", { name: "Research collection" }),
-  ).toContainText("Collection helper");
-  await expect(card).toContainText("#notes");
+  await editor.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(editor).toHaveCount(0);
+  for (const words of ["notes", "Research"]) {
+    await search.fill(words);
+    await expect(filler).toHaveCount(0);
+    await expect(card).toBeVisible();
+  }
   await card.getByRole("switch").click();
   await expect(card.getByRole("switch")).not.toBeChecked();
-  await card.getByRole("button", { name: "Delete Collection helper" }).click();
+  await choose(page, "Collection helper", "Delete");
   let deletion = page.getByRole("dialog", {
-    name: "Delete skill",
+    name: "Delete this skill?",
     exact: true,
   });
   await expect(deletion).toContainText(item.path);
@@ -105,8 +112,11 @@ test("collections, tags, readable instructions, switches and confirmed skill del
   await deletion.getByRole("button", { name: "Keep extension" }).click();
   await expect(card).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
-  await card.getByRole("button", { name: "Delete Collection helper" }).click();
-  deletion = page.getByRole("dialog", { name: "Delete skill", exact: true });
+  await choose(page, "Collection helper", "Delete");
+  deletion = page.getByRole("dialog", {
+    name: "Delete this skill?",
+    exact: true,
+  });
   await deletion.getByLabel("Confirm extension name").fill("Collection helper");
   expect(
     await page.evaluate(
@@ -136,21 +146,13 @@ test("MCP connections expose readable details, keep configuration when off and c
     })
   ).json();
   await page.goto("/");
-  await page.getByRole("button", { name: "Extensions", exact: true }).click();
-  await page.getByRole("tab", { name: "MCP connections", exact: true }).click();
-  await page.getByRole("button", { name: "Filters", exact: true }).click();
-  await chooseOption(
-    page.getByLabel("Filter extensions by collection"),
-    "Research",
-  );
-  const card = page.getByRole("article", {
-    name: "Notes service",
-    exact: true,
-  });
+  await goTo(page, "Add-ons");
+  await page.getByRole("tab", { name: "Connections", exact: true }).click();
+  const card = rowOf(page, "Notes service");
   await card.getByRole("switch").click();
   await expect(card.getByRole("switch")).toBeChecked();
-  await expect(card).toContainText("Needs a model");
-  await card.getByRole("button", { name: "Details", exact: true }).click();
+  await expect(card).toContainText("Choose a chat model that uses it.");
+  await choose(page, "Notes service", "Details");
   const details = page.getByRole("dialog", {
     name: "Notes service",
     exact: true,
@@ -176,7 +178,7 @@ test("MCP connections expose readable details, keep configuration when off and c
   ).toBe(true);
   await details.getByRole("button", { name: "Delete", exact: true }).click();
   const deletion = page.getByRole("dialog", {
-    name: "Delete MCP connection",
+    name: "Delete this connection?",
     exact: true,
   });
   await expect(deletion).toContainText(

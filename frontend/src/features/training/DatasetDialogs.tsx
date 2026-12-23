@@ -56,7 +56,7 @@ export function ImportDataset({
     }
   }
   return (
-    <Modal title={t("Add training images")} onClose={busy ? () => {} : onClose}>
+    <Modal title={t("Add pictures")} onClose={busy ? () => {} : onClose}>
       <form
         className="training-dialog-form"
         onSubmit={(event) => {
@@ -64,16 +64,8 @@ export function ImportDataset({
           void submit();
         }}
       >
-        <div className="training-dialog-intro">
-          <Images size={25} />
-          <p>
-            {t(
-              "Choose a focused collection of images. Start with 10–30 clear, varied examples of the subject or style you want to teach.",
-            )}
-          </p>
-        </div>
         <label>
-          {t("Dataset name")}
+          {t("Name of this set")}
           <input
             value={name}
             maxLength={80}
@@ -82,12 +74,12 @@ export function ImportDataset({
           />
         </label>
         <label>
-          {t("Image folder")}
+          {t("Folder with the pictures")}
           <div className="path-input-row">
             <input
               value={path}
               required
-              placeholder={t("Paste a folder path or browse")}
+              placeholder={t("Press Browse to choose a folder")}
               onChange={(event) => setPath(event.target.value)}
             />
             <button
@@ -102,22 +94,22 @@ export function ImportDataset({
         </label>
         <p className="field-hint">
           {t(
-            "PNG, JPG, WebP or BMP · up to 200 images. Images in subfolders are not included. Copies are saved inside your project.",
+            "Up to 200 pictures. Servus works with copies, your own stay as they are.",
           )}
         </p>
         <label>
-          {t("Caption for images without a .txt file")}
+          {t("What do these pictures show?")}
           <textarea
             value={caption}
             maxLength={1000}
             rows={3}
-            placeholder={t("e.g. an illustration in srvamber style")}
+            placeholder={t("For example: a photo of milocat, a grey cat")}
             onChange={(event) => setCaption(event.target.value)}
           />
         </label>
         <p className="field-hint">
           {t(
-            "Matching .txt captions are imported automatically. A distinctive word such as “srvamber” can help you ask for the learned style later. You can edit every caption next.",
+            "Use one made-up word, such as “milocat”. Later you write that word to get the same cat.",
           )}
         </p>
         {error && (
@@ -134,7 +126,7 @@ export function ImportDataset({
           ) : (
             <Images size={16} />
           )}
-          {busy ? t("Copying and checking images…") : t("Import images")}
+          {busy ? t("Copying…") : t("Add pictures")}
         </button>
       </form>
     </Modal>
@@ -179,20 +171,20 @@ export function EditCaptions({
   }
   return (
     <Modal
-      title={t("Review image captions")}
+      title={t("Describe the pictures")}
       onClose={busy ? () => {} : onClose}
       wide
     >
       <div className="training-dialog-form">
         <p className="muted">
           {t(
-            "Describe what each image shows, including the subject or style word you want to learn. Captions are written by you; Servus does not invent them.",
+            "Say in a few words what each picture shows. Use your made-up word every time.",
           )}
         </p>
         <div className="caption-fill">
           <input
             aria-label={t("Caption for missing images")}
-            placeholder={t("A shared caption for blank images…")}
+            placeholder={t("One description for all empty ones")}
             value={fill}
             maxLength={1000}
             onChange={(event) => setFill(event.target.value)}
@@ -211,8 +203,7 @@ export function EditCaptions({
               )
             }
           >
-            {t("Fill missing (")}
-            {missing})
+            {t("Fill {count} empty", { count: missing })}
           </button>
         </div>
         <div className="caption-grid">
@@ -243,8 +234,10 @@ export function EditCaptions({
         </div>
         <div className="caption-footer">
           <span className="muted">
-            {dataset.items.length - missing} / {dataset.items.length}
-            {t(" captioned")}
+            {t("{done} of {total} described", {
+              done: dataset.items.length - missing,
+              total: dataset.items.length,
+            })}
           </span>
           <div className="heading-actions">
             <button
@@ -277,7 +270,7 @@ export function EditCaptions({
             ) : (
               <Check size={16} />
             )}
-            {t("Save captions")}
+            {t("Save")}
           </button>
         </div>
         {error && (

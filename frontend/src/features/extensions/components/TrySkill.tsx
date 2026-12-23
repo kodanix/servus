@@ -11,13 +11,11 @@ export function TrySkill({
   skill,
   models,
   onClose,
-  onConfigure,
   onChat,
 }: {
   skill: Skill;
   models: Model[];
   onClose: () => void;
-  onConfigure: () => void;
   onChat: (chatId: string, modelId: string) => void;
 }) {
   const available = chatModelsFor(skill, models);
@@ -47,11 +45,7 @@ export function TrySkill({
           });
         }}
       >
-        <p className="muted">
-          {t(
-            "Open a fresh conversation with this skill selected. Send a message to see its instructions in use.",
-          )}
-        </p>
+        <p className="muted">{t("Opens a new chat that uses this skill.")}</p>
         <label>
           {t("Chat model")}
           <Select
@@ -61,7 +55,7 @@ export function TrySkill({
             disabled={busy || !available.length}
           >
             {!available.length && (
-              <option value="">{t("Assign a chat model first")}</option>
+              <option value="">{t("Choose a chat model first")}</option>
             )}
             {available.map((model) => (
               <option key={model.id} value={model.id}>
@@ -70,24 +64,9 @@ export function TrySkill({
             ))}
           </Select>
         </label>
-        <p className="field-hint">
-          {t(
-            "Only models assigned to this skill appear here. Chat tools start off.",
-          )}
-        </p>
-        <button
-          type="button"
-          className="text-button"
-          disabled={busy}
-          onClick={onConfigure}
-        >
-          {t("Assign another model or edit instructions")}
-        </button>
         {!skill.enabled && (
           <p role="status" className="field-hint">
-            {t(
-              "This skill is switched off. Enable it in Configure skill first.",
-            )}
+            {t("This skill is off. Switch it on first.")}
           </p>
         )}
         {error && (

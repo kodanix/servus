@@ -1,13 +1,6 @@
 import { serverText } from "../../../shared/i18n/messages";
 import { t } from "../../../shared/i18n";
-import {
-  ArrowRight,
-  Check,
-  Images,
-  LoaderCircle,
-  Pencil,
-  Plus,
-} from "lucide-react";
+import { Check, Images, LoaderCircle, Pencil, Plus } from "lucide-react";
 import { Select } from "../../../shared/ui/Select";
 
 import { datasetImageUrl } from "../types";
@@ -19,43 +12,39 @@ type Props = Pick<
   | "setDialog"
   | "loadingDataset"
   | "dataset"
-  | "project"
   | "captionsReady"
   | "set"
->;
+> & { onImport: () => void };
 export function DatasetStep({
   form,
   datasets,
   setDialog,
   loadingDataset,
   dataset,
-  project,
   captionsReady,
   set,
+  onImport,
 }: Props) {
   return (
     <>
       <section className="training-step">
-        <div className="training-step-title">
-          <span>02</span>
-          <div>
-            <h2>{t("Give it examples")}</h2>
-            <p>
-              {t("A focused dataset and clear captions make the difference.")}
-            </p>
-          </div>
-        </div>
-        {!!datasets.length && (
+        <h2>{t("1. Show it pictures")}</h2>
+        <p className="muted">
+          {t("10 to 30 clear pictures of the same thing or style work best.")}
+        </p>
+        {datasets.length > 1 && (
           <label>
-            {t("Dataset")}
+            {t("Picture set")}
             <Select
               value={form.dataset_id}
               onValueChange={(nextValue) => set({ dataset_id: nextValue })}
             >
               {datasets.map((dataset) => (
                 <option key={dataset.id} value={dataset.id}>
-                  {dataset.name} · {dataset.items.length}
-                  {t(" images")}
+                  {t("{name} ({count} pictures)", {
+                    name: dataset.name,
+                    count: dataset.items.length,
+                  })}
                 </option>
               ))}
             </Select>
@@ -64,7 +53,7 @@ export function DatasetStep({
         {loadingDataset ? (
           <p className="muted">
             <LoaderCircle className="spin" size={15} />
-            {t(" Loading datasets…")}
+            {t("Loading your pictures…")}
           </p>
         ) : dataset ? (
           <>
@@ -82,9 +71,13 @@ export function DatasetStep({
                 className={captionsReady ? "ready-label" : "caption-needed"}
               >
                 {captionsReady ? <Check size={14} /> : <Pencil size={14} />}
-                {dataset.items.filter((item) => item.caption.trim()).length}/
-                {dataset.items.length}
-                {t(" captioned")}
+                {captionsReady
+                  ? t("All pictures have a description")
+                  : t("{count} pictures need a description", {
+                      count: dataset.items.filter(
+                        (item) => !item.caption.trim(),
+                      ).length,
+                    })}
               </span>
               <button
                 className="text-button"
@@ -92,14 +85,15 @@ export function DatasetStep({
                 onClick={() => setDialog("captions")}
               >
                 <Pencil size={14} />
-                {t("Review captions")}
+                {t("Describe the pictures")}
               </button>
             </div>
             {!!dataset.rejected.length && (
               <details className="dataset-rejected">
                 <summary>
-                  {dataset.rejected.length}
-                  {t(" files could not be imported")}
+                  {t("{count} files could not be used", {
+                    count: dataset.rejected.length,
+                  })}
                 </summary>
                 {dataset.rejected.map((item) => (
                   <p key={item.name}>
@@ -108,30 +102,15 @@ export function DatasetStep({
                 ))}
               </details>
             )}
-            <button
-              className="text-button"
-              type="button"
-              disabled={!project}
-              onClick={() => setDialog("import")}
-            >
+            <button className="text-button" type="button" onClick={onImport}>
               <Plus size={14} />
-              {t("Add another dataset")}
+              {t("Add other pictures")}
             </button>
           </>
         ) : (
-          <button
-            className="dataset-empty"
-            type="button"
-            disabled={!project}
-            onClick={() => setDialog("import")}
-          >
+          <button className="dataset-empty" type="button" onClick={onImport}>
             <Images size={30} strokeWidth={1.4} />
-            <strong>{t("Add an image folder")}</strong>
-            <span>{t("Bring images and optional .txt captions")}</span>
-            <span className="dataset-empty-action">
-              {t("Choose folder ")}
-              <ArrowRight size={14} />
-            </span>
+            <strong>{t("Choose a folder with pictures")}</strong>
           </button>
         )}
       </section>

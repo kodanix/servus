@@ -73,7 +73,7 @@ export function TaskResult({
           <p className="muted" role="status">
             {serverText(run.message || "Preparing task")}
           </p>
-          <button className="button" onClick={onCancel}>
+          <button className="button secondary" onClick={onCancel}>
             <Square size={14} />
             {t("Stop")}
           </button>
@@ -84,15 +84,15 @@ export function TaskResult({
           <p>{serverText(run.message || "This task did not finish.")}</p>
           {["failed", "cancelled"].includes(run.status) &&
             !run.automation_run_id && (
-              <button className="button" onClick={onRetry}>
+              <button className="button secondary" onClick={onRetry}>
                 <RotateCcw size={15} />
-                {t("Retry saved inputs")}
+                {t("Try again")}
               </button>
             )}
           {run.status === "outcome_unknown" && (
             <p>
               {t(
-                "An external operation may have completed. Inspect it before starting another run.",
+                "This may already have been done. Please look before you start it again.",
               )}
             </p>
           )}
@@ -103,7 +103,7 @@ export function TaskResult({
           <div className="task-result-actions">
             <CopyButton value={output} label={t("Copy result")} />
             <Select
-              aria-label={t("Export format")}
+              aria-label={t("File type")}
               value={format}
               onValueChange={setFormat}
             >
@@ -112,9 +112,12 @@ export function TaskResult({
               <option value="docx">Word</option>
               <option value="pdf">PDF</option>
             </Select>
-            <button className="button" onClick={() => void exportResult()}>
+            <button
+              className="button secondary"
+              onClick={() => void exportResult()}
+            >
               <Download size={15} />
-              {t("Export")}
+              {t("Save as file")}
             </button>
           </div>
           <div className="task-result-content">
@@ -125,7 +128,7 @@ export function TaskResult({
       {!!run.sources?.length && (
         <details className="task-result-sources">
           <summary>
-            {t("Sources used")} · {run.sources.length}
+            {t("Sources used ({count})", { count: run.sources.length })}
           </summary>
           {run.sources.map((source, index) => (
             <div key={`${source.document_id || source.name}:${index}`}>
@@ -145,11 +148,11 @@ export function TaskResult({
       )}
       {run.automation_run_id && onNavigate && (
         <button
-          className="button"
+          className="button secondary"
           onClick={() => onNavigate("automation-run", run.automation_run_id!)}
         >
           <ExternalLink size={15} />
-          {t("Open workflow results")}
+          {t("Open automation results")}
         </button>
       )}
     </article>

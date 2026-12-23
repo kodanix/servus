@@ -1,3 +1,4 @@
+import { goTo } from "./nav-helpers";
 import { openChatSettings } from "./chat-helpers";
 import { expect, test } from "./fixtures";
 import { createServer, type Server } from "node:http";
@@ -123,7 +124,7 @@ test("chat workspace access is explicit, persists and can be cleared", async ({
     localStorage.setItem("servus.page", "text");
   }, chat.id);
   await page.goto("/");
-  await page.getByRole("button", { name: "Chat", exact: true }).click();
+  await goTo(page, "Chat");
   await openChatSettings(page, "Tools & workspace");
   await page.locator(".chat-workspace-panel summary").click();
   await expect(
@@ -220,21 +221,15 @@ test("connect, select, stream, stop and forget an API key without external reque
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: /^Models/ }).click();
-  await page.getByRole("tab", { name: "Providers", exact: true }).click();
-  await page
-    .getByRole("button", { name: "Add connection", exact: true })
-    .click();
-  await chooseOption(
-    page.getByRole("combobox", { name: "API provider" }),
-    "compatible",
-  );
+  await goTo(page, "Models");
+  await page.getByRole("tab", { name: "Cloud AI", exact: true }).click();
+  await page.getByRole("button", { name: /^Another service/ }).click();
   await page
     .getByLabel("Connection name", { exact: true })
     .fill("UI test provider");
   await page.getByLabel("API base address", { exact: true }).fill(endpoint);
   await page
-    .getByRole("checkbox", { name: /Local server on this computer/ })
+    .getByRole("checkbox", { name: /It runs on this computer/ })
     .check();
   await page.getByLabel("Provider API key", { exact: true }).fill(fixtureKey);
   await chooseOption(
@@ -245,10 +240,10 @@ test("connect, select, stream, stop and forget an API key without external reque
     .getByRole("button", { name: "Save connection", exact: true })
     .click();
   await expect(
-    page.getByRole("dialog", { name: "Choose API models" }),
+    page.getByRole("dialog", { name: "Choose models" }),
   ).toBeVisible();
   expect(generations).toBe(0);
-  await page.getByRole("button", { name: "Show available API models" }).click();
+  await page.getByRole("button", { name: "Show available models" }).click();
   await page.getByRole("option", { name: "test-chat", exact: true }).click();
   await page
     .getByRole("dialog")
@@ -262,18 +257,22 @@ test("connect, select, stream, stop and forget an API key without external reque
   );
   expect(JSON.stringify(connections)).not.toContain(fixtureKey);
   expect(connection.credential_ref).toBeUndefined();
-  await page.getByRole("button", { name: "Chat", exact: true }).click();
-  await page.getByRole("button", { name: "New chat", exact: true }).click();
+  await goTo(page, "Chat");
+  await page
+    .locator(".sidebar")
+    .getByRole("button", { name: "New chat", exact: true })
+    .first()
+    .click();
   await chooseOption(
     page.getByRole("combobox", { name: "Chat model" }),
     `provider:${connection.id}:test-chat`,
   );
-  await expect(page.locator(".chat-provider-notice")).toContainText(
-    "UI test provider",
-  );
-  await expect(page.locator(".chat-provider-notice")).toContainText(
-    "API usage may be billed",
-  );
+  await expect(
+    page.getByText(
+      "What you write goes to UI test provider, which may charge for it.",
+      { exact: true },
+    ),
+  ).toBeVisible();
   await page.getByLabel("Message", { exact: true }).fill("A test reply");
   await page.getByRole("button", { name: "Send message" }).click();
   await expect(
@@ -292,25 +291,54 @@ test("connect, select, stream, stop and forget an API key without external reque
   const chat = await (
     await page.request.get(`/api/text/chats/${chatId}`)
   ).json();
-  expect(chat.messages.at(-1).status).toBe("outcome_unknown");
+  // Soft, so the rest of the journey is still checked when this is wrong.
+  expect.soft(chat.messages.at(-1).status).toBe("outcome_unknown");
   expect(chat.model_ref.kind).toBe("provider");
   const usage = await (await page.request.get("/api/providers/usage")).json();
   expect(
     usage.some((r: { status: string }) => r.status === "outcome_unknown"),
   ).toBe(true);
-  await page.getByRole("button", { name: /^Models/ }).click();
-  await page.getByRole("tab", { name: "Providers", exact: true }).click();
+  await goTo(page, "Models");
+  await page.getByRole("tab", { name: "Cloud AI", exact: true }).click();
   const card = page
-    .locator(".provider-card")
+    .getByRole("region", { name: "Cloud AI" })
+    .getByRole("listitem")
     .filter({ hasText: "UI test provider" });
-  await card.getByText("Usage and connection options", { exact: true }).click();
-  await card.getByRole("button", { name: "Forget key" }).click();
-  await expect(card).toContainText("Reconnect with your API key");
-  await card.getByRole("button", { name: "Remove connection" }).click();
-  await page.getByLabel("Confirm connection name").fill("UI test provider");
-  await page
-    .getByRole("dialog")
-    .getByRole("button", { name: "Remove connection", exact: true })
+  await expect(card).toContainText("Ready, 1 model");
+  expect(
+    (
+      await page.request.delete(`/api/providers/${connection.id}/key`, {
+        headers,
+      })
+    ).ok(),
+  ).toBe(true);
+  await page.reload();
+  await expect(card).toContainText("Turned off");
+  await expect(
+    card.getByRole("button", { name: "Chat with UI test provider" }),
+  ).toBeDisabled();
+  await card
+    .getByRole("button", { name: "Options for UI test provider" })
+    .click();
+  await page.getByRole("menuitem", { name: "Turn on" }).click();
+  await expect(card).toContainText("Needs your key again");
+  await expect(card.getByRole("button", { name: "Paste key" })).toBeVisible();
+  await card
+    .getByRole("button", { name: "Options for UI test provider" })
+    .click();
+  await page.getByRole("menuitem", { name: "Disconnect" }).click();
+  const confirm = page.getByRole("dialog", {
+    name: "Disconnect UI test provider?",
+  });
+  await expect(confirm).toContainText("Your chats stay.");
+  await confirm.getByRole("button", { name: "Cancel" }).click();
+  await expect(card).toHaveCount(1);
+  await card
+    .getByRole("button", { name: "Options for UI test provider" })
+    .click();
+  await page.getByRole("menuitem", { name: "Disconnect" }).click();
+  await confirm
+    .getByRole("button", { name: "Disconnect", exact: true })
     .click();
   await expect(card).toHaveCount(0);
   expect((await page.request.get(`/api/text/chats/${chatId}`)).ok()).toBe(true);

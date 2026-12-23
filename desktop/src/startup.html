@@ -11,17 +11,30 @@
     <link rel="stylesheet" href="startup.css" />
   </head>
   <body>
-    <main>
-      <img class="mark" src="icon.png" alt="Servus" width="88" height="88" />
-      <p class="eyebrow">YOUR MODELS. YOUR WORKSPACE.</p>
-      <h1>Welcome to Servus.</h1>
-      <p id="message" role="status">Opening your workspace…</p>
-      <div class="progress" id="progress"></div>
+    <main id="scene" data-state="waiting">
+      <div class="stage" id="progress">
+        <svg class="orbit" viewBox="0 0 200 200" aria-hidden="true">
+          <circle class="track" cx="100" cy="100" r="90" />
+          <circle class="arc" cx="100" cy="100" r="90" pathLength="100" />
+        </svg>
+        <div class="disc"></div>
+        <div class="sparks" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <!-- He rises from behind the edge of the disc, which hides him until then. -->
+        <div class="window">
+          <img class="mark" src="icon.png" alt="" />
+        </div>
+      </div>
+      <h1 dir="ltr" aria-label="Servus">
+        <span>S</span><span>e</span><span>r</span><span>v</span><span>u</span
+        ><span>s</span>
+      </h1>
+      <p id="message" role="status">Opening…</p>
       <div id="actions" hidden>
         <button id="retry">Try again</button>
-        <button id="logs" class="secondary">Open diagnostics</button>
+        <button id="logs" class="secondary">Show the log files</button>
       </div>
-      <p class="hint">Your conversations and models stay on this computer.</p>
     </main>
     <script src="startup.cjs"></script>
   </body>

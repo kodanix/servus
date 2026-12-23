@@ -1,3 +1,4 @@
+import { goTo } from "./nav-helpers";
 import { test, expect } from "./fixtures";
 import { chooseOption } from "./select-helper";
 import AxeBuilder from "@axe-core/playwright";
@@ -87,8 +88,8 @@ test("database filters tasks and uncapped quality, displays files, queues compat
     await route.fulfill({ status: 202, json: { id: "job" } });
   });
   await page.goto("/");
-  await page.getByRole("button", { name: /^Models/ }).click();
-  await page.getByRole("tab", { name: "Database", exact: true }).click();
+  await goTo(page, "Models");
+  await page.getByRole("tab", { name: "Find more", exact: true }).click();
   await expect(page.getByRole("article")).toHaveCount(2);
   await chooseOption(page.getByLabel("Database task"), "text-to-speech");
   await expect(page.getByRole("article")).toHaveCount(1);
@@ -131,7 +132,7 @@ test("database filters tasks and uncapped quality, displays files, queues compat
   });
 });
 
-test("automation text export, step picker, fit, focus and responsive navigation", async ({
+test("automation text export, step settings, fit and responsive navigation", async ({
   page,
 }) => {
   const response = await page.request.post("/api/projects", {
@@ -167,31 +168,31 @@ test("automation text export, step picker, fit, focus and responsive navigation"
       { id: "b", source: "template", target: "save" },
     ],
   };
-  await page.addInitScript(
-    (value) =>
-      localStorage.setItem("servus.automation.draft", JSON.stringify(value)),
-    draft,
-  );
+  await page.request.post("/api/automations", {
+    headers: { "X-Servus-Client": "1" },
+    data: draft,
+  });
   await page.goto("/");
-  await page.getByRole("button", { name: /^Automation/ }).click();
-  await chooseOption(page.getByLabel("Select workflow step"), "template");
+  await goTo(page, "Automations");
+  await page.getByRole("button", { name: /^Text export fixture/ }).click();
+  await page.locator('.react-flow__node[data-id="template"]').click();
   await expect(page.getByLabel("Template", { exact: true })).toHaveValue(
     "Write about {input}",
   );
-  await page
-    .getByRole("button", { name: "Arrange workflow", exact: true })
-    .click();
-  await page.getByRole("button", { name: "Fit workflow to screen" }).click();
-  await page.getByRole("button", { name: "Focus", exact: true }).click();
-  await expect(page.locator(".flow-focused")).toBeVisible();
-  await page.getByRole("button", { name: "Exit focus" }).click();
-  await page.getByRole("button", { name: "Preview & run" }).click();
-  await expect(page.getByRole("dialog")).toContainText("text exports");
-  await page.getByRole("button", { name: "Run workflow", exact: true }).click();
+  const editor = page.locator(".automation-page");
+  await editor.getByRole("button", { name: "More", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Tidy up the steps" }).click();
+  await page.getByRole("button", { name: "Fit View" }).click();
+  await editor.getByRole("button", { name: "Start", exact: true }).click();
+  const review = page.getByRole("dialog", { name: "Ready to start?" });
+  await expect(
+    review.getByRole("listitem").filter({ hasText: "Save text to project" }),
+  ).toContainText("2");
+  await review.getByRole("button", { name: "Start", exact: true }).click();
   await expect(page.locator(".flow-current-run .run-status")).toHaveText(
-    "completed",
+    "Done",
   );
-  await page.getByRole("button", { name: "View results" }).click();
+  await page.getByRole("button", { name: "Show results" }).click();
   await page.locator(".run-text-results summary").first().click();
   await expect(page.locator(".run-text-results pre").first()).toHaveText(
     "Write about First idea",
@@ -202,30 +203,34 @@ test("automation text export, step picker, fit, focus and responsive navigation"
     .first()
     .click();
   expect((await download).suggestedFilename()).toBe("notes-001.md");
-  await page.getByRole("button", { name: "Editor", exact: true }).click();
-  await page.getByRole("button", { name: "New workflow", exact: true }).click();
+  await page
+    .getByRole("button", { name: "All automations", exact: true })
+    .click();
   for (const name of [
     "Organize my models",
-    "Generate a batch",
+    "Many pictures at once",
     "Write and save",
-    "Improve image prompts",
+    "Better pictures from short ideas",
+    "Start empty",
   ])
     await expect(
-      page.getByRole("dialog").getByRole("button", { name: new RegExp(name) }),
+      page
+        .getByRole("region", { name: "New automation" })
+        .getByRole("button", { name: new RegExp(name) }),
     ).toBeVisible();
-  await page.keyboard.press("Escape");
   for (const width of [1440, 1024, 768, 390]) {
     await page.setViewportSize({ width, height: 900 });
     for (const name of [
-      /^Automation/,
-      /^Models/,
-      /^Projects/,
-      /^Chat$/,
-      /^Train$/,
-      /^Insights$/,
-      /^Extensions$/,
+      "Automations",
+      "Models",
+      "Create",
+      "Files",
+      "Chat",
+      "Train",
+      "Performance",
+      "Add-ons",
     ]) {
-      await page.locator(".sidebar").getByRole("button", { name }).click();
+      await goTo(page, name);
       await expect(page.locator("main")).toBeVisible();
       expect(
         await page.evaluate(
@@ -235,6 +240,18 @@ test("automation text export, step picker, fit, focus and responsive navigation"
       ).toBe(true);
     }
   }
+});
+
+test("an automation step can be opened with the keyboard", async ({ page }) => {
+  await page.goto("/");
+  await goTo(page, "Automations");
+  await page.getByRole("button", { name: /^Write and save/ }).click();
+  await page.locator(".react-flow__node").first().focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".flow-step.selected")).toHaveCount(1);
+  await expect(
+    page.getByRole("button", { name: "Remove selected step", exact: true }),
+  ).toBeVisible();
 });
 
 for (const theme of ["dark", "light"]) {
@@ -299,8 +316,8 @@ for (const theme of ["dark", "light"]) {
       return route.fulfill({ status: 202, json: { id: "job" } });
     });
     await page.goto("/");
-    await page.getByRole("button", { name: /^Models/ }).click();
-    await page.getByRole("tab", { name: "Database", exact: true }).click();
+    await goTo(page, "Models");
+    await page.getByRole("tab", { name: "Find more", exact: true }).click();
     const catalog = page.getByRole("region", {
       name: "Model database",
       exact: true,

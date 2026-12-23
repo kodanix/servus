@@ -1,6 +1,7 @@
 const {
   _electron: electron,
 } = require("../../frontend/node_modules/playwright");
+const { mainWindow } = require("./main_window.cjs");
 const path = require("node:path");
 const fs = require("node:fs");
 const root = path.resolve(process.argv[2]);
@@ -36,7 +37,7 @@ const env = Object.fromEntries(
     timeout: 60000,
   });
   try {
-    const page = await app.firstWindow();
+    const page = await mainWindow(app);
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.waitForURL("servus://app/", { timeout: 90000 });
@@ -63,16 +64,16 @@ const env = Object.fromEntries(
       (await fetch("/api/onboarding")).json(),
     );
     if (setup.needs_setup) {
-      await page.getByRole("dialog", { name: "Welcome to Servus" }).waitFor();
+      await page.getByRole("dialog", { name: "Hello! I’m Servus." }).waitFor();
       await page.screenshot({ path: path.join(root, "welcome.png") });
       console.log(
         "Welcome visible; download button:",
         await page
-          .getByRole("button", { name: "Download and set up" })
+          .getByRole("button", { name: "Download and start" })
           .isVisible(),
       );
       await page
-        .getByRole("button", { name: "I’ll bring my own model" })
+        .getByRole("button", { name: "Skip, I have my own model or key" })
         .click();
       await page.getByRole("dialog").waitFor({ state: "hidden" });
     } else console.log("Existing profile reopened without repeating setup.");

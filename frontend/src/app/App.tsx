@@ -1,13 +1,13 @@
 import { t } from "../shared/i18n";
-import { AlertCircle, LoaderCircle, X } from "lucide-react";
+import { AlertCircle, LoaderCircle, Menu as MenuIcon, X } from "lucide-react";
 import { lazy, Suspense, useState, useEffect } from "react";
 import { api, errorMessage } from "../shared/api/client";
 import { DesktopWelcome } from "../features/desktop/DesktopWelcome";
-import { DesktopUpdates } from "../features/desktop/DesktopUpdates";
 import { useDesktopQuickCapture } from "../features/desktop/DesktopQuickCapture";
 import { CommandPalette, type SearchTarget } from "./components/CommandPalette";
 import { saveDocumentDraft } from "../features/chat/documentDraft";
 
+import type { Project } from "../shared/api/types";
 import type { WorkspacePage } from "../shared/navigation";
 
 import { OutputPreview } from "../features/images/components/OutputPreview";
@@ -20,19 +20,21 @@ import { ProjectsPage } from "../features/projects/ProjectsPage";
 import { ProjectShell } from "../features/projects/ProjectShell";
 import { TrainPage } from "../features/training/TrainPage";
 
-import { Modal } from "../shared/ui/Modal";
-import { AppSettings } from "./components/AppSettings";
+import { AppSettings, type SettingsSection } from "./components/AppSettings";
 import { TaskStatus } from "./components/TaskStatus";
 import { Sidebar } from "./components/Sidebar";
+import { TitleBar } from "./components/TitleBar";
+import { selectChat } from "../features/chat/selectedChat";
+import { startChatWith } from "../features/chat/startChatWith";
+import { projectsApi } from "../features/projects/api";
+import { FilesPage } from "../features/files/FilesPage";
 
 import "../features/automation/automation.css";
 import "../features/chat/text.css";
 import { InsightsPage } from "../features/insights/InsightsPage";
-import { ActivityPage } from "../features/workspace/ActivityPage";
 
 import { useWorkspaceController } from "./useWorkspaceController";
 import "../styles/integrations.css";
-import "../styles/rail.css";
 const ExtensionsPage = lazy(() =>
   import("../features/extensions/ExtensionsPage").then((module) => ({
     default: module.ExtensionsPage,
@@ -55,11 +57,12 @@ const TaskPage = lazy(() =>
 );
 
 export default function App() {
-  const [chatSession, setChatSession] = useState(0);
   const [modelTask, setModelTask] = useState("");
   const [projectSectionVersion, setProjectSectionVersion] = useState(0);
   const [taskSession, setTaskSession] = useState(0);
-  const [settingsSection, setSettingsSection] = useState("");
+  const [settingsSection, setSettingsSection] =
+    useState<SettingsSection>("general");
+  const [menuOpen, setMenuOpen] = useState(false);
   const {
     projects,
     setProjects,
@@ -103,7 +106,6 @@ export default function App() {
     activeJobs,
     failure,
     currentJob,
-    activeModelCount,
   } = useWorkspaceController();
   useDesktopQuickCapture(() => {
     setModal(null);
@@ -138,17 +140,59 @@ export default function App() {
         "insights",
         "extensions",
         "train",
+        "files",
       ].includes(target)
     )
       setPage(target as WorkspacePage);
   }
+  /** A project the assistant made a moment ago may not be in the loaded list yet. */
+  async function openMadeProject(id: string) {
+    const known = projects.find((item) => item.id === id);
+    try {
+      openProject(known || (await api<Project>(`/projects/${id}`)));
+      if (!known) void refresh();
+    } catch (e) {
+      setError(errorMessage(e));
+    }
+  }
+  /** Pictures always have a home: the newest picture project, or a first one. */
+  async function openPictures() {
+    const newest = projects
+      .filter(
+        (item) =>
+          !item.archived &&
+          (item.template_id || "text-to-image") === "text-to-image",
+      )
+      .sort((a, b) => b.updated_at.localeCompare(a.updated_at))[0];
+    try {
+      const target =
+        newest ||
+        (await projectsApi.create({
+          name: t("My pictures"),
+          parent_folder: null,
+          template_id: "text-to-image",
+        }));
+      localStorage.setItem(`servus.project.section.${target.id}`, "images");
+      openProject(target);
+      if (!newest) void refresh();
+    } catch (e) {
+      setError(errorMessage(e));
+    }
+  }
+  async function askFor(prompt: string) {
+    try {
+      await startChatWith(prompt);
+      setPage("text");
+    } catch (e) {
+      setError(errorMessage(e));
+    }
+  }
   function openSearch(target: SearchTarget) {
     if (target.page === "settings") {
-      setSettingsSection(target.id);
+      setSettingsSection(target.id as SettingsSection);
       setModal("settings");
     } else if (target.kind === "chat") {
-      localStorage.setItem("servus.chat", target.id);
-      setChatSession((value) => value + 1);
+      selectChat(target.id);
       setPage("text");
     } else if (target.kind === "task") {
       localStorage.setItem("servus.open.task", target.id);
@@ -183,8 +227,7 @@ export default function App() {
         "servus.text.drafts",
         JSON.stringify({ ...drafts, [chat.id]: question }),
       );
-      localStorage.setItem("servus.chat", chat.id);
-      setChatSession((value) => value + 1);
+      selectChat(chat.id);
       setPage("text");
     } catch (e) {
       setError(errorMessage(e));
@@ -194,33 +237,79 @@ export default function App() {
     document.documentElement.dataset.section = page;
   }, [page]);
   useEffect(
-    () => window.servusDesktop?.onOpenUpdates?.(() => setModal("about")),
+    () =>
+      window.servusDesktop?.onOpenUpdates?.(() => {
+        setSettingsSection("about");
+        setModal("settings");
+      }),
     [setModal],
   );
+  useEffect(() => {
+    if (!menuOpen) return;
+    const button = document.querySelector<HTMLElement>(".menu-button");
+    // The drawer is visible one frame after it opens.
+    const frame = requestAnimationFrame(() =>
+      document
+        .querySelector<HTMLElement>("#sidebar button:not(:disabled)")
+        ?.focus(),
+    );
+    const close = (event: KeyboardEvent) => {
+      // Escape closes one thing at a time: a dialog in front of the menu goes first.
+      if (
+        event.key === "Escape" &&
+        !event.defaultPrevented &&
+        !document.querySelector("dialog[open]")
+      )
+        setMenuOpen(false);
+    };
+    window.addEventListener("keydown", close);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("keydown", close);
+      if (document.querySelector("#sidebar")?.contains(document.activeElement))
+        button?.focus();
+    };
+  }, [menuOpen]);
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-menu={menuOpen ? "open" : undefined}>
+      <TitleBar />
+      <button
+        className="icon-button menu-button"
+        aria-label={t("Open menu")}
+        aria-controls="sidebar"
+        aria-expanded={menuOpen}
+        onClick={() => setMenuOpen(true)}
+      >
+        <MenuIcon size={20} />
+      </button>
+      <button
+        className="sidebar-backdrop"
+        aria-label={t("Close menu")}
+        tabIndex={menuOpen ? 0 : -1}
+        onClick={() => setMenuOpen(false)}
+      />
       {loaded && (
         <DesktopWelcome
           onDone={() => {
-            setChatSession((value) => value + 1);
             setPage("text");
             void refresh();
           }}
         />
       )}
       <Sidebar
-        projects={projects.filter((item) => !item.archived)}
-        modelCount={models.length + textModelCount}
-        system={system}
         page={page}
-        projectId={projectId}
         connected={connected}
-        setPage={setPage}
-        setModal={(value) => {
-          if (value === "settings") setSettingsSection("");
-          setModal(value);
+        system={system}
+        jobs={activeJobs}
+        modelCount={models.length + textModelCount}
+        setPage={(next) => {
+          setPage(next);
+          setMenuOpen(false);
         }}
-        openProject={openProject}
+        onSettings={() => {
+          setSettingsSection("general");
+          setModal("settings");
+        }}
         taskStatus={<TaskStatus jobs={activeJobs} refresh={refresh} />}
         searchAction={<CommandPalette onOpen={openSearch} />}
       />
@@ -234,164 +323,165 @@ export default function App() {
             <button onClick={() => void refresh()}>{t("Retry")}</button>
           </div>
         )}
-        {!loaded ? (
-          <div className="loading-screen">
-            <LoaderCircle className="spin" />
-            {t("Opening your workspace…")}
-          </div>
-        ) : page === "projects" ? (
-          <ProjectsPage
-            onRestore={(project) => void restoreProject(project)}
-            projects={projects}
-            system={system}
-            onNew={() => setModal("project")}
-            onOpen={openProject}
-            onManage={setManagedProject}
-            beforeChange={beforeProjectChange}
-            onUpdated={projectsSaved}
-            onDeleted={projectDeleted}
-          />
-        ) : page === "tasks" ? (
-          <Suspense
-            fallback={
-              <div className="loading-screen">
-                <LoaderCircle className="spin" />
-              </div>
-            }
-          >
-            <TaskPage
-              key={taskSession}
-              initialProjectId={projectId || undefined}
-              onNavigate={navigateFeature}
-            />
-          </Suspense>
-        ) : page === "models" ? (
-          <ModelsPage
-            initialTask={modelTask}
-            models={models}
-            system={system}
-            onAdd={() => setModal("model")}
-            onUpdated={() => void refresh()}
-            onAutomate={() => setPage("automation")}
-            onChat={() => setPage("text")}
-          />
-        ) : page === "activity" ? (
-          <ActivityPage
-            onOpen={openActivityResult}
-            onReturn={() => {
-              localStorage.setItem("servus.insights.tab", "tools");
-              setPage("insights");
-            }}
-          />
-        ) : page === "insights" ? (
-          <InsightsPage
-            onText={() => setPage("text")}
-            onActivity={() => setPage("activity")}
-          />
-        ) : page === "extensions" ? (
-          <Suspense
-            fallback={
-              <div className="loading-screen">
-                <LoaderCircle className="spin" />
-                {t("Opening extensions…")}
-              </div>
-            }
-          >
-            <ExtensionsPage
-              onChat={(chatId, modelId) => {
-                localStorage.setItem("servus.chat", chatId);
-                localStorage.setItem("servus.text.model", modelId);
-                setChatSession((value) => value + 1);
-                setPage("text");
-              }}
-            />
-          </Suspense>
-        ) : page === "text" ? (
-          <Suspense
-            fallback={
-              <div className="loading-screen">
-                <LoaderCircle className="spin" />
-                {t("Opening chat workspace…")}
-              </div>
-            }
-          >
-            <ChatPage key={chatSession} onNavigate={setPage} />
-          </Suspense>
-        ) : page === "automation" ? (
-          <Suspense
-            fallback={
-              <div className="loading-screen">
-                <LoaderCircle className="spin" />
-                {t("Opening the workflow editor…")}
-              </div>
-            }
-          >
-            <AutomationPage
-              models={models}
+        <div className="page-transition" key={page}>
+          {!loaded ? (
+            <div className="loading-screen">
+              <LoaderCircle className="spin" />
+              {t("Opening your workspace…")}
+            </div>
+          ) : page === "projects" ? (
+            <ProjectsPage
+              onRestore={(project) => void restoreProject(project)}
               projects={projects}
-              projectId={projectId}
-              onChanged={() => void refresh()}
-              onNewProject={() => setModal("project")}
-              onOpenProject={openProject}
-            />
-          </Suspense>
-        ) : page === "train" ? (
-          <TrainPage
-            projects={projects}
-            models={models}
-            projectId={projectId}
-            onAddModel={() => setModal("model")}
-            onNewProject={() => setModal("project")}
-            onChanged={() => void refresh()}
-            onUse={(run) => void useTrainedLora(run)}
-          />
-        ) : project ? (
-          <ProjectShell
-            key={`${project.id}-${projectSectionVersion}`}
-            project={project}
-            onManage={() => setManagedProject(project)}
-            onOpenFolder={openFolder}
-            onModels={(task) => {
-              setModelTask(task);
-              localStorage.setItem("servus.models.section", "database");
-              setPage("models");
-            }}
-            onAutomation={() => setPage("automation")}
-            onAskDocuments={(ids, question) => void askDocuments(ids, question)}
-            onTasks={() => setPage("tasks")}
-          >
-            <Studio
-              key={project.id}
-              project={project}
-              outputs={outputs}
-              outputsLoading={outputsLoading}
-              currentJob={currentJob}
-              models={models}
               system={system}
-              draft={draft}
-              submitting={submitting}
-              setDraft={setDraft}
-              setPreview={setPreview}
-              generate={generate}
-              openFolder={openFolder}
-              onAddModel={() => setModal("model")}
-              onManage={() => setManagedProject(project)}
-              onFavorite={(output) => void toggleFavorite(output)}
-              favoriteBusy={favoriteBusy}
-              onBulkImages={bulkImages}
+              onNew={() => setModal("project")}
+              onPictures={openPictures}
+              onAsk={(prompt) => void askFor(prompt)}
+              onNavigate={setPage}
+              onOpen={openProject}
+              onManage={setManagedProject}
+              beforeChange={beforeProjectChange}
+              onUpdated={projectsSaved}
+              onDeleted={projectDeleted}
             />
-          </ProjectShell>
-        ) : (
-          <main className="page">
-            <h1>{t("Choose a project")}</h1>
-            <button
-              className="button primary"
-              onClick={() => setPage("projects")}
+          ) : page === "tasks" ? (
+            <Suspense
+              fallback={
+                <div className="loading-screen">
+                  <LoaderCircle className="spin" />
+                </div>
+              }
             >
-              {t("Your projects")}
-            </button>
-          </main>
-        )}
+              <TaskPage
+                key={taskSession}
+                initialProjectId={projectId || undefined}
+                onNavigate={navigateFeature}
+              />
+            </Suspense>
+          ) : page === "files" ? (
+            <FilesPage onChat={() => setPage("text")} />
+          ) : page === "models" ? (
+            <ModelsPage
+              initialTask={modelTask}
+              models={models}
+              onAdd={() => setModal("model")}
+              onUpdated={() => void refresh()}
+              onChat={() => setPage("text")}
+            />
+          ) : page === "insights" ? (
+            <InsightsPage onOpen={openActivityResult} />
+          ) : page === "extensions" ? (
+            <Suspense
+              fallback={
+                <div className="loading-screen">
+                  <LoaderCircle className="spin" />
+                  {t("Opening extensions…")}
+                </div>
+              }
+            >
+              <ExtensionsPage
+                onChat={(chatId, modelId) => {
+                  localStorage.setItem("servus.text.model", modelId);
+                  selectChat(chatId);
+                  setPage("text");
+                }}
+              />
+            </Suspense>
+          ) : page === "text" ? (
+            <Suspense
+              fallback={
+                <div className="loading-screen">
+                  <LoaderCircle className="spin" />
+                  {t("Opening chat workspace…")}
+                </div>
+              }
+            >
+              <ChatPage
+                onNavigate={(target) =>
+                  target.startsWith("project:")
+                    ? void openMadeProject(target.slice(8))
+                    : setPage(target as WorkspacePage)
+                }
+              />
+            </Suspense>
+          ) : page === "automation" ? (
+            <Suspense
+              fallback={
+                <div className="loading-screen">
+                  <LoaderCircle className="spin" />
+                  {t("Opening the workflow editor…")}
+                </div>
+              }
+            >
+              <AutomationPage
+                models={models}
+                projects={projects}
+                projectId={projectId}
+                onChanged={() => void refresh()}
+                onNewProject={() => setModal("project")}
+                onOpenProject={openProject}
+              />
+            </Suspense>
+          ) : page === "train" ? (
+            <TrainPage
+              projects={projects}
+              models={models}
+              projectId={projectId}
+              onAddModel={() => setModal("model")}
+              onNewProject={() => setModal("project")}
+              onChanged={() => void refresh()}
+              onUse={(run) => void useTrainedLora(run)}
+            />
+          ) : project ? (
+            <ProjectShell
+              key={`${project.id}-${projectSectionVersion}`}
+              project={project}
+              onBack={() => setPage("projects")}
+              onManage={() => setManagedProject(project)}
+              onOpenFolder={openFolder}
+              onModels={(task) => {
+                setModelTask(task);
+                localStorage.setItem("servus.models.section", "database");
+                setPage("models");
+              }}
+              onAutomation={() => setPage("automation")}
+              onAskDocuments={(ids, question) =>
+                void askDocuments(ids, question)
+              }
+              onTasks={() => setPage("tasks")}
+            >
+              <Studio
+                key={project.id}
+                project={project}
+                outputs={outputs}
+                outputsLoading={outputsLoading}
+                currentJob={currentJob}
+                models={models}
+                system={system}
+                draft={draft}
+                submitting={submitting}
+                setDraft={setDraft}
+                setPreview={setPreview}
+                generate={generate}
+                onAddModel={() => setModal("model")}
+                onModelsChanged={() => void refresh()}
+                onFavorite={(output) => void toggleFavorite(output)}
+                favoriteBusy={favoriteBusy}
+                onBulkImages={bulkImages}
+              />
+            </ProjectShell>
+          ) : (
+            <main className="page">
+              <h1>{t("Choose a project")}</h1>
+              <button
+                className="button primary"
+                onClick={() => setPage("projects")}
+              >
+                {t("Your projects")}
+              </button>
+            </main>
+          )}
+        </div>
       </div>
       {(error || failure) && (
         <div className="toast error-toast" role="alert">
@@ -435,56 +525,7 @@ export default function App() {
           version={system?.version}
           initialSection={settingsSection}
           onClose={() => setModal(null)}
-          onAbout={() => setModal("about")}
         />
-      )}
-      {modal === "about" && (
-        <Modal
-          title={t("Small app. Open possibilities.")}
-          onClose={() => setModal(null)}
-        >
-          <div className="about-content">
-            <DesktopUpdates />
-            <img src="/mascot.png" alt={t("Servus")} />
-            <p>
-              {t(
-                "Servus — Latin for “servant” — is an open-source, local model workspace. Create projects, bring your models, write and chat, and keep what you make.",
-              )}
-            </p>
-            <dl>
-              <div>
-                <dt>{t("Application license")}</dt>
-                <dd>{t("MIT")}</dd>
-              </div>
-              <div>
-                <dt>{t("Interface")}</dt>
-                <dd>{t("React + TypeScript")}</dd>
-              </div>
-              <div>
-                <dt>{t("Image engine")}</dt>
-                <dd>{t("Diffusers + PyTorch")}</dd>
-              </div>
-              <div>
-                <dt>{t("Text engine")}</dt>
-                <dd>{t("Transformers + PyTorch")}</dd>
-              </div>
-              <div>
-                <dt>{t("Installed base models")}</dt>
-                <dd>{activeModelCount}</dd>
-              </div>
-            </dl>
-            <p className="muted">
-              {t(
-                "All application source is included. Model weights retain their own licenses. NVIDIA acceleration uses the NVIDIA runtime; CPU operation is also available.",
-              )}
-            </p>
-            <p className="field-hint">
-              {t(
-                "No analytics or Servus subscription. Local models run on this computer. Optional API connections send selected chat content to the provider you choose. Model searches, downloads and workspace preparation use their declared sources.",
-              )}
-            </p>
-          </div>
-        </Modal>
       )}
       {preview && (
         <OutputPreview

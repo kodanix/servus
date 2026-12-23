@@ -1,14 +1,16 @@
-import { t } from "../../shared/i18n";
-import { Cpu, Power, RotateCcw, LoaderCircle } from "lucide-react";
+import { Moon, RotateCcw } from "lucide-react";
 import { useState } from "react";
 import { api, errorMessage } from "../../shared/api/client";
 import type { RuntimeResponse } from "../../shared/api/generated";
 import { runtimeResource, useRuntime } from "../../shared/api/resources";
+import { t } from "../../shared/i18n";
 import { formatBytes } from "../../shared/lib/format";
+import { friendlyModelName } from "../../shared/lib/modelNames";
 import { Select } from "../../shared/ui/Select";
-import "./operations.css";
+import { SettingRow } from "../../shared/ui/SettingRow";
 
-export function RuntimePanel({ compact = false }: { compact?: boolean }) {
+/** Which model is awake now, and when it may go to sleep to free memory. */
+export function RuntimePanel() {
   const { data: runtime, error: refreshError } = useRuntime();
   const focus = runtime?.chat_focus;
   const [error, setError] = useState("");
@@ -25,120 +27,82 @@ export function RuntimePanel({ compact = false }: { compact?: boolean }) {
       setBusy(false);
     }
   }
+  const awake = !!runtime?.alive && !!runtime.model_name;
+  const loading = focus?.phase === "loading" || focus?.phase === "waiting";
+  const problem = error || refreshError || focus?.error;
   return (
-    <section
-      className={`runtime-panel ${compact ? "compact" : ""}`}
-      aria-label={t("Model memory")}
-    >
-      {focus?.phase === "loading" || focus?.phase === "waiting" ? (
-        <span role="status" aria-label={t("Loading selected model")}>
-          <LoaderCircle
-            size={compact ? 15 : 22}
-            className="spin"
-            aria-hidden="true"
-          />
-        </span>
-      ) : (
-        <Cpu size={compact ? 15 : 22} />
-      )}
-      <div className="runtime-title">
-        <strong>
-          {runtime?.model_name ||
-            (runtime?.busy ? t("Loading model…") : t("No model loaded"))}
-        </strong>
-        <span>
-          {runtime?.busy
-            ? t("Working")
-            : runtime?.alive
-              ? t("Ready")
-              : t("Worker stopped")}
-          {runtime?.alive &&
-            t(" · RAM {value0} · GPU {value1}", {
-              value0: formatBytes(runtime.rss_bytes, "?"),
-              value1: formatBytes(runtime.gpu_allocated_bytes, "?"),
-            })}
-        </span>
-      </div>
-      {focus && !["loading", "waiting"].includes(focus.phase) && (
-        <p className="field-hint" aria-live="polite">
-          {focus.phase === "ready"
-            ? t("Active chat: {value0}. Other chats stay saved.", {
-                value0: focus.chat_title,
-              })
-            : focus.phase === "error"
-              ? t("Could not prepare the model for {value0}.", {
-                  value0: focus.chat_title,
+    <section className="runtime-panel" aria-label={t("Model memory")}>
+      <SettingRow
+        title={
+          loading
+            ? t("A model is waking up…")
+            : awake
+              ? t("{value0} is awake", {
+                  value0: friendlyModelName(runtime.model_name!),
                 })
-              : t("Last active chat: {value0}. Its model is unloaded.", {
-                  value0: focus.chat_title,
-                })}
-        </p>
-      )}
-      <button
-        className="button secondary"
-        disabled={busy || !runtime?.alive || runtime.busy}
-        title={t("Release the model and its worker memory")}
-        onClick={() => void act("/runtime/unload")}
+              : t("No model is awake")
+        }
+        text={
+          awake
+            ? t("Uses {value0} of memory. It answers right away.", {
+                value0: formatBytes(
+                  (runtime.rss_bytes || 0) + (runtime.gpu_allocated_bytes || 0),
+                  "?",
+                ),
+              })
+            : t("Your next message wakes it up.")
+        }
       >
-        <Power size={14} />
-        {t("Unload now")}
-      </button>
-      {!compact && (
-        <>
-          <label>
-            {t("When idle")}
-            <Select
-              aria-label={t("Automatic model unloading")}
-              value={runtime?.idle_minutes || 0}
-              disabled={busy || !runtime}
-              onValueChange={(nextValue) =>
-                void act(
-                  "/runtime/preferences",
-                  { idle_minutes: Number(nextValue) },
-                  "PUT",
-                )
-              }
-            >
-              <option value={0}>{t("Keep loaded (default)")}</option>
-              {[1, 5, 15, 30, 60].map((n) => (
-                <option key={n} value={n}>
-                  {t("Unload after ")}
-                  {n} {n === 1 ? t("minute") : t("minutes")}
-                </option>
-              ))}
-            </Select>
-          </label>
-          <button
-            className="button secondary"
-            disabled={busy || !runtime?.alive}
-            onClick={() => void act("/runtime/restart")}
-          >
-            <RotateCcw size={14} />
-            {t("Reset worker")}
-          </button>
-          <p className="field-hint">
-            {runtime?.idle_minutes
-              ? t(
-                  "The model unloads after {value0} idle {value1}. Your next message loads it again.",
-                  {
-                    value0: runtime.idle_minutes,
-                    value1: runtime.idle_minutes === 1 ? "minute" : "minutes",
-                  },
-                )
-              : t(
-                  "The last chat you send a message in keeps its model ready. Opening other chats or changing their settings does not switch the loaded model. It keeps using memory until you unload it or run another model.",
-                )}
-          </p>
-          <p className="field-hint">
-            {t(
-              "Reset stops the active model task; the next request starts a fresh worker. RAM includes child processes. GPU values measure the PyTorch allocator; llama.cpp GPU memory is currently unavailable (?).",
-            )}
-          </p>
-        </>
-      )}
-      {(error || refreshError || focus?.error) && (
-        <p className="error" role="alert">
-          {error || refreshError || focus?.error}
+        <button
+          className="button secondary"
+          disabled={busy || !awake || runtime.busy}
+          onClick={() => void act("/runtime/unload")}
+        >
+          <Moon size={16} />
+          {t("Put to sleep")}
+        </button>
+      </SettingRow>
+      <SettingRow
+        title={t("Sleep when not used")}
+        text={t("Frees memory for other programs.")}
+      >
+        <Select
+          aria-label={t("Sleep when not used")}
+          value={runtime?.idle_minutes || 0}
+          disabled={busy || !runtime}
+          onValueChange={(minutes) =>
+            void act(
+              "/runtime/preferences",
+              { idle_minutes: Number(minutes) },
+              "PUT",
+            )
+          }
+        >
+          <option value={0}>{t("Never")}</option>
+          <option value={1}>{t("After 1 minute")}</option>
+          {[5, 15, 30, 60].map((n) => (
+            <option key={n} value={n}>
+              {t("After {value0} minutes", { value0: n })}
+            </option>
+          ))}
+        </Select>
+      </SettingRow>
+      <SettingRow
+        title={t("A model is stuck?")}
+        text={t("Stops what it is doing and starts it fresh.")}
+      >
+        <button
+          className="button secondary"
+          disabled={busy || !runtime?.alive}
+          onClick={() => void act("/runtime/restart")}
+        >
+          <RotateCcw size={16} />
+          {t("Restart the model")}
+        </button>
+      </SettingRow>
+      {problem && (
+        <p className="error-inline" role="alert">
+          {problem}
         </p>
       )}
     </section>

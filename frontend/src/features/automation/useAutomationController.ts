@@ -49,7 +49,6 @@ export function useAutomationController({
   const [selected, setSelected] = useState<string | null>(null);
   const [workflows, setWorkflows] = useState<Workflow[]>([]);
   const [textModels, setTextModels] = useState<TextChoice[]>([]);
-  const [focused, setFocused] = useState(false);
   const flow = useRef<ReactFlowInstance<FlowNode> | null>(null);
   const [runs, setRuns] = useState<Run[]>([]);
   const [runId, setRunId] = useState<string | null>(() =>
@@ -70,7 +69,6 @@ export function useAutomationController({
     localStorage.removeItem("servus.open.automation");
   }, []);
   const [palette, setPalette] = useState(false);
-  const [templates, setTemplates] = useState(false);
   const [review, setReview] = useState<{
     plan: Plan;
     workflow: Workflow;
@@ -79,6 +77,10 @@ export function useAutomationController({
   const [notice, setNotice] = useState("");
   const [canvasKey, setCanvasKey] = useState(0);
   const [savedHash, setSavedHash] = useState("");
+  // What was opened. Null until the canvas has taken it over. A kept draft has no such state.
+  const [opened, setOpened] = useState<string | null>(() =>
+    readDraft() ? "" : null,
+  );
   const fileInput = useRef<HTMLInputElement>(null);
   const [sharing, setSharing] = useState<"import" | "export" | null>(null);
   const [packageFile, setPackageFile] = useState<File | undefined>();
@@ -113,6 +115,11 @@ export function useAutomationController({
   };
   const hash = JSON.stringify(cleanWorkflow(workflow));
   const dirty = hash !== savedHash;
+  /** Work that would be lost, unlike a ready-made automation nobody touched. */
+  const edited = dirty && opened !== null && hash !== opened;
+  useEffect(() => {
+    if (opened === null) setOpened(hash);
+  }, [opened, hash]);
   const run =
     runs.find((r) => r.id === runId) ||
     runs.find((r) => r.workflow_id === workflowId);
@@ -141,24 +148,27 @@ export function useAutomationController({
   }, [refresh]);
   useEffect(() => {
     try {
-      localStorage.setItem(
-        draftKey,
-        JSON.stringify({ ...JSON.parse(hash), id: workflowId }),
-      );
+      if (edited)
+        localStorage.setItem(
+          draftKey,
+          JSON.stringify({ ...JSON.parse(hash), id: workflowId }),
+        );
+      else localStorage.removeItem(draftKey);
     } catch {
       setNotice(
         t(
-          "Browser draft storage is full. Use Save to keep this workflow on disk.",
+          "Browser draft storage is full. Use Save to keep this automation on disk.",
         ),
       );
     }
-  }, [hash, workflowId]);
+  }, [hash, workflowId, edited]);
   useEffect(() => {
     const saved = workflows.find((w) => w.id === workflowId);
     setSavedHash(saved ? JSON.stringify(cleanWorkflow(saved)) : "");
   }, [workflows, workflowId]);
   function load(w: Workflow, copy = false) {
     initial.current = w;
+    setOpened(null);
     setWorkflowId(copy ? undefined : w.id);
     setName(copy ? `${w.name.slice(0, 73)} (copy)` : w.name);
     setDedicatedEnvironment(w.dedicated_environment ?? false);
@@ -171,12 +181,7 @@ export function useAutomationController({
     setRunId(null);
   }
   function canReplace() {
-    return (
-      !dirty ||
-      window.confirm(
-        t("Replace this draft? Save it first if you want to keep it."),
-      )
-    );
+    return !edited || window.confirm(t("Leave without saving your changes?"));
   }
   const canConnect = (source: string, target: string) =>
     canConnectNodes(graph, source, target);
@@ -192,7 +197,7 @@ export function useAutomationController({
   }
   function addStep(kind: Kind) {
     if (graph.nodes.length >= 20) {
-      setError(t("A beta workflow can contain up to 20 steps."));
+      setError(t("An automation can contain up to 20 steps."));
       return;
     }
     const id = crypto.randomUUID();
@@ -277,6 +282,7 @@ export function useAutomationController({
     setGraph(graphOf(saved));
     setDedicatedEnvironment(saved.dedicated_environment ?? false);
     setSavedHash(JSON.stringify(cleanWorkflow(saved)));
+    setOpened(null);
     onChanged();
     await refresh();
     return saved;
@@ -285,16 +291,17 @@ export function useAutomationController({
   function exportDraft() {
     setSharing("export");
   }
+  /** Whether the file is now open. A shared package first asks what it needs. */
   async function importFile(file: File) {
-    if (!canReplace()) return;
+    let imported = false;
     if (file.name.endsWith(".servusflow")) {
       setPackageFile(file);
       setSharing("import");
-      return;
+      return imported;
     }
     await perform(async () => {
       if (file.size > 2 * 1024 * 1024)
-        throw new Error(t("Workflow JSON must be smaller than 2 MiB."));
+        throw new Error(t("Automation JSON must be smaller than 2 MiB."));
       const value = JSON.parse(await file.text());
       if (value?.format === "servus-workflow") {
         setPackageFile(file);
@@ -307,7 +314,7 @@ export function useAutomationController({
         !Array.isArray(value.nodes) ||
         !Array.isArray(value.edges)
       )
-        throw new Error(t("Choose a Servus workflow JSON file."));
+        throw new Error(t("Choose a Servus automation JSON file."));
       const saved = await api<Workflow>("/automations", {
         name: value.name,
         schema_version: value.schema_version,
@@ -316,9 +323,11 @@ export function useAutomationController({
         edges: value.edges,
       });
       load(saved);
+      imported = true;
       await refresh();
-      setNotice(t("Workflow imported and saved locally."));
+      setNotice(t("Automation imported and saved locally."));
     });
+    return imported;
   }
   const selectedNode = graph.nodes.find((n) => n.id === selected);
   const running = run && active(run.status);
@@ -344,8 +353,6 @@ export function useAutomationController({
     setSelected,
     workflows,
     textModels,
-    focused,
-    setFocused,
     flow,
     runs,
     runId,
@@ -354,8 +361,6 @@ export function useAutomationController({
     setTab,
     palette,
     setPalette,
-    templates,
-    setTemplates,
     review,
     setReview,
     busy,
@@ -370,6 +375,7 @@ export function useAutomationController({
     setPackageFile,
     workflow,
     dirty,
+    edited,
     run,
     refresh,
     load,

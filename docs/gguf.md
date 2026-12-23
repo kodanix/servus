@@ -8,7 +8,7 @@ carries its tokenizer, architecture metadata and chat template inside the weight
 file; it does not need Transformers configuration files.
 
 > [!TIP]
-> Looking for an easy start? **Models → Chat models** lists tested models that
+> Looking for an easy start? **Models → Chat** lists tested models that
 > download with one click. See [Choosing a model](choosing-a-model.md). This
 > page covers importing any other GGUF model.
 

@@ -74,14 +74,15 @@ class Dictation:
             job = self.jobs.submit(
                 "dictation-setup",
                 "Setting up local dictation",
-                self._download,
+                self.install,
                 lane="download",
                 payload={"revision": REVISION},
             )
             self.setup_job_id = job["id"]
             return self.status()
 
-    def _download(self, context):
+    def install(self, context):
+        """Download and verify the speech model. Runs inside a job."""
         self.folder.mkdir(parents=True, exist_ok=True)
         self.downloader.download(
             REPO, REVISION, list(FILES), {n: v[0] for n, v in FILES.items()}, self.folder, False, context

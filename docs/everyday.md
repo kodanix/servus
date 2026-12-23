@@ -15,7 +15,7 @@ model settings, graph editing and containers are optional.
 3. Run it, review the draft, then copy or export the result. Save and pin it to
    repeat the same task later.
 
-For a document question, open **Projects → Documents**, drop a PDF, Word
+For a document question, open **Create → your project → Documents**, drop a PDF, Word
 document, spreadsheet or text file and wait for indexing. Select the files and
 choose **Ask about files**, **Summarize** or **Compare**. The chat draft shows
 its selected sources. Source references open the original file version; a
@@ -43,7 +43,7 @@ considered.
   recording, finishes transcription and sends the complete draft once; speaking
   alone never sends. **Ctrl+Shift+Space** toggles dictation when supported by
   the active Chat interface.
-- **Settings → Quick capture** optionally registers a desktop shortcut that
+- **Settings → General** optionally registers a desktop shortcut that
   opens Chat and focuses the draft. It never starts the microphone.
 - Save a completed model reply as a task using its bookmark action. Task inputs,
   settings and schedules remain editable.

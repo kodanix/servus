@@ -113,17 +113,17 @@ def worker_main(settings, pipe, cancel):
             monitor.start()
             try:
                 policy = ResourceSettings(store).policy()
-                if command in {"load", "reply", "decide", "generate", "fit"}:
+                if command in {"load", "reply", "converse", "generate", "fit"}:
                     if resource_level is not None and resource_level != policy.level:
                         text.unload()
                         images.unload()
                         resident_key = None
                     resource_level = policy.level
                     prepare_environment(policy)
-                if command in {"load", "reply", "decide"} and args[0].get("backend") == "llama.cpp":
+                if command in {"load", "reply", "converse"} and args[0].get("backend") == "llama.cpp":
                     ensure_runtime(store.settings.data_dir, context)
                 if command in {"generate", "fit", "hardware-benchmark"} or (
-                    command in {"load", "reply", "decide"} and args[0].get("backend") != "llama.cpp"
+                    command in {"load", "reply", "converse"} and args[0].get("backend") != "llama.cpp"
                 ):
                     ensure_torch(store.settings.data_dir, context)
                     if command != "hardware-benchmark":
@@ -131,7 +131,7 @@ def worker_main(settings, pipe, cancel):
                 torch = sys.modules.get("torch")
                 if torch and torch.cuda.is_initialized():
                     torch.cuda.reset_peak_memory_stats()
-                if command in {"load", "reply", "decide"}:
+                if command in {"load", "reply", "converse"}:
                     images.unload() if images.loaded_id else None
                     if command == "load":
                         result = text.preload(*args, context)
@@ -140,7 +140,9 @@ def worker_main(settings, pipe, cancel):
                             *args, context, lambda content, usage: send("text", (content, usage))
                         )
                     else:
-                        result = text.decide(*args, context)
+                        result = text.converse(
+                            *args, context, lambda content, usage: send("text", (content, usage))
+                        )
                     from servus.core.model_execution import residency_key
 
                     options = (

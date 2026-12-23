@@ -2,6 +2,7 @@ const {
   _electron: electron,
   expect,
 } = require("../../frontend/node_modules/playwright/test");
+const { mainWindow } = require("./main_window.cjs");
 const path = require("node:path");
 const fs = require("node:fs");
 const root = path.resolve(process.argv[2]);
@@ -29,14 +30,14 @@ const env = Object.fromEntries(
     chromiumSandbox: true,
   });
   try {
-    const page = await app.firstWindow();
+    const page = await mainWindow(app);
     await page.waitForURL("servus://app/", { timeout: 90000 });
     const setup = await page.evaluate(async () =>
       (await fetch("/api/onboarding")).json(),
     );
     if (setup.needs_setup)
       await page
-        .getByRole("button", { name: "I’ll bring my own model" })
+        .getByRole("button", { name: "Skip, I have my own model or key" })
         .click();
     const identity = await page.evaluate(async () => {
       const call = async (url, body) => {

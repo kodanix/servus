@@ -9,19 +9,20 @@ import {
 } from "../../shared/lib/preferences";
 import { modelsApi } from "../models/api";
 import { chatApi } from "./api";
-import { useImageDrafts } from "./useImageDrafts";
+import { isImage, useAttachments } from "./useAttachments";
 import { readDocumentDraft } from "./documentDraft";
+import { selectChat, useSelectedChat } from "./selectedChat";
 
 import { api, errorMessage } from "../../shared/api/client";
+import {
+  rememberModel,
+  rememberedModel,
+  usualModel,
+} from "../../shared/lib/usualModel";
 
 import { type WorkspaceTarget } from "./AssistantTools";
 import type { Approval, AssistantStatus } from "./types";
-import {
-  activeReply,
-  type Chat,
-  type ChatSummary,
-  type TextModel,
-} from "./types";
+import { activeReply, type Chat, type TextModel } from "./types";
 function savedDrafts(): Record<string, string> {
   return readJsonPreference(
     "servus.text.drafts",
@@ -42,21 +43,12 @@ export function useChatController({
   const { busy, error, setError, perform } = useAsyncAction({});
 
   const [models, setModels] = useState<TextModel[]>([]);
-  const [chats, setChats] = useState<ChatSummary[]>([]);
   const [chat, setChat] = useState<Chat | null>(null);
-  const [chatId, setChatId] = useState<string | null>(() =>
-    localStorage.getItem("servus.chat"),
-  );
-  const [preferredModel, setPreferredModel] = useState(
-    () => localStorage.getItem("servus.text.model") || "",
-  );
+  const chatId = useSelectedChat();
+  const [preferredModel, setPreferredModel] = useState(rememberedModel);
   const { data: jobs } = useJobs();
   const [drafts, setDraftState] = useState(savedDrafts);
   const draftsRef = useRef(drafts);
-  const [query, setQuery] = useState("");
-  const [archived, setArchived] = useState(false);
-  const [railOpen, setRailOpen] = useState(false);
-  const [railCollapsed, setRailCollapsed] = useState(false);
   const [dialog, setDialog] = useState<
     | "models"
     | "context"
@@ -85,98 +77,11 @@ export function useChatController({
   const bottomRef = useRef(true);
   idRef.current = chatId;
   const message = drafts[chatId || "new"] || "";
-  const {
-    images,
-    addImages,
-    removeImage,
-    moveImages,
-    clearImages,
-    uploadImages,
-  } = useImageDrafts(chatId || "new", setError);
+  const attachments = useAttachments(chatId || "new", setError);
   const reply = activeReply(chat);
   const modelId =
     chat?.model_id ||
-    (models.some((m) => m.id === preferredModel)
-      ? preferredModel
-      : assistantStatus?.default_model_id || models[0]?.id) ||
-    "";
-  const visibleChats = chats;
-  const [nextCursor, setNextCursor] = useState<string | null>(null);
-  const [chatTotal, setChatTotal] = useState(0);
-  const [listing, setListing] = useState(false);
-  const [searching, setSearching] = useState(false);
-  const listEpoch = useRef(0);
-  const loadedPages = useRef(1);
-  const listFilter = useRef({ query, archived });
-  listFilter.current = { query, archived };
-  const refreshSummaries = useCallback(async () => {
-    const epoch = ++listEpoch.current;
-    const filter = listFilter.current;
-    try {
-      let page = await chatApi.page(filter.query, filter.archived);
-      const items = [...page.items];
-      for (
-        let count = 1;
-        count < loadedPages.current && page.next_cursor;
-        count++
-      ) {
-        page = await chatApi.page(
-          filter.query,
-          filter.archived,
-          page.next_cursor,
-        );
-        items.push(
-          ...page.items.filter(
-            (item) => !items.some((old) => old.id === item.id),
-          ),
-        );
-      }
-      if (
-        epoch !== listEpoch.current ||
-        filter.query !== listFilter.current.query ||
-        filter.archived !== listFilter.current.archived
-      )
-        return;
-      setChats(items);
-      setNextCursor(page.next_cursor);
-      setChatTotal(page.total);
-    } catch (error) {
-      if (epoch === listEpoch.current) throw error;
-    } finally {
-      if (epoch === listEpoch.current) setSearching(false);
-    }
-  }, []);
-  async function loadMoreChats() {
-    if (!nextCursor || listing || searching) return;
-    setListing(true);
-    const epoch = listEpoch.current;
-    try {
-      const page = await chatApi.page(query, archived, nextCursor);
-      if (epoch === listEpoch.current) {
-        loadedPages.current++;
-        setChats((current) => [
-          ...current,
-          ...page.items.filter(
-            (item) => !current.some((old) => old.id === item.id),
-          ),
-        ]);
-        setNextCursor(page.next_cursor);
-      }
-    } catch (e) {
-      setError(errorMessage(e));
-    } finally {
-      setListing(false);
-    }
-  }
-  useEffect(() => {
-    ++listEpoch.current;
-    loadedPages.current = 1;
-    setSearching(true);
-    const timer = setTimeout(() => {
-      void refreshSummaries().catch((e) => setError(errorMessage(e)));
-    }, 180);
-    return () => clearTimeout(timer);
-  }, [query, archived, refreshSummaries]);
+    usualModel(models, preferredModel, assistantStatus?.default_model_id);
   const importing = jobs.find(
     (j) =>
       ["text-download", "text-import"].includes(j.kind) &&
@@ -192,7 +97,6 @@ export function useChatController({
         api<Approval[]>("/assistant/approvals"),
       ]);
     setModels([...nextModels, ...providerModels]);
-    await refreshSummaries();
     setAssistantStatus(nextAssistant);
     setApprovals(nextApprovals);
     if (refreshJobs && idRef.current) {
@@ -217,18 +121,21 @@ export function useChatController({
         ])
       )
         void refresh(false).catch((e) => setError(errorMessage(e)));
-      else if (changed(change, ["chat"]))
-        void refreshSummaries().catch((e) => setError(errorMessage(e)));
     });
-  }, [refresh, refreshSummaries]);
+  }, [refresh]);
   useEffect(() => {
     let alive = true;
     const selected = chatId;
+    requestEpoch.current++;
+    bottomRef.current = true;
+    setAtBottom(true);
     if (!selected) {
       setChat(null);
       setLoading(false);
       return;
     }
+    // A conversation opened from the sidebar must not show the previous one meanwhile.
+    setChat((current) => (current?.id === selected ? current : null));
     setLoading(true);
     let revision: string | undefined;
     let snapshot: Chat | null = null;
@@ -319,10 +226,6 @@ export function useChatController({
     if (bottomRef.current && contentRef.current)
       contentRef.current.scrollTop = contentRef.current.scrollHeight;
   }, [chat?.messages, loading]);
-  useEffect(() => {
-    if (chatId) localStorage.setItem("servus.chat", chatId);
-    else localStorage.removeItem("servus.chat");
-  }, [chatId]);
   function setDraft(value: string) {
     setDrafts((current) => ({ ...current, [chatId || "new"]: value }));
   }
@@ -330,9 +233,8 @@ export function useChatController({
     requestEpoch.current++;
     idRef.current = id;
     setChat(null);
-    setChatId(id);
+    selectChat(id);
     setLoading(!!id);
-    setRailOpen(false);
     setError("");
     setAtBottom(true);
     bottomRef.current = true;
@@ -352,11 +254,10 @@ export function useChatController({
       delete next[deletedId];
       return next;
     });
-    clearImages(deletedId);
+    attachments.clear(deletedId);
     chooseChat(null);
     setEditing(null);
     setDialog(null);
-    setChats((current) => current.filter((item) => item.id !== deletedId));
     await refresh().catch((e) => setError(errorMessage(e)));
     if (result.cleanup_pending)
       setError(result.message || t("Chat deleted; file cleanup is pending."));
@@ -378,18 +279,18 @@ export function useChatController({
   async function chooseModel(id: string) {
     if (chat) await saveChat({ model_id: id });
     setPreferredModel(id);
-    localStorage.setItem("servus.text.model", id);
+    rememberModel(id);
   }
   async function send(draft = message) {
     const selected = models.find((m) => m.id === modelId);
     if (selected?.execution === "provider" && !selected.has_key) {
-      setError(
-        t("Reconnect this API key in Models > Providers before sending."),
-      );
+      setError(t("Add this API key again under Models, Cloud AI."));
       return;
     }
     if (
-      (!draft.trim() && !images.length) ||
+      (!draft.trim() &&
+        !attachments.files.length &&
+        !attachments.saved.length) ||
       !modelId ||
       reply ||
       busy ||
@@ -398,8 +299,12 @@ export function useChatController({
     )
       return;
     const key = chatId || "new";
-    const content = draft.trim() || "Read the text in these screenshots.";
-    const files = [...images];
+    const files = [...attachments.files];
+    const content =
+      draft.trim() ||
+      (files.length && files.every(isImage)
+        ? t("What does this picture say?")
+        : t("What is in this file?"));
     await perform(async () => {
       requestEpoch.current++;
       let selected = chatId;
@@ -409,23 +314,23 @@ export function useChatController({
         });
         selected = created.id;
         idRef.current = selected;
-        setChatId(selected);
+        selectChat(selected);
         setChat(created);
         setDrafts((current) => ({
           ...current,
           [created.id]: current[key] || "",
           [key]: "",
         }));
-        moveImages(key, created.id);
+        attachments.move(key, created.id);
       } else if (!chat?.model_id) {
         await api(`/text/chats/${selected}`, { model_id: modelId }, "PATCH");
       }
-      const attachment_ids = await uploadImages(selected, files);
+      const uploaded = await attachments.upload(selected, files);
       const updated = await chatApi.request(
         `/text/chats/${selected}/messages`,
         {
           content,
-          attachment_ids,
+          ...uploaded,
           ...(readDocumentDraft(selected) || {}),
         },
       );
@@ -435,46 +340,20 @@ export function useChatController({
         setLoading(false);
       }
       setDrafts((current) => ({ ...current, [key]: "", [selected]: "" }));
-      clearImages(selected);
+      attachments.clear(selected);
       bottomRef.current = true;
       setAtBottom(true);
       await refresh();
       composerRef.current?.focus();
     });
   }
-  async function newChat() {
-    await perform(async () => {
-      const created = await chatApi.request("/text/chats", {
-        model_id: modelId || null,
-      });
-      chooseChat(created.id);
-      setChat(created);
-      await refresh();
-    });
-  }
   return {
-    nextCursor,
-    chatTotal,
-    listing,
-    searching,
-    loadMoreChats,
-    images,
-    addImages,
-    removeImage,
+    attachments,
     models,
-    chats,
     chat,
     chatId,
     setPreferredModel,
     jobs,
-    query,
-    setQuery,
-    archived,
-    setArchived,
-    railOpen,
-    setRailOpen,
-    railCollapsed,
-    setRailCollapsed,
     dialog,
     setDialog,
     busy,
@@ -493,7 +372,6 @@ export function useChatController({
     message,
     reply,
     modelId,
-    visibleChats,
     importing,
     refresh,
     setDraft,
@@ -503,7 +381,6 @@ export function useChatController({
     deleteChat,
     chooseModel,
     send,
-    newChat,
     onNavigate,
   };
 }

@@ -84,7 +84,7 @@ export function ProjectSettings({
           )}
         </p>
         <div className="project-location">
-          <span>{t("PROJECT FOLDER")}</span>
+          <span>{t("Project folder")}</span>
           <p>{project.folder}</p>
         </div>
         <label>
@@ -120,15 +120,13 @@ export function ProjectSettings({
             <strong>
               {project.archived
                 ? t("Bring this project back")
-                : t("Keep your workspace tidy")}
+                : t("Put this project away")}
             </strong>
             <p className="field-hint">
               {project.archived
-                ? t(
-                    "Bring back every image, favorite, prompt, model choice and saved parameter, along with datasets and run history.",
-                  )
+                ? t("All pictures, files and settings come back as they were.")
                 : t(
-                    "Keep all files and saved settings. Restore the project from the Archived tab anytime.",
+                    "Everything is kept. Bring it back from the project list at any time.",
                   )}
             </p>
           </div>

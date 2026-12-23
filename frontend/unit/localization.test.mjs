@@ -59,8 +59,8 @@ test("backend progress templates translate without changing model names, paths o
     "Betöltés: publisher/My Model",
   );
   assert.equal(
-    serverText("Downloading 2/3 · model-{count}.gguf"),
-    "Letöltés: 2/3 · model-{count}.gguf",
+    serverText("Downloading 1.5 GB of 4.3 GB"),
+    "Letöltés: 1.5 GB / 4.3 GB",
   );
   assert.equal(
     serverText("Loading my.model… The first load can take a moment."),

@@ -2,13 +2,13 @@
 
 [All guides](README.md) · [Home](../README.md)
 
-Use **Automation → Export** for portable JSON or a `.servusflow` ZIP. These
+Use **Automations → … → Save as a file** for portable JSON or a `.servusflow` ZIP. These
 include the graph, prompts, parameters and declared model/LoRA requirements.
 Agents and skills are readable definitions. Credentials, chat history, run logs
 and local permission grants are excluded. Legacy JSON remains available for
 older installations but retains local resource IDs.
 
-Use **Automation → Import** to review the contents, choose a destination project
+Use **Automations → Open a file** to review the contents, choose a destination project
 and map any local models, API connections or workspaces. **Import only** keeps
 setup progress. **Prepare and import** downloads missing pinned model
 requirements using the normal download queue. Neither button runs the workflow.

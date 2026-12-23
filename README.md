@@ -23,15 +23,18 @@ Install it, download an open model with one click and start chatting. No
 account, no subscription and no technical knowledge needed, and it works
 offline once a model is downloaded.
 
+- **Ask for a thing, get the thing.** Say _"make an Excel table of my monthly
+  budget"_ and an Excel file appears in the chat, with totals and a chart. The
+  same works for Word documents, PDFs, presentations and pictures.
+- **It does the work itself.** Servus searches the web, checks the weather,
+  calculates, reads your files, downloads models and answers when it is done.
 - **Private by default.** Local models run on your computer; your chats and
   files stay on your disk.
-- **Made for everyone.** A simple menu, plain words, and models rated for _your_
+- **Made for everyone.** Plain words, one menu, and models rated for _your_
   computer: "Runs well", "Slow" or "Too large".
 - **Open models, one click.** Qwen3 models without a content filter, in five
-  sizes, or any compatible GGUF model from Hugging Face.
-- **More than chat.** Ask questions about your documents, save reusable tasks,
-  generate images, dictate by voice, and let the optional assistant search the
-  web.
+  sizes, or any compatible GGUF model from Hugging Face. Prefer a cloud model?
+  Paste your own API key.
 
 New to local AI? Follow the **[step-by-step getting started guide](docs/getting-started.md)**
 or read the **[FAQ](docs/faq.md)**.
@@ -54,26 +57,30 @@ limits are in the [installation guide](docs/desktop.md) and
 [release checks](docs/validation.md).
 
 1. Open **Servus** after installation.
-2. Press **Download and set up** to get the model recommended for your computer
-   (or choose the smaller option, or bring your own compatible model).
-3. Open **Chat** and send a message. Every chat is an agent: the model can
-   search the web and set things up for you.
-4. Want a different model? Open **Models → Chat models** and press **Download**
-   on any model in the list. [Choosing a model](docs/choosing-a-model.md)
-   explains the options.
+2. Press **Download and start** to get the model that fits your computer (or
+   choose the smaller one, or use your own model or API key).
+3. Write what you need. Servus picks the right tool and shows every step.
+4. Want a different model? Open **Models** and press **Download** on any model
+   in the list. [Choosing a model](docs/choosing-a-model.md) explains the
+   options.
 
 <p align="center">
-  <a href="docs/assets/first-run.png"><img src="docs/assets/first-run.png" width="900" alt="Servus first-run setup: a recommended model, a smaller download, and a Download and set up button on a dark blue interface."></a>
+  <a href="docs/assets/first-chat.png"><img src="docs/assets/first-chat.png" width="900" alt="A Servus chat: the user asks for an Excel table of a monthly budget, and the finished Excel file appears in the answer, ready to open."></a>
 </p>
-<p align="center"><sub>First start: Servus recommends a model for your computer. The recommendation depends on your hardware.</sub></p>
+<p align="center"><sub>Ask for an Excel table and get an Excel file. The model runs on your own computer.</sub></p>
 
 <p align="center">
-  <a href="docs/assets/first-chat.png"><img src="docs/assets/first-chat.png" width="900" alt="A Servus chat where a local Qwen3 model answers with a table of vegetarian dinners for the week, next to a list of earlier conversations and projects."></a>
+  <a href="docs/assets/first-run.png"><img src="docs/assets/first-run.png" width="900" alt="The first start of Servus: a friendly assistant offers the best model for this computer and a smaller, quicker one."></a>
 </p>
-<p align="center"><sub>Chatting with a model that runs on your own computer.</sub></p>
+<p align="center"><sub>First start: one button. The suggestion depends on your hardware.</sub></p>
 
 <p align="center">
-  <a href="docs/assets/chat-models.png"><img src="docs/assets/chat-models.png" width="900" alt="The Servus Models page: two installed chat models and free models to download, each rated for this computer."></a>
+  <a href="docs/assets/create.png"><img src="docs/assets/create.png" width="900" alt="The Create page with tiles for pictures, an Excel table, a document, a presentation, your own picture style and automations."></a>
+</p>
+<p align="center"><sub>Create: pick what you want to make.</sub></p>
+
+<p align="center">
+  <a href="docs/assets/chat-models.png"><img src="docs/assets/chat-models.png" width="900" alt="The Servus Models page: installed chat models and free models to download, each rated for this computer."></a>
 </p>
 <p align="center"><sub>Add more open models with one click. Each is rated for your computer.</sub></p>
 
@@ -81,11 +88,6 @@ limits are in the [installation guide](docs/desktop.md) and
   <a href="docs/assets/task-result.png"><img src="docs/assets/task-result.png" width="900" alt="A Servus task that turns pasted party notes into a summary, decisions and an action list using a local model."></a>
 </p>
 <p align="center"><sub>Tasks turn rough notes into a summary, decisions and actions. Save a task once and reuse it.</sub></p>
-
-<p align="center">
-  <a href="docs/assets/tasks.png"><img src="docs/assets/tasks.png" width="900" alt="The Servus Tasks page with ready-made templates and five saved tasks for a garden party and a kitchen renovation."></a>
-</p>
-<p align="center"><sub>Ready-made helpers for writing, translating, documents and tables, with your saved tasks below.</sub></p>
 
 The desktop package includes Python and application dependencies. The first
 model download needs internet access; downloaded local models can chat offline.
@@ -99,40 +101,22 @@ your chats, projects and models.
 > external API accounts have their own setup. See
 > [installation, updates and uninstall](docs/desktop.md).
 
-The menu starts simple: **Chat**, **Projects**, **Tasks** and **Models**. Turn on
-**Settings → Show advanced features** to add Train, Automation and Extensions.
+The menu has four places: **Chat**, **Create**, **Files** and **Models**.
+**More** opens the rest: Tasks, Automations, Train, Add-ons and Performance.
 
 ## Make something useful
 
-| Start with             | What you can do                                                                                     | Guide                                                                                      |
-| ---------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| **Chat**               | Write, translate, brainstorm, dictate, edit replies and branch conversations                        | [Chat and profiles](docs/text.md)                                                          |
-| **Your documents**     | Ask about PDFs, Word files or spreadsheets, with references to the selected sources                 | [Documents](docs/documents.md)                                                             |
-| **Projects**           | Organize files, generate images, keep prompts and reuse settings                                    | [Projects and templates](docs/projects.md)                                                 |
-| **Saved tasks**        | Turn notes into actions, prepare a proposal or repeat a report                                      | [Everyday examples](docs/everyday.md)                                                      |
-| **Assistant tools**    | Search the web, read pages, download project files and manage supported app features                | [Assistant](docs/assistant.md)                                                             |
-| **Code and workflows** | Review a project copy, inspect changes, connect steps and run supported work in optional containers | [Developer projects](docs/developer-projects.md) · [Automation · beta](docs/automation.md) |
-
-<details>
-<summary><strong>See project templates and the Chat Tools directory</strong></summary>
-
-### Start a project
-
-![New project dialog with image, speech, voice and custom templates, plus a project name and optional settings.](docs/assets/project-templates.png)
-
-Templates organize the workspace. Speech templates clearly identify their
-additional runner setup requirements; choosing a template does not install a new
-capability.
-
-### See what the assistant can use
-
-![Chat Tools directory listing web and model tools with readable descriptions and "Read only" or "Can make changes" labels.](docs/assets/chat-tools.png)
-
-All screenshots use a fresh disposable workspace. No personal conversations,
-project files or credentials are included. Click an image to inspect it at full
-size.
-
-</details>
+| You want to…                        | How                                                                    | Guide                                     |
+| ----------------------------------- | ---------------------------------------------------------------------- | ----------------------------------------- |
+| **Get an answer or a text**         | Write in Chat. Edit your message, ask again or branch the conversation | [Chat](docs/text.md)                      |
+| **Make an Excel, Word or PDF file** | Ask for it in Chat. The file appears in the answer and under Files     | [Files](docs/files.md)                    |
+| **Ask about your own files**        | Drop a PDF, Word, Excel or CSV file into the chat                      | [Files](docs/files.md)                    |
+| **Make pictures**                   | Ask in Chat, or open Create for all settings                           | [Pictures and projects](docs/projects.md) |
+| **Know something current**          | Ask. Servus searches the web and names its sources                     | [Assistant](docs/assistant.md)            |
+| **Repeat something**                | Save a task and let Servus do it on a schedule                         | [Tasks](docs/tasks.md)                    |
+| **Let steps run one after another** | Start from a ready-made automation                                     | [Automations](docs/automation.md)         |
+| **Teach a style or a character**    | Train with your own pictures (needs an NVIDIA graphics card)           | [Train](docs/training.md)                 |
+| **Use ChatGPT, Claude or others**   | Models → Cloud AI: choose the service, paste your key                  | [Cloud AI](docs/providers-workspaces.md)  |
 
 ## Your models, your settings
 

@@ -1,7 +1,8 @@
 /* Shared foundation and feature styles are loaded once, in a deliberate cascade order. */
 @import "tokens.css";
 @import "base.css";
-@import "layout.css";
+@import "shell.css";
+@import "../shared/ui/ui.css";
 @import "../features/projects/projects.css";
 @import "../features/images/images.css";
 @import "../features/models/models.css";

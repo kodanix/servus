@@ -1,8 +1,10 @@
 """Public search adapters with bounded parsing and a coarse unrelated-result check."""
 
+import html
+import json
 import re
 import time
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 
 from servus.core.config import UserError
 
@@ -19,35 +21,71 @@ def keywords(query):
 
 
 def related(query, rows):
-    terms = keywords(query)
+    """A coarse guard against a provider answering a completely different query.
+
+    Word beginnings are compared, because many languages change the ends. This is not a
+    quality score, fact check, or guarantee of relevance.
+    """
+    terms = [term[:5] for term in keywords(query)]
     if not terms:
         return bool(rows)
-    # A coarse guard against a provider returning a completely different query.
-    # This is not a quality score, fact check, or guarantee of relevance.
     return any(
         sum(
             term in (row.get("title", "") + " " + row.get("body", "") + " " + row.get("href", "")).casefold()
             for term in terms
         )
-        >= max(1, (len(terms) * 2 + 2) // 3)
+        >= max(1, len(terms) // 3)
         for row in rows
     )
 
 
-def rss(client, query):
-    from lxml import etree
-
-    with client.response("https://www.bing.com/search?" + urlencode({"q": query, "format": "rss"})) as (
-        _,
-        response,
-    ):
+def fetched(client, url):
+    with client.response(url) as (_, response):
         data = bytearray()
         started = time.monotonic()
         for chunk in response.iter_bytes(65536):
             data.extend(chunk)
             if len(data) > 1024**2 or time.monotonic() - started > 20:
                 raise UserError("Search response exceeded its size or time limit.")
-    root = etree.fromstring(bytes(data), parser=etree.XMLParser(resolve_entities=False, no_network=True))
+    return bytes(data)
+
+
+def wikipedia(client, query, limit=5):
+    """An open encyclopedia that answers programs too. In English, then in the query's own script."""
+    languages = ["en"]
+    for pattern, language in ((r"[őűŐŰ]", "hu"), (r"[а-яА-Я]", "ru"), (r"[\u4e00-\u9fff]", "zh"),
+                              (r"[\u0600-\u06ff]", "ar"), (r"[\u0900-\u097f]", "hi"),
+                              (r"[\u0980-\u09ff]", "bn"), (r"[ñ¿¡]", "es"), (r"[ãõ]", "pt"), (r"[èêëîïœù]", "fr")):  # fmt: skip
+        if re.search(pattern, query):
+            languages.insert(0, language)
+    for language in languages:
+        parameters = {
+            "action": "query",
+            "list": "search",
+            "srsearch": query,
+            "format": "json",
+            "srlimit": limit,
+        }
+        address = f"https://{language}.wikipedia.org"
+        found = json.loads(fetched(client, address + "/w/api.php?" + urlencode(parameters)))
+        rows = [
+            {
+                "title": item["title"] + " - Wikipedia",
+                "href": address + "/wiki/" + quote(item["title"].replace(" ", "_")),
+                "body": html.unescape(re.sub(r"<[^>]+>", "", item["snippet"])),
+            }
+            for item in found["query"]["search"]
+        ]
+        if rows:
+            return rows
+    return []
+
+
+def rss(client, query):
+    from lxml import etree
+
+    data = fetched(client, "https://www.bing.com/search?" + urlencode({"q": query, "format": "rss"}))
+    root = etree.fromstring(data, parser=etree.XMLParser(resolve_entities=False, no_network=True))
     return [
         {
             "title": item.findtext("title") or "",
@@ -73,6 +111,7 @@ def search(client, query, limit):
     attempts = [(query, engine("auto")), (query, lambda: rss(client, query))]
     if compact and compact != query.casefold() and not any(char in query for char in ':"'):
         attempts.append((compact, lambda: rss(client, compact)))
+    attempts.append((query, lambda: wikipedia(client, compact or query, limit)))
     for effective, fetch in attempts:
         try:
             rows = fetch()

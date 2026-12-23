@@ -146,14 +146,14 @@ class Insights:
                     )
         data = self.store.settings.data_dir
         for directory, category in [
-            ("extensions", "Extensions"),
-            ("automations", "Workflows"),
+            ("extensions", "Add-ons"),
+            ("automations", "Automations"),
             ("profiles", "Profiles"),
             ("benchmarks", "Benchmarks"),
             ("upgrade-backups", "Upgrade backups"),
         ]:
             if (data / directory).exists():
-                add(category, directory.title(), data / directory)
+                add(category, category, data / directory)
         for project in projects.values():
             add(
                 "Project files",

@@ -1,7 +1,8 @@
 [
   "Loading {value0}",
   "Loading {value0}… The first load can take a moment.",
-  "Downloading {value0}/{value1} · {value2}",
+  "Downloading {value0} of {value1}",
+  "Downloading file {value0} of {value1}",
   "Refreshing {value0}",
   "Backing up {value0}",
   "Copying {value0}",
@@ -11,5 +12,9 @@
   "Skipped linked path: {value0}",
   "Could not read: {value0}",
   "Declared tag: {value0}",
-  "{value0} · {value1} context tokens · 512 reply tokens"
+  "{value0} · {value1} context tokens · 512 reply tokens",
+  "Your disk is too full for this model. Free up {value0} and try again.",
+  "This has only 1 slide. Make each of these its own slide, with 3 to 5 points that explain it: {value0}",
+  "Painting picture {value0} of {value1}",
+  "Downloading {value0}"
 ]

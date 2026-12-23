@@ -1,3 +1,4 @@
+import { goTo } from "./nav-helpers";
 import { test, expect } from "./fixtures";
 import path from "node:path";
 import { chooseOption } from "./select-helper";
@@ -15,11 +16,10 @@ test("portable workflow import maps a project, never auto-runs, then exports bot
     })
   ).json();
   await page.goto("/");
-  await page.getByRole("button", { name: /^Automation/ }).click();
-  await page.getByRole("button", { name: "Import workflow JSON" }).click();
-  const dialog = page.getByRole("dialog", { name: "Import a workflow" });
-  await dialog
-    .getByLabel("Shared workflow file")
+  await goTo(page, "Automations");
+  const dialog = page.getByRole("dialog", { name: "Import an automation" });
+  await page
+    .getByLabel("Automation file")
     .setInputFiles(
       path.resolve("../examples/workflows/prompt-template.servusflow.json"),
     );
@@ -27,12 +27,12 @@ test("portable workflow import maps a project, never auto-runs, then exports bot
     dialog.getByText("A first shared workflow", { exact: true }),
   ).toBeVisible();
   await chooseOption(
-    dialog.getByRole("combobox", { name: "Workflow project binding" }),
+    dialog.getByRole("combobox", { name: "Automation project binding" }),
     project.id,
   );
   await dialog.getByRole("button", { name: "Prepare and import" }).click();
   await expect(
-    dialog.getByRole("button", { name: "Open imported workflow" }),
+    dialog.getByRole("button", { name: "Open imported automation" }),
   ).toBeVisible();
   const runs = await (await page.request.get("/api/automations/runs")).json();
   expect(
@@ -43,23 +43,34 @@ test("portable workflow import maps a project, never auto-runs, then exports bot
     .getByRole("button", { name: "Download original package" })
     .click();
   expect((await original).suggestedFilename()).toBe("source.servusflow");
-  await dialog.getByRole("button", { name: "Open imported workflow" }).click();
-  await expect(page.getByLabel("Workflow name")).toHaveValue(
+  await dialog
+    .getByRole("button", { name: "Open imported automation" })
+    .click();
+  await expect(page.getByLabel("Automation name")).toHaveValue(
     "A first shared workflow",
   );
-  await page.getByRole("button", { name: "Preview & run" }).click();
-  await page.getByRole("button", { name: "Run workflow", exact: true }).click();
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Ready to start?" })
+    .getByRole("button", { name: "Start", exact: true })
+    .click();
   await expect(page.locator(".flow-current-run .run-status")).toHaveText(
-    "completed",
+    "Done",
   );
-  await page.getByRole("button", { name: "Export workflow JSON" }).click();
-  const sharing = page.getByRole("dialog", { name: "Share this workflow" });
+  await page
+    .locator(".flow-bar")
+    .getByRole("button", { name: "More", exact: true })
+    .click();
+  await page.getByRole("menuitem", { name: "Save as a file" }).click();
+  const sharing = page.getByRole("dialog", { name: "Share this automation" });
   const json = page.waitForEvent("download");
-  await sharing.getByRole("button", { name: /Workflow JSON A small/ }).click();
+  await sharing
+    .getByRole("button", { name: /Automation JSON A small/ })
+    .click();
   expect((await json).suggestedFilename()).toBe("workflow.servusflow.json");
   const archive = page.waitForEvent("download");
   await sharing
-    .getByRole("button", { name: /Workflow bundle The same/ })
+    .getByRole("button", { name: /Automation bundle The same/ })
     .click();
   expect((await archive).suggestedFilename()).toBe("workflow.servusflow");
   expect(errors).toEqual([]);
@@ -71,11 +82,10 @@ test("pending model setup remains readable and accessible on a narrow screen", a
   page.on("dialog", (dialog) => dialog.accept());
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await page.getByRole("button", { name: /^Automation/ }).click();
-  await page.getByRole("button", { name: "Import workflow JSON" }).click();
-  const dialog = page.getByRole("dialog", { name: "Import a workflow" });
-  await dialog
-    .getByLabel("Shared workflow file")
+  await goTo(page, "Automations");
+  const dialog = page.getByRole("dialog", { name: "Import an automation" });
+  await page
+    .getByLabel("Automation file")
     .setInputFiles(
       path.resolve("../examples/workflows/writer-agent.servusflow.json"),
     );
@@ -107,14 +117,14 @@ test("pending model setup remains readable and accessible on a narrow screen", a
     fullPage: true,
   });
   await dialog.getByRole("button", { name: "Close dialog" }).click();
-  await page.getByRole("button", { name: "Import workflow JSON" }).click();
-  await expect(
-    dialog.getByRole("heading", { name: "Recent imports" }),
-  ).toBeVisible();
-  await expect(
-    dialog.getByRole("button", {
+  // An import that still needs a model must stay reachable from the home page.
+  await page
+    .getByRole("button", {
       name: /An assistant for short drafts Continue setup/,
-    }),
+    })
+    .click();
+  await expect(
+    dialog.getByText("Your writing model", { exact: true }),
   ).toBeVisible();
   await dialog.getByRole("button", { name: "Close dialog" }).click();
   await page.getByRole("button", { name: "Agents", exact: true }).click();

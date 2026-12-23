@@ -6,17 +6,15 @@ repositories are data: their Python code is never downloaded or executed.
 
 import json
 import logging
-import shutil
 from pathlib import Path, PurePosixPath
 
 from huggingface_hub import HfApi, hf_hub_download
 from huggingface_hub.errors import HfHubHTTPError
-from safetensors import safe_open
 
 from servus.core.config import Cancelled, UserError
 from servus.core.identity import now, uid
 from servus.core.ports import Catalogue, ModelDownloader
-from servus.infrastructure.huggingface.downloads import DownloadService
+from servus.infrastructure.huggingface.downloads import DownloadService, require_space
 from servus.infrastructure.huggingface.source import parse_source
 from servus.modules.models.labels import LABEL_VERSION, annotate, build_labels, publisher_tags
 
@@ -43,16 +41,38 @@ CONFIG_REPOS = {
     "sd": "stable-diffusion-v1-5/stable-diffusion-v1-5",
     "sdxl": "stabilityai/stable-diffusion-xl-base-1.0",
 }
+TITLES = {
+    ("stable-diffusion-v1-5/stable-diffusion-v1-5", "v1-5-pruned-emaonly.safetensors"): "Stable Diffusion 1.5",
+    ("stabilityai/stable-diffusion-xl-base-1.0", "sd_xl_base_1.0.safetensors"): "Stable Diffusion XL",
+    ("cagliostrolab/animagine-xl-4.0", "animagine-xl-4.0-opt.safetensors"): "Animagine XL 4.0",
+}
 logger = logging.getLogger(__name__)
 
 
-def family_from_file(path: Path, kind: str, requested: str):
+def read_header(path: Path):
+    """The tensor names and metadata at the start of a safetensors file.
+
+    Read by hand: the library needs PyTorch for this, which the installed app only
+    downloads once there is a picture to make.
+    """
     try:
-        with safe_open(str(path), framework="pt", device="cpu") as weights:
-            keys = list(weights.keys())
-            metadata = weights.metadata() or {}
-    except Exception as exc:
+        size = path.stat().st_size
+        with path.open("rb") as file:
+            length = int.from_bytes(file.read(8), "little")
+            if not 2 <= length <= min(size - 8, 100_000_000):
+                raise ValueError
+            header = json.loads(file.read(length))
+        metadata = header.pop("__metadata__", None) or {}
+        if max((entry["data_offsets"][1] for entry in header.values()), default=0) != size - 8 - length:
+            raise ValueError
+        return list(header), metadata
+    except (OSError, ValueError, KeyError, TypeError, IndexError, AttributeError) as exc:
+        logger.info("Unreadable weights %s: %r", path.name, exc)
         raise UserError("This is not a readable safetensors file.") from exc
+
+
+def family_from_file(path: Path, kind: str, requested: str):
+    keys, metadata = read_header(path)
     is_lora = any("lora_" in key.lower() or ".lora" in key.lower() for key in keys)
     if kind == "model" and is_lora:
         raise UserError("This file is a LoRA. Choose ‘LoRA add-on’ when importing it.")
@@ -248,9 +268,7 @@ class ModelLibrary:
             selected = details["files"]
             if not any(f.endswith(".safetensors") for f in selected):
                 raise UserError("This repository has no supported safetensors weights.")
-        bytes_needed = sum(details["file_sizes"].get(f, 0) for f in selected if not (target / f).exists())
-        if shutil.disk_usage(self.root).free < bytes_needed + 1024**3:
-            raise UserError("There is not enough free disk space for this model (plus 1 GB working space).")
+        require_space(target, selected, details["file_sizes"])
         try:
             self.downloader.download(
                 repo, details["revision"], selected, details["file_sizes"], target, request.token, context
@@ -268,7 +286,9 @@ class ModelLibrary:
             context.check()
             record = {
                 "id": uid(),
-                "name": PurePosixPath(filename).stem if filename else repo.split("/")[-1],
+                # A chosen file is told apart by its own name; the picture models Servus suggests have a title.
+                "name": TITLES.get((repo, filename))
+                or (PurePosixPath(filename).stem if filename else repo.split("/")[-1]),
                 "repo": repo,
                 "path": str(local_path),
                 "kind": kind,

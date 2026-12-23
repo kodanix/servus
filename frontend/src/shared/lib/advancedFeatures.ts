@@ -1,19 +1,11 @@
 import { useSyncExternalStore } from "react";
 import { readPreference } from "./preferences";
 
-/** Pages that only appear in the menu once advanced features are shown. */
-export const ADVANCED_PAGES = ["train", "automation", "extensions"] as const;
-
 const KEY = "servus.advanced";
 const EVENT = "servus-advanced-features";
 
 function read(): boolean {
-  const saved = readPreference(KEY);
-  if (saved) return saved === "1";
-  // Keep the full menu for people who were already using an advanced page.
-  return (ADVANCED_PAGES as readonly string[]).includes(
-    readPreference("servus.page"),
-  );
+  return readPreference(KEY) === "1";
 }
 
 function subscribe(callback: () => void) {

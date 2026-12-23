@@ -78,7 +78,7 @@ require a separately granted container workspace.
 All tools use the shared application adapter and audit history. `request_id`
 supports durable idempotency for downloads and browser actions. Chat uses its
 own session; saved agents get a session per run and can only download into the
-run's project. Grant the tools explicitly in **Automation → Agents**. Imported
+run's project. Grant the tools explicitly in **Automations → Agents**. Imported
 agent definitions remain disabled until reviewed and enabled.
 
 | Tool                 | Arguments                                                                                                        | Result                                                           |
