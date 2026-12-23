@@ -36,8 +36,8 @@ Not on Windows or Linux? Servus currently supports only these two systems.
 - Several general picture models to choose from: for everything, realistic photos, film-like scenes
   and art. The anime model is no longer suggested.
 - A wrong message said that some models are "FLUX, not SDXL". That is fixed.
-- When the graphics card is full, Servus tries again with less memory. In a chat it then tries
-  another model. If nothing works, it says why.
+- In a chat, Servus uses the model that suits your computer. When memory runs out, it tries again
+  with less, then with another model. If nothing works, it says why.
 
 **The assistant does what it says.**
 
@@ -48,7 +48,7 @@ Not on Windows or Linux? Servus currently supports only these two systems.
 
 - Updates show a new small window with the Servus mascot, in your language, and no longer leave
   folders such as "Servus.old" next to the program. Old ones are cleaned up.
-- The search in a chat is readable again and jumps to the newest match.
+- The search in a chat no longer lets the text behind it shine through.
 - Automations: clearer start page, no more mixed-up drafts.
 - All eleven languages were read through and corrected, and more of the app is translated.
 - **Models → Find more** is there for everyone and shows first what Servus can run.

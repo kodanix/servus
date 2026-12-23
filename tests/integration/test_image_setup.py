@@ -74,6 +74,56 @@ def test_one_request_sets_up_a_project_that_only_needs_a_prompt(client, app, mon
     assert project["draft"]["model_id"] == "base" and project["draft"]["prompt"] == ""
 
 
+def test_a_picture_uses_what_suits_the_computer_and_tries_another_model(client, app, monkeypatch, tmp_path):
+    tools = app.state.app_tools
+    for name, family, added in (("New big", "sdxl", "3"), ("New small", "sd", "2"), ("Old small", "sd", "1")):
+        app.state.store.put(
+            "model",
+            {
+                "id": name.lower().replace(" ", "-"),
+                "name": name,
+                "kind": "model",
+                "family": family,
+                "path": str(tmp_path),
+                "created_at": added,
+            },
+        )
+    memory, tried, broken = [None], [], {"new-small"}
+    monkeypatch.setattr(
+        tools.insights.hardware, "profile", lambda: {"gpu": memory[0] and {"total_bytes": memory[0]}}
+    )
+
+    def start(project_id, request):
+        tried.append(request.model_id)
+
+        def work(context):
+            if request.model_id in broken:
+                raise UserError("No room for this one.")
+            return {"output_ids": ["picture"]}
+
+        return tools.jobs.submit("generate", "Making a picture", work)
+
+    monkeypatch.setattr(tools.generation, "start", start)
+    chat = client.post("/api/text/chats", json={}).json()
+
+    def draw(key):
+        tried.clear()
+        actor = {"source": "assistant", "chat_id": chat["id"]}
+        job = tools.invoke("create_image", {"prompt": "a red bicycle", "request_id": key}, actor)
+        deadline = time.monotonic() + 8
+        while app.state.jobs.outcome(job["id"])["status"] in {"queued", "running"}:
+            assert time.monotonic() < deadline
+            time.sleep(0.02)
+        return app.state.jobs.outcome(job["id"])["result"]
+
+    # Without a graphics card the big model waits, although it is the newest.
+    result = draw("one")
+    assert tried == ["new-small", "old-small"] and result["images"] == ["picture"]
+    assert "New small did not work: No room for this one." in result["message"]
+    memory[0] = 12 * GIB
+    assert draw("two")["model"] == "New big" and tried == ["new-big"]
+
+
 def test_names_work_where_ids_are_expected_and_a_failed_call_can_be_repeated(client, app):
     chat = client.post("/api/text/chats", json={}).json()
     actor = {"source": "assistant", "chat_id": chat["id"]}

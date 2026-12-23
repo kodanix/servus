@@ -18,8 +18,10 @@ from servus.modules.assistant.help import help_for
 from servus.modules.assistant.image_setup import (
     SetupImageProject,
     find_image_model,
+    graphics_memory,
     repository_in,
     small_image_model,
+    suits,
 )
 from servus.modules.assistant.schemas import Args, ModelSearch
 from servus.modules.assistant.session import MAX_JOB_WAIT, wait_job
@@ -287,14 +289,16 @@ def register_chat_tools(tools, files, memories):
     # Pictures
 
     def installed_image_models():
-        """The installed models, the one somebody added last first: they want to see it at work."""
+        """The installed models. First those that suit this computer, and among them the one somebody
+        added last: they want to see it at work."""
+        gpu = graphics_memory(tools)
         return sorted(
             (
                 row
                 for row in tools.store.list("model")
                 if row.get("kind") == "model" and Path(row.get("path") or "").exists()
             ),
-            key=lambda row: row.get("created_at") or "",
+            key=lambda row: (suits(row.get("family"), gpu), row.get("created_at") or ""),
             reverse=True,
         )
 

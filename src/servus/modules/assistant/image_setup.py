@@ -150,6 +150,11 @@ def graphics_memory(tools):
     return (tools.insights.hardware.profile().get("gpu") or {}).get("total_bytes")
 
 
+def suits(family, gpu):
+    """The bigger families need a graphics card; without one they never finish a picture."""
+    return family == "sd" or (gpu or 0) >= 7.5 * GIB
+
+
 def starter_import(item):
     return HubImport(
         source=starter_source(item), filename=item["filename"], kind="model", family=item["family"]
@@ -178,9 +183,7 @@ def find_image_model(tools, what):
                 details = tools.library.inspect(row["id"])
             except UserError:
                 continue
-            # The bigger families need a graphics card; without one they never finish a picture.
-            runs = details["family"] == "sd" or (gpu or 0) >= 7.5 * GIB
-            if details["supported"] and not details["gated"] and runs:
+            if details["supported"] and not details["gated"] and suits(details["family"], gpu):
                 return HubImport(source=row["id"]), row["id"]
     item = suitable_starters(gpu)[0]
     return starter_import(item), item["title"]

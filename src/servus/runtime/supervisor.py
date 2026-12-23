@@ -21,6 +21,14 @@ logger = logging.getLogger(__name__)
 INFERENCE_SILENCE_SECONDS = 180
 
 
+def worker_died():
+    """Nobody stopped it: nearly always the system ended it because memory ran out."""
+    return UserError(
+        "The model stopped by itself, most likely because this computer ran out of memory. "
+        "Close other programs or use a smaller model, then try again."
+    )
+
+
 class ModelRuntime:
     def __init__(self, store, target=worker_main):
         self.store, self.target = store, target
@@ -204,11 +212,16 @@ class ModelRuntime:
                         elif event == "training" and on_training:
                             on_training(**data)
                     elif not process.is_alive():
-                        raise UserError(
-                            "The model worker stopped unexpectedly. Your saved work is kept; retry to start a fresh worker."
-                        )
+                        raise worker_died()
             except (EOFError, OSError, ValueError) as exc:
                 context.check()
+                process.join(1)
+                with self.lock:
+                    died = self.process is process and not process.is_alive()
+                    if died:
+                        self._stop()
+                if died:
+                    raise worker_died() from exc
                 raise UserError(
                     "The model worker was restarted or stopped. Retry to continue in a fresh worker."
                 ) from exc
