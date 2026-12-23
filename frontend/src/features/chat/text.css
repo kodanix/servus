@@ -391,7 +391,6 @@
   gap: 13px;
   padding: 16px;
   background: var(--raised);
-  border: 1px solid var(--line);
   border-radius: 9px;
   margin-bottom: 16px;
 }
@@ -452,11 +451,11 @@
 }
 .context-empty {
   padding: 25px 18px;
-  border: 1px dashed var(--line);
   border-radius: 9px;
   color: var(--muted);
   font-size: 14px;
   line-height: 1.7;
+  background: var(--surface);
 }
 .context-selection {
   display: flex;

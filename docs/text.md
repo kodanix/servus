@@ -7,7 +7,7 @@ from Hugging Face or select a complete local model folder. The repository
 preview shows download size, architecture and the publisher's declared license.
 A private/gated model can use a read token; tokens are held only for that import
 and never written to chats or job records. Optional API connections are managed
-in **Models > Providers**; see
+in **Models > Cloud AI**; see
 [connections and workspaces](providers-workspaces.md).
 
 Fresh desktop installs recommend a Qwen3 GGUF starter based on available

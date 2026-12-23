@@ -65,7 +65,6 @@ dialog {
   margin-block: 12px;
 }
 .performance-profile-grid article {
-  border: 1px solid var(--line);
   border-radius: 10px;
   padding: 14px;
   background: var(--surface);

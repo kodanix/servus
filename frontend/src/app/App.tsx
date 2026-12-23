@@ -27,6 +27,8 @@ import { TaskStatus } from "./components/TaskStatus";
 import { Sidebar } from "./components/Sidebar";
 import { TitleBar } from "./components/TitleBar";
 import { selectChat } from "../features/chat/selectedChat";
+import { startChatWith } from "../features/chat/startChatWith";
+import { projectsApi } from "../features/projects/api";
 import { FilesPage } from "../features/files/FilesPage";
 
 import "../features/automation/automation.css";
@@ -156,6 +158,38 @@ export default function App() {
       setError(errorMessage(e));
     }
   }
+  /** Pictures always have a home: the newest picture project, or a first one. */
+  async function openPictures() {
+    const newest = projects
+      .filter(
+        (item) =>
+          !item.archived &&
+          (item.template_id || "text-to-image") === "text-to-image",
+      )
+      .sort((a, b) => b.updated_at.localeCompare(a.updated_at))[0];
+    try {
+      const target =
+        newest ||
+        (await projectsApi.create({
+          name: t("My pictures"),
+          parent_folder: null,
+          template_id: "text-to-image",
+        }));
+      localStorage.setItem(`servus.project.section.${target.id}`, "images");
+      openProject(target);
+      if (!newest) void refresh();
+    } catch (e) {
+      setError(errorMessage(e));
+    }
+  }
+  async function askFor(prompt: string) {
+    try {
+      await startChatWith(prompt);
+      setPage("text");
+    } catch (e) {
+      setError(errorMessage(e));
+    }
+  }
   function openSearch(target: SearchTarget) {
     if (target.page === "settings") {
       setSettingsSection(target.id);
@@ -274,6 +308,9 @@ export default function App() {
               projects={projects}
               system={system}
               onNew={() => setModal("project")}
+              onPictures={openPictures}
+              onAsk={(prompt) => void askFor(prompt)}
+              onNavigate={setPage}
               onOpen={openProject}
               onManage={setManagedProject}
               beforeChange={beforeProjectChange}
@@ -300,10 +337,8 @@ export default function App() {
             <ModelsPage
               initialTask={modelTask}
               models={models}
-              system={system}
               onAdd={() => setModal("model")}
               onUpdated={() => void refresh()}
-              onAutomate={() => setPage("automation")}
               onChat={() => setPage("text")}
             />
           ) : page === "activity" ? (
@@ -385,6 +420,7 @@ export default function App() {
             <ProjectShell
               key={`${project.id}-${projectSectionVersion}`}
               project={project}
+              onBack={() => setPage("projects")}
               onManage={() => setManagedProject(project)}
               onOpenFolder={openFolder}
               onModels={(task) => {
@@ -411,9 +447,8 @@ export default function App() {
                 setDraft={setDraft}
                 setPreview={setPreview}
                 generate={generate}
-                openFolder={openFolder}
                 onAddModel={() => setModal("model")}
-                onManage={() => setManagedProject(project)}
+                onModelsChanged={() => void refresh()}
                 onFavorite={(output) => void toggleFavorite(output)}
                 favoriteBusy={favoriteBusy}
                 onBulkImages={bulkImages}

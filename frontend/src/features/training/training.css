@@ -85,7 +85,6 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  border: 1px dashed var(--accent-border);
   background: var(--accent-soft);
   border-radius: 9px;
   color: var(--accent);
@@ -156,7 +155,6 @@
 .training-presets button {
   padding: 16px 13px;
   text-align: left;
-  border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--surface);
   display: flex;
@@ -205,7 +203,6 @@
 .training-summary {
   position: sticky;
   top: 24px;
-  border: 1px solid var(--line);
   border-top: 2px solid var(--accent);
   background: var(--surface);
   border-radius: 10px;
@@ -385,7 +382,6 @@
   gap: 12px;
   padding: 17px 13px;
   text-align: left;
-  border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--surface);
 }
@@ -426,7 +422,6 @@
   color: var(--rose);
 }
 .run-details {
-  border: 1px solid var(--line);
   background: var(--surface);
   border-radius: 10px;
   padding: 26px;
@@ -576,9 +571,9 @@
   align-items: center;
   text-align: center;
   gap: 18px;
-  border: 1px dashed var(--line);
   border-radius: 10px;
   padding: 30px;
+  background: var(--surface);
 }
 .training-history-empty > svg {
   color: var(--accent);

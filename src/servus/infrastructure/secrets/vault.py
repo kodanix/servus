@@ -67,7 +67,7 @@ class CredentialVault:
             else:
                 value = None
         if not value:
-            raise UserError("This provider needs an API key. Open Models > Providers to reconnect it.")
+            raise UserError("This provider needs an API key. Open Models > Cloud AI to reconnect it.")
         return value
 
     def has(self, reference, mode):

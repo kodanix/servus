@@ -5,7 +5,6 @@ import { api, errorMessage } from "../../shared/api/client";
 import { formatBytes } from "../../shared/lib/format";
 import { friendlyModelName } from "../../shared/lib/modelNames";
 import { Modal } from "../../shared/ui/Modal";
-import type { TextModel } from "../chat/types";
 
 export type ModelRemoval = {
   id: string;
@@ -13,46 +12,42 @@ export type ModelRemoval = {
   deletes_files: boolean;
   freed_bytes: number;
   kept_path: string | null;
-  chats: number;
-  profiles: number;
-  other_uses: number;
-  replacement: { id: string; name: string } | null;
+  /** What depends on a chat model. Picture models leave these out. */
+  chats?: number;
+  other_uses?: number;
+  replacement?: { id: string; name: string } | null;
 };
 
-/** Confirms removing one chat model and says plainly what happens to its files and chats. */
-export function RemoveChatModel({
-  model,
+/** Confirms removing one model and says plainly what happens to its files and chats. */
+export function RemoveModel({
+  name,
+  path,
   onClose,
   onRemoved,
 }: {
-  model: TextModel;
+  name: string;
+  /** The model's address, such as "/text/models/<id>". */
+  path: string;
   onClose: () => void;
   onRemoved: (result: ModelRemoval) => void;
 }) {
-  const name = friendlyModelName(model.name);
   const [plan, setPlan] = useState<ModelRemoval | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   useEffect(() => {
     let current = true;
-    api<ModelRemoval>(`/text/models/${model.id}/removal`)
+    api<ModelRemoval>(`${path}/removal`)
       .then((value) => current && setPlan(value))
       .catch((e) => current && setError(errorMessage(e)));
     return () => {
       current = false;
     };
-  }, [model.id]);
+  }, [path]);
   async function remove() {
     setBusy(true);
     setError("");
     try {
-      onRemoved(
-        await api<ModelRemoval>(
-          `/text/models/${model.id}`,
-          undefined,
-          "DELETE",
-        ),
-      );
+      onRemoved(await api<ModelRemoval>(path, undefined, "DELETE"));
     } catch (e) {
       setError(errorMessage(e));
       setBusy(false);
@@ -85,7 +80,7 @@ export function RemoveChatModel({
               <p className="remove-model-path">{plan.kept_path}</p>
             </>
           ))}
-        {plan && plan.chats > 0 && (
+        {!!plan?.chats && (
           <p>
             {plan.replacement
               ? t(
@@ -101,7 +96,7 @@ export function RemoveChatModel({
                 )}
           </p>
         )}
-        {plan && plan.other_uses > 0 && (
+        {!!plan?.other_uses && (
           <p>
             {t(
               "Agents, tasks or workflows that use this model ({count}) will need another model chosen.",

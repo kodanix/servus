@@ -1,3 +1,6 @@
+:root {
+  --tone: var(--accent);
+}
 [data-tone="blue"] {
   --tone: var(--blue);
   --tone-soft: var(--blue-soft);

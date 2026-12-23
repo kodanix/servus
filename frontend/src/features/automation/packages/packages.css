@@ -38,7 +38,6 @@
   width: 100%;
   padding: 32px 18px;
   margin: 20px 0;
-  border: 1px dashed var(--accent-border);
   border-radius: 14px;
   background: var(--accent-soft);
   color: inherit;

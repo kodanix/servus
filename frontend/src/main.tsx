@@ -5,6 +5,7 @@ import "@fontsource/inter/700.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 // Load the foundation before component styles; CSS import order is part of the visual contract.
+import "./shared/ui/feature-icon.css";
 import "./styles/index.css";
 import "./styles/responsive.css";
 import { initializeTheme } from "./shared/theme/theme";

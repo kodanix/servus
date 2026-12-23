@@ -1,5 +1,6 @@
 from fastapi import APIRouter
 
+from servus.modules.assistant.image_setup import starter_choices
 from servus.modules.assistant.schemas import Decision, MCPUpdate, MemoryText
 from servus.modules.chat.schemas import HubModel
 from servus.runtime.recovery import import_payload
@@ -48,6 +49,11 @@ def assistant_router(tools, settings, text_models, jobs, extensions=None):
                 install,
                 payload=import_payload(request, starter=True),
             )
+
+    @router.get("/picture-models")
+    def picture_models():
+        gpu = (tools.insights.hardware.profile().get("gpu") or {}).get("total_bytes")
+        return starter_choices(gpu, tools.store.list("model"))
 
     @router.get("/tools")
     def catalogue():

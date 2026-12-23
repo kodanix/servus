@@ -1,6 +1,6 @@
 import { t } from "../../../shared/i18n";
 import { projectsApi } from "../api";
-import { ArrowRight, FolderOpen, LoaderCircle } from "lucide-react";
+import { FolderOpen, LoaderCircle, Plus } from "lucide-react";
 import type { FormEvent } from "react";
 import { useState } from "react";
 import { api, errorMessage } from "../../../shared/api/client";
@@ -61,9 +61,6 @@ export function NewProject({
   }
   return (
     <Modal title={t("New project")} onClose={busy ? () => {} : onClose}>
-      <p className="muted modal-intro">
-        {t("Start with a template. Add other tools as your project grows.")}
-      </p>
       <form onSubmit={submit} className="form-stack new-project-form">
         {templates.error ? (
           <div className="template-load-error">
@@ -167,7 +164,7 @@ export function NewProject({
             {busy ? (
               <LoaderCircle className="spin" size={17} />
             ) : (
-              <ArrowRight size={17} />
+              <Plus size={17} />
             )}
             {t("Create project")}
           </button>

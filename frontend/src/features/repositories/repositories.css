@@ -82,7 +82,6 @@
 }
 .repository-diff {
   padding: 16px;
-  border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--raised);
   overflow: auto;
@@ -102,7 +101,6 @@
   text-align: start;
   background: var(--raised);
   color: var(--text);
-  border: 1px solid var(--line);
   padding: 9px;
   overflow-wrap: anywhere;
 }

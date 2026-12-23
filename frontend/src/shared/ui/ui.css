@@ -1,4 +1,8 @@
 /* Shared parts. Pages arrange these; they do not restyle them. */
+.page > .page-heading {
+  min-height: 0;
+  margin-block-end: 20px;
+}
 .page-heading h1 {
   display: flex;
   align-items: center;
@@ -45,6 +49,9 @@
 .tabs > button > span {
   color: var(--muted);
   font-size: 13px;
+}
+.tab-panel {
+  animation: page-in var(--motion-enter) var(--ease-out);
 }
 .tabs-marker {
   position: absolute;
@@ -100,7 +107,6 @@
   gap: 12px;
 }
 .tile {
-  --tone: var(--accent);
   display: grid;
   align-content: start;
   gap: 4px;
@@ -203,4 +209,56 @@
 .about-content > p {
   margin: 16px 0;
   line-height: 1.7;
+}
+
+dialog.modal:focus-visible {
+  outline: 0;
+}
+/* A short choice or suggestion. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 6px 14px;
+  border-radius: 99px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+  transition:
+    background var(--motion-fast),
+    transform 200ms var(--ease-spring);
+}
+.chip:hover:not(:disabled) {
+  background: var(--raised);
+  color: var(--text);
+}
+.chip:active:not(:disabled) {
+  transform: scale(0.95);
+}
+.chip[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.chip[aria-pressed="true"] > svg {
+  fill: currentColor;
+}
+/* Motion that several pages share. */
+@keyframes message-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+}
+@keyframes breathe {
+  50% {
+    opacity: 0.45;
+  }
 }

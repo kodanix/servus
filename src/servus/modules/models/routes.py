@@ -5,7 +5,7 @@ from servus.core.schemas import Record
 from servus.modules.models.schemas import HubImport, HubSearchResult, HubSource, LocalImport
 
 
-def models_router(store, library, imports):
+def models_router(store, library, imports, removal):
     router = APIRouter(prefix="/api")
 
     @router.get("/models", response_model=list[ModelResponse], response_model_exclude_unset=True)
@@ -15,6 +15,14 @@ def models_router(store, library, imports):
     @router.post("/models/{model_id}/labels", response_model=ModelResponse, response_model_exclude_unset=True)
     def refresh_labels(model_id: str):
         return library.refresh_labels(model_id)
+
+    @router.get("/models/{model_id}/removal")
+    def removal_preview(model_id: str):
+        return removal.preview(model_id)
+
+    @router.delete("/models/{model_id}")
+    def remove(model_id: str):
+        return removal.remove(model_id)
 
     @router.get("/hub/search", response_model=list[HubSearchResult])
     def search(q: str = Query(default="", max_length=120)):

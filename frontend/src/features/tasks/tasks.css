@@ -47,7 +47,6 @@
   color: var(--text);
   padding: 20px;
   min-height: 160px;
-  border: 1px solid var(--line);
   border-radius: 15px;
   display: flex;
   flex-direction: column;
@@ -132,7 +131,6 @@
   gap: 14px;
 }
 .task-card {
-  border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--surface);
   padding: 17px;
@@ -245,7 +243,6 @@
 }
 .task-editor {
   background: var(--surface);
-  border: 1px solid var(--line);
   border-radius: 16px;
   padding: 23px;
 }
@@ -421,7 +418,6 @@
 }
 .task-result {
   padding: 20px;
-  border: 1px solid var(--line);
   border-radius: 15px;
   background: var(--surface);
   min-width: 0;

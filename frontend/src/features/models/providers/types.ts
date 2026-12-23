@@ -39,10 +39,18 @@ export type ProviderUsage = {
 export const blankModel = (id: string): ProviderModel => ({
   id,
   name: "",
-  context_window: 8192,
-  max_output_tokens: 4096,
-  tools: false,
+  context_window: 128000,
+  max_output_tokens: 8192,
+  tools: true,
   temperature: false,
   input_per_million: null,
   output_per_million: null,
 });
+/** A known service: only its key is missing. Local programs have no key page. */
+export type Service = {
+  id: string;
+  name: string;
+  kind: ProviderConnection["kind"];
+  endpoint: string;
+  key_page: string | null;
+};

@@ -42,7 +42,6 @@
   display: grid;
   justify-items: center;
   text-align: center;
-  border: 1px dashed var(--border);
   border-radius: 16px;
   background: var(--panel);
 }

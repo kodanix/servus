@@ -19,6 +19,7 @@ from servus.modules.images.repository import ImageRepository
 from servus.modules.images.routes import images_router
 from servus.modules.insights.routes import insights_router
 from servus.modules.models.catalog.routes import catalog_router
+from servus.modules.models.removal import ImageModelRemoval
 from servus.modules.models.routes import models_router
 from servus.modules.onboarding.routes import onboarding_router
 from servus.modules.onboarding.service import Onboarding
@@ -64,7 +65,16 @@ def register_routes(app, services):
     app.include_router(system_router(services.store))
     app.include_router(projects_router(services.projects))
     app.include_router(images_router(services.generation, ImageRepository(services.store)))
-    app.include_router(models_router(services.store, services.library, services.model_imports))
+    app.include_router(
+        models_router(
+            services.store,
+            services.library,
+            services.model_imports,
+            ImageModelRemoval(
+                services.store, services.jobs, services.library, services.engine, services.runtime.status
+            ),
+        )
+    )
     app.include_router(jobs_router(services.store, services.jobs))
     app.include_router(output_actions_router(services.store, services.jobs))
     app.include_router(training_router(services.training))

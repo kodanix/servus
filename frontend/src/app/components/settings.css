@@ -118,17 +118,6 @@
   line-height: 1.7;
   margin: 10px 0 16px;
 }
-.app-settings-button {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex: 1;
-  min-height: 40px;
-  padding: 8px;
-  color: var(--text-secondary);
-  border-radius: 8px;
-  text-align: left;
-}
 .task-status {
   width: 32px;
   height: 40px;
@@ -163,20 +152,6 @@
   grid-column: 1 / -1;
   height: 5px;
   accent-color: var(--accent);
-}
-.app-settings-button:hover {
-  color: var(--text);
-  background: var(--hover);
-}
-@media (max-width: 850px) {
-  .app-settings-button {
-    width: 40px;
-    padding: 10px;
-    margin: 0;
-  }
-  .app-settings-button > span {
-    display: none;
-  }
 }
 
 .app-settings-section

@@ -1,75 +1,47 @@
-.model-picker {
-  margin-bottom: 24px;
-}
-.model-picker .field-hint {
-  margin-top: 8px;
-  font-size: 12px;
-  gap: 0;
-}
 .model-list {
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  overflow: hidden;
+  display: grid;
+  gap: 4px;
 }
 .model-row {
   display: flex;
   align-items: center;
-  gap: 18px;
-  padding: 21px;
-  background: var(--surface);
-  border-bottom: 1px solid var(--line);
+  gap: 14px;
   min-width: 0;
+  padding: 12px 14px;
+  border-radius: var(--radius-large);
+  background: var(--surface);
+  transition: background var(--motion-fast);
 }
-.model-row:last-child {
-  border-bottom: 0;
+.model-row:hover {
+  background: var(--raised);
 }
 .model-icon {
-  width: 43px;
-  height: 43px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--raised);
-  color: var(--accent);
-  border: 1px solid var(--accent-border);
-  border-radius: 9px;
+  display: grid;
   flex-shrink: 0;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 .model-row-title {
   flex: 1;
   min-width: 0;
 }
 .model-row-title h3 {
-  font-size: 14px;
-  color: var(--text);
-  margin-bottom: 7px;
   overflow-wrap: anywhere;
+  font-size: 15px;
 }
 .model-row-title p {
+  margin-block-start: 3px;
   color: var(--muted);
-  font-size: 12px;
-  overflow-wrap: anywhere;
-}
-.model-library-note {
-  display: flex;
-  gap: 13px;
-  margin-top: 32px;
-  padding: 22px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  border-radius: 8px;
-  color: var(--text-secondary);
-}
-.model-library-note strong {
   font-size: 13px;
-  font-weight: 500;
-  color: var(--text);
 }
-.model-library-note p {
-  font-size: 12px;
+.model-list-empty {
+  padding: 20px;
   color: var(--muted);
-  line-height: 1.7;
-  margin-top: 6px;
+  text-align: center;
 }
 .search-results {
   max-height: 260px;
@@ -110,7 +82,6 @@
   font-size: 14px;
 }
 .model-preview {
-  border: 1px solid var(--line);
   border-radius: 8px;
   padding: 19px;
   background: var(--raised);

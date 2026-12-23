@@ -201,7 +201,6 @@ legend {
 }
 .button.secondary {
   background: var(--raised);
-  border: 1px solid var(--line);
   color: var(--text);
 }
 .button.secondary:hover {
@@ -247,7 +246,6 @@ legend {
 }
 .tag {
   background: var(--raised);
-  border: 1px solid var(--line);
   border-radius: 5px;
   color: var(--accent);
   padding: 4px 7px;
@@ -334,7 +332,6 @@ legend {
   font-size: 12px;
   padding: 2px 6px;
   background: var(--raised);
-  border: 1px solid var(--line);
   color: var(--text-secondary);
   border-radius: 4px;
 }
@@ -344,7 +341,6 @@ legend {
 .empty-canvas-icon {
   color: var(--muted);
   margin-bottom: 21px;
-  border: 1px solid var(--line);
   border-radius: 16px;
   width: 77px;
   height: 77px;
@@ -369,28 +365,32 @@ legend {
 }
 .segments {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   padding: 4px;
   background: var(--inset);
-  border: 1px solid var(--line);
   border-radius: 7px;
   gap: 3px;
 }
 .segments > button {
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 10px 3px 8px;
-  border-radius: 4px;
+  gap: 7px;
+  min-height: 36px;
+  padding: 6px 8px;
+  border-radius: var(--radius-small);
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  transition: background var(--motion-fast);
 }
 .segments > button.selected {
+  background: var(--raised);
+  color: var(--text);
+}
+.segments > button.selected > svg {
   color: var(--accent);
-  background: var(--accent-soft);
-  box-shadow: inset 0 0 0 1px var(--shadow-color);
 }
 .segments > button:hover:not(.selected) {
   background: var(--raised);
@@ -401,9 +401,7 @@ legend {
   gap: 12px;
 }
 .more-options {
-  margin: 22px 0;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
+  margin: 0;
 }
 .more-options summary {
   list-style: none;
@@ -411,8 +409,8 @@ legend {
   align-items: center;
   gap: 7px;
   color: var(--text-secondary);
-  font-size: 12px;
-  padding: 14px 0;
+  font-size: 14px;
+  padding: 4px 0;
   cursor: pointer;
 }
 .more-options summary::-webkit-details-marker {
@@ -448,7 +446,6 @@ legend {
   width: 82px;
   display: grid;
   place-items: center;
-  border: 1px solid var(--line);
   background: var(--raised);
   border-radius: 20px;
   color: var(--text-secondary);
@@ -498,7 +495,6 @@ legend {
   gap: 12px;
   padding: 16px;
   background: var(--raised);
-  border: 1px solid var(--line);
   border-radius: 8px;
   text-align: left;
 }
@@ -537,7 +533,6 @@ legend {
   font-size: 14px;
   padding: 11px 13px;
   background: var(--raised);
-  border: 1px solid var(--line);
   color: var(--accent);
   border-radius: 6px;
   line-height: 1.65;
@@ -602,7 +597,6 @@ dd {
   align-items: center;
   gap: 5px;
   padding: 4px;
-  border: 1px solid var(--line);
   background: var(--surface);
   border-radius: 9px;
 }
@@ -690,7 +684,6 @@ dd {
 .filter-empty {
   min-height: 245px;
   padding: 38px 22px;
-  border: 1px dashed var(--line);
   border-radius: 10px;
   display: flex;
   flex-direction: column;
@@ -699,6 +692,7 @@ dd {
   text-align: center;
   gap: 14px;
   color: var(--muted);
+  background: var(--surface);
 }
 .filter-empty > svg {
   color: var(--accent);

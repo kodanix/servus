@@ -39,7 +39,6 @@ body {
   background: var(--bg);
   border-start-start-radius: 12px;
   scrollbar-width: thin;
-  scrollbar-gutter: stable;
 }
 /* A page arrives once, from the direction of the navigation. */
 .page-transition {
@@ -105,18 +104,13 @@ body {
 .workspace-search {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 7px 9px;
+  padding: 8px;
   border-radius: var(--radius-small);
   color: var(--muted);
-  font-size: 13px;
 }
 .workspace-search:hover {
   color: var(--text);
   background: var(--raised);
-}
-.workspace-search kbd {
-  display: none;
 }
 .new-chat-button.button {
   width: 100%;
@@ -230,7 +224,7 @@ body {
 }
 .status-light[data-state="busy"] {
   background: var(--amber);
-  animation: breathe 1.6s ease-in-out infinite;
+  animation: status-breathe 1.6s ease-in-out infinite;
 }
 .status-light[data-state="offline"] {
   background: var(--danger-solid);
@@ -238,7 +232,7 @@ body {
 .status-light[data-state="empty"] {
   background: var(--muted);
 }
-@keyframes breathe {
+@keyframes status-breathe {
   50% {
     transform: scale(0.72);
   }

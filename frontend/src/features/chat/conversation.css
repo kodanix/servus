@@ -88,12 +88,6 @@
 .chat-message[data-enter] {
   animation: message-in 260ms var(--ease-out) backwards;
 }
-@keyframes message-in {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-}
 .chat-message.user {
   display: flex;
   flex-direction: column;
@@ -196,12 +190,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-@keyframes pop-in {
-  from {
-    opacity: 0;
-    transform: scale(0.88);
-  }
-}
 .message-context {
   display: flex;
   align-items: center;
@@ -289,11 +277,6 @@
   background: var(--accent-soft);
   color: var(--accent);
   animation: breathe 1.2s ease-in-out infinite;
-}
-@keyframes breathe {
-  50% {
-    opacity: 0.45;
-  }
 }
 .tool-step-text {
   display: flex;

@@ -101,7 +101,6 @@
   width: min(330px, 80vw);
   padding: 12px;
   background: var(--surface);
-  border: 1px solid var(--line);
   border-radius: 10px;
   box-shadow: 0 8px 24px var(--shadow-color);
   z-index: 30;

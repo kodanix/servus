@@ -72,6 +72,20 @@ def starter_source(item):
     return f"https://huggingface.co/{item['repo']}/tree/{item['revision']}"
 
 
+def starter_choices(gpu_bytes, installed):
+    """What the app offers as one-click picture models on this computer."""
+    choices = {}
+    for style in ("general", "anime"):
+        item = choose_starter(style, gpu_bytes)
+        choices[item["repo"]] = {
+            **{key: item[key] for key in ("repo", "filename", "size_bytes", "family", "title")},
+            "source": starter_source(item),
+            "style": "anime" if item is IMAGE_STARTERS.get(("sdxl", "anime")) else "general",
+            "installed_id": next((row["id"] for row in installed if row.get("repo") == item["repo"]), None),
+        }
+    return list(choices.values())
+
+
 def named_in_chat(tools, actor, source):
     """Small models invent links. A LoRA is used only when the person or an earlier result named it."""
     if actor.get("source") != "assistant":

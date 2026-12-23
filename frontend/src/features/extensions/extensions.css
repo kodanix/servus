@@ -27,7 +27,6 @@
   gap: 12px;
 }
 .extension-card {
-  border: 1px solid var(--line);
   border-radius: 13px;
   padding: 22px 24px;
   background: var(--surface);
@@ -44,7 +43,6 @@
 }
 .extension-filter-options {
   padding: 14px;
-  border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--inset);
 }
@@ -245,7 +243,6 @@
 }
 .skill-reading {
   padding: 20px;
-  border: 1px solid var(--line);
   border-radius: 9px;
   background: var(--inset);
   overflow-wrap: anywhere;
@@ -417,7 +414,6 @@
   padding: 65px 30px;
   text-align: center;
   background: var(--surface);
-  border: 1px dashed var(--line);
   border-radius: 13px;
 }
 .extension-empty > svg {
@@ -734,7 +730,6 @@
   display: grid;
   gap: 18px;
   padding: 20px;
-  border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--inset);
   min-width: 0;

@@ -1,266 +1,124 @@
 .studio-page {
-  padding: 31px 30px 24px;
-}
-.studio-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px;
-  margin-bottom: 28px;
-}
-.studio-heading h1 {
-  font-size: 26px;
-  overflow-wrap: anywhere;
-}
-.studio-heading .eyebrow {
-  color: var(--accent);
-  margin-bottom: 8px;
+  padding: 20px 24px 24px;
 }
 .studio-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 310px;
-  gap: 26px;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 24px;
   align-items: start;
 }
 .gallery {
   min-width: 0;
 }
-.gallery-saved {
+.gallery-toolbar {
   display: flex;
   align-items: center;
-  gap: 5px;
-  color: var(--muted);
-  font-size: 12px;
+  gap: 10px;
+  margin-block-end: 16px;
+}
+.gallery-toolbar .servus-search-field {
+  flex: 1;
+  max-width: 420px;
+}
+.gallery-toolbar > .icon-button {
+  margin-inline-start: auto;
+}
+.gallery > .empty-state {
+  min-height: 420px;
+}
+.studio-models {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding-block: 12px;
+}
+.studio-models > ul {
+  width: 100%;
 }
 .image-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 16px;
-  align-items: start;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
+  gap: 12px;
+}
+.image-tile {
+  position: relative;
+  min-width: 0;
+  animation: pop-in 320ms var(--ease-spring) backwards;
 }
 .image-card {
-  width: 100%;
-  display: block;
-  padding: 0;
-  text-align: left;
   position: relative;
-  border: 1px solid var(--line);
-  border-radius: 8px;
+  display: block;
+  width: 100%;
+  padding: 0;
   overflow: hidden;
+  border-radius: var(--radius-large);
   background: var(--surface);
-  min-width: 0;
 }
 .image-card > img {
   width: 100%;
   aspect-ratio: 1;
   object-fit: cover;
+  transition: transform 400ms var(--ease-out);
 }
-.image-card:hover {
-  border-color: var(--accent-border);
+.image-card:hover > img {
+  transform: scale(1.04);
 }
+/* The words behind a picture show when it is looked at. */
 .image-card-caption {
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  font-size: 13px;
-}
-.image-card-caption > span:first-child {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  color: var(--text);
-}
-.image-card-caption > span:last-child {
-  font-size: 12px;
-  color: var(--muted);
-}
-.image-view {
-  color: var(--on-overlay);
   position: absolute;
-  left: 12px;
-  right: auto;
-  top: 12px;
-  border-radius: 6px;
-  background: var(--overlay);
-  padding: 7px;
-  opacity: 0;
-  transition: opacity 0.15s;
-}
-.image-card:hover .image-view,
-.image-card:focus-visible .image-view {
+  inset: auto 0 0;
+  padding: 28px 12px 12px;
+  overflow: hidden;
+  background: linear-gradient(transparent, var(--overlay));
   color: var(--on-overlay);
+  font-size: 13px;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity var(--motion-fast);
+}
+.image-card:hover .image-card-caption,
+.image-card:focus-visible .image-card-caption {
   opacity: 1;
 }
-.gallery-empty {
-  min-height: 490px;
-  border: 1px dashed var(--line);
-  border-radius: 9px;
-  background: radial-gradient(
-    ellipse at 50% 25%,
-    var(--hover),
-    transparent 65%
-  );
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 35px 20px;
-}
-.gallery-empty h2 {
-  font-size: 19px;
-  font-weight: 500;
-  letter-spacing: -0.5px;
-  margin-bottom: 10px;
-}
-.gallery-empty > p {
-  font-size: 13px;
-  color: var(--muted);
-  line-height: 1.8;
-  max-width: 330px;
-}
-.prompt-starters {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  margin-top: 35px;
-  width: 225px;
-  gap: 6px;
-}
-.prompt-starters > span {
-  font-size: 12px;
-  color: var(--muted);
-  margin-bottom: 7px;
-}
-.prompt-starters > button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 9px 12px;
-  border: 1px solid var(--line);
-  background: var(--raised);
-  border-radius: 5px;
-  text-align: left;
-  color: var(--text-secondary);
-  font-size: 12px;
-}
-.prompt-starters > button:hover {
-  background: var(--raised);
-  color: var(--text);
-}
-.gallery-folder {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--muted);
-  font-size: 12px;
-  margin-top: 18px;
-}
-.gallery-folder > span {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 .generating-card {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
   aspect-ratio: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  gap: 20px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--raised);
-  color: var(--text);
-}
-.generating-card > strong {
-  font-size: 14px;
-  font-weight: 400;
-}
-.generating-card > span {
-  font-size: 12px;
-  color: var(--muted);
+  border-radius: var(--radius-large);
+  background: var(--surface);
+  color: var(--text-secondary);
 }
 .composer {
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--surface);
-  padding: 21px;
   position: sticky;
   top: 20px;
-  box-shadow: 0 8px 30px var(--shadow-color);
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border-radius: var(--radius-large);
+  background: var(--surface);
 }
-.composer-heading {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin-bottom: 26px;
-  color: var(--text-secondary);
-}
-.composer-heading h2 {
-  font-size: 14px;
+.composer > label:first-child {
+  margin-block-end: -8px;
+  font-size: 16px;
   font-weight: 600;
-  letter-spacing: -0.1px;
   color: var(--text);
 }
-.composer-heading > .mini-dot {
-  margin-left: auto;
-  background: var(--accent);
-  width: 4px;
-  height: 4px;
-}
-.prompt-label {
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 10px;
-}
-.prompt-label > span {
-  font-size: 12px;
-  color: var(--muted);
-  font-weight: 400;
-}
 .prompt-input {
-  min-height: 164px;
-  font-size: 14px;
-  padding: 13px;
-  line-height: 1.8;
+  min-height: 104px;
+  padding: 12px 14px;
+  font-size: 15px;
+  line-height: 1.6;
   resize: vertical;
   background: var(--inset);
 }
-.aspect-picker {
-  margin-top: 23px;
-}
-.composer .two-fields {
-  margin-top: 22px;
-}
-.composer label,
-.composer legend {
-  font-size: 13px;
-}
-.composer .two-fields .servus-select {
-  font-size: 13px;
-  padding: 10px 8px;
-}
 .generate {
-  background: var(--accent);
-  color: var(--on-accent);
   width: 100%;
-  padding: 13px 12px;
-  font-size: 14px;
-  gap: 8px;
-}
-.generate > span {
-  margin-left: auto;
-  font-size: 16px;
-  font-weight: 400;
-  opacity: 0.6;
-}
-.composer .error-inline {
-  font-size: 12px;
-  margin-bottom: 12px;
+  min-height: 46px;
+  font-size: 15px;
 }
 .preview-heading {
   display: flex;
@@ -316,11 +174,4 @@
 }
 .preview-details h3 {
   font-size: 14px;
-}
-.gallery-tabs {
-  margin: 0 0 20px;
-}
-.image-tile {
-  position: relative;
-  min-width: 0;
 }

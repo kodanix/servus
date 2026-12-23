@@ -1,14 +1,15 @@
 import { t } from "../../shared/i18n";
-import { MessageSquare, Plus, Trash2 } from "lucide-react";
+import { Ellipsis, MessageSquare, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { formatBytes } from "../../shared/lib/format";
 import { useAdvancedFeatures } from "../../shared/lib/advancedFeatures";
 import { friendlyModelName } from "../../shared/lib/modelNames";
+import { Menu } from "../../shared/ui/Menu";
 import { TextModelsDialog } from "../chat/TextModelsDialog";
 import type { TextModel } from "../chat/types";
 import { modelsApi } from "./api";
 import { ChatModelGallery } from "./ChatModelGallery";
-import { RemoveChatModel, type ModelRemoval } from "./RemoveChatModel";
+import { RemoveModel, type ModelRemoval } from "./RemoveModel";
 
 /** The Models page tab for chat models: what is installed, and tested models to add. */
 export function ChatModelsSection({
@@ -77,26 +78,23 @@ export function ChatModelsSection({
           aria-label={t("Chat models on this computer")}
         >
           <div className="section-heading">
-            <h2>
-              {t("On this computer")} <span>{models.length}</span>
-            </h2>
+            <h2>{t("On this computer")}</h2>
           </div>
           <div className="model-list">
             {models.map((model) => (
               <div className="model-row" key={model.id}>
                 <div className="model-icon">
-                  <MessageSquare size={19} />
+                  <MessageSquare size={20} />
                 </div>
                 <div className="model-row-title">
                   <h3 title={model.name}>{friendlyModelName(model.name)}</h3>
                   <p>
                     {[
                       model.size_bytes ? formatBytes(model.size_bytes) : "",
-                      t("Runs offline"),
                       advanced ? model.license : "",
                     ]
                       .filter(Boolean)
-                      .join(" · ")}
+                      .join(", ")}
                   </p>
                 </div>
                 <button
@@ -106,19 +104,25 @@ export function ChatModelsSection({
                     value0: friendlyModelName(model.name),
                   })}
                 >
-                  <MessageSquare size={14} />
+                  <MessageSquare size={16} />
                   {t("Chat")}
                 </button>
-                <button
-                  className="button secondary"
-                  onClick={() => setRemoving(model)}
-                  aria-label={t("Remove {value0}", {
+                <Menu
+                  className="icon-button"
+                  label={t("Options for {value0}", {
                     value0: friendlyModelName(model.name),
                   })}
+                  items={[
+                    {
+                      label: t("Remove"),
+                      icon: <Trash2 />,
+                      danger: true,
+                      onSelect: () => setRemoving(model),
+                    },
+                  ]}
                 >
-                  <Trash2 size={14} />
-                  {t("Remove")}
-                </button>
+                  <Ellipsis size={19} />
+                </Menu>
               </div>
             ))}
           </div>
@@ -129,22 +133,19 @@ export function ChatModelsSection({
         aria-label={t("Recommended chat models")}
       >
         <div className="section-heading">
-          <h2>{t("Add a model")}</h2>
+          <h2>
+            {models.length ? t("Get another one") : t("Get your first model")}
+          </h2>
+          <button className="text-button" onClick={() => setAdding(true)}>
+            {t("Use my own model")}
+          </button>
         </div>
         <ChatModelGallery onChanged={changed} hideInstalled refresh={version} />
       </section>
-      <div className="chat-models-other">
-        <div>
-          <strong>{t("Looking for a different model?")}</strong>
-        </div>
-        <button className="button secondary" onClick={() => setAdding(true)}>
-          <Plus size={15} />
-          {t("Add another model")}
-        </button>
-      </div>
       {removing && (
-        <RemoveChatModel
-          model={removing}
+        <RemoveModel
+          name={friendlyModelName(removing.name)}
+          path={`/text/models/${removing.id}`}
           onClose={() => setRemoving(null)}
           onRemoved={afterRemoval}
         />

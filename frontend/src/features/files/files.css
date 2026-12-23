@@ -1,5 +1,4 @@
 .file-icon {
-  --tone: var(--blue);
   display: grid;
   place-items: center;
   flex-shrink: 0;

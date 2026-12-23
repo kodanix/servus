@@ -20,7 +20,6 @@
   text-decoration: underline;
 }
 .error-toast {
-  border: 1px solid var(--line);
   background: var(--raised);
   color: var(--accent);
 }

@@ -159,8 +159,18 @@ class ProviderHTTP:
         )
 
     def models(self, connection, key):
-        url, headers, extensions = self.request_target(connection, "/models")
+        return sorted({row["id"] for row in self.catalogue(connection, key)})[:500]
+
+    def catalogue(self, connection, key):
+        """Every model the key can use, as the service describes it."""
+        # Anthropic lists twenty models at a time unless asked for more.
+        anthropic = connection["endpoint"].startswith("https://api.anthropic.com/")
+        url, headers, extensions = self.request_target(
+            connection, "/models?limit=1000" if anthropic else "/models"
+        )
         headers["Authorization"] = "Bearer " + key
+        if anthropic:
+            headers["anthropic-version"] = "2023-06-01"
         try:
             with (
                 self.client() as client,
@@ -170,16 +180,14 @@ class ProviderHTTP:
                 body = bytearray()
                 for chunk in response.iter_bytes():
                     body.extend(chunk)
-                    if len(body) > 2 * 1024 * 1024:
+                    if len(body) > 8 * 1024 * 1024:
                         raise UserError("The provider returned too many model details.")
                 data = json.loads(body)
-            return sorted(
-                {
-                    row["id"]
-                    for row in data.get("data", [])
-                    if isinstance(row, dict) and isinstance(row.get("id"), str) and 0 < len(row["id"]) <= 200
-                }
-            )[:500]
+            return [
+                row
+                for row in (data if isinstance(data, list) else data.get("data") or [])
+                if isinstance(row, dict) and isinstance(row.get("id"), str) and 0 < len(row["id"]) <= 200
+            ]
         except UserError:
             raise
         except Exception:

@@ -15,6 +15,8 @@ from servus.modules.assistant.context import OUTPUT_RESERVE, fit_conversation
 from servus.modules.chat.context import prepare_context
 from servus.modules.chat.memory import plan_context
 from servus.modules.providers.context import ProviderTokenizer, estimated_tokens
+from servus.modules.providers.schemas import CreateConnection, ReplaceKey
+from servus.modules.providers.services import PLACEHOLDER_KEY, service, suggested_models
 
 
 class Providers:
@@ -123,6 +125,60 @@ class Providers:
             self.vault.delete(secret, request.storage)
             raise
         return self.public(record)
+
+    def connect(self, request):
+        """Pick a service, paste a key: the address, models and limits are filled in here.
+
+        Nothing is kept unless the service accepts the key.
+        """
+        chosen = service(request.service)
+        if not chosen:
+            raise UserError("Choose one of the listed services.")
+        local = chosen["key_page"] is None
+        key = request.api_key.strip() or (PLACEHOLDER_KEY if local else "")
+        if not key:
+            raise UserError("Paste your API key first.")
+        storage = "system" if self.vault.status()["system_available"] else "session"
+        candidate = CreateConnection(
+            name=chosen["name"],
+            kind=chosen["kind"],
+            endpoint=chosen["endpoint"],
+            local_endpoint=local,
+            api_key=key,
+            storage=storage,
+        )
+        try:
+            rows = self.http.catalogue(self._configuration(candidate), key)
+        except UserError:
+            if local:
+                raise UserError(
+                    f"{chosen['name']} was not found on this computer. Start it, then try again."
+                ) from None
+            raise
+        models = suggested_models(rows)
+        if not models:
+            raise UserError(f"{chosen['name']} offers no chat model for this key.")
+        existing = next(
+            (r for r in self.store.list("provider_connection") if r["endpoint"] == chosen["endpoint"]), None
+        )
+        if existing:
+            self.replace_key(existing["id"], ReplaceKey(api_key=key, storage=storage))
+            identity = existing["id"]
+        else:
+            identity = self.create(candidate)["id"]
+        with self.lock:
+            record = self._record(identity)
+            record.update(
+                enabled=True,
+                # Models a person chose themselves stay as they are.
+                models=record["models"] or [model.model_dump() for model in models],
+                last_verified_at=now(),
+                verification_error=None,
+                verified_models=sorted({row["id"] for row in rows})[:500],
+                updated_at=now(),
+            )
+            self.store.put("provider_connection", record)
+            return self.public(record)
 
     def update(self, connection_id, request):
         data = self._configuration(request)
@@ -236,10 +292,10 @@ class Providers:
             raise UserError("Choose an API model.")
         record = self._record(reference["connection_id"])
         if require_enabled and not record["enabled"]:
-            raise UserError("This API connection is disabled. Enable it in Models > Providers.")
+            raise UserError("This API connection is disabled. Enable it in Models > Cloud AI.")
         entry = next((m for m in record["models"] if m["id"] == reference["remote_model_id"]), None)
         if not entry:
-            raise UserError("This API model is no longer enabled. Choose a model in Models > Providers.")
+            raise UserError("This API model is no longer enabled. Choose a model in Models > Cloud AI.")
         return {
             "id": provider_model_id(record["id"], entry["id"]),
             "name": entry["name"] or entry["id"],
@@ -328,7 +384,7 @@ class Providers:
                 )
                 if spent + estimate > budget:
                     raise UserError(
-                        "This request would exceed the connection's monthly Servus budget. Adjust it in Models > Providers."
+                        "This request would exceed the connection's monthly Servus budget. Adjust it in Models > Cloud AI."
                     )
             row = {
                 "id": uid(),

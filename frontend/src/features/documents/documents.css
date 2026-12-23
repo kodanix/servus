@@ -38,7 +38,6 @@
   padding: 32px 18px;
   color: var(--muted);
   background: var(--inset);
-  border: 1px dashed var(--line);
   border-radius: 14px;
   text-align: center;
   cursor: pointer;
@@ -70,7 +69,6 @@
   padding: 0 12px;
   min-width: 0;
   background: var(--inset);
-  border: 1px solid var(--line);
   border-radius: 9px;
   color: var(--muted);
 }
@@ -175,7 +173,6 @@
   width: 100%;
   text-align: start;
   background: var(--surface);
-  border: 1px solid var(--line);
   border-radius: 10px;
   color: var(--text);
   cursor: pointer;
@@ -241,7 +238,6 @@
 .document-excerpt {
   padding: 16px;
   background: var(--inset);
-  border: 1px solid var(--line);
   border-radius: 10px;
   min-width: 0;
 }

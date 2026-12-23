@@ -5,29 +5,24 @@ import {
   FolderOpen,
   Image,
   LoaderCircle,
-  Settings2,
   Workflow,
   Wrench,
 } from "lucide-react";
 import { useState } from "react";
 import type { Project } from "../../../shared/api/types";
 import { errorMessage } from "../../../shared/api/client";
+import { PageHeader } from "../../../shared/ui/PageHeader";
 import { ProjectDownloads } from "../../web/ProjectDownloads";
 import { useProjectTemplates } from "../hooks/useProjectTemplates";
-import { templateIcons } from "./ProjectTemplatePicker";
 
 export function ProjectOverview({
   project,
-  onManage,
-  onOpenFolder,
   onImages,
   onWorkspace,
   onModels,
   onAutomation,
 }: {
   project: Project;
-  onManage: () => void;
-  onOpenFolder: () => void;
   onImages: () => void;
   onWorkspace: () => void;
   onModels: (task: string) => void;
@@ -48,39 +43,19 @@ export function ProjectOverview({
       setError(errorMessage(cause));
     }
   }
-  const Icon = templateIcons[project.template_id || "text-to-image"];
   return (
     <main
       className="page project-overview"
       data-template={project.template_id || "text-to-image"}
     >
-      <div className="page-heading">
-        <div>
-          <span className="project-template-label">
-            <Icon size={17} aria-hidden="true" />
-            {template?.title || t("Project")}
-          </span>
-          <h1>{project.name}</h1>
-          <p className="muted">
-            {template?.description ||
-              t("Your files, tools and project settings.")}
-          </p>
-        </div>
-        <div className="heading-actions">
-          <button className="button secondary" onClick={onOpenFolder}>
-            <FolderOpen size={16} />
-            {t("Open folder")}
-          </button>
-          <button
-            className="icon-button"
-            aria-label={t("Project settings")}
-            title={t("Project settings")}
-            onClick={onManage}
-          >
-            <Settings2 size={18} />
-          </button>
-        </div>
-      </div>
+      <PageHeader
+        title={template?.title || t("Project")}
+        description={
+          project.brief ||
+          template?.description ||
+          t("Your files, tools and project settings.")
+        }
+      />
       {templates.error && (
         <div className="template-load-error">
           <p className="error-inline" role="alert">
@@ -141,6 +116,10 @@ export function ProjectOverview({
                   {t("Explore models")}
                 </button>
               )}
+              <button className="button secondary" onClick={onAutomation}>
+                <Workflow size={17} />
+                {t("Automations")}
+              </button>
             </div>
             {template.setup_required && (
               <p className="field-hint">
@@ -212,46 +191,6 @@ export function ProjectOverview({
                 {error}
               </p>
             )}
-          </section>
-          <section
-            className="project-overview-panel"
-            aria-labelledby="project-brief-heading"
-          >
-            <div className="project-panel-heading">
-              <h2 id="project-brief-heading">{t("Project brief")}</h2>
-              <button className="button secondary" onClick={onManage}>
-                {t("Edit brief")}
-              </button>
-            </div>
-            <p className="project-brief muted">
-              {project.brief ||
-                t(
-                  "Add what you want to make, useful context, or a few notes in project settings.",
-                )}
-            </p>
-            <div className="project-tool-actions">
-              {template.id !== "text-to-image" && (
-                <button className="button secondary" onClick={onImages}>
-                  <Image size={16} />
-                  {t("Image studio")}
-                </button>
-              )}
-              <button className="button secondary" onClick={onAutomation}>
-                <Workflow size={16} />
-                {t("Open automations")}
-              </button>
-              {template.id === "text-to-image" && (
-                <button className="button secondary" onClick={onWorkspace}>
-                  <Wrench size={16} />
-                  {t("Code workspace")}
-                </button>
-              )}
-            </div>
-            <p className="field-hint">
-              {t(
-                "You can use several tools in the same project. A template is a starting point.",
-              )}
-            </p>
           </section>
           <section
             className="project-overview-panel"

@@ -67,7 +67,6 @@
 }
 .stat-card {
   padding: 20px;
-  border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface);
   display: flex;
@@ -124,7 +123,6 @@
 .insight-panel {
   padding: 24px;
   background: var(--surface);
-  border: 1px solid var(--line);
   border-radius: 13px;
   min-width: 0;
 }

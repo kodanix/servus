@@ -438,7 +438,6 @@
   top: 65px;
   left: 16px;
   width: 254px;
-  border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--raised);
   box-shadow: 0 15px 30px var(--shadow-color);
@@ -743,7 +742,6 @@
   font-size: 13px;
 }
 .smart-collections {
-  border: 1px solid var(--line);
   background: var(--surface);
   border-radius: 12px;
   padding: 20px;
@@ -786,7 +784,6 @@
   flex-wrap: wrap;
 }
 .collection-chips button {
-  border: 1px solid var(--line);
   border-radius: 7px;
   padding: 9px 12px;
   display: flex;

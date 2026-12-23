@@ -133,11 +133,11 @@ export function CommandPalette({
       <button
         className="workspace-search"
         onClick={() => setOpen(true)}
-        title={t("Search workspace · Ctrl+K")}
+        aria-label={t("Search workspace")}
+        aria-keyshortcuts="Control+K"
+        title={t("Search everything (Ctrl+K)")}
       >
-        <Search size={15} />
-        <span>{t("Search")}</span>
-        <kbd>Ctrl K</kbd>
+        <Search size={18} />
       </button>
       {open && (
         <Modal title={t("Search workspace")} onClose={() => setOpen(false)}>

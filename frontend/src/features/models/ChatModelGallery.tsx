@@ -1,9 +1,8 @@
 import { t } from "../../shared/i18n";
-import { Check, Download, LoaderCircle, Star } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, errorMessage } from "../../shared/api/client";
 import { jobsResource, useJobs } from "../../shared/api/resources";
-import { formatBytes } from "../../shared/lib/format";
+import { downloadOf, ModelCard, type Fit } from "./components/ModelCard";
 import "./gallery.css";
 
 export type GalleryModel = {
@@ -13,7 +12,7 @@ export type GalleryModel = {
   size_bytes: number;
   license: string;
   source: string;
-  fit: "good" | "slow" | "too_large" | "unknown";
+  fit: Fit;
   recommended: boolean;
   unfiltered: boolean;
   installed_id: string | null;
@@ -42,15 +41,6 @@ const details = (key: string) =>
       summary: t("Smartest agent. Needs a strong graphics card."),
     },
   })[key];
-
-const fitText = (fit: GalleryModel["fit"]) =>
-  fit === "good"
-    ? t("Runs well on this computer")
-    : fit === "slow"
-      ? t("Works here, but replies will be slow")
-      : fit === "too_large"
-        ? t("Too large for this computer")
-        : "";
 
 const downloading = (status: string) =>
   ["queued", "running", "reconciling"].includes(status);
@@ -95,12 +85,6 @@ export function ChatModelGallery({
       if (finished) changed.current?.();
     });
   }, [active, load, refresh]);
-  const jobFor = (item: GalleryModel) =>
-    jobs.find(
-      (job) =>
-        (job.payload as { request?: { filename?: string } } | null)?.request
-          ?.filename === item.filename,
-    );
   async function download(item: GalleryModel) {
     setStarting(item.key);
     setError("");
@@ -138,79 +122,30 @@ export function ChatModelGallery({
         {shown.map((item) => {
           const info = details(item.key);
           if (!info) return null;
-          const job = jobFor(item);
-          const busy = !!job || starting === item.key;
           return (
-            <li
+            <ModelCard
               key={item.key}
-              className={item.recommended ? "recommended" : ""}
-            >
-              <div className="gallery-card-head">
-                <strong>{info.title}</strong>
-                {item.unfiltered && (
-                  <span className="gallery-badge plain">
-                    {t("No content filter")}
-                  </span>
-                )}
-                {item.recommended && (
-                  <span className="gallery-badge">
-                    <Star size={11} />
-                    {t("Best for your computer")}
-                  </span>
-                )}
-              </div>
-              <p className="gallery-summary">{info.summary}</p>
-              <p className="gallery-facts">{formatBytes(item.size_bytes)}</p>
-              {item.fit !== "unknown" && (
-                <p className={`gallery-fit ${item.fit}`}>{fitText(item.fit)}</p>
-              )}
-              {item.installed_id ? (
-                <div className="gallery-actions">
-                  <span className="gallery-installed">
-                    <Check size={14} />
-                    {t("Installed")}
-                  </span>
-                  {onUse && (
-                    <button
-                      className="button secondary"
-                      onClick={() => onUse(item.installed_id!)}
-                    >
-                      {t("Use")}
-                    </button>
-                  )}
-                </div>
-              ) : busy ? (
-                <div
-                  className="gallery-progress"
-                  role="progressbar"
-                  aria-label={t("Downloading {value0}", { value0: info.title })}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-valuenow={Math.round(job?.progress ?? 0)}
-                >
-                  <span style={{ width: `${job?.progress ?? 0}%` }} />
-                  <em>
-                    <LoaderCircle size={13} className="spin" />
-                    {job?.status === "queued" || !job
-                      ? t("Waiting to start…")
-                      : t("Downloading… {value0}%", {
-                          value0: Math.round(job.progress),
-                        })}
-                  </em>
-                </div>
-              ) : (
-                <button
-                  className={`button ${item.recommended ? "primary" : "secondary"}`}
-                  onClick={() => void download(item)}
-                  aria-label={t("Download {value0}", { value0: info.title })}
-                >
-                  <Download size={15} />
-                  {item.fit === "too_large"
-                    ? t("Download anyway")
-                    : t("Download")}
-                </button>
-              )}
-            </li>
+              title={info.title}
+              summary={info.summary}
+              size={item.size_bytes}
+              fit={item.fit}
+              recommended={item.recommended}
+              note={item.unfiltered ? t("No content filter") : undefined}
+              installed={!!item.installed_id}
+              starting={starting === item.key}
+              job={downloadOf(jobs, item.filename)}
+              onDownload={() => void download(item)}
+              action={
+                onUse && (
+                  <button
+                    className="button secondary small"
+                    onClick={() => onUse(item.installed_id!)}
+                  >
+                    {t("Use")}
+                  </button>
+                )
+              }
+            />
           );
         })}
       </ul>
